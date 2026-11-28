@@ -4816,7 +4816,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         // browser. Chart hanya memanggil /td/* di Worker ini; kalau Worker
         // gagal, chart jatuh kembali ke PAXG Binance (lihat open()).
         const FS_AI = 'https://fs-ai.sanlana1903.workers.dev';
-        const TD_FX = { 'XAUUSD': 'XAU/USD', 'XAGUSD': 'XAG/USD', 'EURUSD': 'EUR/USD', 'GBPUSD': 'GBP/USD', 'USDJPY': 'USD/JPY', 'AUDUSD': 'AUD/USD', 'USDCAD': 'USD/CAD', 'USDCHF': 'USD/CHF', 'NZDUSD': 'NZD/USD', 'EURJPY': 'EUR/JPY', 'GBPJPY': 'GBP/JPY' };
+        const TD_FX = { 'XAUUSD': 'XAU/USD', 'XAGUSD': 'XAG/USD', 'EURUSD': 'EUR/USD', 'GBPUSD': 'GBP/USD', 'USDJPY': 'USD/JPY', 'AUDUSD': 'AUD/USD', 'USDCAD': 'USD/CAD', 'USDCHF': 'USD/CHF', 'NZDUSD': 'NZD/USD', 'EURJPY': 'EUR/JPY', 'GBPJPY': 'GBP/JPY', 'IHSG': 'JKSE' };
         const TD_IV = { '1': '1min', '5': '5min', '15': '15min', '30': '30min', '60': '1h', '240': '4h', 'D': '1day' };
         const tdSym = p => { const k = String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return TD_FX[k] || null; };
         // Twelve Data: datetime "2026-11-25 04:30:00" (UTC untuk forex/emas),
@@ -4836,20 +4836,90 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             if (!r.ok) return null;
             const j = await r.json();
             if (!j || j.close == null) return null;
-            return { p: +j.close, pc: +j.previous_close || +j.close };
+            return { p: +j.close, pc: +j.previous_close || +j.close, bid: j.bid != null ? +j.bid : null, ask: j.ask != null ? +j.ask : null };
+        }
+
+        // ---- Exness (via Worker /ex/*, BUKAN langsung ke exness-api.com) ----
+        // Akun San: 452018804, MT5 Standard Cent, server Exness-MT5Real48.
+        // Akun Cent memakai suffix 'c' (Standard 'm'). Worker memegang
+        // secret EXN_API_KEY / EXN_PRIVATE_KEY / EXN_ACCOUNT_ID server-side;
+        // browser TIDAK PERNAH melihat key apa pun. Bila Worker menjawab
+        // 503 / {error:'exness_not_configured'}, frontend jatuh kembali
+        // ke Twelve Data (lihat open()).
+        const EX_SYM = { 'XAUUSD': 'XAUUSDc', 'XAGUSD': 'XAGUSDc', 'EURUSD': 'EURUSDc', 'GBPUSD': 'GBPUSDc', 'USDJPY': 'USDJPYc', 'AUDUSD': 'AUDUSDc', 'USDCAD': 'USDCADc', 'USDCHF': 'USDCHFc', 'NZDUSD': 'NZDUSDc', 'EURJPY': 'EURJPYc', 'GBPJPY': 'GBPJPYc', 'BTC': 'BTCUSDc', 'ETH': 'ETHUSDc', 'SOL': 'SOLUSDc', 'XRP': 'XRPUSDc', 'LTC': 'LTCUSDc', 'DOGE': 'DOGEUSDc' };
+        const exSymbol = p => { let k = String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (k.endsWith('USDT')) k = k.slice(0, -4); return EX_SYM[k] || EX_SYM[k.replace(/USD$/, '')] || null; };
+        const EX_IV = { '1': '1m', '5': '5m', '15': '15m', '30': '30m', '60': '1h', '240': '4h', 'D': '1d' };
+        async function exQuote(exSym) {
+            const r = await fetch(FS_AI + '/ex/quote?symbol=' + encodeURIComponent(exSym));
+            const j = await r.json().catch(() => null);
+            if (!r.ok) { const e = new Error((j && j.error) || ('Exness HTTP ' + r.status)); if (r.status === 503 || (j && j.error === 'exness_not_configured')) e.notConfigured = true; throw e; }
+            if (!j || j.price == null) throw new Error('Exness: quote kosong');
+            return { p: +j.price, pc: j.previous_close != null ? +j.previous_close : +j.price, bid: j.bid != null ? +j.bid : null, ask: j.ask != null ? +j.ask : null };
+        }
+        async function exCandles(exSym, tfKey) {
+            const iv = EX_IV[tfKey] || '15m';
+            const r = await fetch(FS_AI + '/ex/candles?symbol=' + encodeURIComponent(exSym) + '&interval=' + iv + '&count=500');
+            const j = await r.json().catch(() => null);
+            if (!r.ok) { const e = new Error((j && j.error) || ('Exness HTTP ' + r.status)); if (r.status === 503 || (j && j.error === 'exness_not_configured')) e.notConfigured = true; throw e; }
+            const arr = (j && (j.candles || j.values)) || null;
+            if (!Array.isArray(arr) || !arr.length) throw new Error('Exness: data kosong');
+            return arr.map(c => ({ time: +c.time, open: +c.open, high: +c.high, low: +c.low, close: +c.close, volume: +(c.volume || 0), takerBuyVol: 0 }));
+        }
+        // ---- IHSG via Yahoo Finance ----
+        // Urutan: (1) Worker /td/* symbol JKSE — jalan setelah Worker
+        // di-redeploy dengan 'JKSE' di TD_SYMBOLS; (2) Worker /yh/chart
+        // (proxy Yahoo); (3) query1.finance.yahoo.com langsung dari browser
+        // (bisa ditolak CORS — ditangkap, bukan error fatal).
+        // Yahoo tidak punya 1m yang andal untuk indeks: TF kecil dipetakan
+        // ke 1d, dicatat jujur di UI (lihat setSrcNote 'yh').
+        const isIhsg = p => { const k = String(p || '').toUpperCase().replace(/[^A-Z0-9^]/g, ''); return k === 'IHSG' || k === 'JKSE' || k === '^JKSE'; };
+        const YH_IV = { '1': '1d', '5': '1d', '15': '1d', '30': '1d', '60': '1h', '240': '1h', 'D': '1d' };
+        const YH_RANGE = { '1d': '1mo', '1h': '3mo' };
+        async function yhFetch(sym, iv) {
+            const range = YH_RANGE[iv] || '1mo';
+            const u1 = FS_AI + '/yh/chart?symbol=' + encodeURIComponent(sym) + '&interval=' + iv + '&range=' + range;
+            try { const r = await fetch(u1); if (r.ok) { const j = await r.json(); if (j && j.chart && j.chart.result && j.chart.result[0]) return j.chart.result[0]; } } catch (e) {}
+            const u2 = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=' + range + '&interval=' + iv;
+            const r2 = await fetch(u2); if (!r2.ok) throw new Error('Yahoo HTTP ' + r2.status);
+            const j2 = await r2.json(); if (!j2 || !j2.chart || !j2.chart.result || !j2.chart.result[0]) throw new Error('Yahoo: data kosong');
+            return j2.chart.result[0];
+        }
+        function yhCandles(res) {
+            const ts = res.timestamp || [], q = (res.indicators && res.indicators.quote && res.indicators.quote[0]) || {};
+            const out = [];
+            for (let i = 0; i < ts.length; i++) {
+                if (q.close[i] == null || q.open[i] == null) continue;
+                out.push({ time: ts[i], open: +q.open[i], high: +q.high[i], low: +q.low[i], close: +q.close[i], volume: +(q.volume[i] || 0), takerBuyVol: 0 });
+            }
+            if (!out.length) throw new Error('Yahoo: data kosong');
+            return out;
+        }
+        async function yhKlines(sym, tfKey) { const iv = YH_IV[tfKey] || '1d'; return yhCandles(await yhFetch(sym, iv)); }
+        async function yhQuote(sym) {
+            const res = await yhFetch(sym, '1d');
+            const m = res.meta || {};
+            if (m.regularMarketPrice == null) return null;
+            return { p: +m.regularMarketPrice, pc: +(m.previousClose || m.chartPreviousClose || m.regularMarketPrice), bid: null, ask: null };
+        }
+        // Binance bookTicker untuk panel Jual/Beli (crypto — TD tidak ada bid/ask).
+        async function bookTicker(sym) {
+            for (const h of HOSTS) { try { const r = await fetch(h + '/api/v3/ticker/bookTicker?symbol=' + sym); if (!r.ok) continue; const j = await r.json(); if (j.bidPrice != null) return { bid: +j.bidPrice, ask: +j.askPrice }; } catch (e) {} }
+            return null;
         }
         // Label jujur di bawah judul FS TradeView, sesuai sumber data yang dipakai.
         function setSrcNote(mode, pair) {
             const el = document.getElementById('fsc-srcnote'); if (!el) return;
             if (mode === 'td') el.textContent = '⚠️ ' + pair + ' live via Twelve Data (gratis, 800 req/hari, data di-cache).';
             else if (mode === 'td-fallback') el.textContent = pair === 'XAUUSD' ? '⚠️ XAUUSD via PAXG (proxy emas Binance) — data Twelve Data sedang tidak tersedia.' : '⚠️ ' + pair + ' via Binance — data Twelve Data sedang tidak tersedia.';
+            else if (mode === 'ex') el.textContent = '⚠️ ' + pair + ' live via Exness (harga broker — spread/bid-ask bisa berbeda dari Twelve Data).';
+            else if (mode === 'yh') el.textContent = '⚠️ IHSG via Yahoo Finance — interval di bawah 1 jam dipetakan ke harian (Yahoo tidak menyediakan 1m untuk indeks ini).';
             else el.textContent = '⚠️ Data crypto live dari Binance.';
         }
         const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
         const PK = 'fs_chart_prefs_v1';
-        const DEFIND = { ma: true, ema: false, rsi: false, vol: true, ema21: false, sma100: false, sma200: false, bb: false, macd: false, stoch: false, vwap: false, vp: false };
-        const prefs = Object.assign({ mode: 'mine', tf: '15', pair: 'XAUUSD', chartType: 'candle', layout: 1, theme: 'dark', ind: Object.assign({}, DEFIND) }, lsGet(PK, {}));
-        function normInd() { if (!prefs.ind) prefs.ind = {}; Object.keys(DEFIND).forEach(k => { if (typeof prefs.ind[k] !== 'boolean') prefs.ind[k] = DEFIND[k]; }); if ([1, 2, 4].indexOf(prefs.layout) < 0) prefs.layout = 1; if (prefs.theme !== 'light') prefs.theme = 'dark'; if (['candle', 'line', 'area', 'bars', 'heikin'].indexOf(prefs.chartType) < 0) prefs.chartType = 'candle'; }
+        const DEFIND = { ma: true, ema: false, rsi: false, vol: true, ema21: false, sma100: false, sma200: false, bb: false, macd: false, stoch: false, vwap: false, vp: false, ma5: false, ma10: false, ma30: false, ma60: false, fp: false };
+        const prefs = Object.assign({ mode: 'mine', tf: '15', pair: 'XAUUSD', chartType: 'candle', layout: 1, theme: 'dark', src: 'td', ind: Object.assign({}, DEFIND) }, lsGet(PK, {}));
+        function normInd() { if (!prefs.ind) prefs.ind = {}; Object.keys(DEFIND).forEach(k => { if (typeof prefs.ind[k] !== 'boolean') prefs.ind[k] = DEFIND[k]; }); if ([1, 2, 4].indexOf(prefs.layout) < 0) prefs.layout = 1; if (prefs.theme !== 'light') prefs.theme = 'dark'; if (['candle', 'line', 'area', 'bars', 'heikin'].indexOf(prefs.chartType) < 0) prefs.chartType = 'candle'; if (['td', 'ex', 'bin'].indexOf(prefs.src) < 0) prefs.src = 'td'; }
         normInd();
         prefs.mode = 'mine';
         if (!prefs.ind) prefs.ind = Object.assign({}, DEFIND); normInd();
@@ -4887,6 +4957,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             let p = String(pair || '').toUpperCase().split(':').pop().replace(/[^A-Z0-9]/g, '');
             if (!p) p = 'XAUUSD';
             if (/^(XAU|XAUUSD|GOLD|PAXG|PAXGUSDT)$/.test(p)) return 'PAXGUSDT';
+            if (p === 'IHSG' || p === 'JKSE') return 'IHSG';
             if (p.endsWith('USDT')) return p;
             if (p.endsWith('USD')) return p.slice(0, -3) + 'USDT';
             return p + 'USDT';
@@ -4897,7 +4968,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 try {
                     const r = await fetch(`${h}/api/v3/klines?symbol=${sym}&interval=${iv}${extra || ''}`);
                     if (!r.ok) throw new Error(r.status === 400 ? 'Pair "' + sym + '" tidak tersedia di data Binance' : 'HTTP ' + r.status);
-                    return (await r.json()).map(k => ({ time: Math.floor(k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5] }));
+                    return (await r.json()).map(k => ({ time: Math.floor(k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5], takerBuyVol: +k[9] || 0 }));
                 } catch (e) { err = e; if (/tidak tersedia/.test(e.message)) throw e; }
             }
             throw err || new Error('Data pasar tidak bisa diakses');
@@ -4905,7 +4976,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = () => no(new Error('x')); document.head.appendChild(s); }); }
         async function ensureLWC() { if (window.LightweightCharts) return true; for (const u of LWC_URLS) { try { await loadScript(u); if (window.LightweightCharts) return true; } catch (e) {} } return false; }
 
-        const S = { id: 0, alive: false, tool: 'hand', dr: [], D: [], first: null, prev: null, fresh: false, down: null, color: '#38bdf8', sig: '', saveT: null, maS: null, emaS: null, volS: null, bbU: null, bbM: null, bbL: null, ema21S: null, sma100S: null, sma200S: null, vwapS: null, vpLines: [], rsiChart: null, rsiS: null, rsiEl: null, oscChart: null, oscS: null, oscS2: null, oscH: null, oscEl: null, oscKind: null, head: null, tick: null, alerts: [], replay: null, fullD: null, multi: [], multiPoll: null, liqCache: null, liqAt: 0 };
+        const S = { id: 0, alive: false, tool: 'hand', dr: [], D: [], first: null, prev: null, fresh: false, down: null, color: '#38bdf8', sig: '', saveT: null, maS: null, emaS: null, volS: null, bbU: null, bbM: null, bbL: null, ema21S: null, sma100S: null, sma200S: null, ma5S: null, ma10S: null, ma30S: null, ma60S: null, vwapS: null, vpLines: [], rsiChart: null, rsiS: null, rsiEl: null, oscChart: null, oscS: null, oscS2: null, oscH: null, oscEl: null, oscKind: null, head: null, tick: null, bsEl: null, fpEl: null, ex: null, yh: false, alerts: [], replay: null, fullD: null, multi: [], multiPoll: null, liqCache: null, liqAt: 0 };
         const dkey = sym => 'fs_draw_' + (me() ? me().uid : 'anon') + '_' + sym;
         const rpath = sym => { const u = me(); return u ? 'users/' + u.uid + '/chartDrawings/' + clean(sym) : null; };
         const status = (t, c) => { const e = $('#fsc-status'); if (e) { e.textContent = t; e.style.color = c || '#6b7280'; } };
@@ -5050,6 +5121,29 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             for (const h of HOSTS) { try { const r = await fetch(h + '/api/v3/ticker/24hr?symbol=' + sym); if (!r.ok) continue; const j = await r.json(); return { p: +j.lastPrice, pc: +j.prevClosePrice }; } catch (e) {} }
             return null;
         }
+
+        // ---- Footprint / Delta (crypto Binance saja) ----
+        // buy = takerBuyVol (klines index 9), sell = volume - takerBuyVol,
+        // delta = buy - sell. Estimasi dari volume taker — BUKAN order book.
+        function renderFootprint() {
+            const el = S.fpEl; if (!el) return;
+            const on = !!(prefs.ind && prefs.ind.fp);
+            const crypto = !S.td && !S.ex && !S.yh && S.D && S.D.length && S.D[S.D.length - 1].takerBuyVol != null;
+            if (!on || !crypto) { el.style.display = 'none'; el.innerHTML = ''; return; }
+            const rows = S.D.slice(-12).map(c => {
+                const buy = +(c.takerBuyVol || 0), vol = +(c.volume || 0), sell = Math.max(0, vol - buy), delta = buy - sell;
+                return { t: c.time, close: c.close, buy, sell, delta };
+            });
+            const max = Math.max.apply(null, rows.map(r => Math.abs(r.delta)).concat([1]));
+            el.style.display = 'block';
+            el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="color:#f5c542">Footprint / Delta</b><span style="color:#6b7280;font-size:9px;text-align:right">Estimasi dari volume taker Binance, bukan order book asli</span></div>' +
+                rows.map(r => {
+                    const d = new Date(r.t * 1000); const hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+                    const w = Math.max(2, Math.round(Math.abs(r.delta) / max * 100));
+                    const col = r.delta >= 0 ? '#22c55e' : '#ef4444';
+                    return '<div style="display:flex;align-items:center;gap:5px;padding:2px 0;border-bottom:1px solid #161e2e"><span style="color:#9ca3af;flex:none;width:34px">' + hh + '</span><span style="flex:none;width:56px;text-align:right">' + fmtP(r.close) + '</span><span style="flex:1;height:10px;background:#111827;border-radius:3px;overflow:hidden"><span style="display:block;height:100%;width:' + w + '%;background:' + col + '"></span></span><span style="flex:none;width:64px;text-align:right;color:#22c55e">▲' + r.buy.toFixed(2) + '</span><span style="flex:none;width:64px;text-align:right;color:#ef4444">▼' + r.sell.toFixed(2) + '</span><span style="flex:none;width:56px;text-align:right;color:' + col + '">' + (r.delta >= 0 ? '+' : '') + r.delta.toFixed(2) + '</span></div>';
+                }).join('');
+        }
         function applyIndicators() {
             if (!S.chart || !S.D.length) return;
             const rm = s2 => { if (s2) { try { S.chart.removeSeries(s2); } catch (e) {} } };
@@ -5058,6 +5152,10 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             if (prefs.ind.ema21) { if (!S.ema21S) S.ema21S = S.chart.addLineSeries({ color: '#00bcd4', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); S.ema21S.setData(emaData(21)); } else { rm(S.ema21S); S.ema21S = null; }
             if (prefs.ind.sma100) { if (!S.sma100S) S.sma100S = S.chart.addLineSeries({ color: '#ff7043', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); S.sma100S.setData(smaData(100)); } else { rm(S.sma100S); S.sma100S = null; }
             if (prefs.ind.sma200) { if (!S.sma200S) S.sma200S = S.chart.addLineSeries({ color: '#ab47bc', lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); S.sma200S.setData(smaData(200)); } else { rm(S.sma200S); S.sma200S = null; }
+            if (prefs.ind.ma5) { if (!S.ma5S) S.ma5S = S.chart.addLineSeries({ color: '#eab308', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); S.ma5S.setData(smaData(5)); } else { rm(S.ma5S); S.ma5S = null; }
+            if (prefs.ind.ma10) { if (!S.ma10S) S.ma10S = S.chart.addLineSeries({ color: '#3b82f6', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); S.ma10S.setData(smaData(10)); } else { rm(S.ma10S); S.ma10S = null; }
+            if (prefs.ind.ma30) { if (!S.ma30S) S.ma30S = S.chart.addLineSeries({ color: '#a855f7', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); S.ma30S.setData(smaData(30)); } else { rm(S.ma30S); S.ma30S = null; }
+            if (prefs.ind.ma60) { if (!S.ma60S) S.ma60S = S.chart.addLineSeries({ color: '#f97316', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); S.ma60S.setData(smaData(60)); } else { rm(S.ma60S); S.ma60S = null; }
             if (prefs.ind.bb) { const bb = calcBB(S.D, 20, 2); if (!S.bbU) S.bbU = S.chart.addLineSeries({ color: 'rgba(126,87,194,0.75)', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); if (!S.bbM) S.bbM = S.chart.addLineSeries({ color: 'rgba(126,87,194,0.45)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); if (!S.bbL) S.bbL = S.chart.addLineSeries({ color: 'rgba(126,87,194,0.75)', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); S.bbU.setData(bb.up); S.bbM.setData(bb.mid); S.bbL.setData(bb.low); } else { rm(S.bbU); S.bbU = null; rm(S.bbM); S.bbM = null; rm(S.bbL); S.bbL = null; }
             if (prefs.ind.vwap && !S.td) { if (!S.vwapS) S.vwapS = S.chart.addLineSeries({ color: '#ff9800', lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); S.vwapS.setData(calcVWAP(S.D)); } else { rm(S.vwapS); S.vwapS = null; }
             if (prefs.ind.vol) {
@@ -5107,6 +5205,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                     } catch (e) {}
                 }
             }
+            renderFootprint();
             applyTheme();
             updateHeader();
         }
@@ -5119,9 +5218,12 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             if (!prefs.ind || !(k in prefs.ind)) return;
             prefs.ind[k] = !prefs.ind[k];
             if (prefs.ind[k] && (k === 'rsi' || k === 'macd' || k === 'stoch')) { ['rsi', 'macd', 'stoch'].forEach(o => { if (o !== k) prefs.ind[o] = false; }); }
+            savePrefs({}); sync();
             if (prefs.ind[k] && k === 'vwap' && S.td) status('VWAP hanya untuk crypto — volume Twelve Data = 0, jadi VWAP tidak ditampilkan untuk pair ini.', '#eab308');
             if (prefs.ind[k] && k === 'vp' && S.td) status('Volume Profile hanya untuk crypto — volume Twelve Data = 0.', '#eab308');
-            savePrefs({}); sync();
+            if (prefs.ind[k] && k === 'fp' && S.td) status('Footprint hanya untuk crypto — volume Twelve Data = 0, jadi tidak ada delta taker.', '#eab308');
+            if (prefs.ind[k] && k === 'fp' && S.yh) status('Footprint hanya untuk crypto — IHSG tidak punya volume taker Binance.', '#eab308');
+            if (prefs.ind[k] && k === 'fp' && S.ex) status('Footprint hanya untuk crypto Binance — feed Exness tidak memberi volume taker.', '#eab308');
             if (S.alive) applyIndicators();
         }
 
@@ -5183,6 +5285,21 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             cv.addEventListener('pointercancel', () => { S.first = null; S.prev = null; S.down = null; draw(); });
         }
 
+        // Perbarui candle terakhir dari satu quote live (TD / Exness / Yahoo
+        // polanya sama: gulir candle baru bila waktunya lewat, kalau tidak
+        // perbarui close/high/low candle berjalan).
+        function liveQuoteUpdate(q) {
+            const L = S.D[S.D.length - 1]; if (!L || !q) return;
+            const cur = Math.floor(Date.now() / 1000 / iv()) * iv();
+            let c;
+            if (cur > L.time) { c = { time: cur, open: q.p, high: q.p, low: q.p, close: q.p, volume: 0, takerBuyVol: 0 }; S.D.push(c); }
+            else { L.close = q.p; if (q.p > L.high) L.high = q.p; if (q.p < L.low) L.low = q.p; c = L; }
+            S.tick = q; checkAlerts(q.p);
+            if (prefs.chartType === 'heikin') S.series.setData(heikinData(S.D));
+            else { const u = (prefs.chartType === 'candle' || prefs.chartType === 'bars') ? c : { time: c.time, value: c.close }; S.series.update(u); }
+            applyIndicators();
+        }
+
         // ---- buka / tutup chart ----
         function close() {
             S.alive = false; S.id++; clearInterval(S.poll); clearInterval(S.multiPoll); S.multiPoll = null; stopReplay(true);
@@ -5190,39 +5307,68 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             if (S.rsiChart) { try { S.rsiChart.remove(); } catch (e) {} S.rsiChart = null; }
             if (S.oscChart) { try { S.oscChart.remove(); } catch (e) {} S.oscChart = null; }
             if (S.multi) S.multi.forEach(m => { try { if (m.chart) m.chart.remove(); } catch (e) {} if (m.el && m.el.parentNode) m.el.parentNode.remove(); }); S.multi = [];
-            S.maS = S.emaS = S.volS = S.rsiS = null; S.bbU = S.bbM = S.bbL = S.ema21S = S.sma100S = S.sma200S = S.vwapS = null; S.vpLines = []; S.oscS = S.oscS2 = S.oscH = null; S.oscKind = null; S.rsiEl = null; S.oscEl = null; S.head = null; S.tick = null; S.td = null; S.disp = null;
+            S.maS = S.emaS = S.volS = S.rsiS = null; S.bbU = S.bbM = S.bbL = S.ema21S = S.sma100S = S.sma200S = S.vwapS = null; S.ma5S = S.ma10S = S.ma30S = S.ma60S = null; S.vpLines = []; S.oscS = S.oscS2 = S.oscH = null; S.oscKind = null; S.rsiEl = null; S.oscEl = null; S.head = null; S.tick = null; S.td = null; S.ex = null; S.yh = false; S.bsEl = null; S.fpEl = null; S.disp = null;
             const bar = $('#fsc-bar'); if (bar) bar.classList.remove('mine');
             closeDrawSheet(); closeIndMenu();
         }
         async function open(box, pair, tfKey) {
             close(); const id = S.id; const sym = toBin(pair); const T = tfOf(tfKey);
             box.style.height = (window.innerWidth <= 768 ? '500px' : '520px'); box.style.minHeight = ''; S.sym = sym; S.tool = 'hand';
-            box.innerHTML = '<div style="position:relative;width:100%;height:100%;display:flex;flex-direction:column"><div class="fsc-head" style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:6px 10px;background:#0d1117;border-bottom:1px solid #1f2937;font-size:12px;color:#e5e7eb"></div><div class="fsc-wrap" style="position:relative;flex:1;min-height:0"><div class="fsc-chart" style="position:absolute;inset:0"></div><canvas class="fsc-cv" style="position:absolute;left:0;top:0;pointer-events:none;touch-action:none"></canvas><div class="fsc-msg" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#9ca3af;font-size:12px;pointer-events:none">Memuat chart…</div></div><div class="fsc-rsi" style="height:96px;flex:none;display:none;border-top:1px solid #1f2937"></div><div class="fsc-osc" style="height:110px;flex:none;display:none;border-top:1px solid #1f2937"></div></div>';
+            box.innerHTML = '<div style="position:relative;width:100%;height:100%;display:flex;flex-direction:column"><div class="fsc-head" style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:6px 10px;background:#0d1117;border-bottom:1px solid #1f2937;font-size:12px;color:#e5e7eb"></div><div class="fsc-bs" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 10px;background:#0d1117;border-bottom:1px solid #1f2937;font-size:11px;color:#e5e7eb"><span>Bid <b class="fsc-bs-bid" style="color:#ef5350">—</b></span><span>Ask <b class="fsc-bs-ask" style="color:#26a69a">—</b></span><span>Spread <b class="fsc-bs-spr">—</b></span><span style="color:#6b7280;font-size:9px">info harga, bukan eksekusi</span><span style="flex:1"></span><button type="button" class="fsc-bs-sell" style="background:#3f1d1d;border:1px solid #ef5350;color:#fca5a5;border-radius:8px;padding:5px 14px;font-size:11px;font-weight:700;cursor:pointer;min-height:30px;font-family:Poppins,sans-serif">Jual</button><button type="button" class="fsc-bs-buy" style="background:#12351f;border:1px solid #22c55e;color:#86efac;border-radius:8px;padding:5px 14px;font-size:11px;font-weight:700;cursor:pointer;min-height:30px;font-family:Poppins,sans-serif">Beli</button></div><div class="fsc-wrap" style="position:relative;flex:1;min-height:0"><div class="fsc-chart" style="position:absolute;inset:0"></div><canvas class="fsc-cv" style="position:absolute;left:0;top:0;pointer-events:none;touch-action:none"></canvas><div class="fsc-msg" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#9ca3af;font-size:12px;pointer-events:none">Memuat chart…</div></div><div class="fsc-rsi" style="height:96px;flex:none;display:none;border-top:1px solid #1f2937"></div><div class="fsc-osc" style="height:110px;flex:none;display:none;border-top:1px solid #1f2937"></div><div class="fsc-fp" style="flex:none;display:none;border-top:1px solid #1f2937;padding:6px 10px;background:#0d1117;font-size:10px;color:#e5e7eb;max-height:190px;overflow-y:auto"></div></div>';
             const bar = $('#fsc-bar'); if (bar) bar.classList.add('mine');
+            const bsBuy = $('.fsc-bs-buy', box), bsSell = $('.fsc-bs-sell', box);
+            if (bsBuy) bsBuy.addEventListener('click', () => tradeInfo('buy'));
+            if (bsSell) bsSell.addEventListener('click', () => tradeInfo('sell'));
             const msg = $('.fsc-msg', box);
             const fail = t => { msg.style.pointerEvents = 'auto'; msg.innerHTML = '<div>⚠️ ' + t + '<br><br><button class="fsc-b on" onclick="updateChart(true)">Coba lagi</button></div>'; };
             try {
                 if (!(await ensureLWC())) return fail('Library chart gagal dimuat (diblokir jaringan/VPN).');
-                // XAUUSD/forex: coba Twelve Data dulu lewat Worker; kalau gagal
-                // (error/429/Worker mati), jatuh kembali ke Binance (PAXG untuk
-                // emas) supaya chart tidak pernah kosong.
-                const td = tdSym(pair);
-                let data, tk, tdOk = false;
-                if (td) {
-                    try {
-                        const r = await Promise.all([tdKlines(td, tfKey), tdQuote(td)]);
-                        data = r[0]; tk = r[1]; tdOk = true; setSrcNote('td', pair);
-                    } catch (e) { tdOk = false; }
+                // Alur sumber data (prefs.src: 'td' | 'ex' | 'bin'):
+                // - IHSG: (1) TD JKSE (perlu Worker redeploy), (2) Worker
+                //   /yh/chart, (3) Yahoo langsung. Ketiganya gagal -> pesan
+                //   jujur, JANGAN harga palsu.
+                // - Exness: /ex/candles + /ex/quote via Worker. Bila Worker
+                //   menjawab belum terpasang (503/not-configured) -> toast
+                //   jujur + OTOMATIS kembali ke Twelve Data.
+                // - Twelve Data: coba TD dulu, gagal -> Binance (PAXG untuk
+                //   emas) supaya chart tidak pernah kosong.
+                // - Binance: paksa Binance, lewati TD.
+                const ihsg = isIhsg(pair);
+                const src = prefs.src || 'td';
+                let data, tk, td = null, exSym = null, yh = false, exWarn = '';
+                if (ihsg) {
+                    try { const r = await Promise.all([tdKlines('JKSE', tfKey), tdQuote('JKSE')]); data = r[0]; tk = r[1]; td = 'JKSE'; setSrcNote('td', 'IHSG'); } catch (e) {}
+                    if (!td) {
+                        try { data = await yhKlines('^JKSE', tfKey); tk = await yhQuote('^JKSE'); yh = true; setSrcNote('yh', 'IHSG'); } catch (e) {}
+                    }
+                    if (!td && !yh) return fail('Data IHSG belum tersedia — Worker belum di-update');
+                } else if (src === 'ex') {
+                    exSym = exSymbol(pair);
+                    if (exSym) {
+                        try { const r = await Promise.all([exCandles(exSym, tfKey), exQuote(exSym)]); data = r[0]; tk = r[1]; setSrcNote('ex', pair); } catch (e) {
+                            const nc = !!(e && e.notConfigured);
+                            prefs.src = 'td'; savePrefs({}); sync(); exSym = null;
+                            if (nc) { toastHonest('Feed Exness', 'Feed Exness belum terpasang — butuh API key Exness'); exWarn = 'Feed Exness belum terpasang — butuh API key Exness. Kembali ke Twelve Data.'; }
+                            else exWarn = 'Feed Exness gagal (' + (e.message || 'error') + ') — kembali ke Twelve Data.';
+                        }
+                    } else { prefs.src = 'td'; savePrefs({}); sync(); exWarn = 'Exness tidak menyediakan ' + pair + ' — kembali ke Twelve Data.'; }
                 }
-                if (!tdOk) {
-                    const r = await Promise.all([kl(sym, T[1], '&limit=1000'), tick24(sym)]);
-                    data = r[0]; tk = r[1];
-                    if (td) setSrcNote('td-fallback', pair); else setSrcNote('bin', pair);
+                if (!ihsg && !exSym) {
+                    const t2 = tdSym(pair);
+                    if (t2 && src !== 'bin') {
+                        try { const r = await Promise.all([tdKlines(t2, tfKey), tdQuote(t2)]); data = r[0]; tk = r[1]; td = t2; setSrcNote('td', pair); } catch (e) {}
+                    }
+                    if (!td) {
+                        const r = await Promise.all([kl(sym, T[1], '&limit=1000'), tick24(sym)]);
+                        data = r[0]; tk = r[1];
+                        if (t2 && src !== 'bin') setSrcNote('td-fallback', pair); else setSrcNote('bin', pair);
+                    }
                 }
                 const dr = await loadDrawings(sym);
+                if (exWarn) status(exWarn, '#eab308');
                 if (id !== S.id) return;
                 if (!data.length) return fail('Tidak ada data untuk ' + sym);
-                S.D = data; S.dr = dr; S.tick = tk; S.td = tdOk ? td : null; S.disp = tdOk ? td : sym; S.el = $('.fsc-chart', box); S.cv = $('.fsc-cv', box); S.head = $('.fsc-head', box); S.rsiEl = $('.fsc-rsi', box); S.oscEl = $('.fsc-osc', box);
+                S.D = data; S.dr = dr; S.tick = tk; S.td = td; S.ex = exSym; S.yh = yh; S.disp = ihsg ? 'IHSG' : (td || (exSym ? String(pair).toUpperCase() : sym)); S.el = $('.fsc-chart', box); S.cv = $('.fsc-cv', box); S.head = $('.fsc-head', box); S.bsEl = $('.fsc-bs', box); S.fpEl = $('.fsc-fp', box); S.rsiEl = $('.fsc-rsi', box); S.oscEl = $('.fsc-osc', box);
                 S.chart = LightweightCharts.createChart(S.el, { width: S.el.clientWidth, height: S.el.clientHeight, layout: { background: { color: '#0d1117' }, textColor: '#9ca3af' }, grid: { vertLines: { color: '#161e2e' }, horzLines: { color: '#161e2e' } }, rightPriceScale: { borderColor: '#1f2937' }, timeScale: { borderColor: '#1f2937', timeVisible: true, rightOffset: 10 }, crosshair: { mode: 0 } });
                 makeMainSeries(); applyIndicators();
                 S.chart.timeScale().setVisibleLogicalRange({ from: data.length - 90, to: data.length + 10 });
@@ -5230,28 +5376,27 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 try { const r = S.chart.timeScale().getVisibleLogicalRange(); if (r && S.rsiChart) S.rsiChart.timeScale().setVisibleLogicalRange(r); } catch (e) {}
                 msg.remove(); bindCanvas(); S.alive = true; S.sig = ''; applyTheme(); renderMulti();
                 if (window.ResizeObserver) new ResizeObserver(() => { if (S.chart && S.el.isConnected) { S.chart.applyOptions({ width: S.el.clientWidth, height: S.el.clientHeight }); if (S.rsiChart && S.rsiEl && S.rsiEl.isConnected) S.rsiChart.applyOptions({ width: S.rsiEl.clientWidth, height: 96 }); if (S.oscChart && S.oscEl && S.oscEl.isConnected) S.oscChart.applyOptions({ width: S.oscEl.clientWidth, height: 110 }); S.sig = ''; } }).observe(S.el);
-                setTool('hand'); requestAnimationFrame(loop);
+                setTool('hand'); requestAnimationFrame(loop); refreshBS();
                 clearInterval(S.poll);
                 S.poll = setInterval(async () => {
                     if (id !== S.id || !S.el.isConnected) return clearInterval(S.poll);
                     if (S.replay && S.replay.on) return;
                     try {
-                        if (S.td) {
+                        if (S.ex) {
+                            const q = await exQuote(S.ex); if (!q) return;
+                            liveQuoteUpdate(q);
+                        } else if (S.td) {
                             // Pair Twelve Data: harga live dari /td/quote (di-cache
                             // Worker 30 detik), candle terakhir diperbarui/digulir.
                             const q = await tdQuote(S.td); if (!q) return;
-                            const L = S.D[S.D.length - 1]; if (!L) return;
-                            const cur = Math.floor(Date.now() / 1000 / iv()) * iv();
-                            let c;
-                            if (cur > L.time) { c = { time: cur, open: q.p, high: q.p, low: q.p, close: q.p, volume: 0 }; S.D.push(c); }
-                            else { L.close = q.p; if (q.p > L.high) L.high = q.p; if (q.p < L.low) L.low = q.p; c = L; }
-                            S.tick = q; checkAlerts(q.p);
-                            if (prefs.chartType === 'heikin') S.series.setData(heikinData(S.D));
-                            else { const u = (prefs.chartType === 'candle' || prefs.chartType === 'bars') ? c : { time: c.time, value: c.close }; S.series.update(u); }
-                            applyIndicators();
+                            liveQuoteUpdate(q);
+                        } else if (S.yh) {
+                            const q = await yhQuote('^JKSE'); if (!q) return;
+                            liveQuoteUpdate(q);
                         } else {
                             (await kl(sym, T[1], '&limit=2')).forEach(c => { const L = S.D[S.D.length - 1]; if (L && L.time === c.time) S.D[S.D.length - 1] = c; else if (!L || c.time > L.time) S.D.push(c); if (prefs.chartType !== 'heikin') { const u = (prefs.chartType === 'candle' || prefs.chartType === 'bars') ? c : { time: c.time, value: c.close }; S.series.update(u); } }); if (prefs.chartType === 'heikin') S.series.setData(heikinData(S.D)); const _Lb = S.D[S.D.length - 1]; if (_Lb) checkAlerts(_Lb.close); applyIndicators();
                         }
+                        refreshBS();
                     } catch (e) {}
                 }, 5000);
             } catch (e) { if (id === S.id) fail(e.message || 'Gagal memuat data'); }
@@ -5278,6 +5423,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             if (b.dataset.act === 'alert') { openAlertSheet(); return true; }
             if (b.dataset.ctype) { setChartType(b.dataset.ctype); closeSheets(); return true; }
             if (b.dataset.ind) { toggleInd(b.dataset.ind); return true; }
+            if (b.dataset.src) { setSrc(b.dataset.src); return true; }
             if (b.dataset.tf) { savePrefs({ tf: b.dataset.tf }); sync(); updateChart(true); closeSheets(); return true; }
             if (b.dataset.tool) { setTool(S.tool === b.dataset.tool && b.dataset.tool !== 'hand' ? 'hand' : b.dataset.tool); closeDrawSheet(); return true; }
             if (b.dataset.act === 'undo') { if (S.dr.length) { S.dr.pop(); persist(); S.sig = ''; draw(); } closeDrawSheet(); return true; }
@@ -5288,12 +5434,14 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         // ---- Daftar Pantau (list bersih) ----
         const WL_GROUPS = [
             { g: 'EMAS', items: [['XAUUSD', 'XAU/USD', 'Emas / Dollar A.S.', '🥇'], ['XAGUSD', 'XAG/USD', 'Perak / Dollar A.S.', '🥈']] },
+            { g: 'SAHAM', items: [['IHSG', 'IHSG', 'Indeks Harga Saham Gabungan', '🇮🇩']] },
             { g: 'FOREX', items: [['EURUSD', 'EUR/USD', 'Euro / Dollar A.S.', '€'], ['GBPUSD', 'GBP/USD', 'Pound / Dollar A.S.', '£'], ['USDJPY', 'USD/JPY', 'Dollar A.S. / Yen Jepang', '¥'], ['AUDUSD', 'AUD/USD', 'Dolar Australia / Dollar A.S.', '$'], ['USDCAD', 'USD/CAD', 'Dollar A.S. / Dolar Kanada', '$'], ['USDCHF', 'USD/CHF', 'Dollar A.S. / Franc Swiss', '₣'], ['NZDUSD', 'NZD/USD', 'Dolar NZ / Dollar A.S.', '$'], ['EURJPY', 'EUR/JPY', 'Euro / Yen Jepang', '€'], ['GBPJPY', 'GBP/JPY', 'Pound / Yen Jepang', '£']] },
             { g: 'CRYPTO', items: [['BTC', 'BTC', 'Bitcoin', '₿'], ['ETH', 'ETH', 'Ethereum', 'Ξ'], ['SOL', 'SOL', 'Solana', '◎'], ['BNB', 'BNB', 'BNB', '◆'], ['XRP', 'XRP', 'XRP', '✕'], ['DOGE', 'DOGE', 'Dogecoin', 'Ð'], ['ADA', 'ADA', 'Cardano', '₳'], ['LINK', 'LINK', 'Chainlink', '⬡'], ['AVAX', 'AVAX', 'Avalanche', '▲'], ['LTC', 'LTC', 'Litecoin', 'Ł'], ['PAXG', 'PAXG', 'PAX Gold', '🥇'], ['TRX', 'TRX', 'TRON', '◈']] }
         ];
         async function wlPrice(key) {
             const td = tdSym(key);
             if (td) { try { const q = await tdQuote(td); if (q) return q; } catch (e) {} }
+            if (isIhsg(key)) { try { const q = await yhQuote('^JKSE'); if (q) return q; } catch (e) {} }
             try { const t = await tick24(toBin(key)); if (t) return t; } catch (e) {}
             return null;
         }
@@ -5326,7 +5474,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             if (!S.alive || !S.D.length) { el.innerHTML = '<div class="fsc-note">Buka chart dulu untuk melihat detail simbol.</div>'; return; }
             const L = S.D[S.D.length - 1];
             let chg = null; if (S.tick && S.tick.pc) chg = (S.tick.p / S.tick.pc - 1) * 100;
-            el.innerHTML = '<div class="fsc-note">Pair: <b style="color:#f5c542">' + (S.disp || S.sym) + '</b><br>Sumber data: ' + (S.td ? 'Twelve Data (live, via Worker)' : 'Binance') + '<br>Harga: <b>' + fmtP(L.close) + '</b>' + (chg === null ? '' : ' · <span style="color:' + (chg >= 0 ? '#22c55e' : '#ef4444') + '">' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '% 24j</span>') + '<br>Interval: ' + tfOf(prefs.tf)[2] + ' · Tipe: ' + prefs.chartType + '<br>Volume: ' + (S.td ? '0 — Twelve Data tidak memberi volume pada candle (Volume & VWAP tidak bermakna untuk pair ini)' : 'live dari Binance') + '</div>' +
+            el.innerHTML = '<div class="fsc-note">Pair: <b style="color:#f5c542">' + (S.disp || S.sym) + '</b><br>Sumber data: ' + (S.ex ? 'Exness (live, via Worker)' : S.yh ? 'Yahoo Finance (IHSG)' : S.td ? 'Twelve Data (live, via Worker)' : 'Binance') + '<br>Harga: <b>' + fmtP(L.close) + '</b>' + (chg === null ? '' : ' · <span style="color:' + (chg >= 0 ? '#22c55e' : '#ef4444') + '">' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '% 24j</span>') + '<br>Interval: ' + tfOf(prefs.tf)[2] + ' · Tipe: ' + prefs.chartType + '<br>Volume: ' + (S.td ? '0 — Twelve Data tidak memberi volume pada candle (Volume & VWAP tidak bermakna untuk pair ini)' : S.yh ? 'dari Yahoo Finance (volume harian)' : S.ex ? 'tick volume Exness' : 'live dari Binance') + '</div>' +
                 '<div class="fsc-grp"><h4>LIKUIDASI BTC — MINGGUAN (ESTIMASI)</h4><div id="fsc-ctx-btc" class="fsc-note">Memuat…</div><div class="fsc-note" style="margin-top:4px">Agregat per minggu dari 1000 order likuidasi terakhir Binance — estimasi, bukan total minggu penuh.</div></div>' +
                 '<div class="fsc-grp"><h4>ZONA LIKUIDITAS — ESTIMASI</h4><div id="fsc-ctx-liq" class="fsc-note">Menghitung…</div><div class="fsc-note" style="margin-top:4px">Estimasi dari swing high/low candle yang dimuat — bukan data bursa.</div></div>';
             renderCtx();
@@ -5413,8 +5561,52 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             try { S.chart.applyOptions({ layout: { background: { color: tc.bg }, textColor: tc.text }, grid: { vertLines: { color: tc.grid }, horzLines: { color: tc.grid } }, rightPriceScale: { borderColor: tc.border }, timeScale: { borderColor: tc.border } }); } catch (e) {}
             try { if (S.rsiChart) S.rsiChart.applyOptions({ layout: { background: { color: tc.bg }, textColor: tc.text }, grid: { vertLines: { color: tc.grid }, horzLines: { color: tc.grid } }, rightPriceScale: { borderColor: tc.border }, timeScale: { borderColor: tc.border } }); } catch (e) {}
             try { if (S.oscChart) S.oscChart.applyOptions({ layout: { background: { color: tc.bg }, textColor: tc.text }, grid: { vertLines: { color: tc.grid }, horzLines: { color: tc.grid } }, rightPriceScale: { borderColor: tc.border } }); } catch (e) {}
-            try { if (S.head) { S.head.style.background = tc.headBg; S.head.style.color = tc.headTx; } } catch (e) {}
+            try { if (S.head) { S.head.style.background = tc.headBg; S.head.style.color = tc.headTx; } if (S.bsEl) { S.bsEl.style.background = tc.headBg; S.bsEl.style.color = tc.headTx; } if (S.fpEl) { S.fpEl.style.background = tc.bg; S.fpEl.style.color = tc.headTx; } } catch (e) {}
             try { if (S.rsiEl) S.rsiEl.style.background = tc.bg; if (S.oscEl) S.oscEl.style.background = tc.bg; } catch (e) {}
+        }
+
+        // ---- sumber data + panel Jual/Beli (v3) ----
+        function setSrc(s) {
+            if (['td', 'ex', 'bin'].indexOf(s) < 0) s = 'td';
+            prefs.src = s; savePrefs({}); sync();
+            // updateChart() membaca #chart-pair; samakan dulu dengan simbol
+            // chart yang sedang tampil (S.disp) supaya ganti sumber tidak
+            // membuka ulang pair lama yang tersimpan di input.
+            const inp = document.getElementById('chart-pair');
+            if (inp && S.disp) inp.value = String(S.disp).replace('/', '');
+            updateChart(true);
+        }
+        function toastHonest(t, m) { try { if (window.showToast) { window.showToast(t, m, 'warn'); return; } } catch (e) {} status(m, '#eab308'); }
+        async function copyText(t) {
+            window.__fsLastCopied = t;
+            try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+            try { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); return true; } catch (e) { return false; }
+        }
+        // Panel Jual/Beli di bawah header: INFO HARGA SAJA — tombol TIDAK
+        // mengeksekusi trade. Bid/ask dari sumber aktif (TD quote / Exness
+        // / Binance bookTicker); tekan tombol -> toast jujur + salin harga.
+        async function refreshBS() {
+            const el = S.bsEl; if (!el || !S.alive) return;
+            const bidEl = el.querySelector('.fsc-bs-bid'), askEl = el.querySelector('.fsc-bs-ask'), sprEl = el.querySelector('.fsc-bs-spr');
+            if (!bidEl || !askEl || !sprEl) return;
+            let bid = null, ask = null;
+            if (S.tick && (S.tick.bid != null || S.tick.ask != null)) { bid = S.tick.bid; ask = S.tick.ask; }
+            if ((bid == null || ask == null) && !S.td && !S.yh && !S.ex && S.sym) { try { const b = await bookTicker(S.sym); if (b) { bid = b.bid; ask = b.ask; } } catch (e) {} }
+            const last = S.D && S.D.length ? S.D[S.D.length - 1].close : (S.tick ? S.tick.p : null);
+            if (bid == null) bid = last; if (ask == null) ask = last;
+            bidEl.textContent = bid != null ? fmtP(bid) : '—';
+            askEl.textContent = ask != null ? fmtP(ask) : '—';
+            const sp = (bid != null && ask != null) ? ask - bid : null;
+            sprEl.textContent = (sp != null && sp > 0) ? (sp >= 100 ? sp.toFixed(1) : sp >= 1 ? sp.toFixed(2) : sp >= 0.01 ? sp.toFixed(4) : sp.toFixed(5)) : '—';
+        }
+        async function tradeInfo(side) {
+            const last = S.D && S.D.length ? S.D[S.D.length - 1].close : (S.tick ? S.tick.p : null);
+            const price = side === 'buy' ? (S.tick && S.tick.ask != null ? S.tick.ask : last) : (S.tick && S.tick.bid != null ? S.tick.bid : last);
+            if (price == null) { status('Belum ada harga untuk disalin.', '#eab308'); return; }
+            const ok = await copyText(String(price));
+            const msg = 'Eksekusi tetap di MT5 Exness — ini info harga saja' + (ok ? ' (harga ' + fmtP(price) + ' disalin)' : '');
+            toastHonest(side === 'buy' ? 'Beli (info)' : 'Jual (info)', msg);
+            status('💱 ' + msg, '#eab308');
         }
         function toggleTheme() { prefs.theme = prefs.theme === 'light' ? 'dark' : 'light'; savePrefs({}); applyTheme(); sync(); }
         function setLayout(n) {
@@ -5505,7 +5697,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             st.textContent = '#fsc-bar{position:relative;background:#0d1117;border-bottom:1px solid #1f2937;padding:6px 8px;display:flex;flex-direction:column;gap:6px}#fsc-bar .row{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(to right,#000 90%,transparent 100%);mask-image:linear-gradient(to right,#000 90%,transparent 100%);padding-right:16px}#fsc-bar .row::-webkit-scrollbar{display:none}#fsc-bar .row:last-child{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}.fsc-b{background:#111827;border:1px solid #1f2937;color:#9ca3af;border-radius:8px;padding:4px 8px;font-size:11px;min-height:30px;flex:none;box-sizing:border-box;white-space:nowrap;font-family:Poppins,sans-serif;cursor:pointer}.fsc-b.on{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.6);color:#38bdf8}.fsc-b.gold.on{background:rgba(212,175,55,.18);border-color:#d4af37;color:#f5c542}.fsc-b.ico{padding:4px 7px;font-size:13px;line-height:1}#fsc-bar .sep{flex:none;width:1px;height:20px;background:#1f2937}.fsc-pop{position:fixed;top:0;left:0;z-index:95;display:none;min-width:160px;background:#111827;border:1px solid #1f2937;border-radius:10px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.5)}.fsc-pop.open{display:block}.fsc-pop .fsc-b{display:flex;width:100%;justify-content:space-between;align-items:center;margin:2px 0}.fsc-pop .fsc-b .ck{visibility:hidden;color:#38bdf8}.fsc-pop .fsc-b.on .ck{visibility:visible}.fsc-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:96;display:none}.fsc-backdrop.open{display:block}.fsc-sheet{position:fixed;left:0;right:0;bottom:0;z-index:97;background:#0d1117;border-top:1px solid #1f2937;border-radius:14px 14px 0 0;padding:8px 12px calc(14px + env(safe-area-inset-bottom,0px));max-height:72vh;overflow-y:auto;transform:translateY(105%);transition:transform .22s ease;box-shadow:0 -8px 30px rgba(0,0,0,.5);box-sizing:border-box}.fsc-sheet.open{transform:none}.fsc-sheet .grab{width:40px;height:4px;border-radius:2px;background:#1f2937;margin:2px auto 8px}.fsc-sheet h3{margin:0;font-size:13px;color:#e5e7eb;font-family:Poppins,sans-serif;display:flex;justify-content:space-between;align-items:center}.fsc-sheet h3 button{background:none;border:none;color:#9ca3af;font-size:16px;cursor:pointer;padding:4px 8px}.fsc-grp{margin-top:12px}.fsc-grp h4{margin:0 0 6px;font-size:10px;letter-spacing:1px;color:#6b7280;font-weight:600;font-family:Poppins,sans-serif}.fsc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fsc-grid .fsc-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:6px 4px;font-size:10px;line-height:1.25;text-align:center;white-space:normal}.fsc-grid .fsc-b .ti{font-size:17px;line-height:1}.fsc-grid input[type=color]{width:100%;min-height:52px;border:1px solid #1f2937;background:#111827;border-radius:8px;padding:4px;box-sizing:border-box}#fsc-status{font-size:10px}#fsc-hint{font-size:10px;color:#38bdf8}@media (max-width:768px){#fsc-bar{padding:6px 8px;gap:5px}}.fsc-icbtn{min-height:36px;font-size:14px;padding:4px 12px}#fsc-bar .icrow{overflow-x:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}.fsc-search{width:100%;box-sizing:border-box;background:#0a0e14;border:1px solid #30363d;color:#e5e7eb;border-radius:8px;padding:8px 10px;font-size:12px;margin:8px 0 4px;font-family:Poppins,sans-serif}.fsc-tabs{display:flex;gap:6px;margin:6px 0;overflow-x:auto;scrollbar-width:none}.fsc-tabs::-webkit-scrollbar{display:none}.fsc-tab{flex:none;background:#111827;border:1px solid #1f2937;color:#9ca3af;border-radius:16px;padding:5px 10px;font-size:11px;cursor:pointer;font-family:Poppins,sans-serif;white-space:nowrap}.fsc-tab.on{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.6);color:#38bdf8}.fsc-wl{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;background:none;border:none;border-bottom:1px solid #1f2937;color:#e5e7eb;cursor:pointer;text-align:left;font-family:Poppins,sans-serif}.fsc-wl .ic{flex:none;width:34px;height:34px;border-radius:50%;background:#111827;border:1px solid #1f2937;display:flex;align-items:center;justify-content:center;font-size:16px}.fsc-wl .nm{flex:1;min-width:0}.fsc-wl .nm b{display:block;font-size:12px;color:#f5c542}.fsc-wl .nm span{font-size:10px;color:#9ca3af}.fsc-wl .pr{text-align:right;flex:none}.fsc-wl .pr b{display:block;font-size:12px}.fsc-wl .pr span{font-size:10px}.fsc-wl.on .nm b{color:#38bdf8}.fsc-arow{display:flex;justify-content:space-between;align-items:center;width:100%;background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:10px 12px;font-size:12px;cursor:pointer;margin:4px 0;font-family:Poppins,sans-serif}.fsc-arow span{color:#6b7280;font-size:10px}.fsc-aint{display:flex;gap:6px;margin:4px 0}.fsc-aint .fsc-b{flex:1;justify-content:center}.fsc-note{font-size:11px;color:#9ca3af;line-height:1.5}#fsc-multi{display:none}#fsc-multi.open{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1f2937}#fsc-multi .fsc-mp{background:#0d1117;min-height:230px;display:flex;flex-direction:column}#fsc-multi .fsc-mp-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;font-size:11px;color:#e5e7eb;border-bottom:1px solid #1f2937;font-family:Poppins,sans-serif}#fsc-multi .fsc-mp-h button{background:#111827;border:1px solid #1f2937;color:#f5c542;border-radius:6px;padding:3px 8px;font-size:10px;cursor:pointer;font-family:Poppins,sans-serif}#fsc-multi .fsc-mp-c{flex:1;position:relative;min-height:200px}@media (max-width:768px){#fsc-multi.open{grid-template-columns:1fr !important}}';
             document.head.appendChild(st);
             const bar = document.createElement('div'); bar.id = 'fsc-bar';
-            bar.innerHTML = '<div class="row tfrow">' + TF.map(t => '<button class="fsc-b" data-tf="' + t[0] + '">' + t[2] + '</button>').join('') + '<span class="sep"></span><button class="fsc-b" data-ctype="candle">Candle</button><button class="fsc-b" data-ctype="bars">Bar</button><button class="fsc-b" data-ctype="line">Line</button><button class="fsc-b" data-ctype="area">Area</button><button class="fsc-b" data-ctype="heikin">Heikin</button><span class="sep"></span><button class="fsc-b" data-layout="1">1</button><button class="fsc-b" data-layout="2">2</button><button class="fsc-b" data-layout="4">4</button><span class="sep"></span><button class="fsc-b" data-act="replay" title="Bar Replay">▶ Replay</button><button class="fsc-b" data-act="theme" title="Tema gelap/terang">🌙</button><button class="fsc-b" data-act="shot" title="Screenshot PNG">📷</button><button class="fsc-b" data-act="alert" title="Alert harga">🔔</button></div>' +
+            bar.innerHTML = '<div class="row tfrow">' + TF.map(t => '<button class="fsc-b" data-tf="' + t[0] + '">' + t[2] + '</button>').join('') + '<span class="sep"></span><button class="fsc-b" data-ctype="candle">Candle</button><button class="fsc-b" data-ctype="bars">Bar</button><button class="fsc-b" data-ctype="line">Line</button><button class="fsc-b" data-ctype="area">Area</button><button class="fsc-b" data-ctype="heikin">Heikin</button><span class="sep"></span><button class="fsc-b" data-layout="1">1</button><button class="fsc-b" data-layout="2">2</button><button class="fsc-b" data-layout="4">4</button><span class="sep"></span><button class="fsc-b" data-src="td">Twelve Data</button><button class="fsc-b" data-src="ex">Exness</button><button class="fsc-b" data-src="bin">Binance</button><span class="sep"></span><button class="fsc-b" data-act="replay" title="Bar Replay">▶ Replay</button><button class="fsc-b" data-act="theme" title="Tema gelap/terang">🌙</button><button class="fsc-b" data-act="shot" title="Screenshot PNG">📷</button><button class="fsc-b" data-act="alert" title="Alert harga">🔔</button></div>' +
                 '<div class="row icrow"><button class="fsc-b fsc-icbtn" id="fsc-intbtn" type="button" title="Interval">15m</button><button class="fsc-b fsc-icbtn" id="fsc-drawbtn" type="button" title="Gambar">✏️</button><button class="fsc-b fsc-icbtn" id="fsc-indbtn" type="button" title="Indikator">📊</button><button class="fsc-b fsc-icbtn" id="fsc-anabtn" type="button" title="Pusat analisis">⋯</button></div>' +
                 '<div class="row"><span id="fsc-status"></span><span id="fsc-hint"></span></div>';
             tv.parentNode.insertBefore(bar, tv.nextSibling);
@@ -5514,7 +5706,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             // Menu indikator + panel gambar ditempel ke body (bukan ke bar) supaya tidak terpotong
             // animasi tab dan tidak ikut scroll isi tab; tombol-tombolnya tetap ditangani handleCtl().
             const pop = document.createElement('div'); pop.className = 'fsc-pop'; pop.id = 'fsc-indpop';
-            pop.innerHTML = '<button class="fsc-b gold" data-ind="ma">MA20 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="ema">EMA50 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="ema21">EMA21 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="sma100">SMA100 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="sma200">SMA200 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="bb">Bollinger 20,2 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="rsi">RSI14 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="macd">MACD 12,26,9 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="stoch">Stochastic 14,3 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="vwap">VWAP (crypto) <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="vp">Volume Profile (crypto) <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="vol">Volume <span class="ck">✓</span></button>';
+            pop.innerHTML = '<button class="fsc-b gold" data-ind="ma">MA20 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="ma5">MA5 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="ma10">MA10 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="ma30">MA30 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="ma60">MA60 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="ema">EMA50 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="ema21">EMA21 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="sma100">SMA100 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="sma200">SMA200 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="bb">Bollinger 20,2 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="rsi">RSI14 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="macd">MACD 12,26,9 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="stoch">Stochastic 14,3 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="vwap">VWAP (crypto) <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="vp">Volume Profile (crypto) <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="fp">Footprint (crypto) <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="vol">Volume <span class="ck">✓</span></button>';
             document.body.appendChild(pop);
             const bd = document.createElement('div'); bd.className = 'fsc-backdrop'; bd.id = 'fsc-backdrop'; document.body.appendChild(bd);
             const sh = document.createElement('div'); sh.className = 'fsc-sheet'; sh.id = 'fsc-sheet';
@@ -5602,6 +5794,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             document.querySelectorAll('[data-layout]').forEach(b => b.classList.toggle('on', +b.dataset.layout === (prefs.layout || 1)));
             const thb = document.querySelector('[data-act="theme"]'); if (thb) thb.textContent = prefs.theme === 'light' ? '☀️' : '🌙';
             const rpb = document.querySelector('[data-act="replay"]'); if (rpb) { rpb.classList.toggle('on', !!(S.replay && S.replay.on)); rpb.textContent = (S.replay && S.replay.on) ? '⏸ Replay' : '▶ Replay'; }
+            document.querySelectorAll('[data-src]').forEach(b => b.classList.toggle('on', b.dataset.src === (prefs.src || 'td')));
             const ib = $('#fsc-intbtn'); if (ib) ib.textContent = tfOf(prefs.tf)[2];
             const inp = $('#chart-pair'); if (inp && prefs.pair) inp.value = prefs.pair;
             const bar = $('#fsc-bar'); if (bar) bar.classList.toggle('mine', true);
@@ -5609,7 +5802,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         }
         function setMode(m) { prefs.mode = 'mine'; savePrefs({}); sync(); updateChart(true); }
 
-        window.FSChart = { prefs: () => prefs, savePrefs, open, close, setMode, tvInterval: k => tfOf(k)[0], tvSymbol, openWatchlist, openInterval: openIntervalSheet, openAnalysis: openAnalysisSheet };
+        window.FSChart = { prefs: () => prefs, savePrefs, open, close, setMode, setSrc, tvInterval: k => tfOf(k)[0], tvSymbol, openWatchlist, openInterval: openIntervalSheet, openAnalysis: openAnalysisSheet };
 
         function init() {
             loadAlerts(); buildBar();
