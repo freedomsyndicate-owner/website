@@ -164,7 +164,7 @@
 
         .sidebar { height: 100%; width: 0; position: fixed; z-index: 10001; top: 0; left: 0; background-color: var(--card); overflow-x: hidden; transition: 0.3s; padding-top: 60px; border-right: 1px solid #1f2937; }
         .sidebar a { padding: 15px 25px; text-decoration: none; font-size: 13px; color: #9ca3af; display: block; transition: 0.3s; font-family: 'Orbitron', sans-serif; border-bottom: 1px solid rgba(255,255,255,0.05); }
-        .sidebar a:hover, .sidebar a.active { color: var(--blue); background: rgba(56, 189, 248, 0.1); }
+        .sidebar a:hover, .sidebar a.active { color: #f5c542; background: rgba(212, 175, 55, 0.12); }
         .sidebar .closebtn { position: absolute; top: 10px; right: 20px; font-size: 30px; color: var(--red); cursor: pointer; }
         .menu-toggle { position: fixed; top: calc(8px + env(safe-area-inset-top, 0px)); left: 8px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; color: var(--blue); z-index: 10000; text-shadow: 0 0 10px var(--blue); background: rgba(5,10,20,0.55); border-radius: 12px; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); touch-action: manipulation; }
 
@@ -373,7 +373,7 @@
 
         /* ===== SIDEBAR UPGRADE ===== */
         .sidebar a { position:relative; overflow:hidden; }
-        .sidebar a::before { content:''; position:absolute; left:-100%; top:0; bottom:0; width:3px; background:var(--blue); transition:left 0.3s; box-shadow:0 0 10px var(--blue); }
+        .sidebar a::before { content:''; position:absolute; left:-100%; top:0; bottom:0; width:3px; background:#d4af37; transition:left 0.3s; box-shadow:0 0 10px rgba(212,175,55,.7); }
         .sidebar a:hover::before,.sidebar a.active::before { left:0; }
         .sidebar a::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(56,189,248,0.03)); opacity:0; transition:opacity 0.3s; }
         .sidebar a:hover::after,.sidebar a.active::after { opacity:1; }
@@ -723,41 +723,42 @@
     
         /* ===== SIDEBAR GROUPED (PRO) ===== */
         .sidebar { display:flex; flex-direction:column; padding-top:0; background:#080d18; border-right:1px solid rgba(56,189,248,0.15); box-shadow:6px 0 30px rgba(0,0,0,0.5); }
-        .sidebar .sb-brand { display:flex; align-items:center; gap:10px; padding:22px 22px 16px; font-family:'Orbitron',sans-serif; font-size:10px; letter-spacing:3px; color:#6b7a90; border-bottom:1px solid rgba(255,255,255,0.06); flex-shrink:0; }
-        .sidebar .sb-brand-mark { color:var(--blue); text-shadow:0 0 10px var(--blue); font-size:12px; }
+        .sidebar .sb-brand { display:flex; align-items:center; gap:10px; padding:20px 64px 16px 20px; font-family:'Orbitron',sans-serif; font-size:11px; letter-spacing:3px; color:#6b7a90; border-bottom:1px solid rgba(255,255,255,0.06); flex-shrink:0; }
+        .sidebar .sb-brand-mark { color:#f5c542; text-shadow:0 0 10px rgba(212,175,55,.7); font-size:12px; }
         .sidebar .closebtn { top:12px; right:16px; font-size:26px; padding:0 !important; border:none !important; background:none !important; width:auto; z-index:2; }
         .sidebar .closebtn::before,.sidebar .closebtn::after { display:none; }
-        .sidebar .sb-scroll { flex:1; overflow-y:auto; overflow-x:hidden; padding:10px 10px 6px; scrollbar-width:thin; scrollbar-color:#1f2937 transparent; }
-        .sidebar .nav-group { margin-bottom:4px; border-radius:12px; }
-        .sidebar .nav-group-head { width:100%; display:flex; align-items:center; gap:11px; padding:12px 12px; background:transparent; border:none; border-radius:12px; cursor:pointer; color:#9ca3af; font-family:'Orbitron',sans-serif; font-size:10.5px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; text-align:left; transition:background .25s,color .25s; }
-        .sidebar .nav-group-head:hover { background:rgba(255,255,255,0.04); color:#e5e7eb; }
-        .sidebar .ngh-ico { width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-size:13px; background:rgba(56,189,248,0.07); border:1px solid rgba(56,189,248,0.12); border-radius:8px; flex-shrink:0; }
+        .sidebar .sb-scroll { flex:1; overflow-y:auto; overflow-x:hidden; padding:12px 12px 10px; scrollbar-width:thin; scrollbar-color:#1f2937 transparent; scroll-behavior:smooth; }
+        .sidebar .nav-group { margin-bottom:8px; border-radius:12px; }
+        .sidebar .nav-group + .nav-group { margin-top:8px; }
+        .sidebar .nav-group-head { width:100%; display:flex; align-items:center; gap:12px; padding:13px 14px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05); border-radius:12px; cursor:pointer; color:#9ca3af; font-family:'Orbitron',sans-serif; font-size:11.5px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; text-align:left; transition:background .25s,color .25s; min-height:52px; box-sizing:border-box; }
+        .sidebar .nav-group-head:hover { background:rgba(255,255,255,0.06); color:#e5e7eb; }
+        .sidebar .ngh-ico { width:30px; height:30px; display:flex; align-items:center; justify-content:center; font-size:15px; background:rgba(212,175,55,0.08); border:1px solid rgba(212,175,55,0.18); border-radius:8px; flex-shrink:0; }
         .sidebar .ngh-title { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .sidebar .ngh-count { font-size:9px; color:#94A3B8; font-weight:600; letter-spacing:0; }
         .sidebar .ngh-chev { font-size:16px; line-height:1; color:#94A3B8; transition:transform .3s,color .3s; font-family:sans-serif; }
         .sidebar .nav-group.open > .nav-group-head { color:#e5e7eb; }
-        .sidebar .nav-group.open .ngh-chev { transform:rotate(90deg); color:var(--blue); }
-        .sidebar .nav-group.has-active > .nav-group-head { color:var(--blue); }
-        .sidebar .nav-group.has-active .ngh-ico { background:rgba(56,189,248,0.15); border-color:rgba(56,189,248,0.4); box-shadow:0 0 10px rgba(56,189,248,0.2); }
+        .sidebar .nav-group.open .ngh-chev { transform:rotate(90deg); color:#f5c542; }
+        .sidebar .nav-group.has-active > .nav-group-head { color:#f5c542; }
+        .sidebar .nav-group.has-active .ngh-ico { background:rgba(212,175,55,0.15); border-color:rgba(212,175,55,0.45); box-shadow:0 0 10px rgba(212,175,55,0.25); }
         .sidebar .nav-group-body { display:grid; grid-template-rows:0fr; transition:grid-template-rows .3s ease; }
         .sidebar .nav-group.open > .nav-group-body { grid-template-rows:1fr; }
         .sidebar .nav-group-inner { overflow:hidden; min-height:0; margin-left:24px; padding-left:10px; border-left:1px solid rgba(255,255,255,0.07); }
         .sidebar .nav-group.open .nav-group-inner { padding-top:2px; padding-bottom:6px; }
-        .sidebar .nav-group-inner a { display:flex; align-items:center; gap:10px; padding:10px 12px; margin:1px 0; font-size:11.5px; border-bottom:none; border-radius:8px; letter-spacing:.3px; }
+        .sidebar .nav-group-inner a { display:flex; align-items:center; gap:12px; padding:13px 14px; margin:2px 0; font-size:13px; min-height:48px; box-sizing:border-box; border-bottom:none; border-radius:8px; letter-spacing:.3px; }
         .sidebar .nav-group-inner a::before { display:none; }
-        .sidebar .nav-group-inner a.active { background:rgba(56,189,248,0.12); color:var(--blue); box-shadow:inset 2px 0 0 var(--blue); }
-        .sidebar .nav-ico { width:18px; text-align:center; font-size:13px; flex-shrink:0; }
+        .sidebar .nav-group-inner a.active { background:rgba(212,175,55,0.14); color:#f5c542; box-shadow:inset 3px 0 0 #d4af37; }
+        .sidebar .nav-ico { width:22px; text-align:center; font-size:16px; flex-shrink:0; }
         .sidebar .nav-txt { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .sidebar .lock-icon-inline { margin-left:auto; }
         .sidebar .sb-footer { flex-shrink:0; padding:10px 10px calc(14px + env(safe-area-inset-bottom,0px)); border-top:1px solid rgba(255,255,255,0.07); background:rgba(0,0,0,0.25); }
-        .sidebar .sb-footer a { display:flex; align-items:center; gap:10px; padding:11px 14px; margin-top:3px; font-size:11.5px; border-bottom:none; border-radius:10px; }
+        .sidebar .sb-footer a { display:flex; align-items:center; gap:12px; padding:13px 14px; margin-top:4px; font-size:13px; min-height:48px; box-sizing:border-box; border-bottom:none; border-radius:10px; }
         .sidebar .sb-footer a::before { display:none; }
         .sidebar .sb-footer a.vip-nav { background:rgba(180,83,9,0.25); border:1px solid rgba(234,179,8,0.35); font-weight:700; letter-spacing:1px; }
         .sidebar .sb-footer a.sb-plain { color:#6b7280; }
         .sidebar .sb-footer a.sb-plain:hover { color:#9ca3af; background:rgba(255,255,255,0.04); }
         .sidebar .sb-footer a.sb-logout { color:var(--red); }
         .sidebar .sb-footer a.sb-logout:hover { background:rgba(239,68,68,0.1); color:var(--red); }
-        .sidebar .sb-footer a.active { background:rgba(56,189,248,0.12); color:var(--blue); }
+        .sidebar .sb-footer a.active { background:rgba(212,175,55,0.14); color:#f5c542; }
     </style>
 <style>
 
@@ -1038,10 +1039,10 @@
         body.sb-open .fs-bottomnav, body.sb-open .fsx-bnav { display: none !important; }
         #sb-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(2,6,14,0.65); display: none; }
         body.sb-open #sb-overlay { display: block; }
-        .sidebar .closebtn { width: 44px !important; height: 44px !important; display: flex !important; align-items: center; justify-content: center; top: 8px !important; right: 8px !important; font-size: 26px !important; }
-        .sidebar .nav-group-head { padding: 14px 12px !important; min-height: 48px !important; }
-        .sidebar .nav-group-inner a { padding: 13px 12px !important; min-height: 46px !important; font-size: 12.5px !important; }
-        .sidebar .sb-footer a { padding: 13px 14px !important; min-height: 48px !important; font-size: 12.5px !important; }
+        .sidebar .closebtn { width: 48px !important; height: 48px !important; display: flex !important; align-items: center; justify-content: center; top: 8px !important; right: 8px !important; font-size: 28px !important; border-radius: 12px !important; }
+        .sidebar .nav-group-head { padding: 14px 14px !important; min-height: 52px !important; font-size: 11.5px !important; }
+        .sidebar .nav-group-inner a { padding: 14px 14px !important; min-height: 48px !important; font-size: 13px !important; }
+        .sidebar .sb-footer a { padding: 14px 14px !important; min-height: 48px !important; font-size: 13px !important; }
         .sidebar .ngh-title { white-space: normal !important; line-height: 1.35; }
         button:focus-visible, a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
@@ -1102,7 +1103,7 @@
     <div class="menu-toggle" onclick="toggleNav()">☰</div>
 
     <div id="mySidebar" class="sidebar">
-        <a href="javascript:void(0)" class="closebtn" onclick="toggleNav()">×</a>
+        <a href="javascript:void(0)" class="closebtn" onclick="toggleNav()" aria-label="Tutup menu">×</a>
         <div class="sb-brand"><span class="sb-brand-mark">◆</span><span>MENU NAVIGASI</span></div>
         <div class="sb-scroll">
         <div class="nav-group" data-group="utama">
@@ -1179,6 +1180,9 @@
         function setOpen(g, open){
             g.classList.toggle('open', open);
             var h = g.querySelector('.nav-group-head'); if(h) h.setAttribute('aria-expanded', open ? 'true':'false');
+            // Jaga posisi scroll: judul grup yang dilipat/dibuka tetap terlihat,
+            // daftar tidak loncat saat grup panjang dibuka/tutup.
+            if (h) { requestAnimationFrame(function(){ try { h.scrollIntoView({ block: 'nearest' }); } catch (e) {} }); }
         }
         window.sbToggleGroup = function(g){
             var willOpen = !g.classList.contains('open');
@@ -1211,10 +1215,6 @@
             <h1 style="font-family:'Orbitron'; color:white; font-size:1.1rem;">FREEDOM SYNDICATE</h1>
             <button class="btn-google" id="googleBtn" onclick="login()"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18"> LOGIN WITH GOOGLE</button>
             <p style="font-size:0.72rem;color:#94a3b8;margin:16px 0 0;line-height:1.6;">Login dengan Google untuk membuka Journal trading.</p>
-        </div>
-        <div style="width:100%;max-width:350px;text-align:center;margin-top:16px;">
-            <a href="https://main.tailb5991a.ts.net/tradoor" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;background:transparent;border:1px solid #E8A90C;color:#E8A90C;border-radius:10px;padding:12px;font-weight:800;font-size:0.85rem;text-decoration:none;min-height:44px;line-height:20px;">FS Terminal</a>
-            <p style="font-size:0.68rem;color:#94a3b8;margin:8px 0 0;line-height:1.6;">Terminal trading dengan chart live.</p>
         </div>
     </div>
 
@@ -1319,7 +1319,7 @@
         <div id="chart-tab" class="tab-content" style="background:#050a14; overflow-y:auto;">
             <div style="padding:8px 10px 6px;background:#050a14;border-bottom:1px solid #1f2937;">
                 <div style="display:flex;align-items:center;gap:6px;">
-                    <div style="flex:1;min-width:0;font-family:Orbitron,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;color:#f5c542;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">&#128200; FS CHARTVIEW</div>
+                    <div style="flex:1;min-width:0;font-family:Orbitron,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;color:#f5c542;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">&#128200; FS TradeView</div>
                     <button type="button" onclick="window.FSChart && window.FSChart.openWatchlist()" style="background:#111827;border:1px solid #1f2937;color:#e5e7eb;padding:5px 7px;border-radius:8px;font-size:10px;flex:none;cursor:pointer;white-space:nowrap;">☰ Pantau</button>
                     <input type="text" id="chart-pair" style="background:#0a0e14; border:1px solid #30363d; color:var(--blue); padding:5px 6px; border-radius:8px; width:60px; flex:none; font-size:11px;" value="XAUUSD">
                     <button onclick="updateChart(true)" style="background:var(--blue); border:none; padding:5px 8px; border-radius:8px; font-size:10px; font-weight:bold; color:black; cursor:pointer; flex:none;">SWITCH</button>
@@ -2379,7 +2379,7 @@ window.openTab=function(id,el){_o.apply(this,arguments);setTimeout(()=>{if(act('
         let sidebarOpen = false;
         function toggleNav() {
             const sidebar = document.getElementById("mySidebar");
-            if (!sidebarOpen) { sidebar.style.width = "min(290px, 82vw)"; sidebarOpen = true; }
+            if (!sidebarOpen) { sidebar.style.width = "min(320px, 88vw)"; sidebarOpen = true; }
             else { sidebar.style.width = "0"; sidebarOpen = false; }
             document.body.classList.toggle('sb-open', sidebarOpen);
         }
@@ -4838,7 +4838,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             if (!j || j.close == null) return null;
             return { p: +j.close, pc: +j.previous_close || +j.close };
         }
-        // Label jujur di bawah judul FS CHARTVIEW, sesuai sumber data yang dipakai.
+        // Label jujur di bawah judul FS TradeView, sesuai sumber data yang dipakai.
         function setSrcNote(mode, pair) {
             const el = document.getElementById('fsc-srcnote'); if (!el) return;
             if (mode === 'td') el.textContent = '⚠️ ' + pair + ' live via Twelve Data (gratis, 800 req/hari, data di-cache).';
@@ -4847,10 +4847,12 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         }
         const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
         const PK = 'fs_chart_prefs_v1';
-        const prefs = Object.assign({ mode: 'mine', tf: '15', pair: 'XAUUSD', chartType: 'candle', ind: { ma: true, ema: false, rsi: false, vol: true } }, lsGet(PK, {}));
+        const DEFIND = { ma: true, ema: false, rsi: false, vol: true, ema21: false, sma100: false, sma200: false, bb: false, macd: false, stoch: false, vwap: false, vp: false };
+        const prefs = Object.assign({ mode: 'mine', tf: '15', pair: 'XAUUSD', chartType: 'candle', layout: 1, theme: 'dark', ind: Object.assign({}, DEFIND) }, lsGet(PK, {}));
+        function normInd() { if (!prefs.ind) prefs.ind = {}; Object.keys(DEFIND).forEach(k => { if (typeof prefs.ind[k] !== 'boolean') prefs.ind[k] = DEFIND[k]; }); if ([1, 2, 4].indexOf(prefs.layout) < 0) prefs.layout = 1; if (prefs.theme !== 'light') prefs.theme = 'dark'; if (['candle', 'line', 'area', 'bars', 'heikin'].indexOf(prefs.chartType) < 0) prefs.chartType = 'candle'; }
+        normInd();
         prefs.mode = 'mine';
-        if (!prefs.ind) prefs.ind = { ma: true, ema: false, rsi: false, vol: true };
-        if (['candle', 'line', 'area'].indexOf(prefs.chartType) < 0) prefs.chartType = 'candle';
+        if (!prefs.ind) prefs.ind = Object.assign({}, DEFIND); normInd();
         const me = () => { try { return auth.currentUser; } catch (e) { return null; } };
         const clean = x => String(x).replace(/[^A-Za-z0-9]/g, '');
         function savePrefs(o) {
@@ -4859,7 +4861,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             const u = me(); if (u) { try { rtdb.ref('users/' + u.uid + '/chartPrefs').set(prefs).catch(() => {}); } catch (e) {} }
         }
 
-        // Ubah input singkat (BTC, XAU, EURUSD…) jadi simbol TradingView lengkap dengan exchange,
+        // Ubah input singkat (BTC, XAU, EURUSD…) jadi simbol lengkap dengan exchange,
         // supaya "BTC" tidak salah jadi saham Grayscale Bitcoin Trust dsb.
         function tvSymbol(raw) {
             let p = String(raw || '').toUpperCase().replace(/\s+/g, '');
@@ -4903,7 +4905,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = () => no(new Error('x')); document.head.appendChild(s); }); }
         async function ensureLWC() { if (window.LightweightCharts) return true; for (const u of LWC_URLS) { try { await loadScript(u); if (window.LightweightCharts) return true; } catch (e) {} } return false; }
 
-        const S = { id: 0, alive: false, tool: 'hand', dr: [], D: [], first: null, prev: null, fresh: false, down: null, color: '#38bdf8', sig: '', saveT: null, maS: null, emaS: null, volS: null, rsiChart: null, rsiS: null, rsiEl: null, head: null, tick: null };
+        const S = { id: 0, alive: false, tool: 'hand', dr: [], D: [], first: null, prev: null, fresh: false, down: null, color: '#38bdf8', sig: '', saveT: null, maS: null, emaS: null, volS: null, bbU: null, bbM: null, bbL: null, ema21S: null, sma100S: null, sma200S: null, vwapS: null, vpLines: [], rsiChart: null, rsiS: null, rsiEl: null, oscChart: null, oscS: null, oscS2: null, oscH: null, oscEl: null, oscKind: null, head: null, tick: null, alerts: [], replay: null, fullD: null, multi: [], multiPoll: null, liqCache: null, liqAt: 0 };
         const dkey = sym => 'fs_draw_' + (me() ? me().uid : 'anon') + '_' + sym;
         const rpath = sym => { const u = me(); return u ? 'users/' + u.uid + '/chartDrawings/' + clean(sym) : null; };
         const status = (t, c) => { const e = $('#fsc-status'); if (e) { e.textContent = t; e.style.color = c || '#6b7280'; } };
@@ -4975,6 +4977,17 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                     g.globalAlpha = l === 0 || l === 1 ? 0.95 : 0.6; g.beginPath(); g.moveTo(x0, y); g.lineTo(pw, y); g.stroke(); g.globalAlpha = 1;
                     g.fillText(l + '  (' + fmtP(pr) + ')', x0 + 4, y - 7);
                 });
+            } else if ((d.t === 'sd' || d.t === 'dm') && B) {
+                const col = d.t === 'sd' ? '#ef5350' : '#2962ff';
+                const x1 = Math.min(A.x, B.x), x2 = Math.max(A.x, B.x), y1 = Math.min(A.y, B.y), y2 = Math.max(A.y, B.y);
+                g.fillStyle = d.t === 'sd' ? 'rgba(239,83,80,0.18)' : 'rgba(41,98,255,0.18)'; g.strokeStyle = col; g.globalAlpha = 1;
+                g.fillRect(x1, y1, Math.max(x2 - x1, 4), Math.max(y2 - y1, 4)); g.strokeRect(x1, y1, Math.max(x2 - x1, 4), Math.max(y2 - y1, 4));
+                const lbl = (d.t === 'sd' ? 'SUPPLY ' : 'DEMAND ') + fmtP(Math.max(d.a.price, d.b.price)) + ' – ' + fmtP(Math.min(d.a.price, d.b.price));
+                g.fillStyle = col; g.fillText(lbl, x1 + 4, y1 + 12);
+            } else if (d.t === 'tx') {
+                const label = d.txt || '';
+                if (!label) { g.beginPath(); g.arc(A.x, A.y, 3, 0, 7); g.fill(); }
+                else { const tw = g.measureText(label).width + 10; g.fillStyle = 'rgba(13,17,23,0.88)'; g.fillRect(A.x + 6, A.y - 10, tw, 18); g.strokeStyle = d.c || '#38bdf8'; g.strokeRect(A.x + 6, A.y - 10, tw, 18); g.fillStyle = '#e5e7eb'; g.fillText(label, A.x + 11, A.y - 1); }
             }
         }
         function draw() {
@@ -5008,13 +5021,22 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             for (let i = p + 1; i < S.D.length; i++) { const d = S.D[i].close - S.D[i - 1].close; g = (g * (p - 1) + Math.max(d, 0)) / p; l = (l * (p - 1) + Math.max(-d, 0)) / p; out.push({ time: S.D[i].time, value: l === 0 ? 100 : 100 - 100 / (1 + g / l) }); }
             return out;
         }
+        function heikinData(data) { const out = []; for (let i = 0; i < data.length; i++) { const c = data[i]; const close = (c.open + c.high + c.low + c.close) / 4; const open = i === 0 ? c.open : (out[i - 1].open + out[i - 1].close) / 2; out.push({ time: c.time, open, high: Math.max(c.high, open, close), low: Math.min(c.low, open, close), close }); } return out; }
+        function calcEMAArr(vals, p) { const k = 2 / (p + 1); let e = null; const out = []; for (let i = 0; i < vals.length; i++) { e = e === null ? vals[i] : vals[i] * k + e * (1 - k); out.push(e); } return out; }
+        function calcBB(data, p, mult) { const up = [], mid = [], low = []; for (let i = 0; i < data.length; i++) { if (i < p - 1) continue; let s = 0; for (let j = 0; j < p; j++) s += data[i - j].close; const m = s / p; let v = 0; for (let j = 0; j < p; j++) { const dd = data[i - j].close - m; v += dd * dd; } const sd = Math.sqrt(v / p); mid.push({ time: data[i].time, value: m }); up.push({ time: data[i].time, value: m + mult * sd }); low.push({ time: data[i].time, value: m - mult * sd }); } return { up, mid, low }; }
+        function calcMACD(data) { const closes = data.map(c => c.close); const e12 = calcEMAArr(closes, 12), e26 = calcEMAArr(closes, 26); const macd = closes.map((_, i) => e12[i] - e26[i]); const sig = calcEMAArr(macd, 9); const line = [], signal = [], hist = []; for (let i = 25; i < data.length; i++) { line.push({ time: data[i].time, value: macd[i] }); signal.push({ time: data[i].time, value: sig[i] }); hist.push({ time: data[i].time, value: macd[i] - sig[i], color: macd[i] - sig[i] >= 0 ? 'rgba(38,166,154,0.55)' : 'rgba(239,83,80,0.55)' }); } return { line, signal, hist }; }
+        function calcStoch(data, p, sk) { const k = [], d = []; const raw = []; for (let i = 0; i < data.length; i++) { if (i < p - 1) continue; let hh = -Infinity, ll = Infinity; for (let j = 0; j < p; j++) { if (data[i - j].high > hh) hh = data[i - j].high; if (data[i - j].low < ll) ll = data[i - j].low; } raw.push({ time: data[i].time, value: hh === ll ? 50 : (data[i].close - ll) / (hh - ll) * 100 }); } raw.forEach((r, i) => { k.push(r); if (i >= sk - 1) { let s = 0; for (let j = 0; j < sk; j++) s += raw[i - j].value; d.push({ time: r.time, value: s / sk }); } }); return { k, d }; }
+        function calcVWAP(data) { const out = []; let cumPV = 0, cumV = 0, day = null; for (let i = 0; i < data.length; i++) { const c = data[i]; const dd = new Date(c.time * 1000).getUTCDate(); if (day !== dd) { day = dd; cumPV = 0; cumV = 0; } const tp = (c.high + c.low + c.close) / 3; cumPV += tp * (c.volume || 0); cumV += (c.volume || 0); if (cumV > 0) out.push({ time: c.time, value: cumPV / cumV }); } return out; }
+        function calcVP(data) { if (!data.length) return null; let lo = Infinity, hi = -Infinity; data.forEach(c => { if (c.low < lo) lo = c.low; if (c.high > hi) hi = c.high; }); const bins = 20, step = (hi - lo) / bins || 1; const vol = new Array(bins).fill(0); data.forEach(c => { const idx = Math.min(bins - 1, Math.max(0, Math.floor((c.close - lo) / step))); vol[idx] += (c.volume || 0); }); let pocI = 0; vol.forEach((v, i) => { if (v > vol[pocI]) pocI = i; }); const poc = lo + (pocI + 0.5) * step; const total = vol.reduce((a, b) => a + b, 0); if (!total) return null; let acc = vol[pocI], up = pocI, dn = pocI; while (acc < total * 0.7 && (up < bins - 1 || dn > 0)) { const uv = up < bins - 1 ? vol[up + 1] : -1, dv = dn > 0 ? vol[dn - 1] : -1; if (uv >= dv && up < bins - 1) { up++; acc += vol[up]; } else if (dn > 0) { dn--; acc += vol[dn]; } else break; } return { poc, vah: lo + (up + 1) * step, val: lo + dn * step }; }
+        function smaDataFor(data, p) { const out = []; let s = 0; for (let i = 0; i < data.length; i++) { s += data[i].close; if (i >= p) s -= data[i - p].close; if (i >= p - 1) out.push({ time: data[i].time, value: s / p }); } return out; }
         function makeMainSeries() {
             if (S.series) { try { S.chart.removeSeries(S.series); } catch (e) {} S.series = null; }
             const t = prefs.chartType;
             if (t === 'line') S.series = S.chart.addLineSeries({ color: '#d4af37', lineWidth: 2, priceLineColor: '#d4af37', priceLineStyle: 2 });
             else if (t === 'area') S.series = S.chart.addAreaSeries({ topColor: 'rgba(212,175,55,0.35)', bottomColor: 'rgba(212,175,55,0.02)', lineColor: '#d4af37', lineWidth: 2, priceLineColor: '#d4af37' });
+            else if (t === 'bars') S.series = S.chart.addBarSeries({ upColor: '#26a69a', downColor: '#ef5350' });
             else S.series = S.chart.addCandlestickSeries({ upColor: '#26a69a', downColor: '#ef5350', wickUpColor: '#26a69a', wickDownColor: '#ef5350', borderVisible: false });
-            S.series.setData(t === 'candle' ? S.D : S.D.map(c => ({ time: c.time, value: c.close })));
+            S.series.setData(t === 'candle' || t === 'bars' ? S.D : t === 'heikin' ? heikinData(S.D) : S.D.map(c => ({ time: c.time, value: c.close })));
             return S.series;
         }
         function updateHeader() {
@@ -5022,7 +5044,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             const L = S.D[S.D.length - 1];
             let chg = null; if (S.tick && S.tick.pc) chg = (S.tick.p / S.tick.pc - 1) * 100;
             const chgHtml = chg === null ? '' : ' <span style="color:' + (chg >= 0 ? '#22c55e' : '#ef4444') + '">' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '% 24j</span>';
-            S.head.innerHTML = '<b style="color:#f5c542">' + (S.disp || S.sym) + '</b> <b>' + fmtP(L.close) + '</b>' + chgHtml + ' <span style="color:#9ca3af">O ' + fmtP(L.open) + ' · H ' + fmtP(L.high) + ' · L ' + fmtP(L.low) + ' · C ' + fmtP(L.close) + '</span>';
+            S.head.innerHTML = '<b style="color:' + (prefs.theme === 'light' ? '#b8860b' : '#f5c542') + '">' + (S.disp || S.sym) + '</b> <b style="font-size:15px">' + fmtP(L.close) + '</b>' + chgHtml + ' <span style="color:#9ca3af">O ' + fmtP(L.open) + ' · H ' + fmtP(L.high) + ' · L ' + fmtP(L.low) + ' · C ' + fmtP(L.close) + '</span>';
         }
         async function tick24(sym) {
             for (const h of HOSTS) { try { const r = await fetch(h + '/api/v3/ticker/24hr?symbol=' + sym); if (!r.ok) continue; const j = await r.json(); return { p: +j.lastPrice, pc: +j.prevClosePrice }; } catch (e) {} }
@@ -5033,6 +5055,11 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             const rm = s2 => { if (s2) { try { S.chart.removeSeries(s2); } catch (e) {} } };
             if (prefs.ind.ma) { if (!S.maS) S.maS = S.chart.addLineSeries({ color: '#f5c542', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); S.maS.setData(smaData(20)); } else { rm(S.maS); S.maS = null; }
             if (prefs.ind.ema) { if (!S.emaS) S.emaS = S.chart.addLineSeries({ color: '#38bdf8', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); S.emaS.setData(emaData(50)); } else { rm(S.emaS); S.emaS = null; }
+            if (prefs.ind.ema21) { if (!S.ema21S) S.ema21S = S.chart.addLineSeries({ color: '#00bcd4', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); S.ema21S.setData(emaData(21)); } else { rm(S.ema21S); S.ema21S = null; }
+            if (prefs.ind.sma100) { if (!S.sma100S) S.sma100S = S.chart.addLineSeries({ color: '#ff7043', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); S.sma100S.setData(smaData(100)); } else { rm(S.sma100S); S.sma100S = null; }
+            if (prefs.ind.sma200) { if (!S.sma200S) S.sma200S = S.chart.addLineSeries({ color: '#ab47bc', lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); S.sma200S.setData(smaData(200)); } else { rm(S.sma200S); S.sma200S = null; }
+            if (prefs.ind.bb) { const bb = calcBB(S.D, 20, 2); if (!S.bbU) S.bbU = S.chart.addLineSeries({ color: 'rgba(126,87,194,0.75)', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); if (!S.bbM) S.bbM = S.chart.addLineSeries({ color: 'rgba(126,87,194,0.45)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); if (!S.bbL) S.bbL = S.chart.addLineSeries({ color: 'rgba(126,87,194,0.75)', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); S.bbU.setData(bb.up); S.bbM.setData(bb.mid); S.bbL.setData(bb.low); } else { rm(S.bbU); S.bbU = null; rm(S.bbM); S.bbM = null; rm(S.bbL); S.bbL = null; }
+            if (prefs.ind.vwap && !S.td) { if (!S.vwapS) S.vwapS = S.chart.addLineSeries({ color: '#ff9800', lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); S.vwapS.setData(calcVWAP(S.D)); } else { rm(S.vwapS); S.vwapS = null; }
             if (prefs.ind.vol) {
                 if (!S.volS) S.volS = S.chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol' });
                 S.volS.setData(S.D.map(c => ({ time: c.time, value: c.volume || 0, color: c.close >= c.open ? 'rgba(38,166,154,0.5)' : 'rgba(239,83,80,0.5)' })));
@@ -5052,29 +5079,63 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 S.rsiEl.style.display = 'none';
                 if (S.rsiChart) { try { S.rsiChart.remove(); } catch (e) {} S.rsiChart = null; S.rsiS = null; }
             }
+            const oscOn = (prefs.ind.macd || prefs.ind.stoch) && !prefs.ind.rsi;
+            if (oscOn && S.oscEl) {
+                S.oscEl.style.display = 'block';
+                if (!S.oscChart) {
+                    S.oscChart = LightweightCharts.createChart(S.oscEl, { width: S.oscEl.clientWidth, height: 110, layout: { background: { color: '#0d1117' }, textColor: '#9ca3af' }, grid: { vertLines: { color: '#161e2e' }, horzLines: { color: '#161e2e' } }, rightPriceScale: { borderColor: '#1f2937' }, timeScale: { borderColor: '#1f2937', timeVisible: false } });
+                    S.oscS = S.oscChart.addLineSeries({ color: '#2962ff', lineWidth: 2, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: false });
+                    S.oscS2 = S.oscChart.addLineSeries({ color: '#ff6d00', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+                    S.oscH = S.oscChart.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false });
+                    try { S.chart.timeScale().subscribeVisibleLogicalRangeChange(r => { try { if (r && S.oscChart) S.oscChart.timeScale().setVisibleLogicalRange(r); } catch (e) {} }); } catch (e) {}
+                }
+                if (prefs.ind.macd) { const m = calcMACD(S.D); S.oscS.setData(m.line); S.oscS2.setData(m.signal); S.oscH.setData(m.hist); }
+                else { const s = calcStoch(S.D, 14, 3); S.oscS.setData(s.k); S.oscS2.setData(s.d); S.oscH.setData([]); }
+                try { const r = S.chart.timeScale().getVisibleLogicalRange(); if (r) S.oscChart.timeScale().setVisibleLogicalRange(r); } catch (e) {}
+            } else if (S.oscEl) {
+                S.oscEl.style.display = 'none';
+                if (S.oscChart) { try { S.oscChart.remove(); } catch (e) {} S.oscChart = null; S.oscS = S.oscS2 = S.oscH = null; S.oscKind = null; }
+            }
+            S.vpLines.forEach(l => { try { S.series.removePriceLine(l); } catch (e) {} }); S.vpLines = [];
+            if (prefs.ind.vp && !S.td && S.series) {
+                const vp = calcVP(S.D);
+                if (vp) {
+                    try {
+                        S.vpLines.push(S.series.createPriceLine({ price: vp.poc, color: '#f5c542', lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: 'POC' }));
+                        S.vpLines.push(S.series.createPriceLine({ price: vp.vah, color: '#38bdf8', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'VAH' }));
+                        S.vpLines.push(S.series.createPriceLine({ price: vp.val, color: '#38bdf8', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'VAL' }));
+                    } catch (e) {}
+                }
+            }
+            applyTheme();
             updateHeader();
         }
         function setChartType(t) {
-            if (['candle', 'line', 'area'].indexOf(t) < 0) return;
+            if (['candle', 'line', 'area', 'bars', 'heikin'].indexOf(t) < 0) return;
             prefs.chartType = t; savePrefs({}); sync();
             if (S.alive && S.chart && S.D.length) { makeMainSeries(); applyIndicators(); S.sig = ''; draw(); }
         }
         function toggleInd(k) {
             if (!prefs.ind || !(k in prefs.ind)) return;
-            prefs.ind[k] = !prefs.ind[k]; savePrefs({}); sync();
+            prefs.ind[k] = !prefs.ind[k];
+            if (prefs.ind[k] && (k === 'rsi' || k === 'macd' || k === 'stoch')) { ['rsi', 'macd', 'stoch'].forEach(o => { if (o !== k) prefs.ind[o] = false; }); }
+            if (prefs.ind[k] && k === 'vwap' && S.td) status('VWAP hanya untuk crypto — volume Twelve Data = 0, jadi VWAP tidak ditampilkan untuk pair ini.', '#eab308');
+            if (prefs.ind[k] && k === 'vp' && S.td) status('Volume Profile hanya untuk crypto — volume Twelve Data = 0.', '#eab308');
+            savePrefs({}); sync();
             if (S.alive) applyIndicators();
         }
 
         // ---- interaksi menggambar ----
         const uid8 = () => Math.random().toString(36).slice(2, 9);
-        const mk = (a, b) => ({ id: uid8(), t: S.tool, a, b: S.tool === 'hl' ? null : b, c: S.color });
+        const mk = (a, b) => ({ id: uid8(), t: S.tool, a, b: (S.tool === 'hl' || S.tool === 'tx') ? null : b, c: S.color });
         function segDist(p, a, b) { const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy; let t = l2 ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2 : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy)); }
         function dist(d, p) {
             const A = toPx(d.a), B = d.b ? toPx(d.b) : null; if (!A) return 1e9;
             if (d.t === 'hl') return Math.abs(p.y - A.y);
+            if (d.t === 'tx') return Math.hypot(p.x - A.x, p.y - A.y);
             if (!B) return 1e9;
             if (d.t === 'tl') return segDist(p, A, B);
-            if (d.t === 'rc') { const x1 = Math.min(A.x, B.x), x2 = Math.max(A.x, B.x), y1 = Math.min(A.y, B.y), y2 = Math.max(A.y, B.y); return Math.min(segDist(p, { x: x1, y: y1 }, { x: x2, y: y1 }), segDist(p, { x: x2, y: y1 }, { x: x2, y: y2 }), segDist(p, { x: x2, y: y2 }, { x: x1, y: y2 }), segDist(p, { x: x1, y: y2 }, { x: x1, y: y1 })); }
+            if (d.t === 'rc' || d.t === 'sd' || d.t === 'dm') { const x1 = Math.min(A.x, B.x), x2 = Math.max(A.x, B.x), y1 = Math.min(A.y, B.y), y2 = Math.max(A.y, B.y); return Math.min(segDist(p, { x: x1, y: y1 }, { x: x2, y: y1 }), segDist(p, { x: x2, y: y1 }, { x: x2, y: y2 }), segDist(p, { x: x2, y: y2 }, { x: x1, y: y2 }), segDist(p, { x: x1, y: y2 }, { x: x1, y: y1 })); }
             if (d.t === 'fb') { let m = segDist(p, A, B); FIB.forEach(l => { const y = S.series.priceToCoordinate(d.b.price + (d.a.price - d.b.price) * l); if (y != null && p.x >= Math.min(A.x, B.x) - 6) m = Math.min(m, Math.abs(p.y - y)); }); return m; }
             return 1e9;
         }
@@ -5083,7 +5144,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             if (S.cv) { S.cv.style.pointerEvents = t === 'hand' ? 'none' : 'auto'; S.cv.style.cursor = t === 'erase' ? 'not-allowed' : 'crosshair'; }
             document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
             const db = $('#fsc-drawbtn'); if (db) db.classList.toggle('on', t !== 'hand');
-            const hints = { hand: '', tl: 'Seret garis, atau tap 2 titik', hl: 'Tap/seret ke level harga', rc: 'Seret kotak, atau tap 2 sudut', fb: 'Seret dari swing awal ke akhir', erase: 'Tap gambar untuk menghapus' };
+            const hints = { hand: '', tl: 'Seret garis, atau tap 2 titik', hl: 'Tap/seret ke level harga', rc: 'Seret kotak, atau tap 2 sudut', sd: 'Seret zona Supply, atau tap 2 sudut (atas & bawah)', dm: 'Seret zona Demand, atau tap 2 sudut (atas & bawah)', tx: 'Tap di chart, lalu tulis catatan', fb: 'Seret dari swing awal ke akhir', erase: 'Tap gambar untuk menghapus' };
             const hn = $('#fsc-hint'); if (hn) hn.textContent = hints[t] || '';
             draw();
         }
@@ -5111,6 +5172,10 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 if (S.tool === 'hand' || S.tool === 'erase' || !S.first || !S.down) return;
                 const moved = Math.hypot(e.clientX - S.down.x, e.clientY - S.down.y), q = pt(e), dp = fromPx(q.x, q.y);
                 S.down = null;
+                if (S.tool === 'tx') {
+                    if (dp) { const txt = prompt('Catatan di chart:', ''); if (txt) { const d = mk(S.first, dp); d.txt = String(txt).slice(0, 60); S.dr.push(d); persist(); } }
+                    S.first = null; S.prev = null; S.sig = ''; setTool('hand'); return;
+                }
                 if (S.tool !== 'hl' && S.fresh && moved < 8) { S.prev = null; draw(); status('Tap titik kedua…', '#38bdf8'); return; }
                 if (dp) { S.dr.push(mk(S.first, dp)); persist(); }
                 S.first = null; S.prev = null; S.sig = ''; setTool('hand');
@@ -5120,17 +5185,19 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
 
         // ---- buka / tutup chart ----
         function close() {
-            S.alive = false; S.id++; clearInterval(S.poll);
+            S.alive = false; S.id++; clearInterval(S.poll); clearInterval(S.multiPoll); S.multiPoll = null; stopReplay(true);
             if (S.chart) { try { S.chart.remove(); } catch (e) {} S.chart = null; }
             if (S.rsiChart) { try { S.rsiChart.remove(); } catch (e) {} S.rsiChart = null; }
-            S.maS = S.emaS = S.volS = S.rsiS = null; S.rsiEl = null; S.head = null; S.tick = null; S.td = null; S.disp = null;
+            if (S.oscChart) { try { S.oscChart.remove(); } catch (e) {} S.oscChart = null; }
+            if (S.multi) S.multi.forEach(m => { try { if (m.chart) m.chart.remove(); } catch (e) {} if (m.el && m.el.parentNode) m.el.parentNode.remove(); }); S.multi = [];
+            S.maS = S.emaS = S.volS = S.rsiS = null; S.bbU = S.bbM = S.bbL = S.ema21S = S.sma100S = S.sma200S = S.vwapS = null; S.vpLines = []; S.oscS = S.oscS2 = S.oscH = null; S.oscKind = null; S.rsiEl = null; S.oscEl = null; S.head = null; S.tick = null; S.td = null; S.disp = null;
             const bar = $('#fsc-bar'); if (bar) bar.classList.remove('mine');
             closeDrawSheet(); closeIndMenu();
         }
         async function open(box, pair, tfKey) {
             close(); const id = S.id; const sym = toBin(pair); const T = tfOf(tfKey);
             box.style.height = (window.innerWidth <= 768 ? '500px' : '520px'); box.style.minHeight = ''; S.sym = sym; S.tool = 'hand';
-            box.innerHTML = '<div style="position:relative;width:100%;height:100%;display:flex;flex-direction:column"><div class="fsc-head" style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:6px 10px;background:#0d1117;border-bottom:1px solid #1f2937;font-size:12px;color:#e5e7eb"></div><div class="fsc-wrap" style="position:relative;flex:1;min-height:0"><div class="fsc-chart" style="position:absolute;inset:0"></div><canvas class="fsc-cv" style="position:absolute;left:0;top:0;pointer-events:none;touch-action:none"></canvas><div class="fsc-msg" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#9ca3af;font-size:12px;pointer-events:none">Memuat chart…</div></div><div class="fsc-rsi" style="height:96px;flex:none;display:none;border-top:1px solid #1f2937"></div></div>';
+            box.innerHTML = '<div style="position:relative;width:100%;height:100%;display:flex;flex-direction:column"><div class="fsc-head" style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:6px 10px;background:#0d1117;border-bottom:1px solid #1f2937;font-size:12px;color:#e5e7eb"></div><div class="fsc-wrap" style="position:relative;flex:1;min-height:0"><div class="fsc-chart" style="position:absolute;inset:0"></div><canvas class="fsc-cv" style="position:absolute;left:0;top:0;pointer-events:none;touch-action:none"></canvas><div class="fsc-msg" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#9ca3af;font-size:12px;pointer-events:none">Memuat chart…</div></div><div class="fsc-rsi" style="height:96px;flex:none;display:none;border-top:1px solid #1f2937"></div><div class="fsc-osc" style="height:110px;flex:none;display:none;border-top:1px solid #1f2937"></div></div>';
             const bar = $('#fsc-bar'); if (bar) bar.classList.add('mine');
             const msg = $('.fsc-msg', box);
             const fail = t => { msg.style.pointerEvents = 'auto'; msg.innerHTML = '<div>⚠️ ' + t + '<br><br><button class="fsc-b on" onclick="updateChart(true)">Coba lagi</button></div>'; };
@@ -5155,17 +5222,19 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 const dr = await loadDrawings(sym);
                 if (id !== S.id) return;
                 if (!data.length) return fail('Tidak ada data untuk ' + sym);
-                S.D = data; S.dr = dr; S.tick = tk; S.td = tdOk ? td : null; S.disp = tdOk ? td : sym; S.el = $('.fsc-chart', box); S.cv = $('.fsc-cv', box); S.head = $('.fsc-head', box); S.rsiEl = $('.fsc-rsi', box);
+                S.D = data; S.dr = dr; S.tick = tk; S.td = tdOk ? td : null; S.disp = tdOk ? td : sym; S.el = $('.fsc-chart', box); S.cv = $('.fsc-cv', box); S.head = $('.fsc-head', box); S.rsiEl = $('.fsc-rsi', box); S.oscEl = $('.fsc-osc', box);
                 S.chart = LightweightCharts.createChart(S.el, { width: S.el.clientWidth, height: S.el.clientHeight, layout: { background: { color: '#0d1117' }, textColor: '#9ca3af' }, grid: { vertLines: { color: '#161e2e' }, horzLines: { color: '#161e2e' } }, rightPriceScale: { borderColor: '#1f2937' }, timeScale: { borderColor: '#1f2937', timeVisible: true, rightOffset: 10 }, crosshair: { mode: 0 } });
                 makeMainSeries(); applyIndicators();
                 S.chart.timeScale().setVisibleLogicalRange({ from: data.length - 90, to: data.length + 10 });
+                try { S.chart.timeScale().subscribeVisibleLogicalRangeChange(r => { if (!r) return; S.multi.forEach(mp => { try { if (mp.chart) mp.chart.timeScale().setVisibleLogicalRange(r); } catch (e) {} }); }); } catch (e) {}
                 try { const r = S.chart.timeScale().getVisibleLogicalRange(); if (r && S.rsiChart) S.rsiChart.timeScale().setVisibleLogicalRange(r); } catch (e) {}
-                msg.remove(); bindCanvas(); S.alive = true; S.sig = '';
-                if (window.ResizeObserver) new ResizeObserver(() => { if (S.chart && S.el.isConnected) { S.chart.applyOptions({ width: S.el.clientWidth, height: S.el.clientHeight }); if (S.rsiChart && S.rsiEl && S.rsiEl.isConnected) S.rsiChart.applyOptions({ width: S.rsiEl.clientWidth, height: 96 }); S.sig = ''; } }).observe(S.el);
+                msg.remove(); bindCanvas(); S.alive = true; S.sig = ''; applyTheme(); renderMulti();
+                if (window.ResizeObserver) new ResizeObserver(() => { if (S.chart && S.el.isConnected) { S.chart.applyOptions({ width: S.el.clientWidth, height: S.el.clientHeight }); if (S.rsiChart && S.rsiEl && S.rsiEl.isConnected) S.rsiChart.applyOptions({ width: S.rsiEl.clientWidth, height: 96 }); if (S.oscChart && S.oscEl && S.oscEl.isConnected) S.oscChart.applyOptions({ width: S.oscEl.clientWidth, height: 110 }); S.sig = ''; } }).observe(S.el);
                 setTool('hand'); requestAnimationFrame(loop);
                 clearInterval(S.poll);
                 S.poll = setInterval(async () => {
                     if (id !== S.id || !S.el.isConnected) return clearInterval(S.poll);
+                    if (S.replay && S.replay.on) return;
                     try {
                         if (S.td) {
                             // Pair Twelve Data: harga live dari /td/quote (di-cache
@@ -5176,11 +5245,12 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                             let c;
                             if (cur > L.time) { c = { time: cur, open: q.p, high: q.p, low: q.p, close: q.p, volume: 0 }; S.D.push(c); }
                             else { L.close = q.p; if (q.p > L.high) L.high = q.p; if (q.p < L.low) L.low = q.p; c = L; }
-                            S.tick = q;
-                            const u = prefs.chartType === 'candle' ? c : { time: c.time, value: c.close };
-                            S.series.update(u); applyIndicators();
+                            S.tick = q; checkAlerts(q.p);
+                            if (prefs.chartType === 'heikin') S.series.setData(heikinData(S.D));
+                            else { const u = (prefs.chartType === 'candle' || prefs.chartType === 'bars') ? c : { time: c.time, value: c.close }; S.series.update(u); }
+                            applyIndicators();
                         } else {
-                            (await kl(sym, T[1], '&limit=2')).forEach(c => { const L = S.D[S.D.length - 1]; if (L && L.time === c.time) S.D[S.D.length - 1] = c; else if (!L || c.time > L.time) S.D.push(c); const u = prefs.chartType === 'candle' ? c : { time: c.time, value: c.close }; S.series.update(u); }); applyIndicators();
+                            (await kl(sym, T[1], '&limit=2')).forEach(c => { const L = S.D[S.D.length - 1]; if (L && L.time === c.time) S.D[S.D.length - 1] = c; else if (!L || c.time > L.time) S.D.push(c); if (prefs.chartType !== 'heikin') { const u = (prefs.chartType === 'candle' || prefs.chartType === 'bars') ? c : { time: c.time, value: c.close }; S.series.update(u); } }); if (prefs.chartType === 'heikin') S.series.setData(heikinData(S.D)); const _Lb = S.D[S.D.length - 1]; if (_Lb) checkAlerts(_Lb.close); applyIndicators();
                         }
                     } catch (e) {}
                 }, 5000);
@@ -5201,6 +5271,11 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         }
         // Satu handler untuk semua tombol kontrol chart, dipakai toolbar, menu indikator, dan panel gambar.
         function handleCtl(b) {
+            if (b.dataset.layout) { setLayout(+b.dataset.layout); return true; }
+            if (b.dataset.act === 'replay') { toggleReplay(); return true; }
+            if (b.dataset.act === 'shot') { shotPNG(); return true; }
+            if (b.dataset.act === 'theme') { toggleTheme(); return true; }
+            if (b.dataset.act === 'alert') { openAlertSheet(); return true; }
             if (b.dataset.ctype) { setChartType(b.dataset.ctype); closeSheets(); return true; }
             if (b.dataset.ind) { toggleInd(b.dataset.ind); return true; }
             if (b.dataset.tf) { savePrefs({ tf: b.dataset.tf }); sync(); updateChart(true); closeSheets(); return true; }
@@ -5210,7 +5285,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             return false;
         }
 
-        // ---- Daftar Pantau (list bersih ala aplikasi TradingView) ----
+        // ---- Daftar Pantau (list bersih) ----
         const WL_GROUPS = [
             { g: 'EMAS', items: [['XAUUSD', 'XAU/USD', 'Emas / Dollar A.S.', '🥇'], ['XAGUSD', 'XAG/USD', 'Perak / Dollar A.S.', '🥈']] },
             { g: 'FOREX', items: [['EURUSD', 'EUR/USD', 'Euro / Dollar A.S.', '€'], ['GBPUSD', 'GBP/USD', 'Pound / Dollar A.S.', '£'], ['USDJPY', 'USD/JPY', 'Dollar A.S. / Yen Jepang', '¥'], ['AUDUSD', 'AUD/USD', 'Dolar Australia / Dollar A.S.', '$'], ['USDCAD', 'USD/CAD', 'Dollar A.S. / Dolar Kanada', '$'], ['USDCHF', 'USD/CHF', 'Dollar A.S. / Franc Swiss', '₣'], ['NZDUSD', 'NZD/USD', 'Dolar NZ / Dollar A.S.', '$'], ['EURJPY', 'EUR/JPY', 'Euro / Yen Jepang', '€'], ['GBPJPY', 'GBP/JPY', 'Pound / Yen Jepang', '£']] },
@@ -5251,7 +5326,10 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             if (!S.alive || !S.D.length) { el.innerHTML = '<div class="fsc-note">Buka chart dulu untuk melihat detail simbol.</div>'; return; }
             const L = S.D[S.D.length - 1];
             let chg = null; if (S.tick && S.tick.pc) chg = (S.tick.p / S.tick.pc - 1) * 100;
-            el.innerHTML = '<div class="fsc-note">Pair: <b style="color:#f5c542">' + (S.disp || S.sym) + '</b><br>Sumber data: ' + (S.td ? 'Twelve Data (live, via Worker)' : 'Binance') + '<br>Harga: <b>' + fmtP(L.close) + '</b>' + (chg === null ? '' : ' · <span style="color:' + (chg >= 0 ? '#22c55e' : '#ef4444') + '">' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '% 24j</span>') + '<br>Interval: ' + tfOf(prefs.tf)[2] + ' · Tipe: ' + prefs.chartType + '</div>';
+            el.innerHTML = '<div class="fsc-note">Pair: <b style="color:#f5c542">' + (S.disp || S.sym) + '</b><br>Sumber data: ' + (S.td ? 'Twelve Data (live, via Worker)' : 'Binance') + '<br>Harga: <b>' + fmtP(L.close) + '</b>' + (chg === null ? '' : ' · <span style="color:' + (chg >= 0 ? '#22c55e' : '#ef4444') + '">' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '% 24j</span>') + '<br>Interval: ' + tfOf(prefs.tf)[2] + ' · Tipe: ' + prefs.chartType + '<br>Volume: ' + (S.td ? '0 — Twelve Data tidak memberi volume pada candle (Volume & VWAP tidak bermakna untuk pair ini)' : 'live dari Binance') + '</div>' +
+                '<div class="fsc-grp"><h4>LIKUIDASI BTC — MINGGUAN (ESTIMASI)</h4><div id="fsc-ctx-btc" class="fsc-note">Memuat…</div><div class="fsc-note" style="margin-top:4px">Agregat per minggu dari 1000 order likuidasi terakhir Binance — estimasi, bukan total minggu penuh.</div></div>' +
+                '<div class="fsc-grp"><h4>ZONA LIKUIDITAS — ESTIMASI</h4><div id="fsc-ctx-liq" class="fsc-note">Menghitung…</div><div class="fsc-note" style="margin-top:4px">Estimasi dari swing high/low candle yang dimuat — bukan data bursa.</div></div>';
+            renderCtx();
         }
         function filterDraw() {
             const q = ($('#fsc-draw-search') ? $('#fsc-draw-search').value : '').toLowerCase();
@@ -5266,20 +5344,177 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             const em = $('#fsc-draw-empty'); if (em) em.style.display = any ? 'none' : 'block';
         }
 
+        // ---- FS TradeView: alert, replay, screenshot, tema, multi-chart, konteks ----
+        function beep() { try { const Ctx = window.AudioContext || window.webkitAudioContext; const ctx = beep._c || (beep._c = new Ctx()); if (ctx.state === 'suspended') ctx.resume(); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; g.gain.value = 0.12; o.connect(g); g.connect(ctx.destination); o.start(); setTimeout(() => o.stop(), 350); } catch (e) {} }
+        function loadAlerts() { S.alerts = lsGet('fs_alerts_v1', []); if (!Array.isArray(S.alerts)) S.alerts = []; }
+        function saveAlerts() { lsSet('fs_alerts_v1', S.alerts); }
+        function renderAlerts() {
+            const el = document.getElementById('fsc-alert-list'); if (!el) return;
+            if (!S.alerts || !S.alerts.length) { el.innerHTML = '<div class="fsc-note">Belum ada alert terpasang.</div>'; return; }
+            el.innerHTML = S.alerts.map((a, i) => '<div class="fsc-arow" style="cursor:default">' + a.sym + ' ' + (a.dir >= 0 ? '▲ ≥' : '▼ ≤') + ' <b style="color:#f5c542">' + fmtP(a.price) + '</b><button type="button" data-ai="' + i + '" style="background:none;border:none;color:#ef4444;font-size:14px;cursor:pointer">✕</button></div>').join('');
+        }
+        function openAlertSheet() { renderAlerts(); const inp = document.getElementById('fsc-alert-price'); if (inp && S.D && S.D.length) inp.placeholder = 'Harga target… (terakhir ' + fmtP(S.D[S.D.length - 1].close) + ')'; openSheet('fsc-alertsheet'); }
+        function checkAlerts(p) {
+            if (!S.alerts || !S.alerts.length || !isFinite(p)) return;
+            const sym = S.sym;
+            S.alerts = S.alerts.filter(a => {
+                if (a.sym !== sym) return true;
+                const hit = a.dir >= 0 ? p >= a.price : p <= a.price;
+                if (!hit) return true;
+                beep();
+                const msg = '🔔 Alert ' + sym + ' menyentuh ' + fmtP(a.price) + ' (harga ' + fmtP(p) + ')';
+                status(msg, '#f5c542');
+                try { if (window.showToast) window.showToast('Alert harga', msg, 'ok'); } catch (e) {}
+                return false;
+            });
+            saveAlerts(); renderAlerts();
+        }
+        function syncReplayBtn() { const b = document.querySelector('[data-act="replay"]'); if (b) { b.classList.toggle('on', !!(S.replay && S.replay.on)); b.textContent = (S.replay && S.replay.on) ? '⏸ Replay' : '▶ Replay'; } }
+        function toggleReplay() {
+            if (!S.alive || !S.D.length) { status('Buka chart dulu untuk Replay.', '#eab308'); return; }
+            if (S.replay && S.replay.on) { stopReplay(); return; }
+            S.fullD = S.D.slice();
+            const start = Math.max(50, Math.floor(S.fullD.length * 0.5));
+            S.replay = { on: true, idx: start, timer: null };
+            S.D = S.fullD.slice(0, start);
+            makeMainSeries(); applyIndicators();
+            try { S.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, S.D.length - 90), to: S.D.length + 10 }); } catch (e) {}
+            status('▶ Replay: memutar ulang dari candle ke-' + start + ' dari ' + S.fullD.length + '…', '#38bdf8');
+            syncReplayBtn();
+            S.replay.timer = setInterval(() => {
+                if (!S.replay || !S.replay.on) return;
+                S.replay.idx += 1;
+                if (S.replay.idx >= S.fullD.length) { stopReplay(); status('⏹ Replay selesai — data penuh kembali.', '#4ade80'); return; }
+                S.D = S.fullD.slice(0, S.replay.idx);
+                makeMainSeries(); applyIndicators();
+                try { S.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, S.D.length - 90), to: S.D.length + 10 }); } catch (e) {}
+            }, 900);
+        }
+        function stopReplay(silent) {
+            if (S.replay) { clearInterval(S.replay.timer); if (S.fullD && S.fullD.length) { S.D = S.fullD; S.fullD = null; if (S.alive) { makeMainSeries(); applyIndicators(); } } S.replay = null; }
+            syncReplayBtn();
+            if (!silent) status('⏹ Replay berhenti — data penuh kembali.', '#9ca3af');
+        }
+        function shotPNG() {
+            if (!S.alive || !S.chart) { status('Buka chart dulu untuk screenshot.', '#eab308'); return; }
+            try {
+                const box = S.el; const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+                const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+                g.fillStyle = prefs.theme === 'light' ? '#ffffff' : '#0d1117'; g.fillRect(0, 0, w, h);
+                const lwc = box.querySelector('canvas'); if (lwc) g.drawImage(lwc, 0, 0, w, h);
+                if (S.cv) g.drawImage(S.cv, 0, 0, w, h);
+                const a = document.createElement('a'); a.download = 'fs-tradeview-' + (S.sym || 'chart') + '-' + (tfOf(prefs.tf)[2] || '') + '.png'; a.href = cv.toDataURL('image/png'); a.click();
+                status('📷 Screenshot tersimpan.', '#4ade80');
+            } catch (e) { status('Screenshot gagal: ' + (e.message || e), '#ef4444'); }
+        }
+        function themeColors() { return prefs.theme === 'light' ? { bg: '#ffffff', text: '#131722', grid: '#e0e3eb', border: '#e0e3eb', headBg: '#ffffff', headTx: '#131722' } : { bg: '#0d1117', text: '#9ca3af', grid: '#161e2e', border: '#1f2937', headBg: '#0d1117', headTx: '#e5e7eb' }; }
+        function applyTheme() {
+            if (!S.chart) return; const tc = themeColors();
+            try { S.chart.applyOptions({ layout: { background: { color: tc.bg }, textColor: tc.text }, grid: { vertLines: { color: tc.grid }, horzLines: { color: tc.grid } }, rightPriceScale: { borderColor: tc.border }, timeScale: { borderColor: tc.border } }); } catch (e) {}
+            try { if (S.rsiChart) S.rsiChart.applyOptions({ layout: { background: { color: tc.bg }, textColor: tc.text }, grid: { vertLines: { color: tc.grid }, horzLines: { color: tc.grid } }, rightPriceScale: { borderColor: tc.border }, timeScale: { borderColor: tc.border } }); } catch (e) {}
+            try { if (S.oscChart) S.oscChart.applyOptions({ layout: { background: { color: tc.bg }, textColor: tc.text }, grid: { vertLines: { color: tc.grid }, horzLines: { color: tc.grid } }, rightPriceScale: { borderColor: tc.border } }); } catch (e) {}
+            try { if (S.head) { S.head.style.background = tc.headBg; S.head.style.color = tc.headTx; } } catch (e) {}
+            try { if (S.rsiEl) S.rsiEl.style.background = tc.bg; if (S.oscEl) S.oscEl.style.background = tc.bg; } catch (e) {}
+        }
+        function toggleTheme() { prefs.theme = prefs.theme === 'light' ? 'dark' : 'light'; savePrefs({}); applyTheme(); sync(); }
+        function setLayout(n) {
+            prefs.layout = [1, 2, 4].indexOf(n) >= 0 ? n : 1; savePrefs({}); sync();
+            renderMulti();
+        }
+        async function renderMulti() {
+            const m = document.getElementById('fsc-multi'); if (!m) return;
+            if ((prefs.layout || 1) === 1) { m.style.display = 'none'; m.classList.remove('open'); clearInterval(S.multiPoll); S.multiPoll = null; return; }
+            m.style.display = 'grid'; m.classList.add('open');
+            const pairs = [prefs.pair || 'XAUUSD', 'BTC', 'ETH', 'EURUSD'].filter((v, i, a) => a.indexOf(v) === i).slice(0, prefs.layout);
+            S.multi = S.multi.filter(mp => { if (pairs.indexOf(mp.pair) < 0) { try { if (mp.chart) mp.chart.remove(); } catch (e) {} if (mp.el && mp.el.parentNode) mp.el.parentNode.remove(); return false; } return true; });
+            for (const pair of pairs) {
+                const key = pair + '|' + prefs.tf;
+                let mp = S.multi.find(x => x.key === key);
+                if (!mp) {
+                    const pane = document.createElement('div'); pane.className = 'fsc-mp';
+                    pane.innerHTML = '<div class="fsc-mp-h"><span>' + pair + ' · ' + tfOf(prefs.tf)[2] + '</span><button type="button">Fokus</button></div><div class="fsc-mp-c"></div>';
+                    pane.querySelector('button').addEventListener('click', () => { savePrefs({ pair }); sync(); updateChart(true); });
+                    m.appendChild(pane);
+                    mp = { key, pair, el: pane, chart: null, series: null, D: [], td: null, sym: toBin(pair) };
+                    S.multi.push(mp);
+                    try {
+                        const td = tdSym(pair); let data;
+                        if (td) { try { data = await tdKlines(td, prefs.tf); mp.td = td; } catch (e) { data = await kl(mp.sym, tfOf(prefs.tf)[1], '&limit=500'); } }
+                        else data = await kl(mp.sym, tfOf(prefs.tf)[1], '&limit=500');
+                        if (!mp.el.isConnected) { S.multi = S.multi.filter(x => x !== mp); continue; }
+                        mp.D = data;
+                        const cel = pane.querySelector('.fsc-mp-c');
+                        mp.chart = LightweightCharts.createChart(cel, { width: cel.clientWidth || 300, height: 200, layout: { background: { color: '#0d1117' }, textColor: '#9ca3af' }, grid: { vertLines: { color: '#161e2e' }, horzLines: { color: '#161e2e' } }, rightPriceScale: { borderColor: '#1f2937' }, timeScale: { borderColor: '#1f2937', timeVisible: true } });
+                        mp.series = mp.chart.addCandlestickSeries({ upColor: '#26a69a', downColor: '#ef5350', wickUpColor: '#26a69a', wickDownColor: '#ef5350', borderVisible: false });
+                        mp.series.setData(data);
+                        const ma = mp.chart.addLineSeries({ color: '#f5c542', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+                        ma.setData(smaDataFor(data, 20));
+                        try { mp.chart.timeScale().setVisibleLogicalRange({ from: data.length - 90, to: data.length + 10 }); } catch (e) {}
+                    } catch (e) { const cc = pane.querySelector('.fsc-mp-c'); if (cc) cc.innerHTML = '<div style="padding:14px;color:#9ca3af;font-size:11px">⚠️ ' + pair + ': ' + (e.message || 'gagal muat') + '</div>'; }
+                }
+            }
+            try { const r = S.chart ? S.chart.timeScale().getVisibleLogicalRange() : null; if (r) S.multi.forEach(mp => { try { if (mp.chart) mp.chart.timeScale().setVisibleLogicalRange(r); } catch (e) {} }); } catch (e) {}
+            clearInterval(S.multiPoll);
+            S.multiPoll = setInterval(multiPollTick, 30000);
+        }
+        async function multiPollTick() {
+            if (!S.multi.length || !S.alive) return;
+            for (const mp of S.multi) {
+                try {
+                    if (mp.td) { const q = await tdQuote(mp.td); if (!q || !mp.D.length) continue; const L = mp.D[mp.D.length - 1]; const cur = Math.floor(Date.now() / 1000 / iv()) * iv(); let c; if (cur > L.time) { c = { time: cur, open: q.p, high: q.p, low: q.p, close: q.p, volume: 0 }; mp.D.push(c); } else { L.close = q.p; if (q.p > L.high) L.high = q.p; if (q.p < L.low) L.low = q.p; c = L; } if (mp.series) mp.series.update(c); }
+                    else { const arr = await kl(mp.sym, tfOf(prefs.tf)[1], '&limit=2'); arr.forEach(c => { const L = mp.D[mp.D.length - 1]; if (L && L.time === c.time) mp.D[mp.D.length - 1] = c; else if (!L || c.time > L.time) mp.D.push(c); if (mp.series) mp.series.update(c); }); }
+                } catch (e) {}
+            }
+        }
+        function swingLevels() {
+            const D = S.D || []; if (D.length < 30) return [];
+            const out = []; const last = D[D.length - 1].close;
+            const highs = [], lows = [];
+            for (let i = 5; i < D.length - 5; i++) { let h = true, l = true; for (let j = 1; j <= 5; j++) { if (D[i].high < D[i - j].high || D[i].high < D[i + j].high) h = false; if (D[i].low > D[i - j].low || D[i].low > D[i + j].low) l = false; } if (h) highs.push(D[i].high); if (l) lows.push(D[i].low); }
+            highs.filter(h => h > last).sort((a, b) => a - b).slice(0, 2).forEach(h => out.push({ label: 'Likuiditas atas (estimasi)', price: h, note: 'swing high — stop buy di atas sini' }));
+            lows.filter(l => l < last).sort((a, b) => b - a).slice(0, 2).forEach(l => out.push({ label: 'Likuiditas bawah (estimasi)', price: l, note: 'swing low — stop sell di bawah sini' }));
+            return out;
+        }
+        async function renderCtx() {
+            const btcEl = document.getElementById('fsc-ctx-btc'), liqEl = document.getElementById('fsc-ctx-liq');
+            if (!btcEl && !liqEl) return;
+            if (liqEl) {
+                const lv = swingLevels();
+                liqEl.innerHTML = lv.length ? lv.map(l => '<div>• ' + l.label + ' <b style="color:#f5c542">' + fmtP(l.price) + '</b> <span style="color:#6b7280">(' + l.note + ')</span></div>').join('') : '<div>Tidak cukup candle untuk menghitung zona.</div>';
+            }
+            if (btcEl) {
+                if (Date.now() - (S.liqAt || 0) < 300000 && S.liqCache) { btcEl.innerHTML = S.liqCache; return; }
+                btcEl.innerHTML = '<div>Memuat data likuidasi Binance…</div>';
+                try {
+                    const r = await fetch('https://fapi.binance.com/fapi/v1/allForceOrders?symbol=BTCUSDT&limit=1000');
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    const arr = await r.json();
+                    const byWeek = {};
+                    arr.forEach(o => { const dt = new Date(o.time); const day = (dt.getUTCDay() + 6) % 7; dt.setUTCDate(dt.getUTCDate() - day); const wk = dt.toISOString().slice(0, 10); byWeek[wk] = (byWeek[wk] || 0) + (+o.origQty || 0) * (+o.price || 0); });
+                    const weeks = Object.keys(byWeek).sort().slice(-2);
+                    const html = weeks.length ? weeks.map(w => { const v = byWeek[w]; return '<div>• Minggu mulai ' + w + ': <b style="color:#ef5350">≈ $' + (v >= 1e9 ? (v / 1e9).toFixed(2) + ' Miliar' : (v / 1e6).toFixed(1) + ' Juta') + '</b> likuidasi (dari 1000 order terakhir)</div>'; }).join('') : '<div>Belum ada data likuidasi.</div>';
+                    S.liqCache = html; S.liqAt = Date.now(); btcEl.innerHTML = html;
+                } catch (e) { btcEl.innerHTML = '<div>Data likuidasi tidak bisa dimuat (' + (e.message || 'gagal') + ').</div>'; }
+            }
+        }
+
         // ---- toolbar ----
         function buildBar() {
             const tv = document.getElementById('tv_v60'); if (!tv || $('#fsc-bar')) return;
             const st = document.createElement('style');
-            st.textContent = '#fsc-bar{position:relative;background:#0d1117;border-bottom:1px solid #1f2937;padding:6px 8px;display:flex;flex-direction:column;gap:6px}#fsc-bar .row{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(to right,#000 90%,transparent 100%);mask-image:linear-gradient(to right,#000 90%,transparent 100%);padding-right:16px}#fsc-bar .row::-webkit-scrollbar{display:none}#fsc-bar .row:last-child{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}.fsc-b{background:#111827;border:1px solid #1f2937;color:#9ca3af;border-radius:8px;padding:4px 8px;font-size:11px;min-height:30px;flex:none;box-sizing:border-box;white-space:nowrap;font-family:Poppins,sans-serif;cursor:pointer}.fsc-b.on{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.6);color:#38bdf8}.fsc-b.gold.on{background:rgba(212,175,55,.18);border-color:#d4af37;color:#f5c542}.fsc-b.ico{padding:4px 7px;font-size:13px;line-height:1}#fsc-bar .sep{flex:none;width:1px;height:20px;background:#1f2937}.fsc-pop{position:fixed;top:0;left:0;z-index:95;display:none;min-width:160px;background:#111827;border:1px solid #1f2937;border-radius:10px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.5)}.fsc-pop.open{display:block}.fsc-pop .fsc-b{display:flex;width:100%;justify-content:space-between;align-items:center;margin:2px 0}.fsc-pop .fsc-b .ck{visibility:hidden;color:#38bdf8}.fsc-pop .fsc-b.on .ck{visibility:visible}.fsc-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:96;display:none}.fsc-backdrop.open{display:block}.fsc-sheet{position:fixed;left:0;right:0;bottom:0;z-index:97;background:#0d1117;border-top:1px solid #1f2937;border-radius:14px 14px 0 0;padding:8px 12px calc(14px + env(safe-area-inset-bottom,0px));max-height:72vh;overflow-y:auto;transform:translateY(105%);transition:transform .22s ease;box-shadow:0 -8px 30px rgba(0,0,0,.5);box-sizing:border-box}.fsc-sheet.open{transform:none}.fsc-sheet .grab{width:40px;height:4px;border-radius:2px;background:#1f2937;margin:2px auto 8px}.fsc-sheet h3{margin:0;font-size:13px;color:#e5e7eb;font-family:Poppins,sans-serif;display:flex;justify-content:space-between;align-items:center}.fsc-sheet h3 button{background:none;border:none;color:#9ca3af;font-size:16px;cursor:pointer;padding:4px 8px}.fsc-grp{margin-top:12px}.fsc-grp h4{margin:0 0 6px;font-size:10px;letter-spacing:1px;color:#6b7280;font-weight:600;font-family:Poppins,sans-serif}.fsc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fsc-grid .fsc-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:6px 4px;font-size:10px;line-height:1.25;text-align:center;white-space:normal}.fsc-grid .fsc-b .ti{font-size:17px;line-height:1}.fsc-grid input[type=color]{width:100%;min-height:52px;border:1px solid #1f2937;background:#111827;border-radius:8px;padding:4px;box-sizing:border-box}#fsc-status{font-size:10px}#fsc-hint{font-size:10px;color:#38bdf8}@media (max-width:768px){#fsc-bar{padding:6px 8px;gap:5px}}.fsc-icbtn{min-height:36px;font-size:14px;padding:4px 12px}#fsc-bar .icrow{overflow-x:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}.fsc-search{width:100%;box-sizing:border-box;background:#0a0e14;border:1px solid #30363d;color:#e5e7eb;border-radius:8px;padding:8px 10px;font-size:12px;margin:8px 0 4px;font-family:Poppins,sans-serif}.fsc-tabs{display:flex;gap:6px;margin:6px 0;overflow-x:auto;scrollbar-width:none}.fsc-tabs::-webkit-scrollbar{display:none}.fsc-tab{flex:none;background:#111827;border:1px solid #1f2937;color:#9ca3af;border-radius:16px;padding:5px 10px;font-size:11px;cursor:pointer;font-family:Poppins,sans-serif;white-space:nowrap}.fsc-tab.on{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.6);color:#38bdf8}.fsc-wl{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;background:none;border:none;border-bottom:1px solid #1f2937;color:#e5e7eb;cursor:pointer;text-align:left;font-family:Poppins,sans-serif}.fsc-wl .ic{flex:none;width:34px;height:34px;border-radius:50%;background:#111827;border:1px solid #1f2937;display:flex;align-items:center;justify-content:center;font-size:16px}.fsc-wl .nm{flex:1;min-width:0}.fsc-wl .nm b{display:block;font-size:12px;color:#f5c542}.fsc-wl .nm span{font-size:10px;color:#9ca3af}.fsc-wl .pr{text-align:right;flex:none}.fsc-wl .pr b{display:block;font-size:12px}.fsc-wl .pr span{font-size:10px}.fsc-wl.on .nm b{color:#38bdf8}.fsc-arow{display:flex;justify-content:space-between;align-items:center;width:100%;background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:10px 12px;font-size:12px;cursor:pointer;margin:4px 0;font-family:Poppins,sans-serif}.fsc-arow span{color:#6b7280;font-size:10px}.fsc-aint{display:flex;gap:6px;margin:4px 0}.fsc-aint .fsc-b{flex:1;justify-content:center}.fsc-note{font-size:11px;color:#9ca3af;line-height:1.5}';
+            st.textContent = '#fsc-bar{position:relative;background:#0d1117;border-bottom:1px solid #1f2937;padding:6px 8px;display:flex;flex-direction:column;gap:6px}#fsc-bar .row{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(to right,#000 90%,transparent 100%);mask-image:linear-gradient(to right,#000 90%,transparent 100%);padding-right:16px}#fsc-bar .row::-webkit-scrollbar{display:none}#fsc-bar .row:last-child{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}.fsc-b{background:#111827;border:1px solid #1f2937;color:#9ca3af;border-radius:8px;padding:4px 8px;font-size:11px;min-height:30px;flex:none;box-sizing:border-box;white-space:nowrap;font-family:Poppins,sans-serif;cursor:pointer}.fsc-b.on{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.6);color:#38bdf8}.fsc-b.gold.on{background:rgba(212,175,55,.18);border-color:#d4af37;color:#f5c542}.fsc-b.ico{padding:4px 7px;font-size:13px;line-height:1}#fsc-bar .sep{flex:none;width:1px;height:20px;background:#1f2937}.fsc-pop{position:fixed;top:0;left:0;z-index:95;display:none;min-width:160px;background:#111827;border:1px solid #1f2937;border-radius:10px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.5)}.fsc-pop.open{display:block}.fsc-pop .fsc-b{display:flex;width:100%;justify-content:space-between;align-items:center;margin:2px 0}.fsc-pop .fsc-b .ck{visibility:hidden;color:#38bdf8}.fsc-pop .fsc-b.on .ck{visibility:visible}.fsc-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:96;display:none}.fsc-backdrop.open{display:block}.fsc-sheet{position:fixed;left:0;right:0;bottom:0;z-index:97;background:#0d1117;border-top:1px solid #1f2937;border-radius:14px 14px 0 0;padding:8px 12px calc(14px + env(safe-area-inset-bottom,0px));max-height:72vh;overflow-y:auto;transform:translateY(105%);transition:transform .22s ease;box-shadow:0 -8px 30px rgba(0,0,0,.5);box-sizing:border-box}.fsc-sheet.open{transform:none}.fsc-sheet .grab{width:40px;height:4px;border-radius:2px;background:#1f2937;margin:2px auto 8px}.fsc-sheet h3{margin:0;font-size:13px;color:#e5e7eb;font-family:Poppins,sans-serif;display:flex;justify-content:space-between;align-items:center}.fsc-sheet h3 button{background:none;border:none;color:#9ca3af;font-size:16px;cursor:pointer;padding:4px 8px}.fsc-grp{margin-top:12px}.fsc-grp h4{margin:0 0 6px;font-size:10px;letter-spacing:1px;color:#6b7280;font-weight:600;font-family:Poppins,sans-serif}.fsc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fsc-grid .fsc-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:6px 4px;font-size:10px;line-height:1.25;text-align:center;white-space:normal}.fsc-grid .fsc-b .ti{font-size:17px;line-height:1}.fsc-grid input[type=color]{width:100%;min-height:52px;border:1px solid #1f2937;background:#111827;border-radius:8px;padding:4px;box-sizing:border-box}#fsc-status{font-size:10px}#fsc-hint{font-size:10px;color:#38bdf8}@media (max-width:768px){#fsc-bar{padding:6px 8px;gap:5px}}.fsc-icbtn{min-height:36px;font-size:14px;padding:4px 12px}#fsc-bar .icrow{overflow-x:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}.fsc-search{width:100%;box-sizing:border-box;background:#0a0e14;border:1px solid #30363d;color:#e5e7eb;border-radius:8px;padding:8px 10px;font-size:12px;margin:8px 0 4px;font-family:Poppins,sans-serif}.fsc-tabs{display:flex;gap:6px;margin:6px 0;overflow-x:auto;scrollbar-width:none}.fsc-tabs::-webkit-scrollbar{display:none}.fsc-tab{flex:none;background:#111827;border:1px solid #1f2937;color:#9ca3af;border-radius:16px;padding:5px 10px;font-size:11px;cursor:pointer;font-family:Poppins,sans-serif;white-space:nowrap}.fsc-tab.on{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.6);color:#38bdf8}.fsc-wl{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;background:none;border:none;border-bottom:1px solid #1f2937;color:#e5e7eb;cursor:pointer;text-align:left;font-family:Poppins,sans-serif}.fsc-wl .ic{flex:none;width:34px;height:34px;border-radius:50%;background:#111827;border:1px solid #1f2937;display:flex;align-items:center;justify-content:center;font-size:16px}.fsc-wl .nm{flex:1;min-width:0}.fsc-wl .nm b{display:block;font-size:12px;color:#f5c542}.fsc-wl .nm span{font-size:10px;color:#9ca3af}.fsc-wl .pr{text-align:right;flex:none}.fsc-wl .pr b{display:block;font-size:12px}.fsc-wl .pr span{font-size:10px}.fsc-wl.on .nm b{color:#38bdf8}.fsc-arow{display:flex;justify-content:space-between;align-items:center;width:100%;background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:10px 12px;font-size:12px;cursor:pointer;margin:4px 0;font-family:Poppins,sans-serif}.fsc-arow span{color:#6b7280;font-size:10px}.fsc-aint{display:flex;gap:6px;margin:4px 0}.fsc-aint .fsc-b{flex:1;justify-content:center}.fsc-note{font-size:11px;color:#9ca3af;line-height:1.5}#fsc-multi{display:none}#fsc-multi.open{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1f2937}#fsc-multi .fsc-mp{background:#0d1117;min-height:230px;display:flex;flex-direction:column}#fsc-multi .fsc-mp-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;font-size:11px;color:#e5e7eb;border-bottom:1px solid #1f2937;font-family:Poppins,sans-serif}#fsc-multi .fsc-mp-h button{background:#111827;border:1px solid #1f2937;color:#f5c542;border-radius:6px;padding:3px 8px;font-size:10px;cursor:pointer;font-family:Poppins,sans-serif}#fsc-multi .fsc-mp-c{flex:1;position:relative;min-height:200px}@media (max-width:768px){#fsc-multi.open{grid-template-columns:1fr !important}}';
             document.head.appendChild(st);
             const bar = document.createElement('div'); bar.id = 'fsc-bar';
-            bar.innerHTML = '<div class="row icrow"><button class="fsc-b fsc-icbtn" id="fsc-intbtn" type="button" title="Interval">15m</button><button class="fsc-b fsc-icbtn" id="fsc-drawbtn" type="button" title="Gambar">✏️</button><button class="fsc-b fsc-icbtn" id="fsc-indbtn" type="button" title="Indikator">📊</button><button class="fsc-b fsc-icbtn" id="fsc-anabtn" type="button" title="Pusat analisis">⋯</button></div>' +
+            bar.innerHTML = '<div class="row tfrow">' + TF.map(t => '<button class="fsc-b" data-tf="' + t[0] + '">' + t[2] + '</button>').join('') + '<span class="sep"></span><button class="fsc-b" data-ctype="candle">Candle</button><button class="fsc-b" data-ctype="bars">Bar</button><button class="fsc-b" data-ctype="line">Line</button><button class="fsc-b" data-ctype="area">Area</button><button class="fsc-b" data-ctype="heikin">Heikin</button><span class="sep"></span><button class="fsc-b" data-layout="1">1</button><button class="fsc-b" data-layout="2">2</button><button class="fsc-b" data-layout="4">4</button><span class="sep"></span><button class="fsc-b" data-act="replay" title="Bar Replay">▶ Replay</button><button class="fsc-b" data-act="theme" title="Tema gelap/terang">🌙</button><button class="fsc-b" data-act="shot" title="Screenshot PNG">📷</button><button class="fsc-b" data-act="alert" title="Alert harga">🔔</button></div>' +
+                '<div class="row icrow"><button class="fsc-b fsc-icbtn" id="fsc-intbtn" type="button" title="Interval">15m</button><button class="fsc-b fsc-icbtn" id="fsc-drawbtn" type="button" title="Gambar">✏️</button><button class="fsc-b fsc-icbtn" id="fsc-indbtn" type="button" title="Indikator">📊</button><button class="fsc-b fsc-icbtn" id="fsc-anabtn" type="button" title="Pusat analisis">⋯</button></div>' +
                 '<div class="row"><span id="fsc-status"></span><span id="fsc-hint"></span></div>';
             tv.parentNode.insertBefore(bar, tv.nextSibling);
+            let multi = document.getElementById('fsc-multi');
+            if (!multi) { multi = document.createElement('div'); multi.id = 'fsc-multi'; bar.parentNode.insertBefore(multi, bar.nextSibling); }
             // Menu indikator + panel gambar ditempel ke body (bukan ke bar) supaya tidak terpotong
             // animasi tab dan tidak ikut scroll isi tab; tombol-tombolnya tetap ditangani handleCtl().
             const pop = document.createElement('div'); pop.className = 'fsc-pop'; pop.id = 'fsc-indpop';
-            pop.innerHTML = '<button class="fsc-b gold" data-ind="ma">MA20 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="ema">EMA50 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="rsi">RSI14 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="vol">Volume <span class="ck">✓</span></button>';
+            pop.innerHTML = '<button class="fsc-b gold" data-ind="ma">MA20 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="ema">EMA50 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="ema21">EMA21 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="sma100">SMA100 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="sma200">SMA200 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="bb">Bollinger 20,2 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="rsi">RSI14 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="macd">MACD 12,26,9 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="stoch">Stochastic 14,3 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="vwap">VWAP (crypto) <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="vp">Volume Profile (crypto) <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="vol">Volume <span class="ck">✓</span></button>';
             document.body.appendChild(pop);
             const bd = document.createElement('div'); bd.className = 'fsc-backdrop'; bd.id = 'fsc-backdrop'; document.body.appendChild(bd);
             const sh = document.createElement('div'); sh.className = 'fsc-sheet'; sh.id = 'fsc-sheet';
@@ -5292,6 +5527,9 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 '<button class="fsc-b" data-tool="tl"><span class="ti">╱</span>Garis Tren</button>' +
                 '<button class="fsc-b" data-tool="hl"><span class="ti">─</span>Garis Horizontal</button>' +
                 '<button class="fsc-b" data-tool="rc"><span class="ti">▭</span>Kotak</button>' +
+                '<button class="fsc-b" data-tool="sd"><span class="ti">🟥</span>Supply</button>' +
+                '<button class="fsc-b" data-tool="dm"><span class="ti">🟦</span>Demand</button>' +
+                '<button class="fsc-b" data-tool="tx"><span class="ti">🔤</span>Teks</button>' +
                 '</div></div>' +
                 '<div class="fsc-grp" data-dgrp="fib"><h4>GANN DAN FIBONACCI</h4><div class="fsc-grid">' +
                 '<button class="fsc-b" data-tool="fb"><span class="ti">📈</span>Fib Retracement</button>' +
@@ -5305,19 +5543,34 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             document.body.appendChild(sh);
             // Sheet Daftar Pantau (list bersih), sheet Interval, sheet Pusat Analisis.
             const wl = document.createElement('div'); wl.className = 'fsc-sheet'; wl.id = 'fsc-wlsheet';
-            wl.innerHTML = '<div class="grab"></div><h3>☰ Daftar Pantau <button type="button" id="fsc-wl-close" aria-label="Tutup">✕</button></h3><input class="fsc-search" id="fsc-wl-search" placeholder="Cari pair…" autocomplete="off"><div id="fsc-wl-list"></div>';
+            wl.innerHTML = '<div class="grab"></div><h3>☰ Daftar Pantau <button type="button" id="fsc-wl-close" aria-label="Tutup">✕</button></h3><input class="fsc-search" id="fsc-wl-search" placeholder="Cari pair…" autocomplete="off"><button type="button" class="fsc-b" id="fsc-wl-refresh" style="width:100%;margin:6px 0 2px">↻ Segarkan harga</button><div id="fsc-wl-list"></div>';
             document.body.appendChild(wl);
             const it = document.createElement('div'); it.className = 'fsc-sheet'; it.id = 'fsc-intsheet';
             it.innerHTML = '<div class="grab"></div><h3>Interval <button type="button" id="fsc-int-close" aria-label="Tutup">✕</button></h3><div class="fsc-grp"><h4>FAVORIT</h4><div class="fsc-grid">' + TF.map(t => `<button class="fsc-b" data-tf="${t[0]}">${t[2]}</button>`).join('') + '</div></div>';
             document.body.appendChild(it);
             const an = document.createElement('div'); an.className = 'fsc-sheet'; an.id = 'fsc-anasheet';
             an.innerHTML = '<div class="grab"></div><h3>⋯ Pusat Analisis <button type="button" id="fsc-ana-close" aria-label="Tutup">✕</button></h3>' +
-                '<div class="fsc-grp"><h4>INDIKATOR</h4><button type="button" class="fsc-arow" id="fsc-ana-ind">Indikator <span>MA20 · EMA50 · RSI14 · Volume ›</span></button></div>' +
-                '<div class="fsc-grp"><h4>TIPE CHART</h4><div class="fsc-aint"><button class="fsc-b gold" data-ctype="candle">Candle</button><button class="fsc-b gold" data-ctype="line">Line</button><button class="fsc-b gold" data-ctype="area">Area</button></div></div>' +
+                '<div class="fsc-grp"><h4>INDIKATOR</h4><button type="button" class="fsc-arow" id="fsc-ana-ind">Indikator <span>tanpa batas ›</span></button></div>' +
+                '<div class="fsc-grp"><h4>TIPE CHART</h4><div class="fsc-aint"><button class="fsc-b gold" data-ctype="candle">Candle</button><button class="fsc-b gold" data-ctype="bars">Bar</button><button class="fsc-b gold" data-ctype="line">Line</button><button class="fsc-b gold" data-ctype="area">Area</button><button class="fsc-b gold" data-ctype="heikin">Heikin</button></div></div>' +
                 '<div class="fsc-grp"><h4>DETAIL SIMBOL</h4><div id="fsc-ana-detail"></div></div>';
             document.body.appendChild(an);
+            const al = document.createElement('div'); al.className = 'fsc-sheet'; al.id = 'fsc-alertsheet';
+            al.innerHTML = '<div class="grab"></div><h3>🔔 Alert Harga <button type="button" id="fsc-alert-close" aria-label="Tutup">✕</button></h3>' +
+                '<div class="fsc-note" style="margin:8px 0">Bunyi + notifikasi saat harga pair aktif menyentuh target. Alert tersimpan di perangkat ini, dicek tiap 5 detik selama chart terbuka.</div>' +
+                '<div style="display:flex;gap:6px"><input class="fsc-search" id="fsc-alert-price" type="number" step="any" placeholder="Harga target…" style="margin:0;flex:1"><button type="button" class="fsc-b gold" id="fsc-alert-add" style="flex:none">Pasang</button></div>' +
+                '<div id="fsc-alert-list" style="margin-top:8px"></div>';
+            document.body.appendChild(al);
+            al.querySelector('#fsc-alert-close').addEventListener('click', closeSheets);
+            al.querySelector('#fsc-alert-add').addEventListener('click', () => {
+                const inp = $('#fsc-alert-price'); const v = parseFloat(inp.value); if (!isFinite(v) || v <= 0) { status('Masukkan harga target dulu.', '#eab308'); return; }
+                const last = (S.D && S.D.length) ? S.D[S.D.length - 1].close : null;
+                S.alerts.push({ sym: S.sym || toBin(prefs.pair || 'XAUUSD'), price: v, dir: last == null ? 1 : (v >= last ? 1 : -1) });
+                saveAlerts(); renderAlerts(); inp.value = ''; status('🔔 Alert dipasang: ' + S.alerts[S.alerts.length - 1].sym + ' @ ' + fmtP(v), '#4ade80');
+            });
+            al.querySelector('#fsc-alert-list').addEventListener('click', e => { const b = e.target.closest('button[data-ai]'); if (!b) return; S.alerts.splice(+b.dataset.ai, 1); saveAlerts(); renderAlerts(); });
             wl.querySelector('#fsc-wl-close').addEventListener('click', closeSheets);
             wl.querySelector('#fsc-wl-search').addEventListener('input', renderWatchlist);
+            const wlr = wl.querySelector('#fsc-wl-refresh'); if (wlr) wlr.addEventListener('click', renderWatchlist);
             wl.querySelector('#fsc-wl-list').addEventListener('click', e => { const b = e.target.closest('.fsc-wl'); if (!b) return; savePrefs({ pair: b.dataset.pair }); sync(); updateChart(true); closeSheets(); });
             it.querySelector('#fsc-int-close').addEventListener('click', closeSheets);
             it.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.id === 'fsc-int-close') return; handleCtl(b); });
@@ -5346,6 +5599,9 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             document.querySelectorAll('[data-ctype]').forEach(b => b.classList.toggle('on', b.dataset.ctype === prefs.chartType));
             document.querySelectorAll('[data-ind]').forEach(b => b.classList.toggle('on', !!prefs.ind[b.dataset.ind]));
             document.querySelectorAll('[data-tf]').forEach(b => b.classList.toggle('on', b.dataset.tf === prefs.tf));
+            document.querySelectorAll('[data-layout]').forEach(b => b.classList.toggle('on', +b.dataset.layout === (prefs.layout || 1)));
+            const thb = document.querySelector('[data-act="theme"]'); if (thb) thb.textContent = prefs.theme === 'light' ? '☀️' : '🌙';
+            const rpb = document.querySelector('[data-act="replay"]'); if (rpb) { rpb.classList.toggle('on', !!(S.replay && S.replay.on)); rpb.textContent = (S.replay && S.replay.on) ? '⏸ Replay' : '▶ Replay'; }
             const ib = $('#fsc-intbtn'); if (ib) ib.textContent = tfOf(prefs.tf)[2];
             const inp = $('#chart-pair'); if (inp && prefs.pair) inp.value = prefs.pair;
             const bar = $('#fsc-bar'); if (bar) bar.classList.toggle('mine', true);
@@ -5356,13 +5612,13 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         window.FSChart = { prefs: () => prefs, savePrefs, open, close, setMode, tvInterval: k => tfOf(k)[0], tvSymbol, openWatchlist, openInterval: openIntervalSheet, openAnalysis: openAnalysisSheet };
 
         function init() {
-            buildBar();
+            loadAlerts(); buildBar();
             try {
                 auth.onAuthStateChanged(u => {
                     if (!u) return;
                     rtdb.ref('users/' + u.uid + '/chartPrefs').once('value').then(sn => {
                         const v = sn.val(); if (!v) return;
-                        Object.assign(prefs, v); prefs.mode = 'mine'; if (!prefs.ind) prefs.ind = { ma: true, ema: false, rsi: false, vol: true }; lsSet(PK, prefs); sync();
+                        Object.assign(prefs, v); prefs.mode = 'mine'; if (!prefs.ind) prefs.ind = Object.assign({}, DEFIND); normInd(); lsSet(PK, prefs); sync();
                         const tab = document.getElementById('chart-tab');
                         if (tab && tab.classList.contains('active')) updateChart(true);
                     }).catch(() => {});
