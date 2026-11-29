@@ -4180,6 +4180,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 const MODELS = [['gpt-4.1-nano', 'GPT-4.1 nano (cepat, bisa baca gambar)'], ['gpt-4o-mini', 'GPT-4o mini'], ['deepseek-chat', 'DeepSeek Chat'], ['gemini-2.0-flash', 'Gemini 2.0 Flash']];
                 const SYS = 'Kamu adalah AI Analyst trading untuk platform Freedom Syndicate. Jawab dalam Bahasa Indonesia, ringkas dan terstruktur. Bantu analisa teknikal (ICT, price action, support/resistance), fundamental, gold, crypto, forex, dan saham. Jika diberi screenshot chart, jelaskan trend, struktur, level kunci, dan skenario. Selalu ingatkan bahwa ini bukan saran finansial dan sebutkan manajemen risiko.';
                 const hist = []; let img = null;
+                let fbNote = false; // true bila jawaban terakhir lewat fallback Pollinations (LLM7 penuh)
                 const provider = () => ls.get(K_PV, fsOn() ? 'fs' : 'poll');
                 const customUrl = () => (window.FS_AI_ENDPOINT || ls.get(K_EP, '') || '').trim();
                 body.innerHTML = `<div style="display:flex;justify-content:flex-end;gap:2px;padding:4px 8px;border-bottom:1px solid #1f2937"><button class="tw-hb" data-a="cfg" title="Pengaturan AI">⚙</button><button class="tw-hb" data-a="reset" title="Mulai ulang">↻</button></div>
@@ -4242,17 +4243,36 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                     }
                     throw err;
                 }
+                // v4.3: LLM7 membatasi per-IP (pesan "allowance"/"quota"/429). Bila kena
+                // batas, otomatis coba Pollinations (gratis, tanpa key) supaya San tetap
+                // dapat jawaban — jangan tampilkan error mentah berbahasa Inggris.
+                const QUOTA_RE = /quota|allowance|rate.?limit|429|too many/i;
+                const isQuotaErr = e => QUOTA_RE.test(errOf(e) || '');
+                const retrySecs = m => { const mm = String(m || '').match(/retry in (\d+)\s*(?:seconds?|detik)/i) || String(m || '').match(/(\d+)\s*seconds/i); return mm ? parseInt(mm[1], 10) : 0; };
+                const retryWords = sec => { if (!sec || sec <= 0) return 'nanti'; if (sec >= 3600) return 'sekitar ' + Math.max(1, Math.round(sec / 3600)) + ' jam lagi'; if (sec >= 60) return 'sekitar ' + Math.max(1, Math.round(sec / 60)) + ' menit lagi'; return 'sekitar ' + sec + ' detik lagi'; };
+                const friendlyAiErr = e => {
+                    const m = errOf(e) || '';
+                    if (isQuotaErr(e)) return 'LLM7 (Freedom AI) sedang penuh \u2014 jatah gratisnya habis untuk sementara. Coba lagi ' + retryWords(retrySecs(m)) + ', atau ganti sumber AI di \u2699 (Pollinations / Gemini), atau coba ganti jaringan (WiFi \u2194 data seluler) karena batasnya dihitung per jaringan.';
+                    if (/login|api key|endpoint|url endpoint/i.test(m)) return m; // pesan Indonesia yang sudah jelas
+                    return 'AI gagal merespons \u2014 periksa koneksi internetmu lalu coba lagi. Kalau masih gagal, ganti sumber AI di \u2699 (Pollinations / Gemini).';
+                };
                 async function askFS(sentImg) {
                     // Freedom AI langsung ke LLM7 (gratis, tanpa key). Login member tetap wajib.
                     const u = auth.currentUser; if (!u) throw new Error('Silakan login dulu.');
                     // LLM7 gpt-oss:20b tidak bisa baca gambar, chart dikirim lewat Pollinations (gratis, bisa baca gambar).
                     if (sentImg) return askPoll(sentImg);
                     const msgs = [{ role: 'system', content: SYS + (ctx ? '\n\n' + ctx : '') }].concat(hist.slice(-12).map(m => ({ role: m.role, content: m.content })));
-                    const r = await fetch('https://api.llm7.io/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'gpt-oss:20b', messages: msgs, max_tokens: 1200 }) });
-                    const j = await r.json().catch(() => ({}));
+                    let r, j;
+                    try {
+                        r = await fetch('https://api.llm7.io/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'gpt-oss:20b', messages: msgs, max_tokens: 1200 }) });
+                        j = await r.json().catch(() => ({}));
+                    } catch (e) { throw e; }
                     if (!r.ok) {
                         const msg = (j.error && (j.error.message || j.error)) || ('HTTP ' + r.status);
-                        if (/quota/i.test(msg)) throw new Error('Kuota harian LLM7 habis, coba lagi nanti atau ganti sumber AI di ⚙ (Pollinations / Gemini).');
+                        if (QUOTA_RE.test(msg) || r.status === 429) {
+                            try { const t = await askPoll(sentImg); fbNote = true; return t; }
+                            catch (e2) { const err = new Error(msg); err.__quota = true; throw err; }
+                        }
                         throw new Error(msg);
                     }
                     const t = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
@@ -4304,10 +4324,11 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                     try {
                         ctx = await buildCtx({ market: eCm.checked && !isRev, journal: wantJ, sym: eSym.value, tf: eTf.value });
                         const pv = provider(); const out = pv === 'custom' ? await askCustom(sent) : pv === 'fs' ? await askFS(sent) : PROV[pv] ? await askKey(pv, sent) : pv === 'puter' ? await askPuter(sent) : await askPoll(sent);
-                        wait.innerHTML = fmt(out); hist.push({ role: 'assistant', content: out });
+                        wait.innerHTML = fmt(out) + (fbNote ? '<br><span class="m">\uD83D\uDCA1 Dijawab lewat jalur cadangan (Pollinations) karena Freedom AI (LLM7) sedang penuh.</span>' : ''); fbNote = false; hist.push({ role: 'assistant', content: out });
                     } catch (e) {
-                        hist.pop();
-                        wait.innerHTML = '⚠️ AI gagal merespons: ' + esc(errOf(e)) + '<br><span class="m">Coba ganti sumber AI di ⚙ (Gemini / OpenRouter paling stabil).</span>';
+                        hist.pop(); fbNote = false;
+                        const fe = friendlyAiErr(e);
+                        wait.innerHTML = '⚠️ ' + esc(fe) + (fe.indexOf('ganti sumber AI') >= 0 ? '' : '<br><span class="m">Coba ganti sumber AI di \u2699 (Pollinations / Gemini).</span>');
                     }
                     log.scrollTop = log.scrollHeight;
                 }
