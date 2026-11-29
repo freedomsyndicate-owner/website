@@ -41,6 +41,10 @@
   --fsb-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.35);
   --fsb-sidebar-w: 264px;
   --fsb-sidebar-w-collapsed: 76px;
+  /* v47: tinggi header HP sebagai SATU variabel — semua offset (padding
+     konten, tabstrip lengket, scroll-padding) turun dari sini, supaya
+     safe-area HP tidak lagi membuat konten ketutup header (f15/f21/f25). */
+  --fsb-topbar-h: calc(44px + env(safe-area-inset-top, 0px));
 }
 
 /* ---------- Bento grid ---------- */
@@ -311,7 +315,12 @@ a.fsb-card { display: block; text-decoration: none; color: inherit; }
      bergerak SANGAT lambat di belakang judul hero, opacity rendah. */
   .fs-hero-title { position: relative; isolation: isolate; }
   .fs-hero-title::before {
-    content: ""; position: absolute; inset: -70px -30px -40px; z-index: -1;
+    content: ""; position: absolute; inset: -70px 0 -40px; z-index: -1;
+    /* v47: inset kiri/kanan -30px membuat kotak ::before meluber 30px ke
+       tiap sisi judul (14..376 -> -16..406) dan MEMPERLEBAR layout viewport
+       390 -> 392 (scrollWidth 392, innerWidth 392). inset 0 horizontal
+       menghilangkan overflow tanpa mengubah tampilan: halo vertikal + blur
+       tetap, dan blur tidak ikut memperlebar scrollWidth (teruji). */
     background:
       radial-gradient(38% 55% at 22% 30%, rgba(45, 212, 191, 0.34), transparent 70%),
       radial-gradient(42% 60% at 78% 62%, rgba(99, 102, 241, 0.32), transparent 70%),
@@ -357,3 +366,75 @@ a.fsb-card { display: block; text-decoration: none; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* ==========================================================================
+   v47 — "HP FIT" (29 Nov 2026, dari video HP San)
+   Akar masalah f15/f21/f25: v46 memendekkan topbar jadi 44px + safe-area,
+   tapi padding-top konten (60px) dan tabstrip lengket (top:56px) masih
+   mengasumsikan header 56px. Di HP San safe-area-inset-top > 0 sehingga
+   header jadi ~68px: judul hero + pil tabstrip masuk 8-12px ke bawah
+   header dan terpotong. Perbaikan: SEMUA offset turun dari satu variabel
+   --fsb-topbar-h (di :root di atas), jadi header setinggi apa pun, konten
+   selalu mulai 16px di bawahnya. Hanya visual (CSS). Desktop tidak berubah.
+   ========================================================================== */
+html { scroll-padding-top: calc(var(--fsb-topbar-h, 56px) + 8px); }
+.fs-hero-title { scroll-margin-top: calc(var(--fsb-topbar-h, 56px) + 8px); }
+@media (max-width: 768px) {
+  .topbar {
+    height: var(--fsb-topbar-h);
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  /* Konten mulai 16px di bawah header, berapa pun tinggi headernya. */
+  .main-wrapper { padding-top: calc(var(--fsb-topbar-h) + 16px) !important; }
+  /* Drawer: geser lebih cepat (0.4s -> 0.25s, tanpa overshoot) supaya
+     bingkai di tengah animasi tidak lagi terlihat seperti label menempel
+     di tepi kiri; padding kiri isi drawer ditegaskan >= 22px. */
+  .sidebar { transition: left 0.25s ease-out; }
+  .sidebar-menu button { padding: 14px 22px 14px 24px; }
+  .side-label { padding: 18px 30px 6px; }
+}
+/* Splash Beranda: bintang/partikel acak sempat mendarat di x=391-392 dan
+   melebarkan layout viewport 390 -> 392 (terukur: scrollWidth 392).
+   Potong di dalam splash sendiri supaya tidak ada lagi overflow 2px. */
+.intro-splash, .intro-stars, .intro-particle-container { overflow: hidden; }
+
+/* ==========================================================================
+   v47 ronde 2 — Bento tampilan dalam (29 Nov 2026, tindak lanjut verifier
+   independen item (h) NO-GO). .auth-card (Login Journal) dan .tw (kartu
+   Terminal Journal) luput dari pass unifikasi v47 — keduanya masih radius
+   10px / #0d1117 / #1f2937. Aturan ini menyamakan keduanya ke token bento
+   (radius 20px, permukaan #0b1220, garis #1e293b). Geometri yang sama juga
+   ditulis di <style> journal.html (sumber utama); blok ini memastikan
+   nilainya konsisten bila stylesheet bersama dimuat sesudah <style> inline.
+   Hanya visual (CSS). Tidak ada logika JS / id / class yang disentuh.
+   ========================================================================== */
+.auth-card { background: #0b1220; border: 1px solid #1e293b; border-radius: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+.tw { background: #0b1220; border: 1px solid #1e293b; border-radius: 20px; }
+
+/* ==========================================================================
+   v47 ronde 3 — Sapu bersih bento (29 Nov 2026, tindak lanjut verifier
+   independen ronde 2 item (h) NO-GO). Kartu Journal yang luput dari pass
+   ronde 1+2 (.ss-row, .gl-wrap, .ls-hero, .ls-card, .nw-hero, .nw-card,
+   .cn-card, .sh-tile, .hub-cat, .hm-sc, .fsx-lesson) masih radius 10px /
+   #0d1117 / #1f2937. Aturan ini menyamakan semuanya ke token bento
+   (panel 20px, kartu kecil 14px, permukaan #0b1220, garis #1e293b).
+   Geometri yang sama juga ditulis di <style> journal.html (sumber utama);
+   blok ini memastikan nilainya konsisten bila stylesheet bersama dimuat
+   sesudah <style> inline. Hanya visual (CSS). Tidak ada logika JS / id /
+   class yang disentuh. Pengecualian disengaja: .cn-card mempertahankan
+   aksen modal Connect (#1b2740/#243148), .gl-wrap mempertahankan bg halaman
+   #050a14 — yang disamakan hanya radius + garis.
+   ========================================================================== */
+.ss-row, .ls-hero, .ls-card, .nw-hero { background: #0b1220; border: 1px solid #1e293b; border-radius: 20px; }
+.gl-wrap { border: 1px solid #1e293b; border-radius: 20px; }
+.ss-row.open { background: #0b1220; }
+.hub-cat, .hm-sc, .nw-card, .fsx-lesson { background: #0b1220; border: 1px solid #1e293b; border-radius: 14px; }
+.cn-card { border-radius: 20px; }
+.sh-tile { border-radius: 14px; }
+
+/* ===== v47 RONDE 4 (29 Nov 2026) — kartu 12px/8px -> lantai bento =====
+   Cermin aturan <style> journal.html (sumber utama, nilai identik):
+   panel 20px / kartu kecil 14px, bg #0b1220, border #1e293b. */
+.ls-h,.sig-empty,.fsb-cortex{border-radius:20px !important}
+.tw-res,.lot-result-block,.ls-wl div,.tw-kpi>div,.lib-item,.fsx-lb,.tj-row,.ls-st,.tr-it,.tr-form,.ls-day summary,.vip-price-box,.vip-member-card,.vip-price-card,.proof-upload-box,.fs-toast,.sidebar .nav-group,.sidebar .nav-group-head{border-radius:14px !important}
+#ict-recap .rc-grid div{border-radius:14px !important}

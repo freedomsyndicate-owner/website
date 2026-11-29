@@ -1,117 +1,42 @@
-<!-- FS: halaman game ini di-host di situs FREEDOM SYNDICATE (GitHub Pages,
-     supaya disajikan sebagai text/html). Kode asli: simonlc/tetr.js (open-source).
-     Aset (css/js/gambar/suara) tetap dimuat dari jsDelivr lewat <base> di bawah. -->
 <!doctype html>
-<base href="https://cdn.jsdelivr.net/gh/simonlc/tetr.js@57e5d07b1892/">
-<style>
-/* FS BENTO v46: bar atas tipis + ruang aman (visual saja, game tidak disentuh). */
-body{padding-top:40px !important;}
-.fsb-topbar{position:fixed;top:0;left:0;right:0;height:40px;z-index:99999;display:flex;align-items:center;gap:10px;padding:0 12px;background:rgba(2,6,23,.94);border-bottom:1px solid #1e293b;box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;}
-.fsb-topbar a{color:#38bdf8;text-decoration:none;font-weight:800;font-size:14px;white-space:nowrap;}
-.fsb-topbar span{color:#94a3b8;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-</style>
-  <meta charset=utf-8>
-  <title>Tetr.js</title>
-  <link rel=stylesheet href=style.css>
-<!--<canvas id=bg></canvas>-->
-<video id=bg src=bg.webm loop autoplay></video>
-<div class="fsb-topbar"><a href="/index.html">&#8592; Beranda</a><span>Freedom Syndicate &middot; Tetris</span></div>
-<div id=content>
+<!-- FS v47 (29 Nov 2026, perintah San): isi game DIHAPUS semua — game ini
+     belum diciptakan San. Halaman ini hanya keterangan "Akan Hadir" dengan
+     tampilan bento (fs-bento.css + fs-bento.js). Link/navigasi tetap ada.
+     Isi game lama tersimpan di index.html.bak-v47-20261129. -->
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Tetris &mdash; Akan Hadir | FREEDOM SYNDICATE</title>
+    <link rel="stylesheet" href="../../style.css">
+    <link rel="stylesheet" href="../../fs-bento.css">
+    <style>
+        /* v47: kartu "Akan Hadir" mengisi layar HP dengan seimbang. */
+        .fsb-soon { min-height: calc(100dvh - var(--fsb-topbar-h, 56px) - 32px); display: flex; flex-direction: column; justify-content: center; }
+        .fsb-soon .fsb-card { text-align: center; padding: 32px 22px; }
+        .fsb-soon-ico { font-size: 3rem; line-height: 1; display: block; margin-bottom: 14px; }
+        .fsb-soon-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+        .fsb-soon-actions .fsb-btn { width: 100%; }
+    </style>
+</head>
+<body>
+    <header class="topbar"><button class="menu-toggle" onclick="location.href='../../index.html'" aria-label="Kembali ke Beranda">&larr;</button><span class="topbar-title">FREEDOM <b>SYNDICATE</b></span><button class="topbar-ai" onclick="location.href='../../hiburan.html'">🎮 <span class="tb-lbl">Hiburan</span></button></header>
 
-  <!-- Canvases -->
-  <div id=d>
-    <h3>Hold</h3>
-
-    <div id=a>
-      <canvas id=hold></canvas>
-    </div>
-    <ul id=replay style=display:none>
-      <li><a onclick=replay(-1)>prev</a>
-      <li><a onclick=replay()>Play/Pause</a>
-      <li><a onclick=replay(1)>next</a>
-    </ul>
-
-    <table id=stats>
-      <tr><td id=line>0<th>Line
-      <tr><td id=piece>0<th>Piece
-      <tr><th id=time>00:00.00
-    </table>
-  </div>
-
-  <div id=b>
-    <canvas id=bgStack></canvas>
-    <canvas id=stack></canvas>
-    <canvas id=active></canvas>
-
-    <p id=msg>
-
-    <nav class='menu on'>
-      <h1>Tetr.js</h1>
-      <ul>
-        <li><a onclick=init(0)>Play Sprint</a>
-        <!--<li><a onclick=init(1)>Play Marathon</a>
-        <li><a onclick=init(2)>Play Ultra</a>-->
-        <li><a onclick=init(3)>Play Dig Race</a>
-        <li><a onclick=menu(2)><i class=></i>Controls</a>
-        <li><a onclick=menu(1)><i class=icon-cog></i>Settings</a>
-      </ul>
-    </nav>
-
-    <div class=menu>
-      <h2>Settings</h2>
-      <div id=settings>
-      </div>
-      <div style=clear:both><a class=button onclick=menu(0)>Done</a></div>
+    <div class="main-wrapper fsb-soon">
+        <section class="fsb-card" aria-label="Tetris akan hadir">
+            <span class="fsb-soon-ico" aria-hidden="true">🧩</span>
+            <p class="fsb-card__label">🎮 Game &middot; Freedom Syndicate</p>
+            <h1 class="fsb-card__title" style="font-size:24px;">Tetris</h1>
+            <p style="margin:10px 0 0;"><span class="fsb-chip fsb-chip--gold">⏳ Akan Hadir</span></p>
+            <p class="fsb-card__sub" style="margin-top:14px;">Susun balok, isi baris penuh.<br>Game ini belum dibuat &mdash; segera hadir di FREEDOM SYNDICATE.</p>
+            <div class="fsb-soon-actions">
+                <a class="fsb-btn fsb-btn--primary" href="../../index.html">&larr; Kembali ke Beranda</a>
+                <a class="fsb-btn fsb-btn--ghost" href="../../hiburan.html">🎮 Lihat Hiburan Lainnya</a>
+            </div>
+        </section>
+        <footer style="text-align:center;margin-top:18px;">BEYOND THE LIMITS &bull; 2026</footer>
     </div>
 
-    <div class=menu>
-      <h2>Controls</h2>
-      <p>Click on the control you want to change, then press any key.
-      <table id=controls>
-        <tr> <th>Move Left:    <td id=moveLeft>←
-        <tr> <th>Move Right:   <td id=moveRight>→
-        <tr> <th>Move Down:    <td id=moveDown>↓
-        <tr> <th>Hard Drop:    <td id=hardDrop>Space
-        <tr> <th>Hold:         <td id=holdPiece>C
-        <tr> <th>Spin Right:   <td id=rotRight>X
-        <tr> <th>Spin Left:    <td id=rotLeft>Z
-        <tr> <th>Spin 180:     <td id=rot180>Shift
-        <tr> <th>Retry:        <td id=retry>R
-        <tr> <th>Pause:        <td id=pause>Esc
-      </table>
-      <div style=clear:both><a class=button onclick=menu(0)>Done</a></div>
-    </div>
-
-    <nav id=go class=menu>
-      <ul>
-        <li><a onclick=init(gametype)>Retry</a>
-        <li><a onclick=init('replay')>Watch Replay</a>
-        <li><a onclick=menu(0)>Main Menu</a>
-      </ul>
-    </nav>
-
-    <nav id=pause class=menu>
-      <ul>
-        <li><a onclick=unpause()>Return</a>
-        <li><a onclick=init(gametype)>Retry</a>
-        <li><a onclick=menu(0)>Main Menu</a>
-      </ul>
-    </nav>
-  </div>
-
-  <div id=c>
-    <h3>Next</h3>
-    <canvas id=preview></canvas>
-  </div>
-
-</div>
-
-<canvas id=sprite></canvas>
-<script src=tetris.js></script>
-<script src=piece.js></script>
-<script src=stack.js></script>
-<script src=hold.js></script>
-<script src=preview.js></script>
-<script src=menu.js></script>
-<script src=bg.js></script>
-<script>_gaq=[['_setAccount','UA-30472693-1'],['_trackPageview']];(function(d){var g=d.createElement('script'),s=d.scripts[0];g.src='//www.google-analytics.com/ga.js';s.parentNode.insertBefore(g,s)})(document)</script>
+    <script src="../../fs-bento.js" defer></script>
+</body>
+</html>

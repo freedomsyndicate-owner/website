@@ -149,7 +149,7 @@
             .main-wrapper:has(#game.active),
             .main-wrapper:has(#komik.active) { padding: 76px 10px 40px; }
             h1 { font-size: 1.7rem; letter-spacing: 2px; }
-            .intro-box, .content-box { padding: 22px 18px; border-radius: 10px; }
+            .intro-box, .content-box { padding: 22px 18px; border-radius: 20px; }
             .social-grid { gap: 10px; }
             .social-btn { min-height: 52px; display: flex; align-items: center; justify-content: center; }
             .sidebar { width: min(280px, 84vw); }
@@ -157,7 +157,8 @@
             /* Matikan animasi glow/pulse tak berujung di HP: ini sumber lag.
                Tampilan tetap sama, cuma tidak berdenyut terus. */
             .journal-btn, .mod-btn-app, .mod-btn-game,
-            h1 { animation: none !important; }
+            .btn-join-tg, .btn-join-dc, .btn-join-wa,
+            .adult-fire, .adult-title, h1 { animation: none !important; }
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -188,7 +189,7 @@
             background: var(--glass-bg);
             border: 1px solid var(--glass-border);
             padding: 30px;
-            border-radius: 10px;
+            border-radius: 20px;
             margin-bottom: 30px;
             backdrop-filter: var(--glass-blur);
             -webkit-backdrop-filter: var(--glass-blur);
@@ -313,6 +314,116 @@
             animation: arrowBounce 1.5s infinite ease-in-out;
         }
 
+        /* --- KONTEN 18+ REDESIGN --- */
+
+        .adult-fire {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .adult-title {
+            font-size: 1.4rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: #f87171;
+            margin: 0 0 14px;
+        }
+        .adult-tagline {
+            color: #94a3b8;
+            font-size: 0.92rem;
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+        .adult-hot {
+            color: #f87171;
+            font-weight: 700;
+        }
+        .adult-divider {
+            font-size: 0.7rem;
+            letter-spacing: 4px;
+            color: #f87171;
+            opacity: 0.6;
+            margin: 14px 0;
+        }
+        .adult-desc {
+            color: #94a3b8;
+            font-size: 0.88rem;
+            line-height: 1.75;
+            margin-bottom: 10px;
+        }
+        .adult-cta {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            margin: 20px 0 10px;
+            font-weight: 600;
+        }
+        .adult-join-btn {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin: 12px 0;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s;
+        }
+        .adult-join-btn:hover {
+            transform: scale(1.04) translateY(-3px);
+            filter: brightness(1.15);
+        }
+        .adult-join-btn:active { transform: scale(0.97); }
+
+        .btn-join-tg {
+            background: #0A3A55;
+            border: 1px solid rgba(0,136,204,0.5);
+        }
+        .btn-join-dc {
+            background: #323796;
+            border: 1px solid rgba(88,101,242,0.5);
+        }
+        .btn-join-wa {
+            background: #0F5038;
+            border: 1px solid rgba(37,211,102,0.5);
+        }
+        .ajb-icon {
+            width: 42px; height: 42px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .ajb-text {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            flex: 1;
+        }
+        .ajb-title {
+            font-size: 1rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #fff;
+        }
+        .ajb-sub {
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.55);
+            margin-top: 2px;
+        }
+        .ajb-arrow {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.35);
+            animation: arrowBounce 1.5s infinite ease-in-out;
+            flex-shrink: 0;
+        }
+        .adult-note {
+            font-size: 0.72rem;
+            color: #94A3B8;
+            margin-top: 20px;
+            line-height: 1.5;
+        }
+
         /* --- SOSIAL MEDIA GRID --- */
         .social-grid {
             display: grid;
@@ -362,6 +473,14 @@
         .btn-submit:hover { background: #fff; box-shadow: 0 0 15px var(--primary-glow); }
         .alert-msg { font-size: 0.85rem; color: #f87171; display: none; margin-top: 5px; }
 
+        /* --- KONTEN 18+ (BLUR & LOGIN) --- */
+        .adult-container { position: relative; overflow: hidden; border-radius: 20px; }
+        .adult-content { filter: blur(15px); pointer-events: none; user-select: none; transition: filter 0.5s; padding: 20px; background: rgba(0,0,0,0.5); }
+        .adult-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background: rgba(2, 6, 23, 0.8); z-index: 10; text-align: center;
+        }
         .btn-google {
             background: #fff; color: #333; border: none; padding: 12px 24px;
             border-radius: 10px; font-weight: bold; cursor: pointer; display: flex;
@@ -371,7 +490,7 @@
         
         .list-item {
             background: rgba(0,0,0,0.3); padding: 15px; margin-bottom: 10px;
-            border-radius: 10px; border-left: 3px solid var(--primary);
+            border-radius: 14px; border-left: 3px solid var(--primary);
         }
 
         footer { margin-top: 50px; text-align: center; font-size: 0.72rem; color: #94a3b8; letter-spacing: 5px; font-weight: 700; }
@@ -508,7 +627,7 @@
         .tv-ch-card {
             background: rgba(15,23,42,0.7);
             border: 1px solid rgba(56,189,248,0.13);
-            border-radius: 10px;
+            border-radius: 14px;
             padding: 13px 10px;
             display: flex;
             flex-direction: column;
@@ -556,7 +675,7 @@
             display: none; align-items: center; gap: 10px;
             background: rgba(10,18,36,0.92); backdrop-filter: blur(12px) saturate(1.25);
             -webkit-backdrop-filter: blur(12px) saturate(1.25);
-            border: 1px solid rgba(232,169,12,0.4); border-radius: 10px;
+            border: 1px solid rgba(232,169,12,0.4); border-radius: 14px;
             padding: 8px 10px; box-shadow: 0 8px 28px rgba(0,0,0,0.5); cursor: pointer;
         }
         .fs-miniplayer.show { display: flex; }
@@ -575,7 +694,10 @@
 
         /* --- MUSIK v4 (ala Spotify/Joox, pola Netflix Film): hero + tile genre + baris kartu --- */
         /* Baris kartu lagu horizontal (ala baris poster Film) */
-        .fs-track-lane { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+        /* v47: padding tepi 16px + fade kanan supaya kartu yang mengintip
+           terbaca sebagai "bisa digeser", bukan terpotong; scroll-padding
+           supaya kartu terakhir bisa dicapai penuh (16px dari tepi). */
+        .fs-track-lane { display: flex; gap: 10px; overflow-x: auto; padding: 2px 16px 8px; scroll-padding-inline: 16px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%); mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%); }
         /* Grid kartu lagu (hasil cari) + FSTUBE: HP 2 kolom, laptop 3 kolom.
            Dulu 3 kolom di semua lebar, jadi di HP kartu cuma ~120px dan judul
            terpotong (laporan San 19 Nov 19:15). Musik + FSTUBE pakai class
@@ -586,15 +708,20 @@
            500px). */
         .fs-track-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 2px; }
         @media (min-width: 700px) { .fs-track-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-        .fs-track-card { cursor: pointer; border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 8px; background: #111827; min-width: 0; }
+        .fs-track-card { cursor: pointer; border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 8px; background: #111827; min-width: 0; }
         .fs-track-lane .fs-track-card { flex: 0 0 132px; }
         .fs-track-card img { width: 100%; aspect-ratio: 1; border-radius: 8px; object-fit: cover; display: block; }
         .fs-track-card .fs-tc-art-fb { width: 100%; aspect-ratio: 1; border-radius: 8px; background: #1E293B; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
         .fs-track-card .fs-tc-title { font-size: 0.68rem; color: #fff; font-weight: 700; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .fs-track-card .fs-tc-artist { font-size: 0.6rem; color: #94a3b8; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         /* Tile genre ala Spotify Browse */
-        .fs-genre-lane { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
-        .fs-genre-tile { flex: 0 0 118px; height: 64px; border: none; border-radius: 10px; color: #fff; font-size: 0.75rem; font-weight: 800; cursor: pointer; font-family: inherit; text-align: left; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
+        /* v47: sama seperti track-lane (padding tepi + fade kanan). Nama tile
+           di-ellipsis di dalam tile, bukan terpotong tepi viewport (f21). */
+        .fs-genre-lane { display: flex; gap: 8px; overflow-x: auto; padding: 2px 16px 8px; scroll-padding-inline: 16px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%); mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%); }
+        .fs-genre-tile { flex: 0 0 118px; height: 64px; border: none; border-radius: 14px; color: #fff; font-size: 0.75rem; font-weight: 800; cursor: pointer; font-family: inherit; text-align: left; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 14px rgba(0,0,0,0.35); min-width: 0; }
+        .fs-genre-tile span { min-width: 0; }
+        .fs-genre-tile .fs-gt-ico { flex-shrink: 0; }
+        .fs-genre-tile span:last-child { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
         .fs-genre-tile .fs-gt-ico { font-size: 1.15rem; line-height: 1; }
         .fs-genre-tile.active { outline: 2px solid #fff; outline-offset: 2px; }
         /* Dots hero musik */
@@ -605,7 +732,7 @@
 
         /* --- TOOLS v2: grid kartu alat ala launcher aplikasi --- */
         .fs-tool-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-        .fs-tool-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; border-radius: 10px; padding: 12px 6px; color: #fff; text-decoration: none; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,0.3); }
+        .fs-tool-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; border-radius: 14px; padding: 12px 6px; color: #fff; text-decoration: none; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,0.3); }
         .fs-tool-tile .fs-tt-ico { font-size: 1.35rem; line-height: 1; }
         .fs-tool-tile .fs-tt-name { font-size: 0.68rem; font-weight: 800; line-height: 1.2; }
         .fs-tool-tile .fs-tt-desc { font-size: 0.53rem; opacity: 0.85; line-height: 1.3; }
@@ -615,12 +742,12 @@
         #tools .fs-tool-view.fs-open { display: block; }
         /* GAME v2: launcher kartu warna + main di tempat (jsDelivr, open-source). */
         .fs-game-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-        .fs-game-card { border-radius: 10px; padding: 14px 12px; color: #fff; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
+        .fs-game-card { border-radius: 14px; padding: 14px 12px; color: #fff; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
         .fs-game-card .fs-gc-ico { font-size: 1.8rem; line-height: 1; }
         .fs-game-card .fs-gc-name { font-size: 0.85rem; font-weight: 900; margin-top: 6px; }
         .fs-game-card .fs-gc-tag { font-size: 0.6rem; opacity: 0.85; margin-top: 2px; }
         .fs-game-card .fs-gc-play { font-size: 0.62rem; font-weight: 800; margin-top: 8px; background: rgba(0,0,0,0.25); display: inline-block; padding: 4px 10px; border-radius: 10px; }
-        .fs-game-hero { border-radius: 10px; padding: 16px; color: #fff; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.4); margin-bottom: 10px; }
+        .fs-game-hero { border-radius: 20px; padding: 16px; color: #fff; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.4); margin-bottom: 10px; }
         /* KOMIK v2: grid manga/novel + reader (MangaDex via Worker + Open Library). */
         .fs-manga-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
         .fs-manga-card { cursor: pointer; }
@@ -629,7 +756,7 @@
         .fs-manga-card .fs-mc-meta { font-size: 0.58rem; color: #94a3b8; margin-top: 2px; }
         .fs-komik-lang { background: #1e293b; color: #e2e8f0; border: 1px solid rgba(56,189,248,0.3); border-radius: 10px; padding: 6px 12px; font-size: 0.7rem; font-weight: 700; cursor: pointer; font-family: inherit; }
         .fs-komik-lang.active { background: var(--primary); color: #000; border-color: transparent; }
-        .fs-komik-ch { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: rgba(15,23,42,0.7); border: 1px solid rgba(56,189,248,0.15); border-radius: 10px; margin-top: 6px; cursor: pointer; }
+        .fs-komik-ch { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: rgba(15,23,42,0.7); border: 1px solid rgba(56,189,248,0.15); border-radius: 14px; margin-top: 6px; cursor: pointer; }
         .fs-komik-ch:hover { border-color: rgba(56,189,248,0.5); }
         .fs-komik-badge { font-size: 0.58rem; font-weight: 800; padding: 2px 7px; border-radius: 10px; background: #1e293b; color: #e2e8f0; white-space: nowrap; }
         .fs-komik-badge.id { background: #16a34a; color: #fff; }
@@ -657,7 +784,7 @@
         /* --- TV2 (IPTV-ORG) ACCORDION --- */
         .tv2-acc {
             border: 1px solid rgba(56,189,248,0.13);
-            border-radius: 10px;
+            border-radius: 14px;
             background: rgba(15,23,42,0.5);
             overflow: hidden;
         }
@@ -696,7 +823,7 @@
         .tv-tile {
             background: rgba(255,255,255,0.05);
             border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 10px;
+            border-radius: 14px;
             padding: 12px 6px 10px;
             text-align: center;
             cursor: pointer;
@@ -1155,7 +1282,7 @@
         @media (min-width: 640px) { .menu-grid { grid-template-columns: repeat(3, 1fr); } }
         .menu-card { display: flex; flex-direction: column; align-items: center; gap: 3px;
             background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10);
-            border-radius: 10px; padding: 16px 8px 14px; color: #e2e8f0; text-decoration: none;
+            border-radius: 14px; padding: 16px 8px 14px; color: #e2e8f0; text-decoration: none;
             cursor: pointer; font-family: inherit; }
         .menu-card:hover { border-color: rgba(232,169,12,0.55); background: rgba(232,169,12,0.08); }
         .menu-card .mc-icon { font-size: 1.6rem; }
@@ -1242,7 +1369,7 @@
         /* Daftar baris (FS v2): navigasi berupa baris penuh, bukan kartu grid. */
         .fs-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
         .fs-list .fs-row { display: flex; align-items: center; gap: 12px; width: 100%;
-            background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+            background: var(--card); border: 1px solid var(--line); border-radius: 14px;
             padding: 12px 14px; color: var(--text); font-family: inherit; font-size: 1rem;
             text-align: left; text-decoration: none; cursor: pointer; }
         .fs-list .fs-row:hover { border-color: rgba(232,169,12,0.55); background: rgba(232,169,12,0.06); }
@@ -1279,7 +1406,10 @@
         .fs-linkrow a:hover { text-decoration: underline; }
         .fs-linkrow span[aria-hidden="true"] { color: var(--gold); margin: 0 8px; }
         /* Strip tab hiburan (FS v2): pindah tab tanpa buka hamburger, menempel di bawah topbar. */
-        .fs-tabstrip { position: sticky; top: 56px; z-index: 800; display: flex; gap: 8px; overflow-x: auto; padding: 6px 2px 12px; margin-top: 6px; background: #020617; scrollbar-width: none; }
+        /* v47: top ikut --fsb-topbar-h (fs-bento.css) — di HP San header
+           68px, top:56px lama membuat pil masuk ke bawah header (f21/f25).
+           Padding tepi 12px supaya pil pertama/terakhir tidak menempel tepi. */
+        .fs-tabstrip { position: sticky; top: var(--fsb-topbar-h, 56px); z-index: 800; display: flex; gap: 8px; overflow-x: auto; padding: 6px 12px 12px; scroll-padding-inline: 12px; margin-top: 6px; background: #020617; scrollbar-width: none; }
         .fs-tabstrip::-webkit-scrollbar { display: none; }
         .fs-tabstrip button { flex: 0 0 auto; background: var(--card); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 14px; font-weight: 800; font-size: 0.85rem; font-family: inherit; cursor: pointer; white-space: nowrap; }
         .fs-tabstrip button:hover { border-color: rgba(232,169,12,0.55); }
@@ -1339,6 +1469,24 @@
            halus mengikuti fokus (tv.js yang menggerakkannya). Kartu yang
            terfokus ikut membesar sedikit seperti di Netflix. */
         #fsTvCursor { display: none; position: fixed; z-index: 1001; pointer-events: none; border: 4px solid #E8A90C; border-radius: 14px; box-shadow: 0 0 0 7px rgba(232,169,12,0.25), 0 12px 40px rgba(0,0,0,0.55); transition: left 0.18s ease-out, top 0.18s ease-out, width 0.18s ease-out, height 0.18s ease-out; }
-        html.tv-mode .fs-tv-focus { transform: scale(1.06); z-index: 2; position: relative; }
+        html.tv-mode .fs-tv-focus { transform: scale(1.08); z-index: 2; position: relative; }
         html.tv-mode a[href], html.tv-mode button, html.tv-mode [tabindex] { transition: transform 0.18s ease-out; }
         html.tv-mode { scroll-behavior: smooth; }
+        /* v3 (25 Nov 2026, ala YouTube TV): petunjuk remote di bawah layar,
+           hanya tampil di Mode TV. Tombol toggle TV dikecilkan di TV agar
+           tidak merebut fokus remote. */
+        #fsTvHint { display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 1002; background: rgba(2,6,23,0.88); border: 1px solid rgba(232,169,12,0.45); color: #cbd5e1; border-radius: 999px; padding: 10px 22px; font-size: 0.95rem; gap: 22px; pointer-events: none; white-space: nowrap; }
+        #fsTvHint span b { color: #E8A90C; margin-right: 6px; }
+        html.tv-mode #fsTvHint { display: flex; }
+        html.tv-mode #fsTvToggle { opacity: 0.55; }
+
+/* ==========================================================================
+   v47 — BENTO DI SEMUA TAMPILAN DALAM (29 Nov 2026, perintah San:
+   "tampilan bento harusnya berlaku disemua dalam website saya")
+   Panel/kartu gaya lama disamakan geometri bento: panel besar radius 20px,
+   kartu kecil radius 14px (== --fsb-r-sm). Hanya visual (CSS): tidak ada
+   perubahan markup, id/class JS, atau logika. Kartu hiburan (poster film,
+   manga, track, genre, game) + .content-box (panel konten) ikut di sini.
+   ========================================================================== */
+.content-box { border-radius: 20px; }
+.fs-track-card, .fs-game-card, .fs-manga-card, .fs-genre-tile { border-radius: 14px; }
