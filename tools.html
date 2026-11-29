@@ -200,7 +200,6 @@ function _fsFetchJson(url, ms) {
             <li><button onclick="openTab('download', this)">⬇️ Download App</button></li>
             <li class="side-label">LAINNYA</li>
             <li><button onclick="location.href='lainnya.html#mod'">📱 Aplikasi Mod</button></li>
-            <li><button onclick="location.href='lainnya.html#dewasa'">🔞 Konten Dewasa (18+)</button></li>
         </ul>
     </nav>
 
@@ -213,14 +212,14 @@ function _fsFetchJson(url, ms) {
              ulang sebagai web app yang jalan 100% di browser HP, tanpa instal,
              tanpa daftar, tanpa iklan, file tidak diunggah ke server mana pun. -->
         <div id="tools" class="tab-content active" style="padding:14px 14px 24px;">
-            <div class="tab-head fsb-section"><div class="tab-kicker">Freedom Syndicate</div><h3>🛠️ TOOLS</h3><p>Sembilan alat gratis, jalan langsung di browser, tanpa instal, tanpa daftar, tanpa iklan.</p></div>
+            <div class="tab-head fsb-section"><div class="tab-kicker">Freedom Syndicate</div><h3>TOOLS</h3><p>Sembilan alat gratis, langsung jalan di browser.</p></div>
             <div class="fs-tool-grid" id="fsToolsHome">
                 <div class="fs-tool-label">File dan suara</div>
                 <a href="#fsToolsPdf" onclick="fsToolOpen('fsToolsPdf');return false;" class="fs-tool-tile" style="background:#9a3412;"><span class="fs-tt-ico">📄</span><span class="fs-tt-name">PDF Tools</span><span class="fs-tt-desc">Gabung &amp; pisah PDF</span></a>
-                <a href="#fsToolsPod" onclick="fsToolOpen('fsToolsPod');return false;" class="fs-tool-tile" style="background:#6b21a8;"><span class="fs-tt-ico">🎙️</span><span class="fs-tt-name">Podcast</span><span class="fs-tt-desc">Rekam &amp; dengar</span></a>
+                <a href="#fsToolsPod" onclick="fsToolOpen('fsToolsPod');return false;" class="fs-tool-tile" style="background:#6b21a8;"><span class="fs-tt-ico">🎙️</span><span class="fs-tt-name">Podcast</span><span class="fs-tt-desc">Dengar episode</span></a>
                 <div class="fs-tool-label">Cek dan info</div>
                 <a href="#fsToolsFoot" onclick="fsToolOpen('fsToolsFoot');return false;" class="fs-tool-tile" style="background:#0f766e;"><span class="fs-tt-ico">⚽</span><span class="fs-tt-name">Skor Bola</span><span class="fs-tt-desc">Skor langsung</span></a>
-                <a href="#fsToolsIp" onclick="fsToolOpen('fsToolsIp');return false;" class="fs-tool-tile" style="background:#7f1d1d;"><span class="fs-tt-ico">🛡️</span><span class="fs-tt-name">Cek IP &amp; VPN</span><span class="fs-tt-desc">Cek IP &amp; VPN</span></a>
+                <a href="#fsToolsIp" onclick="fsToolOpen('fsToolsIp');return false;" class="fs-tool-tile" style="background:#7f1d1d;"><span class="fs-tt-ico">🛡️</span><span class="fs-tt-name">Cek IP &amp; VPN</span><span class="fs-tt-desc">IP &amp; lokasi kamu</span></a>
                 <a href="#fsToolsTrans" onclick="fsToolOpen('fsToolsTrans');return false;" class="fs-tool-tile" style="background:#155e75;"><span class="fs-tt-ico">🌐</span><span class="fs-tt-name">Translator</span><span class="fs-tt-desc">Terjemah bahasa</span></a>
                 <div class="fs-tool-label">Harian</div>
                 <a href="#fsToolsGym" onclick="fsToolOpen('fsToolsGym');return false;" class="fs-tool-tile" style="background:#15803d;"><span class="fs-tt-ico">🏋️</span><span class="fs-tt-name">Open Gym</span><span class="fs-tt-desc">Latihan &amp; progres</span></a>
@@ -237,8 +236,8 @@ function _fsFetchJson(url, ms) {
 
             <!-- ===== PDF TOOLS (ala sammyZi/pdf-tools, MIT) ===== -->
             <div id="fsToolsPdf" class="fs-tool-view fsb-card" style="background:rgba(249,115,22,0.1);border:1px solid rgba(249,115,22,0.3);border-radius:20px;padding:20px;">
-                <div style="font-size:0.9rem;font-weight:900;color:#fff;">📄 PDF Tools</div>
-                <div style="font-size:0.68rem;color:#94a3b8;line-height:1.6;margin-top:4px;">Gabung, pisah &amp; foto jadi PDF, semuanya jalan di HP ini (pdf-lib), file tidak diunggah ke mana pun. <a href="https://github.com/sammyZi/pdf-tools" target="_blank" rel="noopener" style="color:var(--primary);">github.com/sammyZi/pdf-tools</a> (MIT)</div>
+                <div style="font-size:0.9rem;font-weight:900;color:#fff;">PDF Tools</div>
+                <div style="font-size:0.68rem;color:#94a3b8;line-height:1.6;margin-top:4px;">Gabung, pisah, atau ubah foto jadi PDF. File tidak diunggah ke mana pun.</div>
                 <input type="file" id="fsPdfFiles" accept="application/pdf,.pdf" multiple style="display:none;" onchange="fsPdfAddFiles(this.files); this.value='';">
                 <button onclick="document.getElementById('fsPdfFiles').click()" style="width:100%;margin-top:10px;background:#f97316;color:#000;border:none;border-radius:10px;padding:12px;font-weight:900;font-size:0.85rem;cursor:pointer;font-family:inherit;">＋ Pilih File PDF</button>
                 <div id="fsPdfList" style="margin-top:10px;"></div>
@@ -258,8 +257,8 @@ function _fsFetchJson(url, ms) {
 
             <!-- ===== OPEN GYM (ala alexpcosta/opengym) ===== -->
             <div id="fsToolsGym" class="fs-tool-view fsb-card" style="background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.3);border-radius:20px;padding:20px;margin-top:14px;">
-                <div style="font-size:0.9rem;font-weight:900;color:#fff;">🏋️ Open Gym</div>
-                <div style="font-size:0.68rem;color:#94a3b8;line-height:1.6;margin-top:4px;">Rencanakan latihan, catat set &amp; beban, pantau progres, data tersimpan di HP ini saja. <a href="https://github.com/alexpcosta/opengym" target="_blank" rel="noopener" style="color:var(--primary);">github.com/alexpcosta/opengym</a></div>
+                <div style="font-size:0.9rem;font-weight:900;color:#fff;">Open Gym</div>
+                <div style="font-size:0.68rem;color:#94a3b8;line-height:1.6;margin-top:4px;">Catat set &amp; beban, pantau progresmu. Data cuma tersimpan di HP ini.</div>
                 <div id="fsGymStats" style="display:flex;gap:8px;margin-top:10px;"></div>
                 <div style="font-size:0.72rem;font-weight:800;color:#fff;margin-top:12px;">Pilih Rutin</div>
                 <div id="fsGymRoutines" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"></div>
@@ -275,8 +274,8 @@ function _fsFetchJson(url, ms) {
 
             <!-- ===== PODCAST (ala Sound Center, Azare77/sound_center, GPL-3.0) ===== -->
             <div id="fsToolsPod" class="fs-tool-view fsb-card" style="background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.3);border-radius:20px;padding:20px;margin-top:14px;">
-                <div style="font-size:0.9rem;font-weight:900;color:#fff;">🎙️ Podcast</div>
-                <div style="font-size:0.68rem;color:#94a3b8;line-height:1.6;margin-top:4px;">Streaming podcast &amp; dengarkan episode, ala Sound Center (Flutter, podcast streaming + background playback). <a href="https://github.com/Azare77/sound_center" target="_blank" rel="noopener" style="color:var(--primary);">github.com/Azare77/sound_center</a> (GPL-3.0)</div>
+                <div style="font-size:0.9rem;font-weight:900;color:#fff;">Podcast</div>
+                <div style="font-size:0.68rem;color:#94a3b8;line-height:1.6;margin-top:4px;">Cari podcast, dengarkan episodenya.</div>
                 <div style="display:flex;gap:8px;margin-top:10px;">
                     <input id="fsPodInput" type="text" placeholder="🔍 Cari podcast..." onkeydown="if(event.key==='Enter')fsPodSearch()" style="flex:1;background:rgba(255,255,255,0.07);border:1px solid rgba(168,85,247,0.3);border-radius:10px;padding:10px 12px;color:#fff;font-size:0.9rem;outline:none;min-width:0;">
                     <button onclick="fsPodSearch()" style="background:#a855f7;color:#fff;border:none;border-radius:10px;padding:10px 16px;font-weight:900;font-size:0.85rem;cursor:pointer;font-family:inherit;">CARI</button>
@@ -296,8 +295,8 @@ function _fsFetchJson(url, ms) {
      (dicek 17 Nov 2026). Yang diterapkan: FITUR intinya, ditulis ulang sebagai
      web app lokal. Data hanya tersimpan di HP ini (localStorage fsSubList). -->
 <div id="fsToolsSub" class="fs-tool-view fsb-card" style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:20px;padding:20px;margin-top:14px;">
-    <div style="font-size:0.9rem;font-weight:900;color:#fff;">💳 Subscription Tracker</div>
-    <div style="font-size:0.68rem;color:#94a3b8;line-height:1.6;margin-top:4px;">Catat semua langganan (Netflix, Spotify, dll), total per bulan &amp; hitung mundur ke tanggal renewal. Data tersimpan di HP ini saja, tidak dikirim ke mana pun.</div>
+    <div style="font-size:0.9rem;font-weight:900;color:#fff;">Subscription Tracker</div>
+    <div style="font-size:0.68rem;color:#94a3b8;line-height:1.6;margin-top:4px;">Catat langgananmu, lihat total per bulan &amp; kapan renewal. Data cuma di HP ini.</div>
     <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
         <input id="fsSubName" type="text" placeholder="Nama langganan (cth: Netflix)" style="flex:2;min-width:140px;background:rgba(255,255,255,0.07);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-size:0.85rem;outline:none;">
         <input id="fsSubPrice" type="number" inputmode="decimal" min="0" placeholder="Harga (Rp)" style="flex:1;min-width:100px;background:rgba(255,255,255,0.07);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-size:0.85rem;outline:none;">
@@ -321,8 +320,8 @@ function _fsFetchJson(url, ms) {
      terverifikasi HTTP 200 dari VM 17 Nov 2026 untuk eng.1/esp.1/ita.1/ger.1/
      uefa.champions). -->
 <div id="fsToolsFoot" class="fs-tool-view fsb-card" style="background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);border-radius:20px;padding:20px;margin-top:14px;">
-    <div style="font-size:0.9rem;font-weight:900;color:#fff;">⚽ Skor Bola</div>
-    <div style="font-size:0.68rem;color:#94a3b8;line-height:1.6;margin-top:4px;">Skor live &amp; jadwal 5 liga top Eropa, data ESPN (tanpa kunci, tanpa daftar). Pilih liga di bawah, ketuk 🔄 untuk refresh.</div>
+    <div style="font-size:0.9rem;font-weight:900;color:#fff;">Skor Bola</div>
+    <div style="font-size:0.68rem;color:#94a3b8;line-height:1.6;margin-top:4px;">Skor live &amp; jadwal 5 liga top Eropa. Pilih liga di bawah.</div>
     <div id="fsFootLeagues" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
         <button data-league="eng.1" onclick="fsFootLoad('eng.1', this)" style="background:#22c55e;border:1px solid rgba(34,197,94,0.4);color:#000;border-radius:16px;padding:8px 14px;font-size:0.72rem;font-weight:800;cursor:pointer;font-family:inherit;">🏴󐁧󐁢󐁥󐁮󐁧󐁿 EPL</button>
         <button data-league="esp.1" onclick="fsFootLoad('esp.1', this)" style="background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.35);color:#86efac;border-radius:16px;padding:8px 14px;font-size:0.72rem;font-weight:800;cursor:pointer;font-family:inherit;">🇪🇸 La Liga</button>
@@ -345,8 +344,8 @@ function _fsFetchJson(url, ms) {
      dari HP San kuota IP-nya sendiri masih tersedia. Kalau MyMemory habis,
      otomatis dicoba ke LibreTranslate (instance publik libretranslate.de). -->
 <div id="fsToolsTrans" class="fs-tool-view fsb-card" style="background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);border-radius:20px;padding:20px;margin-top:14px;">
-    <div style="font-size:0.9rem;font-weight:900;color:#fff;">🌐 Translator</div>
-    <div style="font-size:0.68rem;color:#94a3b8;line-height:1.6;margin-top:4px;">Terjemahkan teks &amp; suara, lalu dengarkan hasilnya, ala Speaksy. Gratis via MyMemory (tanpa kunci, batas ±5.000 karakter/hari per IP, kalau kuota IP kamu habis hari ini, coba lagi besok).</div>
+    <div style="font-size:0.9rem;font-weight:900;color:#fff;">Translator</div>
+    <div style="font-size:0.68rem;color:#94a3b8;line-height:1.6;margin-top:4px;">Terjemah teks &amp; suara, lalu dengarkan hasilnya.</div>
     <div style="display:flex;gap:6px;align-items:center;margin-top:10px;">
         <select id="fsTransFrom" style="flex:1;background:rgba(255,255,255,0.07);border:1px solid rgba(56,189,248,0.3);border-radius:8px;padding:10px;color:#fff;font-size:0.85rem;outline:none;min-width:0;">
             <option value="en" style="color:#000;" selected>🇬🇧 English</option>
@@ -395,7 +394,7 @@ function _fsFetchJson(url, ms) {
         <button onclick="fsTransGo()" style="flex:2;background:var(--primary);color:#000;border:none;border-radius:10px;padding:12px;font-weight:900;font-size:0.85rem;cursor:pointer;font-family:inherit;">🌐 Terjemahkan</button>
         <button onclick="fsTransMic()" title="Bicara (mic)" style="flex:1;background:rgba(255,255,255,0.07);border:1px solid rgba(56,189,248,0.3);color:#fff;border-radius:10px;padding:12px;font-size:0.85rem;font-weight:800;cursor:pointer;font-family:inherit;">🎤 Bicara</button>
     </div>
-    <div id="fsTransOut" style="margin-top:10px;background:rgba(0,0,0,0.3);border:1px solid rgba(56,189,248,0.25);border-radius:14px;padding:12px;font-size:0.9rem;color:#fff;line-height:1.6;min-height:44px;white-space:pre-wrap;">Hasil terjemahan muncul di sini.</div>
+    <div id="fsTransOut" style="margin-top:10px;background:rgba(0,0,0,0.3);border:1px solid rgba(56,189,248,0.25);border-radius:14px;padding:12px;font-size:0.9rem;color:#fff;line-height:1.6;min-height:44px;white-space:pre-wrap;">Belum ada hasil.</div>
     <div style="display:flex;gap:6px;margin-top:8px;">
         <button onclick="fsTransSpeak()" style="flex:1;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:#bae6fd;border-radius:8px;padding:10px;font-size:0.72rem;font-weight:800;cursor:pointer;font-family:inherit;">🔊 Dengarkan Hasil</button>
         <button onclick="fsTransCopy()" style="flex:1;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.2);color:#e2e8f0;border-radius:8px;padding:10px;font-size:0.72rem;font-weight:800;cursor:pointer;font-family:inherit;">📋 Salin Hasil</button>
@@ -410,17 +409,17 @@ function _fsFetchJson(url, ms) {
      IP dicek via ipinfo.io (tanpa kunci, HTTP 200 terverifikasi 17 Nov 2026),
      cadangan ipwho.is (HTTP 200 terverifikasi). -->
 <div id="fsToolsIp" class="fs-tool-view fsb-card" style="background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.3);border-radius:20px;padding:20px;margin-top:14px;">
-    <div style="font-size:0.9rem;font-weight:900;color:#fff;">🛡️ Cek IP &amp; VPN</div>
-    <div style="font-size:0.68rem;color:#94a3b8;line-height:1.6;margin-top:4px;">Lihat IP &amp; lokasi yang terlihat oleh internet, ala ProxyCloud. <a href="https://github.com/code3-dev/ProxyCloud" target="_blank" rel="noopener" style="color:var(--primary);">github.com/code3-dev/ProxyCloud</a> (Flutter, MIT)</div>
-    <div style="background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.35);border-radius:14px;padding:10px;margin-top:10px;font-size:0.68rem;color:#fecaca;line-height:1.6;">⚠️ <b>IP asli kamu terlihat.</b> Setiap situs yang kamu kunjungi bisa melihat alamat IP, kota &amp; ISP kamu. Browser <b>tidak bisa</b> memberi VPN, VPN butuh aplikasi yang mengubah koneksi di level sistem HP/PC. Di bawah ini aplikasi VPN gratisnya.</div>
+    <div style="font-size:0.9rem;font-weight:900;color:#fff;">Cek IP &amp; VPN</div>
+    <div style="font-size:0.68rem;color:#94a3b8;line-height:1.6;margin-top:4px;">Lihat IP &amp; lokasi yang terlihat dari internet.</div>
+    <div style="background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.35);border-radius:14px;padding:10px;margin-top:10px;font-size:0.68rem;color:#fecaca;line-height:1.6;">⚠️ <b>IP asli kamu terlihat.</b> Browser tidak bisa memberi VPN — butuh aplikasi, unduh di bawah.</div>
     <div id="fsIpGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px;"></div>
     <div style="display:flex;gap:6px;margin-top:10px;">
         <button onclick="fsIpCheck()" style="flex:1;background:#f87171;color:#000;border:none;border-radius:10px;padding:12px;font-weight:900;font-size:0.85rem;cursor:pointer;font-family:inherit;">🔄 Cek Ulang IP Saya</button>
     </div>
     <div id="fsIpStatus" style="font-size:0.65rem;color:#94a3b8;margin-top:8px;"></div>
     <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:12px;margin-top:10px;">
-        <div style="font-size:0.78rem;font-weight:800;color:#fff;">☁️ ProxyCloud, VPN Gratis (Flutter)</div>
-        <div style="font-size:0.65rem;color:#94a3b8;line-height:1.6;margin-top:4px;">VPN open source untuk Android, sembunyikan IP asli &amp; buka situs yang diblokir. Unduh APK dari halaman Releases resmi, instal di HP (bukan dari browser ini).</div>
+        <div style="font-size:0.78rem;font-weight:800;color:#fff;">ProxyCloud — VPN Gratis</div>
+        <div style="font-size:0.65rem;color:#94a3b8;line-height:1.6;margin-top:4px;">VPN open source untuk Android. Unduh APK dari halaman Releases resmi.</div>
         <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
             <a href="https://github.com/code3-dev/ProxyCloud/releases" target="_blank" rel="noopener" style="flex:1;text-align:center;background:#f87171;color:#000;border-radius:10px;padding:11px 12px;font-weight:900;font-size:0.8rem;text-decoration:none;min-width:140px;">⬇ Unduh ProxyCloud</a>
             <a href="https://github.com/code3-dev/ProxyCloud" target="_blank" rel="noopener" style="flex:1;text-align:center;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:10px;padding:11px 12px;font-weight:800;font-size:0.8rem;text-decoration:none;min-width:110px;">⭐ GitHub</a>
@@ -436,8 +435,8 @@ function _fsFetchJson(url, ms) {
      pesan, buka langsung di WhatsApp resmi. Bukan aplikasi chat, tidak
      menyimpan pesan, tidak butuh login. -->
 <div id="fsToolsWa" class="fs-tool-view fsb-card" style="background:rgba(37,211,102,0.1);border:1px solid rgba(37,211,102,0.3);border-radius:20px;padding:20px;margin-top:14px;">
-    <div style="font-size:0.9rem;font-weight:900;color:#fff;">💬 Kirim WhatsApp</div>
-    <div style="font-size:0.68rem;color:#94a3b8;line-height:1.6;margin-top:4px;">Ketik nomor &amp; pesan → buka langsung di WhatsApp, tanpa simpan nomor dulu. Ala Chat App Flutter (MoazSayed7), versi web ini hanya pembuat tautan wa.me, bukan aplikasi chat. <a href="https://github.com/MoazSayed7/Flutter-Chat-App-Firebase-Authentication-Messaging-WhatsApp-Like" target="_blank" rel="noopener" style="color:var(--primary);">Lihat repo aslinya</a></div>
+    <div style="font-size:0.9rem;font-weight:900;color:#fff;">Kirim WhatsApp</div>
+    <div style="font-size:0.68rem;color:#94a3b8;line-height:1.6;margin-top:4px;">Ketik nomor &amp; pesan, langsung buka di WhatsApp tanpa simpan nomor dulu.</div>
     <input id="fsWaPhone" type="tel" inputmode="tel" placeholder="Nomor tujuan, cth: 081234567890" style="width:100%;box-sizing:border-box;margin-top:10px;background:rgba(255,255,255,0.07);border:1px solid rgba(37,211,102,0.3);border-radius:10px;padding:12px;color:#fff;font-size:0.9rem;outline:none;">
     <textarea id="fsWaMsg" rows="3" placeholder="Tulis pesan..." style="width:100%;box-sizing:border-box;margin-top:8px;background:rgba(255,255,255,0.07);border:1px solid rgba(37,211,102,0.3);border-radius:10px;padding:10px 12px;color:#fff;font-size:0.9rem;outline:none;resize:vertical;font-family:inherit;"></textarea>
     <button onclick="fsWaMake()" style="width:100%;margin-top:8px;background:#25d366;color:#000;border:none;border-radius:10px;padding:12px;font-weight:900;font-size:0.85rem;cursor:pointer;font-family:inherit;">💬 Buat Link WhatsApp</button>
@@ -457,12 +456,10 @@ function _fsFetchJson(url, ms) {
             <!-- Tema warna yang bisa diganti member, tersimpan di HP, berlaku di
                  semua halaman. Bukan pemutar musik — hanya pengatur warna aksen. -->
             <div id="fsToolsTheme" class="fs-tool-view fsb-card" style="background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.3);border-radius:20px;padding:20px;margin-top:12px;">
-                <div style="font-size:0.9rem;font-weight:900;color:#fff;">🎨 Tema Situs</div>
-                <div style="font-size:0.68rem;color:#94a3b8;line-height:1.6;margin-top:4px;">Ganti warna aksen seluruh situs, tersimpan di HP ini dan langsung berlaku di semua halaman.</div>
+                <div style="font-size:0.9rem;font-weight:900;color:#fff;">Tema Situs</div>
+                <div style="font-size:0.68rem;color:#94a3b8;line-height:1.6;margin-top:4px;">Ganti warna aksen situs. Tersimpan di HP ini.</div>
                 <div id="fsThemeRow" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;"></div>
             </div>
-            <div id="fsToolsFootNote" style="font-size:0.58rem;color:#94A3B8;margin-top:14px;text-align:center;">PDF: pdf-lib (MIT) via jsDelivr · Podcast: iTunes API (tanpa kunci) · Skor bola: ESPN (tanpa kunci) · Terjemahan: MyMemory gratis (±5rb karakter/hari/IP) · Cek IP: ipinfo.io (tanpa kunci) · Gym &amp; Langganan: data lokal di HP · Showcase apps: junaidjamel.com</div>
-
             <script>
             // ================= PDF TOOLS =================
             var _fsPdfFiles = [];
@@ -1163,14 +1160,14 @@ async function fsTransGo() {
         var result = await fsTransMyMemory(text, from.value, to.value);
         _fsTransLast = result;
         if (out) out.textContent = result;
-        if (st) st.textContent = '✅ Selesai (via MyMemory, gratis).';
+        if (st) st.textContent = '✅ Selesai.';
     } catch (e1) {
         if (st) st.textContent = 'MyMemory gagal (' + (e1 && e1.message ? e1.message : 'kuota/limit') + '), mencoba cadangan LibreTranslate...';
         try {
             var result2 = await fsTransLibre(text, from.value, to.value);
             _fsTransLast = result2;
             if (out) out.textContent = result2;
-            if (st) st.textContent = '✅ Selesai (via LibreTranslate, gratis).';
+            if (st) st.textContent = '✅ Selesai.';
         } catch (e2) {
             if (out) out.textContent = 'Terjemahan gagal.';
             if (st) st.textContent = '⚠️ Kedua layanan gratis gagal saat ini (MyMemory: kuota harian IP ini habis; LibreTranslate: tidak terjangkau). Coba lagi besok atau ganti jaringan/Wi-Fi, tidak ada hasil palsu yang ditampilkan.';
@@ -1292,8 +1289,8 @@ async function fsIpCheck() {
     grid.appendChild(fsIpCard('🏳️ Negara', info.country));
     grid.appendChild(fsIpCard('🏢 ISP / Operator', info.isp));
     grid.appendChild(fsIpCard('🕒 Zona Waktu', info.tz));
-    grid.appendChild(fsIpCard('🔒 Status', 'IP asli terlihat, pakai VPN untuk menyembunyikan'));
-    if (st) st.textContent = '✅ IP dicek. Ingat: ini HANYA menampilkan IP kamu, untuk menyembunyikannya, instal aplikasi VPN (ProxyCloud) di bawah.';
+    grid.appendChild(fsIpCard('🔒 Status', 'IP asli terlihat'));
+    if (st) st.textContent = '✅ IP dicek. Untuk menyembunyikannya, instal aplikasi VPN di bawah.';
     _fsIpBusy = false;
 }
 
@@ -1333,7 +1330,7 @@ function fsWaMake() {
     if (linkEl) linkEl.textContent = _fsWaLink;
     if (openEl) openEl.href = _fsWaLink;
     if (res) res.style.display = 'block';
-    if (st) st.textContent = '✅ Link siap, ketuk "Buka di WhatsApp". Nomor harus aktif & terdaftar di WhatsApp, kalau tidak chat tidak akan terbuka.';
+    if (st) st.textContent = '✅ Link siap — ketuk "Buka di WhatsApp". Nomor harus aktif di WhatsApp.';
 }
 function fsWaCopy() {
     var st = document.getElementById('fsWaStatus');
@@ -1363,15 +1360,14 @@ fsIpCheck();
         </div>
 
 <div id="download" class="tab-content">
-            <div class="tab-head fsb-section"><div class="tab-kicker">Freedom Syndicate</div><h3>⬇️ DOWNLOAD APP</h3><p>Aplikasi resmi Freedom Syndicate, lebih cepat dan stabil di HP.</p></div>
+            <div class="tab-head fsb-section"><div class="tab-kicker">Freedom Syndicate</div><h3>DOWNLOAD APP</h3><p>Aplikasi resmi Freedom Syndicate, lebih cepat dan stabil di HP.</p></div>
             <div class="content-box fsb-card" style="text-align:center;">
                 <div style="font-size:3rem; margin-bottom:6px; animation: float 3s infinite ease-in-out;">📲</div>
                 <h3 style="margin-top:0; color: var(--primary); font-size:1.3rem; letter-spacing:2px;">FREEDOM SYNDICATE APP</h3>
                 <p style="color:#94a3b8; font-size:0.95rem; line-height:1.7; margin-bottom: 8px;">
-                    Akses lebih <span style="color:var(--primary); font-weight:700;">cepat</span>, lebih <span style="color:#a78bfa; font-weight:700;">stabil</span>, dan lebih <b style="color:#fff;">eksklusif</b> langsung dari genggamanmu!<br><br>
-                    Install aplikasi resmi <b style="color:#fff;">FREEDOM SYNDICATE</b> sekarang dan jadi bagian dari pergerakan jiwa-jiwa bebas, sinyal trading, info garapan cuan, hiburan, dan komunitas, semua dalam satu genggaman 🔥
+                    Aplikasi resmi <b style="color:#fff;">FREEDOM SYNDICATE</b> — trading, garapan, hiburan, dan komunitas, semua dalam satu aplikasi.
                 </p>
-                <p style="color:#94A3B8; font-size:0.78rem; letter-spacing:1px; margin-bottom: 28px;">📥 GRATIS • RINGAN • ANTI LAG</p>
+                <p style="color:#94A3B8; font-size:0.78rem; letter-spacing:1px; margin-bottom: 28px;">GRATIS • RINGAN</p>
 
                 <a href="https://freedomsyndicate.my.id/freedom-syndicate.apk" target="_blank" rel="noopener noreferrer" class="mod-btn mod-btn-app">
                     <span class="mod-btn-icon">⬇️</span>
@@ -1390,10 +1386,10 @@ fsIpCheck();
                     <span class="mod-btn-arrow">→</span>
                 </button>
 
-                <p style="color:#94a3b8; font-size:0.78rem; line-height:1.7; margin-top:14px;">🕌 Baru di v1.1.4: widget jadwal sholat, tekan lama layar utama → Widget → Freedom Syndicate.</p>
+                <p style="color:#94a3b8; font-size:0.78rem; line-height:1.7; margin-top:14px;">Baru di v1.1.4: widget jadwal sholat, tekan lama layar utama → Widget → Freedom Syndicate.</p>
 
                 <p style="color:#94A3B8; font-size:0.75rem; line-height:1.6; margin-top:20px;">
-                    💡 Tips: Jika muncul peringatan "Install dari sumber tidak dikenal", izinkan saja di setting HP-mu. Aplikasi ini 100% aman untuk anggota Syndicate.
+                    Kalau muncul peringatan "Install dari sumber tidak dikenal", izinkan di pengaturan HP.
                 </p>
                     <p id="fsPwaHint" style="color:#94a3b8; font-size:0.78rem; line-height:1.7; margin-top:14px;">📲 Tanpa APK juga bisa: buka situs ini di Chrome → titik tiga → <b style="color:#fff;">Instal aplikasi</b>, langsung jadi aplikasi di HP.</p>
 

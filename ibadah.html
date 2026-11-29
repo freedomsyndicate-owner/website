@@ -201,7 +201,6 @@ function _fsFetchJson(url, ms) {
             <li><button onclick="location.href='tools.html#download'">⬇️ Download App</button></li>
             <li class="side-label">LAINNYA</li>
             <li><button onclick="location.href='lainnya.html#mod'">📱 Aplikasi Mod</button></li>
-            <li><button onclick="location.href='lainnya.html#dewasa'">🔞 Konten Dewasa (18+)</button></li>
         </ul>
     </nav>
 
@@ -222,7 +221,6 @@ function _fsFetchJson(url, ms) {
                     <div id="fsAyahDailyRef" style="font-size:0.65rem;color:#fbbf24;font-weight:800;"></div>
                     <button id="fsAyahDailyOpen" onclick="fsAyahDailyOpenSurah()" style="background:#fbbf24;color:#451a03;border:none;border-radius:10px;padding:9px 14px;font-weight:900;font-size:0.72rem;cursor:pointer;font-family:inherit;">📖 Baca Surahnya</button>
                 </div>
-                <div id="fsAyahDailyNote" style="font-size:0.58rem;color:#94a3b8;margin-top:10px;"></div>
             </div>
             <div style="text-align:center;font-family:'Amiri',serif;font-size:1.5rem;color:#a7f3d0;margin:8px 0 0;">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
             <div style="text-align:center;font-size:0.62rem;color:#94a3b8;">Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang</div>
@@ -330,7 +328,7 @@ function _fsFetchJson(url, ms) {
                 <audio id="fsQuranAudio" preload="none" style="display:none;"></audio>
             </div>
 
-            <div style="font-size:0.58rem;color:#94A3B8;margin-top:14px;text-align:center;">Sumber teks, terjemahan &amp; audio: AlQuran Cloud (api.alquran.cloud), gratis, tanpa kunci • Teks Arab, Latin &amp; terjemahan tersimpan di situs (data/quran.json), bisa dibaca offline setelah pertama kali dimuat; audio murotal tetap butuh internet • Murotal: Mishary Rashid Alafasy • Huruf Arab: Amiri (dipakai QuranKu) • Fitur mengikuti QuranKu (Rafigibran, MIT), aplikasinya Flutter, jadi fiturnya ditulis ulang di sini.</div>
+            <div style="font-size:0.58rem;color:#94A3B8;margin-top:14px;text-align:center;">Sumber: AlQuran Cloud • Murotal: Mishary Rashid Alafasy • Teks tersimpan di HP, bisa dibaca offline; audio butuh internet.</div>
 
             <script>
             // --- AL QUR'AN (AlQuran Cloud, API publik gratis tanpa kunci, CORS *) ---
@@ -674,8 +672,6 @@ function _fsFetchJson(url, ms) {
                         dt.textContent = namaHari + ', ' + wib.getUTCDate() + ' ' + namaBln + ' ' + wib.getUTCFullYear() + ' WIB';
                     } catch (e) {}
                 }
-                var nt = document.getElementById('fsAyahDailyNote');
-                if (nt) nt.textContent = 'Ayat ke-' + (fsAyahDailyIndex() + 1) + ' dari ' + FS_AYAH_DAILY_POOL.length + ' • Berganti setiap hari (WIB)';
                 var btn = document.getElementById('fsAyahDailyOpen');
                 if (btn) {
                     var m = /(\d+):(\d+)\s*$/.exec(a.ref || '');
@@ -984,7 +980,7 @@ function _fsFetchJson(url, ms) {
         </div>
 
 <div id="jawa" class="tab-content" style="padding:14px 14px 24px;">
-            <div class="tab-head fsb-section"><div class="tab-kicker">Freedom Syndicate</div><h3>ꦗ JAWA</h3><p>Pasaran, weton &amp; tembung Jawa hari ini — dihitung dari tanggal (WIB), berganti setiap hari.</p></div>
+            <div class="tab-head fsb-section"><div class="tab-kicker">Freedom Syndicate</div><h3>ꦗ JAWA</h3><p>Pasaran, weton, dan tembung Jawa hari ini.</p></div>
 
             <!-- ===== PASARAN HARI INI ===== -->
             <div class="fsb-card" style="background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);border-radius:20px;padding:20px;margin-top:10px;text-align:center;">
@@ -994,7 +990,6 @@ function _fsFetchJson(url, ms) {
                 <div id="fsJawaDate" style="font-size:0.8rem;color:#a7f3d0;margin-top:2px;"></div>
                 <div id="fsJawaNeptu" style="display:inline-block;font-size:0.7rem;font-weight:800;color:#022c22;background:#fbbf24;border-radius:999px;padding:4px 12px;margin-top:10px;"></div>
                 <div id="fsJawaStrip" style="display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap;"></div>
-                <div style="font-size:0.6rem;color:#94a3b8;margin-top:10px;">Siklus 5 hari: Legi → Pahing → Pon → Wage → Kliwon → Legi…</div>
             </div>
 
             <!-- ===== KATA HARI INI (HANACARAKA) ===== -->
@@ -1003,14 +998,10 @@ function _fsFetchJson(url, ms) {
                 <div id="fsJawaAksara" style="font-family:'Noto Sans Javanese',sans-serif;font-size:2.6rem;color:#fff;line-height:1.6;margin-top:8px;"></div>
                 <div id="fsJawaLatin" style="font-size:1.05rem;font-weight:800;color:#fbbf24;"></div>
                 <div id="fsJawaArti" style="font-size:0.8rem;color:#d1d5db;line-height:1.6;margin-top:8px;"></div>
-                <div id="fsJawaBesok" style="font-size:0.65rem;color:#94a3b8;margin-top:12px;border-top:1px solid rgba(148,163,184,0.25);padding-top:10px;"></div>
             </div>
-
-            <div style="font-size:0.58rem;color:#94A3B8;margin-top:14px;text-align:center;">Pasaran dihitung dari anchor terverifikasi 29 Nov 2026 = Minggu Kliwon (18 Jumadilakir 1960, neptu 13). Tanggal Jawa mengikuti kalender Jawa 1960 Be. Sumber: Pancawara, Kawruh, Bloomberg Technoz, Popbela, Candi.id. Kata &amp; arti ditulis sendiri oleh Freedom Syndicate.</div>
 
             <script>
             // --- TAB JAWA (pasaran + kata harian; deterministik, tanpa server) ---
-            // ANCHOR TERVERIFIKASI (5/5 tanggal cocok, 11+ sumber independen):
             // 1 Nov 2026 = Minggu Pahing (20 Jumadilawal 1960, neptu 14) • 15 Nov 2026 =
             // Minggu Legi (4 Jumadilakir 1960, neptu 10) • 28 Nov 2026 = Sabtu Wage
             // (17 Jumadilakir 1960, neptu 13) • 29 Nov 2026 = Minggu Kliwon
@@ -1393,11 +1384,9 @@ function _fsFetchJson(url, ms) {
                 var epochDay = Math.floor(Date.UTC(p.y, p.m-1, p.d) / 86400000);
                 var idx = ((epochDay % FS_JAWA_WORDS.length) + FS_JAWA_WORDS.length) % FS_JAWA_WORDS.length;
                 var kata = FS_JAWA_WORDS[idx];
-                var besok = FS_JAWA_WORDS[(idx + 1) % FS_JAWA_WORDS.length];
                 var a = document.getElementById('fsJawaAksara'); if (a) a.textContent = kata.j;
                 var l = document.getElementById('fsJawaLatin'); if (l) l.textContent = kata.l;
                 var ar = document.getElementById('fsJawaArti'); if (ar) ar.textContent = kata.a;
-                var b = document.getElementById('fsJawaBesok'); if (b) b.textContent = 'Besok: ' + besok.l + ' — kata berganti setiap hari (kata ke-' + (idx + 1) + ' dari ' + FS_JAWA_WORDS.length + ').';
             }
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fsJawaRender);
             else fsJawaRender();

@@ -200,7 +200,6 @@ function _fsFetchJson(url, ms) {
             <li><button onclick="location.href='tools.html#download'">⬇️ Download App</button></li>
             <li class="side-label">LAINNYA</li>
             <li><button onclick="location.href='lainnya.html#mod'">📱 Aplikasi Mod</button></li>
-            <li><button onclick="location.href='lainnya.html#dewasa'">🔞 Konten Dewasa (18+)</button></li>
         </ul>
     </nav>
 
@@ -210,27 +209,27 @@ function _fsFetchJson(url, ms) {
 <div id="chatai" class="tab-content active" style="padding:14px 14px 24px;">
             <div class="fsb-section" style="margin-bottom:12px;text-align:left;">
                 <div style="font-size:0.55rem;letter-spacing:4px;color:var(--primary);font-weight:700;text-transform:uppercase;">FREEDOM SYNDICATE</div>
-                <div style="font-size:0.95rem;font-weight:900;letter-spacing:2px;color:#fff;line-height:1.2;">🤖 CHAT AI</div>
-                <div style="font-size:0.72rem;color:#94a3b8;margin-top:4px;">Pilih AI, lalu tanya-balas di sini. Semua model di bawah gratis tanpa kunci, langsung jalan.</div>
+                <div style="font-size:0.95rem;font-weight:900;letter-spacing:2px;color:#fff;line-height:1.2;">CHAT AI</div>
+                <div style="font-size:0.72rem;color:#94a3b8;margin-top:4px;">Tanya apa saja di sini, gratis.</div>
             </div>
             <div style="display:flex;gap:8px;margin-bottom:10px;">
                 <label for="aiModel" style="align-self:center;font-size:0.75rem;font-weight:800;color:#94a3b8;flex:0 0 auto;">Model:</label>
                 <select id="aiModel" onchange="aiOnModelChange()" style="flex:1;min-width:0;background:#0a0e14;border:1px solid #30363d;color:#fff;padding:10px;border-radius:10px;font-size:0.8rem;">
                     <optgroup label="Gratis tanpa kunci, LLM7">
-                        <option value="llm7:default">LLM7, Otomatis (gratis, tanpa kunci)</option>
+                        <option value="llm7:default">LLM7, Otomatis</option>
                         <option value="llm7:gpt-oss:20b" selected>LLM7, GPT-OSS 20B</option>
                     </optgroup>
                 </select>
                 <button onclick="aiClearChat()" style="background:#0a0e14;border:1px solid #30363d;color:#94a3b8;padding:10px 14px;border-radius:10px;font-size:0.8rem;cursor:pointer;">🗑️ Hapus</button>
             </div>
             <div id="aiChat" class="fsb-card" style="background:#050a14;border:1px solid rgba(232,169,12,0.35);border-radius:20px;padding:16px;height:calc(100vh - 380px);min-height:260px;overflow-y:auto;font-size:0.82rem;line-height:1.55;color:#e2e8f0;">
-                <div style="color:#94a3b8;">👋 Halo! Pilih AI di atas, lalu ketik pertanyaanmu di bawah. Jawaban muncul di sini.</div>
+                <div style="color:#94a3b8;">Halo! Ketik pertanyaanmu di bawah.</div>
             </div>
             <div style="display:flex;gap:8px;margin-top:10px;">
                 <input id="aiInput" type="text" placeholder="Tanya apa saja..." autocomplete="off" onkeydown="if(event.key==='Enter')aiSend()" style="flex:1;min-width:0;background:#0a0e14;border:1px solid #30363d;color:#fff;padding:11px 12px;border-radius:10px;font-size:0.85rem;box-sizing:border-box;">
                 <button id="aiSendBtn" onclick="aiSend()" style="background:var(--primary);color:#000;border:none;padding:11px 18px;border-radius:10px;font-weight:800;font-size:0.85rem;cursor:pointer;">Kirim</button>
             </div>
-            <div id="aiStatus" style="font-size:0.68rem;color:#94a3b8;margin-top:10px;line-height:1.5;">ℹ️ Obrolan hanya tersimpan di HP kamu (tidak dikirim ke FS). Model LLM7 gratis tanpa kunci tapi daftar modelnya bisa berubah.</div>
+            <div id="aiStatus" style="font-size:0.68rem;color:#94a3b8;margin-top:10px;line-height:1.5;">Obrolan cuma tersimpan di HP kamu.</div>
         </div>
         <script>
         var AI_WORKER_URL = 'https://fs-ai.sanlana1903.workers.dev';
@@ -357,7 +356,7 @@ function _fsFetchJson(url, ms) {
         function aiOnModelChange() { /* pilihan tersimpan otomatis lewat select */ }
         function aiClearChat() {
           aiHistory = [];
-          document.getElementById('aiChat').innerHTML = '<div style="color:#94a3b8;">👋 Obrolan dihapus. Silakan tanya lagi.</div>';
+          document.getElementById('aiChat').innerHTML = '<div style="color:#94a3b8;">Obrolan dihapus.</div>';
         }
         async function aiSend() {
           if (aiBusy) return;
