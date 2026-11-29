@@ -169,6 +169,7 @@ function _fsFetchJson(url, ms) {
                     });
                 }
     </script>
+    <link rel="stylesheet" href="fs-bento.css">
 </head>
 <body>
     <header class="topbar"><button class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu">☰</button><span class="topbar-title">FREEDOM <b>SYNDICATE</b></span><button class="topbar-ai" onclick="location.href='ai.html'">🤖 <span class="tb-lbl">Chat Ai</span></button></header>
@@ -198,6 +199,7 @@ function _fsFetchJson(url, ms) {
             <li><button onclick="location.href='tools.html#download'">⬇️ Download App</button></li>
             <li class="side-label">LAINNYA</li>
             <li><button onclick="location.href='lainnya.html#mod'">📱 Aplikasi Mod</button></li>
+            <li><button onclick="location.href='lainnya.html#dewasa'">🔞 Konten Dewasa (18+)</button></li>
         </ul>
     </nav>
 
@@ -205,17 +207,17 @@ function _fsFetchJson(url, ms) {
         <h2 class="fs-hero-title">FREEDOM SYNDICATE</h2>
 
 <div id="trading" class="tab-content active">
-            <div class="tab-head"><div class="tab-kicker">Freedom Syndicate</div><h3>📈 MARKET HUB</h3><p>Analisa, jurnal trading, dan set-up teknikal khusus anggota.</p></div>
-            <div class="content-box">
+            <div class="tab-head fsb-section"><div class="tab-kicker">Freedom Syndicate</div><h3>📈 MARKET HUB</h3><p>Analisa, jurnal trading, dan set-up teknikal khusus anggota.</p></div>
+            <div class="content-box fsb-card">
                 <h3 style="margin-top:0; color: var(--primary);">MARKET HUB</h3>
                 <p>Akses analisa, jurnal trading, dan set-up teknikal khusus untuk anggota Syndicate.</p>
                 
-                <a href="journal.html" class="journal-btn">
+                <a href="journal.html" class="journal-btn fsb-card fsb-card--gold">
                     <span class="journal-title">FREEDOM SYNDICATE</span>
                     <span class="journal-sub">Journal</span>
                 </a>
             </div>
-            <h3 class="fs-nav-label">Di dalam journal</h3>
+            <h3 class="fs-nav-label fsb-chip fsb-chip--gold">Di dalam journal</h3>
             <ul class="fs-isi">
                 <li><a href="journal.html">Sinyal live dan analisa harian</a></li>
                 <li><a href="journal.html">Materi ICT, Silver Bullet, CRT, MSNR</a></li>
@@ -263,10 +265,7 @@ function _fsFetchJson(url, ms) {
             }
         });
     </script>
-<script>
-/* Bar bawah: sembunyi saat scroll ke bawah, muncul lagi saat scroll ke atas */
-(function(){var nav=document.querySelector('.bottomnav');if(!nav)return;var last=window.scrollY||0;window.addEventListener('scroll',function(){var y=window.scrollY||0;if(y>last&&y>120){nav.classList.add('nav-hidden');}else if(y<last||y<=120){nav.classList.remove('nav-hidden');}last=y;},{passive:true});})();
-</script>
+<script src="fs-bento.js" defer></script>
 <script>
 // PWA: daftarkan service worker supaya situs bisa diinstal dari Chrome (tanpa APK).
 if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }

@@ -169,6 +169,7 @@ function _fsFetchJson(url, ms) {
                     });
                 }
     </script>
+    <link rel="stylesheet" href="fs-bento.css">
 </head>
 <body>
     <header class="topbar"><button class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu">☰</button><span class="topbar-title">FREEDOM <b>SYNDICATE</b></span><button class="topbar-ai" onclick="location.href='ai.html'">🤖 <span class="tb-lbl">Chat Ai</span></button></header>
@@ -198,6 +199,7 @@ function _fsFetchJson(url, ms) {
             <li><button onclick="location.href='tools.html#download'">⬇️ Download App</button></li>
             <li class="side-label">LAINNYA</li>
             <li><button onclick="location.href='lainnya.html#mod'">📱 Aplikasi Mod</button></li>
+            <li><button onclick="location.href='lainnya.html#dewasa'">🔞 Konten Dewasa (18+)</button></li>
         </ul>
     </nav>
 
@@ -205,7 +207,7 @@ function _fsFetchJson(url, ms) {
         <h2 class="fs-hero-title">FREEDOM SYNDICATE</h2>
 
 <div id="chatai" class="tab-content active" style="padding:14px 14px 24px;">
-            <div style="margin-bottom:12px;text-align:left;">
+            <div class="fsb-section" style="margin-bottom:12px;text-align:left;">
                 <div style="font-size:0.55rem;letter-spacing:4px;color:var(--primary);font-weight:700;text-transform:uppercase;">FREEDOM SYNDICATE</div>
                 <div style="font-size:0.95rem;font-weight:900;letter-spacing:2px;color:#fff;line-height:1.2;">🤖 CHAT AI</div>
                 <div style="font-size:0.72rem;color:#94a3b8;margin-top:4px;">Pilih AI, lalu tanya-balas di sini. Semua model di bawah gratis tanpa kunci, langsung jalan.</div>
@@ -220,7 +222,7 @@ function _fsFetchJson(url, ms) {
                 </select>
                 <button onclick="aiClearChat()" style="background:#0a0e14;border:1px solid #30363d;color:#94a3b8;padding:10px 14px;border-radius:10px;font-size:0.8rem;cursor:pointer;">🗑️ Hapus</button>
             </div>
-            <div id="aiChat" style="background:#050a14;border:1px solid rgba(232,169,12,0.35);border-radius:10px;padding:12px;height:calc(100vh - 380px);min-height:260px;overflow-y:auto;font-size:0.82rem;line-height:1.55;color:#e2e8f0;">
+            <div id="aiChat" class="fsb-card" style="background:#050a14;border:1px solid rgba(232,169,12,0.35);border-radius:20px;padding:16px;height:calc(100vh - 380px);min-height:260px;overflow-y:auto;font-size:0.82rem;line-height:1.55;color:#e2e8f0;">
                 <div style="color:#94a3b8;">👋 Halo! Pilih AI di atas, lalu ketik pertanyaanmu di bawah. Jawaban muncul di sini.</div>
             </div>
             <div style="display:flex;gap:8px;margin-top:10px;">
@@ -409,10 +411,7 @@ function _fsFetchJson(url, ms) {
             }
         });
     </script>
-<script>
-/* Bar bawah: sembunyi saat scroll ke bawah, muncul lagi saat scroll ke atas */
-(function(){var nav=document.querySelector('.bottomnav');if(!nav)return;var last=window.scrollY||0;window.addEventListener('scroll',function(){var y=window.scrollY||0;if(y>last&&y>120){nav.classList.add('nav-hidden');}else if(y<last||y<=120){nav.classList.remove('nav-hidden');}last=y;},{passive:true});})();
-</script>
+<script src="fs-bento.js" defer></script>
 <script>
 // PWA: daftarkan service worker supaya situs bisa diinstal dari Chrome (tanpa APK).
 if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }

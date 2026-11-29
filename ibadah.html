@@ -169,6 +169,7 @@ function _fsFetchJson(url, ms) {
                     });
                 }
     </script>
+    <link rel="stylesheet" href="fs-bento.css">
 </head>
 <body>
     <header class="topbar"><button class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu">☰</button><span class="topbar-title">FREEDOM <b>SYNDICATE</b></span><button class="topbar-ai" onclick="location.href='ai.html'">🤖 <span class="tb-lbl">Chat Ai</span></button></header>
@@ -198,6 +199,7 @@ function _fsFetchJson(url, ms) {
             <li><button onclick="location.href='tools.html#download'">⬇️ Download App</button></li>
             <li class="side-label">LAINNYA</li>
             <li><button onclick="location.href='lainnya.html#mod'">📱 Aplikasi Mod</button></li>
+            <li><button onclick="location.href='lainnya.html#dewasa'">🔞 Konten Dewasa (18+)</button></li>
         </ul>
     </nav>
 
@@ -205,12 +207,12 @@ function _fsFetchJson(url, ms) {
         <h2 class="fs-hero-title">FREEDOM SYNDICATE</h2>
 
 <div id="quran" class="tab-content active" style="padding:14px 14px 24px;">
-            <div class="tab-head"><div class="tab-kicker">Freedom Syndicate</div><h3>📖 AL QUR'AN</h3><p>114 surah, teks Arab, latin, terjemahan Indonesia &amp; murotal. Gratis, tanpa iklan.</p></div>
+            <div class="tab-head fsb-section"><div class="tab-kicker">Freedom Syndicate</div><h3>📖 AL QUR'AN</h3><p>114 surah, teks Arab, latin, terjemahan Indonesia &amp; murotal. Gratis, tanpa iklan.</p></div>
             <div style="text-align:center;font-family:'Amiri',serif;font-size:1.5rem;color:#a7f3d0;margin:8px 0 0;">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
             <div style="text-align:center;font-size:0.62rem;color:#94a3b8;">Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang</div>
 
             <!-- ===== WAKTU SHOLAT (MyQuran, jadwal Kemenag) + tanggal Hijriah ===== -->
-            <div id="fsSholatCard" style="background:rgba(16,185,129,0.22);border:1px solid rgba(16,185,129,0.45);border-radius:10px;padding:14px;margin-top:10px;">
+            <div id="fsSholatCard" class="fsb-card" style="background:rgba(16,185,129,0.22);border:1px solid rgba(16,185,129,0.45);border-radius:20px;padding:20px;margin-top:10px;">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                     <div style="font-size:0.85rem;font-weight:900;color:#fff;">🕌 Waktu Sholat</div>
                     <select id="fsSholatCity" onchange="fsSholatSetCity(this.value)" style="background:rgba(2,6,23,0.7);border:1px solid rgba(16,185,129,0.5);color:#a7f3d0;border-radius:8px;padding:6px 8px;font-size:0.68rem;font-weight:700;font-family:inherit;max-width:150px;">
@@ -249,22 +251,22 @@ function _fsFetchJson(url, ms) {
 
             <!-- ===== AYAT HARI INI + TASBIH ===== -->
             <div style="display:flex;gap:8px;margin-top:10px;">
-                <div style="flex:1;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);border-radius:10px;padding:12px;">
+                <div class="fsb-card" style="flex:1;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);border-radius:20px;padding:16px;">
                     <div style="font-size:0.6rem;letter-spacing:2px;color:#fbbf24;font-weight:800;">✨ AYAT HARI INI</div>
                     <div id="fsAyahArab" style="font-family:'Amiri',serif;font-size:1.15rem;color:#fff;line-height:1.9;margin-top:6px;text-align:right;"></div>
                     <div id="fsAyahId" style="font-size:0.65rem;color:#d1d5db;line-height:1.6;margin-top:6px;"></div>
                     <div id="fsAyahRef" style="font-size:0.6rem;color:#94a3b8;margin-top:4px;"></div>
                 </div>
-                <div style="flex:0 0 128px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.4);border-radius:10px;padding:12px;text-align:center;">
+                <div class="fsb-card" style="flex:0 0 128px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.4);border-radius:20px;padding:16px;text-align:center;">
                     <div style="font-size:0.6rem;letter-spacing:2px;color:#a7f3d0;font-weight:800;">📿 TASBIH</div>
-                    <div id="fsTasbihCount" onclick="fsTasbihTap()" style="font-size:1.9rem;font-weight:900;color:#fff;margin-top:6px;cursor:pointer;">0</div>
+                    <div id="fsTasbihCount" class="fsb-num" onclick="fsTasbihTap()" style="font-size:1.9rem;font-weight:900;color:#fff;margin-top:6px;cursor:pointer;">0</div>
                     <div id="fsTasbihTarget" style="font-size:0.6rem;color:#94a3b8;">dari 33</div>
                     <button onclick="fsTasbihTap()" style="width:100%;margin-top:8px;background:#10b981;color:#022c22;border:none;border-radius:10px;padding:10px;font-weight:900;font-size:0.8rem;cursor:pointer;font-family:inherit;">＋ Hitung</button>
                     <button onclick="fsTasbihReset()" style="width:100%;margin-top:6px;background:transparent;border:1px solid rgba(16,185,129,0.4);color:#a7f3d0;border-radius:10px;padding:7px;font-size:0.65rem;font-weight:700;cursor:pointer;font-family:inherit;">Ulangi</button>
                 </div>
             </div>
 
-            <div id="fsQuranListView">
+            <div id="fsQuranListView" class="fsb-card">
                 <!-- Lanjutkan Membaca (tersimpan lokal di HP) -->
                 <div id="fsQuranContinue" style="display:none;background:rgba(16,185,129,0.2);border:1px solid rgba(16,185,129,0.45);border-radius:14px;padding:12px 14px;margin-top:6px;">
                     <div style="font-size:0.55rem;letter-spacing:3px;color:#6ee7b7;font-weight:700;">▶ LANJUTKAN MEMBACA</div>
@@ -289,7 +291,7 @@ function _fsFetchJson(url, ms) {
             </div>
 
             <!-- Pembaca surah -->
-            <div id="fsQuranReader" style="display:none;">
+            <div id="fsQuranReader" class="fsb-card" style="display:none;">
                 <button onclick="fsQuranBack()" style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.4);color:#a7f3d0;border-radius:10px;padding:9px 14px;font-size:0.75rem;font-weight:800;cursor:pointer;font-family:inherit;">← Daftar Surah</button>
                 <div style="text-align:center;margin-top:14px;">
                     <div id="fsQuranSurahArab" style="font-family:'Amiri',serif;font-size:1.9rem;color:#fff;line-height:1.6;"></div>
@@ -975,10 +977,7 @@ function _fsFetchJson(url, ms) {
             }
         });
     </script>
-<script>
-/* Bar bawah: sembunyi saat scroll ke bawah, muncul lagi saat scroll ke atas */
-(function(){var nav=document.querySelector('.bottomnav');if(!nav)return;var last=window.scrollY||0;window.addEventListener('scroll',function(){var y=window.scrollY||0;if(y>last&&y>120){nav.classList.add('nav-hidden');}else if(y<last||y<=120){nav.classList.remove('nav-hidden');}last=y;},{passive:true});})();
-</script>
+<script src="fs-bento.js" defer></script>
 <script>
 // PWA: daftarkan service worker supaya situs bisa diinstal dari Chrome (tanpa APK).
 if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }

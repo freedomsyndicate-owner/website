@@ -1,0 +1,359 @@
+/* ==========================================================================
+   FS BENTO — Design system bersama seluruh website FREEDOM SYNDICATE
+   Gaya: Clean Minimalist SaaS Dashboard / Bento-style Ops Dashboard.
+   - Layout berbasis kartu (bento grid), sudut membulat BESAR, whitespace lega,
+     tipografi BOLD untuk angka, ikon outline, soft shadow (BUKAN neumorphism).
+   - Warna "biru-hitam khas FS, tapi gak biru banget": dasar dominan HITAM /
+     navy sangat gelap; biru HANYA aksen (tombol utama, angka penting, garis
+     aktif); emas aksen kedua khas FS, dipakai hemat.
+   - File ini HANYA visual. Jangan ubah id/class yang dipakai JavaScript.
+     Semua class di sini berawalan .fsb- supaya tidak bentrok dengan CSS lama.
+   ========================================================================== */
+
+:root {
+  /* Dasar — hitam / navy sangat gelap (dominan) */
+  --fsb-bg: #020617;
+  --fsb-bg-soft: #050b1a;
+  --fsb-surface: #0b1220;
+  --fsb-surface-2: #111827;
+  --fsb-surface-3: #16213a;
+  --fsb-line: #1e293b;
+  --fsb-line-soft: #16233a;
+  --fsb-text: #f1f5f9;
+  --fsb-muted: #94a3b8;
+  --fsb-faint: #64748b;
+  /* Aksen — biru dipakai HEMAT, emas lebih hemat lagi */
+  --fsb-blue: #38bdf8;
+  --fsb-blue-deep: #0284c7;
+  --fsb-blue-soft: rgba(56, 189, 248, 0.12);
+  --fsb-gold: #e8a90c;
+  --fsb-gold-soft: rgba(232, 169, 12, 0.12);
+  --fsb-green: #22c55e;
+  --fsb-red: #ef4444;
+  /* Bentuk */
+  --fsb-r-lg: 24px;
+  --fsb-r: 20px;
+  --fsb-r-sm: 14px;
+  --fsb-r-xs: 10px;
+  --fsb-gap: 16px;
+  --fsb-gap-sm: 12px;
+  --fsb-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --fsb-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --fsb-sidebar-w: 264px;
+  --fsb-sidebar-w-collapsed: 76px;
+}
+
+/* ---------- Bento grid ---------- */
+.fsb-grid {
+  display: grid;
+  gap: var(--fsb-gap);
+  grid-template-columns: repeat(12, 1fr);
+}
+.fsb-span-3 { grid-column: span 3; }
+.fsb-span-4 { grid-column: span 4; }
+.fsb-span-6 { grid-column: span 6; }
+.fsb-span-8 { grid-column: span 8; }
+.fsb-span-12 { grid-column: span 12; }
+
+/* ---------- Kartu bento ---------- */
+.fsb-card {
+  background: var(--fsb-surface);
+  border: 1px solid var(--fsb-line);
+  border-radius: var(--fsb-r);
+  box-shadow: var(--fsb-shadow-sm);
+  padding: 20px;
+  min-width: 0;
+}
+.fsb-card--flat { box-shadow: none; }
+.fsb-card--accent { border-color: rgba(56, 189, 248, 0.35); }
+.fsb-card--gold { border-color: rgba(232, 169, 12, 0.35); }
+.fsb-card__label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fsb-muted);
+  margin: 0 0 8px;
+}
+.fsb-card__title {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--fsb-text);
+  margin: 0 0 4px;
+  line-height: 1.3;
+}
+.fsb-card__sub { font-size: 13px; color: var(--fsb-muted); margin: 0; line-height: 1.5; }
+
+/* Angka besar tebal khas dashboard */
+.fsb-num {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--fsb-text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.fsb-num--blue { color: var(--fsb-blue); }
+.fsb-num--gold { color: var(--fsb-gold); }
+.fsb-num--green { color: var(--fsb-green); }
+.fsb-num--red { color: var(--fsb-red); }
+.fsb-num-sm { font-size: 22px; }
+
+/* ---------- Judul section ---------- */
+.fsb-section { margin: 28px 0 14px; }
+.fsb-section:first-child { margin-top: 0; }
+.fsb-section__title {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--fsb-text);
+  margin: 0 0 4px;
+  letter-spacing: -0.01em;
+}
+.fsb-section__sub { font-size: 13px; color: var(--fsb-muted); margin: 0; }
+
+/* ---------- Tombol ---------- */
+.fsb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+.fsb-btn:hover { filter: brightness(1.12); }
+.fsb-btn:active { transform: scale(0.98); }
+.fsb-btn--primary { background: var(--fsb-blue-deep); color: #fff; }
+.fsb-btn--gold { background: var(--fsb-gold); color: #111; }
+.fsb-btn--ghost {
+  background: var(--fsb-surface-2);
+  color: var(--fsb-text);
+  border: 1px solid var(--fsb-line);
+}
+.fsb-btn--sm { padding: 7px 13px; font-size: 12.5px; }
+
+/* Chip kecil */
+.fsb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--fsb-blue-soft);
+  color: var(--fsb-blue);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+.fsb-chip--gold { background: var(--fsb-gold-soft); color: var(--fsb-gold); border-color: rgba(232, 169, 12, 0.3); }
+.fsb-chip--muted { background: var(--fsb-surface-2); color: var(--fsb-muted); border-color: var(--fsb-line); }
+
+/* ---------- Sidebar (desktop: bisa diciutkan; HP: tetap seperti semula) ---------- */
+@media (min-width: 1024px) {
+  body.fsb-sb-collapsed .fsb-sidebar { width: var(--fsb-sidebar-w-collapsed); }
+  body.fsb-sb-collapsed .fsb-sidebar .fsb-sb-label,
+  body.fsb-sb-collapsed .fsb-sidebar .fsb-sb-text { display: none; }
+  body.fsb-sb-collapsed .fsb-sidebar .fsb-sb-link { justify-content: center; padding-left: 0; padding-right: 0; }
+}
+.fsb-sidebar {
+  width: var(--fsb-sidebar-w);
+  flex-shrink: 0;
+  background: var(--fsb-surface);
+  border: 1px solid var(--fsb-line);
+  border-radius: var(--fsb-r);
+  padding: 14px 10px;
+  box-shadow: var(--fsb-shadow-sm);
+  transition: width 0.2s ease;
+}
+.fsb-sb-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--fsb-r-sm);
+  color: var(--fsb-muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.fsb-sb-link:hover { background: var(--fsb-surface-2); color: var(--fsb-text); }
+.fsb-sb-link.active { background: var(--fsb-blue-soft); color: var(--fsb-blue); }
+.fsb-sb-link .fsb-ic { font-size: 18px; line-height: 1; flex-shrink: 0; }
+.fsb-sb-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fsb-faint);
+  padding: 16px 12px 6px;
+}
+
+/* ---------- Bottom tab bar: sembunyi saat scroll ke bawah, muncul saat scroll ke atas ----------
+   Perilaku ini berlaku di SEMUA halaman. Bar meluncur halus (transform), bukan
+   display:none — ruang bawah yang dicadangkan untuk bar tetap dicadangkan
+   supaya konten bawah / interval chart tidak ketutup saat bar muncul lagi.
+   Spesifisitas body-... sengaja dinaikkan supaya menang atas aturan inline. */
+body .bottomnav, body .fs-bottomnav, body .fsx-bnav {
+  transition: transform 0.25s ease;
+}
+body .bottomnav.nav-hidden,
+body .fs-bottomnav.nav-hidden,
+body .fsx-bnav.nav-hidden {
+  transform: translateY(110%);
+}
+
+/* ---------- Responsif ---------- */
+@media (max-width: 1023px) {
+  .fsb-span-3, .fsb-span-4 { grid-column: span 6; }
+  .fsb-span-8 { grid-column: span 12; }
+}
+@media (max-width: 640px) {
+  .fsb-grid { gap: var(--fsb-gap-sm); }
+  .fsb-span-3, .fsb-span-4, .fsb-span-6, .fsb-span-8 { grid-column: span 12; }
+  .fsb-card { padding: 16px; border-radius: var(--fsb-r); }
+  .fsb-num { font-size: 26px; }
+  .fsb-section { margin: 22px 0 12px; }
+}
+
+/* ==========================================================================
+   v46 — TOPBAR PENDEK HP + SAFE-AREA + ANTI-LUBER (29 Nov 2026, perintah San)
+   - Header atas di HP dipendekkan 56px -> 44px (+ safe-area iPhone/Android),
+     tombol-tombolnya ikut mengecil supaya tidak menghalangi konten.
+   - Bottomnav: tinggi sentuh 48px, aman dari tepi bawah HP.
+   - Tombol TV melayang (#fsTvToggle) dinaikkan + ikut sembunyi saat bar
+     bawah sembunyi, supaya tidak menutupi tombol konten (kasus FACEBOOK).
+   - Anti-luber: baris surah/sholat/ayat tidak boleh melebarkan viewport HP.
+     (Akar: min-content baris surah ~400px — min-width:auto flex item —
+     diukur live 445px -> 390px setelah min-width:0.)
+   - Guard hero/intro supaya judul + teks selalu muat di layar kecil.
+   Semua di sini HANYA visual (CSS). Desktop tidak berubah.
+   ========================================================================== */
+@media (max-width: 768px) {
+  .topbar {
+    box-sizing: border-box;
+    height: calc(44px + env(safe-area-inset-top, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: 0;
+    gap: 8px;
+  }
+  .topbar .menu-toggle { min-width: 40px; min-height: 40px; padding: 6px 10px; font-size: 1.15rem; }
+  .topbar-ai, .topbar-search { padding: 6px 10px; }
+  .topbar-title { font-size: 0.78rem; letter-spacing: 2px; }
+  .main-wrapper { padding-top: 60px !important; }
+  .bottomnav button { min-height: 48px; padding-top: 6px; }
+  /* Tombol TV melayang: naik jauh dari bar bawah + ikut sembunyi bersamanya. */
+  html:not(.tv-mode) #fsTvToggle { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); right: 12px; }
+}
+#fsTvToggle { transition: transform 0.25s ease, opacity 0.25s ease; }
+body:has(.bottomnav.nav-hidden) #fsTvToggle { transform: translateY(120%); opacity: 0; pointer-events: none; }
+/* Tombol TV di Beranda: sembunyi selama masih di dekat atas halaman
+   (0–15% jarak scroll), supaya tidak menutupi grid sosial saat halaman
+   baru dibuka — keluhan video San. Hanya visibility yang dianimasikan,
+   jadi aturan :has() di atas tetap yang mengatur opacity saat bar sembunyi.
+   Tanpa dukungan scroll-timeline, tombol tetap tampil seperti biasa. */
+@media (max-width: 768px) and (prefers-reduced-motion: no-preference) {
+  body:has(.main-wrapper.fs-home) #fsTvToggle {
+    animation: fsb-tv-top linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0% 15%;
+  }
+}
+@keyframes fsb-tv-top { from { visibility: hidden; } to { visibility: visible; } }
+
+/* Grid sosial: sel tidak boleh lebih lebar dari kolomnya; teks tidak terpotong. */
+.social-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.social-btn { min-width: 0; }
+@media (max-width: 400px) {
+  .social-btn { font-size: 0.8rem; }
+  .fs-hero-title { font-size: clamp(1.35rem, 6vw, 1.8rem); letter-spacing: 2px; }
+}
+.fs-hero-title, .intro-box, .description { overflow-wrap: break-word; }
+.intro-box, .description { min-width: 0; }
+
+/* Ibadah: baris daftar surah / grid sholat / kartu ayat boleh mengecil. */
+#fsQuranList > *, #fsSholatGrid > *, #fsQuranAyahs > * { min-width: 0; }
+#fsQuranListView, #fsQuranReader { min-width: 0; }
+
+/* Kartu bento yang berupa tautan (Ledger Bento Beranda): berperilaku blok. */
+a.fsb-card { display: block; text-decoration: none; color: inherit; }
+
+/* ==========================================================================
+   v46 — ANIMASI + INTERAKSI UI (29 Nov 2026, ala Talmo / Scrolltide,
+   dibangun sendiri — BUKAN template berbayar)
+   - Hanya transform/opacity (ringan di HP, tidak memicu layout/paint berat).
+   - Tidak menunda fungsi: transisi 200ms, klik tetap langsung jalan.
+   - Semua animasi mati total bila prefers-reduced-motion (lihat guard akhir).
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* 1) Pergantian tab yang halus (fade + geser 6px, ~200ms). .tab-pane
+     dianimasikan langsung (bukan .active) karena garapan mengganti tab
+     lewat display, bukan class — animasi ikut terputar tiap tampil. */
+  .tab-content.active { animation: fsb-tab-in 0.2s ease-out both; }
+  .tab-pane { animation: fsb-tab-in 0.2s ease-out both; }
+  /* Garapan mematikan animasi .content-card di HP (lag dari glow/pulse
+     tak berujung) — fade satu kali 200ms ini dikecualikan: murah
+     (transform/opacity) dan hanya saat tab berganti; animasi tak berujung
+     tetap mati. */
+  .content-card.tab-pane { animation: fsb-tab-in 0.2s ease-out both !important; }
+  /* Tampilan alat di tools.html (PDF/Gym/dll.) ikut fade saat dibuka. */
+  .fs-tool-view { animation: fsb-tab-in 0.2s ease-out both; }
+  /* Hero Beranda muncul perlahan (teks + kartu intro menyusul). */
+  .fs-hero-title { animation: fsb-hero-in 0.7s ease-out both; }
+  .fs-home .intro-box { animation: fsb-tab-in 0.25s ease-out 0.12s both; }
+  /* Aurora Beranda (Scrolltide "Aurora", versi kita): blob teal/indigo
+     bergerak SANGAT lambat di belakang judul hero, opacity rendah. */
+  .fs-hero-title { position: relative; isolation: isolate; }
+  .fs-hero-title::before {
+    content: ""; position: absolute; inset: -70px -30px -40px; z-index: -1;
+    background:
+      radial-gradient(38% 55% at 22% 30%, rgba(45, 212, 191, 0.34), transparent 70%),
+      radial-gradient(42% 60% at 78% 62%, rgba(99, 102, 241, 0.32), transparent 70%),
+      radial-gradient(30% 42% at 55% 88%, rgba(56, 189, 248, 0.2), transparent 70%);
+    filter: blur(28px); opacity: 0.55; pointer-events: none;
+    animation: fsb-aurora 26s ease-in-out infinite alternate;
+  }
+  /* Cobalt Bloom: biru elektrik mengembang-menyusut perlahan di tepi
+     bawah hero. Grain halus menempel di latar Beranda (SVG noise 5%). */
+  .fs-hero-title::after {
+    content: ""; position: absolute; left: 8%; right: 8%; bottom: -46px; height: 90px; z-index: -1;
+    background: radial-gradient(50% 100% at 50% 100%, rgba(37, 99, 235, 0.38), transparent 72%);
+    filter: blur(22px); opacity: 0.5; pointer-events: none;
+    animation: fsb-bloom 9s ease-in-out infinite alternate;
+  }
+  .main-wrapper.fs-home {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+@keyframes fsb-tab-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fsb-hero-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fsb-aurora { from { transform: translate3d(-14px, 6px, 0) scale(1); } to { transform: translate3d(16px, -8px, 0) scale(1.06); } }
+@keyframes fsb-bloom { from { opacity: 0.32; transform: scaleX(0.94) scaleY(0.9); } to { opacity: 0.6; transform: scaleX(1.05) scaleY(1.08); } }
+
+/* Send Halo (Scrolltide): tombol Kirim Chat Ai menyala saat ditekan. */
+#aiSendBtn { transition: box-shadow 0.18s ease, transform 0.12s ease; }
+#aiSendBtn:active, #aiSendBtn:focus-visible { box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.35), 0 0 26px rgba(56, 189, 248, 0.55); }
+#aiSendBtn:active { transform: scale(0.97); }
+
+/* Grow Carousel (Scrolltide, hiburan): kartu membesar saat hover/fokus. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .fs-game-card, .fs-manga-card, .fs-track-card, .fs-genre-tile { transition: transform 0.18s ease; }
+  .fs-game-card:hover, .fs-game-card:focus-visible,
+  .fs-manga-card:hover, .fs-manga-card:focus-visible,
+  .fs-track-card:hover, .fs-track-card:focus-visible,
+  .fs-genre-tile:hover, .fs-genre-tile:focus-visible { transform: scale(1.04); }
+  /* Kartu bento tautan: naik 2px saat hover (desktop saja). */
+  a.fsb-card { transition: transform 0.18s ease, border-color 0.18s ease; }
+  a.fsb-card:hover { transform: translateY(-2px); }
+}
+
+/* Hormati prefers-reduced-motion: semua animasi/transisi dimatikan. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
