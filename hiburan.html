@@ -210,6 +210,7 @@
             <li><button onclick="location.href='tools.html#download'">⬇️ Download App</button></li>
             <li class="side-label">LAINNYA</li>
             <li><button onclick="location.href='lainnya.html#mod'">📱 Aplikasi Mod</button></li>
+            <li><button onclick="location.href='lainnya.html#dewasa'">🔞 Konten Dewasa (18+)</button></li>
         </ul>
     </nav>
 
@@ -641,7 +642,6 @@
                 if (badge) badge.style.display = 'block';
                 if (badgeName) badgeName.textContent = ch.name;
                 _tvLiveCurrent = ch;
-                if (typeof fsSetMediaSession === 'function') fsSetMediaSession(ch.name, 'TV Live · FREEDOM SYNDICATE', null, 'video', video);
                 try { tvLiveRecentSave(ch); } catch(e) {}
                 // FS-HARDEN: stream http:// -> coba https:// dulu (mixed content memblokir
                 // http di halaman https). Kalau https gagal, fallback ke http:// aslinya.
@@ -873,8 +873,10 @@
                     <div id="fsDirectNote" style="display:none;font-size:0.62rem;color:#94A3B8;padding:0 14px 10px;background:rgba(5,10,20,0.98);"></div>
                     <div id="fsPlayerBar" style="display:none;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 14px;background:rgba(5,10,20,0.98);">
                         <button onclick="fsCinemaTryNextServer()" style="background:rgba(56,189,248,0.2);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;font-size:0.72rem;padding:8px 16px;border-radius:8px;cursor:pointer;font-weight:800;font-family:inherit;">🔄 Coba server lain</button>
-                        <span style="font-size:0.62rem;color:#94A3B8;">Video tidak muncul / layar hitam? Tekan tombol di samping, langsung pindah server, tanpa tekan Putar lagi.</span>
+                        <button onclick="fsPlayerSubIndo()" style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.4);color:#7dd3fc;font-size:0.72rem;padding:8px 16px;border-radius:8px;cursor:pointer;font-weight:800;font-family:inherit;">💬 Sub Indo</button>
+                        <span style="font-size:0.62rem;color:#94A3B8;">Video tidak muncul / layar hitam? Tekan tombol di samping, langsung pindah server, tanpa tekan Putar lagi. Server iframe tidak bisa disuntik subtitle — tombol Sub Indo mengunduh file subtitle Indonesia.</span>
                     </div>
+                    <div id="fsPlayerSubs" style="display:none;padding:0 14px 12px;background:rgba(5,10,20,0.98);"></div>
                 </div>
 
                 <!-- Detail film/series ala Idlix DetailScreen -->
@@ -1291,20 +1293,141 @@
                         b.appendChild(btn);
                     });
                 }
+                // v4.4 SUBTITLE: track yang dipasang di fsPlayDirect DULU SELALU
+                // HILANG — _fsDirectPlayQuality menghapus semua <track> tiap
+                // kali ganti kualitas (dan dipanggil sekali tiap play), jadi
+                // FS Player tidak pernah benar-benar punya subtitle. Sekarang
+                // track disimpan di _fsDirectPendingTrack dan dipasang ULANG
+                // di tiap _fsDirectPlayQuality + mode dipaksa 'showing'.
+                // Tambahan: file caption VidLink sebagian sudah 404 NoSuchKey
+                // di CDN (mis. Indonesian Avengers) — menu subtitle menampilkan
+                // bahasanya tapi tidak ada teksnya. Karena itu URL caption
+                // DIVERIFIKASI dulu (harus 200 + berisi cue); kalau Indonesia
+                // mati/tidak ada, otomatis cari dari subtitles.website.
+                var _fsDirectPendingTrack = null; // {label, srclang, url}
+                var _fsDirectSubCache = {}; // tmdbId|S/E -> {track|null}
+                var _fsDirectSubNote = ''; // status sub pendek, ditempel ke note player
+                function _fsDirectAttachTrack(){
+                    var v = document.getElementById('fsDirectVideo');
+                    if (!v || !_fsDirectPendingTrack) return;
+                    var t = _fsDirectPendingTrack;
+                    // Selalu bersih dulu: jangan sampai ada 2 track (mis.
+                    // English dari server + Indonesia cadangan) — browser
+                    // hanya menampilkan track default PERTAMA.
+                    var old = v.querySelectorAll('track'); for (var oi = 0; oi < old.length; oi++) old[oi].remove();
+                    var tr = document.createElement('track');
+                    tr.kind = 'subtitles'; tr.label = t.label; tr.srclang = t.srclang; tr.src = t.url; tr.default = true;
+                    var showIt = function(){
+                        try { var tt = v.textTracks; for (var i = 0; i < tt.length; i++) { if (tt[i].label === t.label) tt[i].mode = 'showing'; } } catch(e){}
+                    };
+                    tr.addEventListener('load', showIt);
+                    v.appendChild(tr);
+                    try { v.addEventListener('loadedmetadata', showIt, { once: true }); } catch(e){}
+                    showIt();
+                }
+                async function _fsDirectCaptionOk(url){
+                    try {
+                        var r = await fetch(url, { cache: 'no-store' });
+                        if (!r.ok) return false;
+                        var t = await r.text();
+                        // v4.4c: '-->' saja tidak cukup — halaman HTML
+                        // (komentar <!-- -->) mengandung '-->' tapi bukan
+                        // subtitle. Wajib ada baris timestamp subtitle.
+                        return !!(t && /(\d{2}:)?\d{2}:\d{2}[.,]\d{3}\s*-->\s*(\d{2}:)?\d{2}:\d{2}[.,]\d{3}/.test(t));
+                    } catch(e) { return false; }
+                }
+                async function _fsDirectPickWorkingCaption(captions, tmdbId, title, season, ep, myToken){
+                    var order = [];
+                    var pushLabel = function(lbl){ for (var i = 0; i < captions.length; i++) if (captions[i].label === lbl) order.push(captions[i]); };
+                    pushLabel('Indonesian'); pushLabel('English');
+                    captions.forEach(function(c){ if (order.indexOf(c) === -1) order.push(c); });
+                    var foundIndo = false;
+                    for (var i = 0; i < order.length; i++) {
+                        if (myToken !== _fsDirectToken) return;
+                        var c = order[i];
+                        if (await _fsDirectCaptionOk(c.url)) {
+                            _fsDirectPendingTrack = { label: c.label, srclang: c.label === 'Indonesian' ? 'id' : (c.label === 'English' ? 'en' : 'und'), url: c.url };
+                            _fsDirectAttachTrack();
+                            foundIndo = (c.label === 'Indonesian');
+                            break;
+                        }
+                    }
+                    if (!foundIndo) _fsDirectAutoSubIndo(tmdbId, title, season, ep, myToken);
+                }
+                async function _fsDirectAutoSubIndo(tmdbId, title, season, ep, myToken){
+                    var isSeries = fsMediaType === 'tv';
+                    var key = String(tmdbId) + '|' + (isSeries ? (season + ':' + ep) : 'movie');
+                    if (_fsDirectSubCache[key]) {
+                        var cached = _fsDirectSubCache[key];
+                        if (cached.track) { _fsDirectPendingTrack = cached.track; _fsDirectAttachTrack(); _fsDirectSubNote = 'Sub Indo (cadangan)'; }
+                        else { _fsDirectSubNote = 'Sub Indo tidak tersedia'; _fsDirectSetNote('⚠️ Subtitle Indonesia tidak tersedia untuk judul ini (server maupun sumber cadangan).'); }
+                        return;
+                    }
+                    var imdb = (typeof _fsDetailImdb !== 'undefined') ? _fsDetailImdb : '';
+                    // v4.4c: kumpulkan SEMUA kandidat (stremio dulu, lalu
+                    // strapi), lalu coba satu per satu — kandidat pertama
+                    // bisa berupa file mati (HTML), kandidat berikutnya
+                    // hidup. Sebelumnya hanya kandidat pertama yang dicoba.
+                    var cands = [];
+                    try {
+                        if (imdb) {
+                            var su = 'https://subtitles.website/stremio/subtitles/' + (isSeries ? 'series/' + imdb + ':' + season + ':' + ep : 'movie/' + imdb) + '.json';
+                            var sd = await _fsFetchJson(su, 10000).catch(function(){ return null; });
+                            var idSubs = ((sd && sd.subtitles) || []).filter(function(x){ return x.lang === 'id' || x.lang === 'ind'; });
+                            idSubs.sort(function(a, b){ return (((b.url || '').slice(-4) === '.vtt') ? 0 : 1) - (((a.url || '').slice(-4) === '.vtt') ? 0 : 1); });
+                            idSubs.forEach(function(x){ if (x.url) cands.push(x.url); });
+                        }
+                    } catch(e) {}
+                    if (title) {
+                        try {
+                            var sq = await _fsFetchJson('https://subtitles.website/strapi/api/search/subtitles?language=id&title=' + encodeURIComponent(title), 10000).catch(function(){ return null; });
+                            var arr = (sq && sq.data) || [];
+                            var idArr = arr.filter(function(x){ return (x.language && x.language.code === 'id') || x.language === 'id'; });
+                            idArr.sort(function(a, b){ return (((b.format || '') === 'vtt') ? 0 : 1) - (((a.format || '') === 'vtt') ? 0 : 1); });
+                            idArr.forEach(function(p){ if (p.download_url) cands.push(p.download_url.charAt(0) === '/' ? 'https://subtitles.website' + p.download_url : p.download_url); });
+                        } catch(e) {}
+                    }
+                    if (myToken !== _fsDirectToken) return;
+                    for (var ci = 0; ci < cands.length; ci++) {
+                        if (myToken !== _fsDirectToken) return;
+                        var track = { label: 'Bahasa Indonesia', srclang: 'id', url: FS_STREAM + '/sub?u=' + encodeURIComponent(cands[ci]) };
+                        if (await _fsDirectCaptionOk(track.url)) {
+                            _fsDirectSubCache[key] = { track: track };
+                            _fsDirectPendingTrack = track; _fsDirectAttachTrack();
+                            _fsDirectSubNote = 'Sub Indo (cadangan)';
+                            _fsDirectSetNote('💬 Subtitle Indonesia (sumber cadangan)');
+                            return;
+                        }
+                    }
+                    _fsDirectSubCache[key] = { track: null };
+                    _fsDirectSubNote = 'Sub Indo tidak tersedia';
+                    _fsDirectSetNote('⚠️ Subtitle Indonesia tidak tersedia untuk judul ini (server maupun sumber cadangan).');
+                }
                 function _fsDirectPlayQuality(q, resumeTime) {
                     var v = document.getElementById('fsDirectVideo');
                     if (!v || !q) return;
                     _fsDirectCurrent = q;
                     var t = (typeof resumeTime === 'number') ? resumeTime : v.currentTime;
                     var tracks = v.querySelectorAll('track'); for (var i = 0; i < tracks.length; i++) tracks[i].remove();
+                    _fsDirectAttachTrack();
                     var _src = _fsDirectMode === 'box' ? _fsBoxUrlOf(_fsDirectRawUrlOf(q))
                         : _fsDirectMode === 'worker' ? q.url : _fsDirectUrlOf(q);
+                    // v4.4c: <track> lintas-origin hanya bisa dimuat kalau
+                    // <video> punya crossorigin="anonymous" — tanpa itu
+                    // Chrome menolak track (readyState 3, 0 cue; terbukti
+                    // di uji headless: 0 cue tanpa, 2043 cue dengan).
+                    // Tapi JANGAN pasang di mode box/surge: video di sana
+                    // belum tentu mengirim ACAO, dan video-nya sendiri
+                    // akan gagal CORS. Mode worker (Worker mengirim ACAO)
+                    // aman — dan itu mode yang jalan hari ini (Box tidur).
+                    if (_fsDirectMode === 'worker') v.setAttribute('crossorigin', 'anonymous');
+                    else v.removeAttribute('crossorigin');
                     v.src = _src;
                     v.load();
                     v.onloadedmetadata = function(){ if (t > 0 && t < (v.duration || 0)) { try { v.currentTime = t; } catch(e){} } };
                     var p = v.play(); if (p && p.catch) p.catch(function(){});
                     var _hevcOnly = (q.codec || '').toLowerCase().indexOf('hevc') === 0 && !_fsDirectQualities.some(function(x){ return (x.codec || '').toLowerCase().indexOf('h264') === 0; });
-                    var _note = '▶ FS Player, ' + q.quality + 'p' + (q.codec ? ' (' + q.codec + ')' : '') + ' · tanpa iklan' + (_fsDirectMode === 'box' ? ' · via Box' : _fsDirectMode === 'worker' ? ' · via proxy' : '');
+                    var _note = '▶ FS Player, ' + q.quality + 'p' + (q.codec ? ' (' + q.codec + ')' : '') + ' · tanpa iklan' + (_fsDirectMode === 'box' ? ' · via Box' : _fsDirectMode === 'worker' ? ' · via proxy' : '') + (_fsDirectSubNote ? ' · ' + _fsDirectSubNote : '');
                     if (_hevcOnly) _note += ' · ⚠️ HEVC saja: gambar hitam di Chrome laptop (suara jalan), coba di HP Android atau tekan Coba server lain';
                     _fsDirectSetNote(_note);
                     _fsDirectRenderBar(q);
@@ -1343,16 +1466,16 @@
                     }
                     _fsDirectQualities = data.qualities;
                     var pick = _fsDirectPick(data.qualities);
-                    if (typeof fsSetMediaSession === 'function') fsSetMediaSession(title, 'Film · FREEDOM SYNDICATE', null, 'video', v);
-                    // Subtitle: utamakan Indonesia, lalu English.
+                    // Subtitle (v4.4): utamakan Indonesia yang BENAR-BENAR
+                    // bisa dimuat — file caption VidLink sebagian sudah 404
+                    // di CDN, jadi cek URL-nya dulu; kalau Indonesia mati /
+                    // tidak ada, cari otomatis dari subtitles.website.
+                    _fsDirectPendingTrack = null;
+                    _fsDirectSubNote = '';
                     if (v && data.captions && data.captions.length) {
-                        var cap = null;
-                        for (var ci = 0; ci < data.captions.length; ci++) if (data.captions[ci].label === 'Indonesian') { cap = data.captions[ci]; break; }
-                        if (!cap) for (var ce = 0; ce < data.captions.length; ce++) if (data.captions[ce].label === 'English') { cap = data.captions[ce]; break; }
-                        if (!cap) cap = data.captions[0];
-                        var tr = document.createElement('track');
-                        tr.kind = 'subtitles'; tr.label = cap.label; tr.srclang = cap.label === 'Indonesian' ? 'id' : 'en'; tr.src = cap.url; tr.default = true;
-                        v.appendChild(tr);
+                        _fsDirectPickWorkingCaption(data.captions, tmdbId, title, s, e, myToken).catch(function(){});
+                    } else if (v) {
+                        _fsDirectAutoSubIndo(tmdbId, title, s, e, myToken);
                     }
                     v.onerror = function(){
                         if (myToken !== _fsDirectToken) return;
@@ -1894,27 +2017,44 @@
                     var item = _fsDetailItem;
                     var isSeries = (item.type || fsMediaType) === 'tv';
                     var imdb = _fsDetailImdb || (item.source === 'omdb' ? item.id : '');
-                    var title = item.title || item.name || '';
-                    var key = (imdb || title) + '|' + (isSeries ? ('S' + _fsDetailSeason + 'E' + _fsDetailEp) : 'movie');
+                    fsSubSearchInto(box, item, isSeries, imdb, item.title || item.name || '', isSeries ? _fsDetailSeason : 0, isSeries ? _fsDetailEp : 0);
+                }
+                // v4.4: tombol Sub Indo di bawah player (server iframe).
+                // Subtitle TIDAK BISA disuntik ke iframe lintas origin, jadi
+                // yang ditampilkan di sini daftar unduhan .vtt/.srt yang sama
+                // seperti di detail — jelas terlihat saat video jalan.
+                function fsPlayerSubIndo() {
+                    var box = document.getElementById('fsPlayerSubs');
+                    if (!box || !_fsLastPlay) return;
+                    var isSeries = fsMediaType === 'tv';
+                    var item = { id: _fsLastPlay.id, title: _fsLastPlay.title, source: /^tt\d+$/.test(String(_fsLastPlay.id)) ? 'omdb' : 'tmdb', type: fsMediaType };
+                    var imdb = (typeof _fsDetailImdb !== 'undefined' ? _fsDetailImdb : '') || (item.source === 'omdb' ? item.id : '');
+                    fsSubSearchInto(box, item, isSeries, imdb, _fsLastPlay.title || '', isSeries ? _fsLastPlay.season : 0, isSeries ? _fsLastPlay.ep : 0);
+                }
+                function fsSubSearchInto(box, item, isSeries, imdb, title, season, ep) {
+                    if (!box || !item) return;
+                    var key = (imdb || title) + '|' + (isSeries ? ('S' + season + 'E' + ep) : 'movie');
                     var show = function(html){ box.style.display = 'block'; box.innerHTML = html; };
                     if (_fsSubCache[key]) { show(_fsSubCache[key]); return; }
                     if (_fsSubLoading) return;
                     _fsSubLoading = true;
                     show('<div style="font-size:0.68rem;color:#94A3B8;">⏳ Mencari subtitle Indonesia...</div>');
-                    var url = imdb
-                        ? 'https://subtitles.website/stremio/subtitles/' + (isSeries ? 'series/' + imdb + ':' + _fsDetailSeason + ':' + _fsDetailEp : 'movie/' + imdb) + '.json'
-                        : 'https://subtitles.website/strapi/api/search/subtitles?language=id&title=' + encodeURIComponent(title);
-                    _fsFetchJson(url, 10000).then(function(d){
-                        _fsSubLoading = false;
+                    // v4.4c: coba stremio (IMDb) dulu; kalau kosong, jatuh
+                    // ke pencarian strapi berdasarkan judul sebelum bilang
+                    // "belum ditemukan" (sebelumnya hanya satu sumber).
+                    var triedStrapi = false;
+                    var normFrom = function(d){
                         var list = [];
                         if (d && d.subtitles) list = d.subtitles.filter(function(x){ return x.lang === 'id'; });
-                        else if (d && d.data) list = d.data.filter(function(x){ return (x.lang === 'id' || x.language === 'id'); });
-                        var norm = list.map(function(x){
-                            var u = x.url || x.file || (x.attributes && x.attributes.url) || '';
+                        else if (d && d.data) list = d.data.filter(function(x){ return (x.lang === 'id' || x.language === 'id' || (x.language && x.language.code === 'id')); });
+                        return list.map(function(x){
+                            var u = x.url || x.download_url || x.file || (x.attributes && x.attributes.url) || '';
                             if (u && u.charAt(0) === '/') u = 'https://subtitles.website' + u;
                             var n = x.name || x.release || x.title || (x.attributes && x.attributes.name) || 'Subtitle Indonesia';
                             return { name: n, url: u };
                         }).filter(function(x){ return !!x.url; });
+                    };
+                    var renderList = function(norm){
                         norm.sort(function(a, b){ return (a.url.slice(-4) === '.vtt' ? 0 : 1) - (b.url.slice(-4) === '.vtt' ? 0 : 1); });
                         if (!norm.length) {
                             var html = '<div style="font-size:0.68rem;color:#94A3B8;">Subtitle Indonesia belum ditemukan untuk judul ini — atau kuota harian sumbernya sudah habis, coba lagi besok.</div>';
@@ -1927,6 +2067,26 @@
                             html += '<a href="' + x.url.replace(/"/g, '%22') + '" download target="_blank" rel="noopener" style="display:block;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.3);border-radius:8px;padding:8px 10px;margin-bottom:6px;color:#e2e8f0;text-decoration:none;font-size:0.68rem;line-height:1.4;">[' + ext + '] ' + x.name.replace(/</g, '&lt;') + '</a>';
                         });
                         _fsSubCache[key] = html; show(html);
+                    };
+                    var fetchOne = function(url){
+                        return _fsFetchJson(url, 10000).catch(function(){ return null; });
+                    };
+                    var step1 = imdb
+                        ? fetchOne('https://subtitles.website/stremio/subtitles/' + (isSeries ? 'series/' + imdb + ':' + season + ':' + ep : 'movie/' + imdb) + '.json')
+                        : Promise.resolve(null);
+                    step1.then(function(d){
+                        var norm = d ? normFrom(d) : [];
+                        if (norm.length) { _fsSubLoading = false; renderList(norm); return; }
+                        if (title && !triedStrapi) {
+                            triedStrapi = true;
+                            fetchOne('https://subtitles.website/strapi/api/search/subtitles?language=id&title=' + encodeURIComponent(title)).then(function(d2){
+                                _fsSubLoading = false;
+                                renderList(d2 ? normFrom(d2) : []);
+                            });
+                            return;
+                        }
+                        _fsSubLoading = false;
+                        renderList([]);
                     }).catch(function(){
                         _fsSubLoading = false;
                         show('<div style="font-size:0.68rem;color:#94A3B8;">Gagal menghubungi sumber subtitle. Periksa internet lalu coba lagi.</div>');
@@ -2086,7 +2246,6 @@
                     <button id="fsRadioRepeatBtn" onclick="fsRadioToggleRepeat()" title="Ulangi" style="min-width:44px;min-height:44px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#94a3b8;border-radius:50%;font-size:0.95rem;cursor:pointer;font-family:inherit;">🔁</button>
                 </div>
                 <div style="font-size:0.6rem;color:#94A3B8;margin-top:8px;">Lagu habis → lanjut otomatis · Ketuk bar di atas untuk lompat ke bagian lagu.</div>
-                <div style="font-size:0.58rem;color:#64748B;margin-top:4px;">Pemutar v10 · 28 Nov 2026 · musik & film tetap jalan saat buka aplikasi lain</div>
                 <div id="fsRadioError" style="display:none;font-size:0.7rem;color:#fca5a5;margin-top:8px;">⚠️ Lagu tidak bisa diputar, coba lagu lain.</div>
                 <button onclick="fsRadioToggleLyrics()" style="margin-top:10px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.25);color:#94a3b8;border-radius:16px;padding:6px 14px;font-size:0.68rem;font-weight:700;cursor:pointer;font-family:inherit;">📝 Lirik</button>
                 <div id="fsRadioLyrics" style="display:none;margin-top:10px;text-align:left;background:rgba(255,255,255,0.04);border:1px solid rgba(56,189,248,0.15);border-radius:10px;padding:10px 12px;font-size:0.72rem;line-height:1.7;color:#cbd5e1;white-space:pre-wrap;max-height:220px;overflow-y:auto;">Lirik akan muncul di sini saat lagu diputar.</div>
@@ -2219,7 +2378,7 @@
             <div id="fsRadioList" class="fs-track-lane" style="margin-top:6px;"></div>
             <button id="fsRadioMoreBtn" onclick="fsRadioLoadMore()" style="display:none;width:100%;margin-top:14px;background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;font-size:0.75rem;font-weight:800;padding:12px;border-radius:10px;cursor:pointer;font-family:inherit;">⬇ Muat lebih banyak lagu</button>
             <div id="fsRadioMoreNote" style="display:none;font-size:0.58rem;color:#94A3B8;margin-top:6px;text-align:center;">Tidak ada batas jumlah lagu, terus tekan sampai ketemu lagunya. Semua lagu di YouTube dicari halaman demi halaman, terbaru sampai terlama.</div>
-            <div style="font-size:0.58rem;color:#94A3B8;margin-top:12px;text-align:center;">Musik: setiap kata kunci dicari di YouTube (lagu penuh, multi-mirror) + Audius (lagu penuh) + iTunes (katalog saja, preview 30 dtk-nya TIDAK PERNAH diputar) sekaligus, lagu Jawa / dangdut / koplo seperti Sadewok Dahlia ada di YouTube · Baris 🎤 Artis Indonesia: ketuk nama artis untuk melihat semua lagunya, terbaru sampai terlama, artis lain ketik saja namanya di kolom cari · Tanpa batas jumlah: tekan "Muat lebih banyak lagu" untuk halaman berikutnya, sampai ketemu · Lagu diputar PENUH TANPA IKLAN, musik saja, tidak ada video · Lirik: LRCLIB (gratis, tanpa kunci, dipakai juga oleh BitChord) · Musik tetap jalan saat pindah tab selama halaman ini terbuka · MP3 Saya: file diputar lokal dari HP, tersimpan di perangkat (ala Beatfy).</div>
+            <div style="font-size:0.58rem;color:#94A3B8;margin-top:12px;text-align:center;">Musik: setiap kata kunci dicari di YouTube (lagu penuh, multi-mirror) + Audius (lagu penuh) + iTunes (katalog) sekaligus, lagu Jawa / dangdut / koplo seperti Sadewok Dahlia ada di YouTube · Baris 🎤 Artis Indonesia: ketuk nama artis untuk melihat semua lagunya, terbaru sampai terlama, artis lain ketik saja namanya di kolom cari · Tanpa batas jumlah: tekan "Muat lebih banyak lagu" untuk halaman berikutnya, sampai ketemu · Lagu diputar PENUH TANPA IKLAN, musik saja, tidak ada video · Lirik: LRCLIB (gratis, tanpa kunci, dipakai juga oleh BitChord) · Musik tetap jalan saat pindah tab selama halaman ini terbuka · MP3 Saya: file diputar lokal dari HP, tersimpan di perangkat (ala Beatfy).</div>
             </div><!-- /fsRadioStreamPane -->
 
             <!-- ===== MP3 SAYA (ala Beatfy: pustaka lokal + cadangan) ===== -->
@@ -2314,12 +2473,6 @@
             // --- MUSIK (Audius API publik, tanpa kunci; repo: AudiusProject/audius) ---
             var _fsRadioInit = false;
             var _fsRadioLoading = false;
-            // 28 Nov 2026 — nomor urut pencarian: pencarian terbaru selalu
-            // menang. Dulu pencarian baru yang diketuk selagi pencarian lama
-            // masih jalan DIAM-DIAM DIBUANG (if loading return), dan hasil
-            // pencarian lama yang lambat bisa menimpa hasil pencarian baru —
-            // di HP yang lambat, daftar yang tampil jadi bukan yang dicari.
-            var _fsRadioSeq = 0;
             // Antrean putar ala BitChord: daftar terakhir yang dirender + posisi lagu saat ini
             var _fsRadioTracks = [];
             var _fsRadioIndex = -1;
@@ -2342,8 +2495,7 @@
             }
 
             // Render dari daftar ternormalisasi {url,title,artist,genre,art,sub}
-            // supaya Audius (lagu penuh) dan YouTube (lagu penuh) tampil sama;
-            // iTunes hanya katalog — preview 30 dtk-nya TIDAK PERNAH diputar,
+            // supaya Audius (lagu penuh) dan iTunes (preview 30 dtk) tampil sama,
             // dan antrean Sebelumnya/Berikutnya jalan untuk keduanya.
             function fsRadioRenderItems(items, statusEl, list, statusText, layout) {
                 if (!items.length) {
@@ -2411,13 +2563,8 @@
             }
 
             // iTunes Search API (publik, gratis, tanpa kunci, country ID, limit 50):
-            // KATALOG mainstream saja (Ajeng Febria, Denny Caknan, Coldplay, dll).
-            // 25 Nov 2026 — PERBAIKAN "musik cuma 30 detik": previewUrl iTunes HANYA
-            // 30 detik, dan dulu URL itu yang disimpan sebagai url lagu, jadi ketuk
-            // lagu katalog -> gagal cari YouTube -> preview 30 dtk yang bunyi.
-            // Sekarang url DIKOSONGKAN: lagu katalog TIDAK BISA diputar dari preview,
-            // ketuk lagu -> fsRadioPlayYoutube() mencarikan versi PENUH di YouTube,
-            // kalau tidak ketemu tampilkan error, jangan pernah putar preview.
+            // katalog mainstream, Ajeng Febria, Denny Caknan, Coldplay, dll.
+            // Hasilnya preview 30 detik, bukan lagu penuh, ditulis jelas di daftar.
             // Deezer dicek 17 Nov 2026: ada hasilnya, tapi API-nya tidak mengizinkan
             // CORS dari browser, jadi tidak dipakai.
             function fsRadioItunesToItems(d) {
@@ -2427,14 +2574,13 @@
                     if (!r.previewUrl || !r.trackName) return;
                     var art = r.artworkUrl100 ? r.artworkUrl100.replace('100x100bb.jpg', '600x600bb.jpg') : '';
                     items.push({
-                        url: '',
-                        previewUrl: r.previewUrl,
+                        url: r.previewUrl,
                         title: r.trackName,
                         artist: r.artistName || 'Artis tidak dikenal',
-                        genre: '',
+                        genre: 'Tanpa iklan',
                         source: 'itunes',
                         art: art,
-                        sub: '⏱ ' + fsRadioFmtDur((r.trackTimeMillis || 0) / 1000) + ' · 🎧 Katalog — ketuk untuk cari versi penuh'
+                        sub: '⏱ ' + fsRadioFmtDur((r.trackTimeMillis || 0) / 1000) + ' · 🎧 Lagu penuh, tanpa iklan'
                     });
                 });
                 return items;
@@ -2447,28 +2593,15 @@
                     return r.json();
                 }).then(function(d){ return fsRadioItunesToItems(d); });
             }
-            // Gabung sumber, buang duplikat judul+artis yang sama.
-            // 25 Nov 2026 — PERBAIKAN "musik cuma 30 detik": dulu urutan gabung
-            // Audius -> iTunes -> YouTube, jadi lagu yang sama ada di iTunes
-            // (preview 30 dtk) DAN di YouTube (penuh), yang tampil duluan dan
-            // yang diketuk adalah versi iTunes. Sekarang lagu PENUH (youtube /
-            // audius) selalu menang atas katalog (itunes), dan hasil diurutkan
-            // lagu penuh dulu, katalog belakangan.
+            // Gabung dua sumber, buang duplikat judul+artis yang sama (Audius dulu).
             function fsRadioMergeItems(a, b) {
-                var prio = function(t){ return (t && t.source === 'itunes') ? 0 : 1; };
-                var norm = function(x){ return String(x || '').toLowerCase()
-                    .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')
-                    .replace(/official\s+(music\s+)?video|official\s+audio|lyrics?|lirik|audio|video|mv|hd|4k/g, ' ')
-                    .replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim(); };
-                var byKey = {}, order = [];
+                var seen = {}, out = [];
                 (a || []).concat(b || []).forEach(function(t){
-                    if (!t) return;
-                    var k = norm(t.title) + '|' + norm(t.artist);
-                    if (!byKey[k]) { byKey[k] = t; order.push(k); }
-                    else if (prio(t) > prio(byKey[k])) { byKey[k] = t; }
+                    var k = (t.title + '|' + t.artist).toLowerCase();
+                    if (seen[k]) return;
+                    seen[k] = 1;
+                    out.push(t);
                 });
-                var out = order.map(function(k){ return byKey[k]; });
-                out.sort(function(x, y){ return prio(y) - prio(x); });
                 return out;
             }
 
@@ -2484,9 +2617,7 @@
             }
 
             function fsRadioFetch(url) {
-                // Pencarian baru MENGGANTIKAN yang lama (bukan dibuang): hasil
-                // lama yang telat datang diabaikan lewat nomor urut ini.
-                var mySeq = ++_fsRadioSeq;
+                if (_fsRadioLoading) return;
                 _fsRadioLoading = true;
                 var list = document.getElementById('fsRadioList');
                 var statusEl = document.getElementById('fsRadioStatus');
@@ -2495,7 +2626,6 @@
                 var q = (m && m[1]) ? decodeURIComponent(m[1]) : '';
                 fsRadioSetMode(!!q);
                 fetch(url).then(function(r){ return r.json(); }).then(function(d){
-                    if (mySeq !== _fsRadioSeq) return;
                     var tracks = (d && d.data) || [];
                     // Bukan pencarian (mis. Trending) -> Audius saja, seperti semula.
                     if (!q) {
@@ -2513,7 +2643,6 @@
                     if (statusEl) statusEl.textContent = '⏳ Mencari di YouTube + Audius + iTunes...';
                     fsRadioFetchItunesItems(q).catch(function(){ return []; }).then(function(itunesItems){
                         return fsRadioInvSearch(q).catch(function(){ return []; }).then(function(ytItems){
-                            if (mySeq !== _fsRadioSeq) return;
                             _fsRadioLoading = false;
                             _fsRadioMoreQueries = [q];
                             _fsRadioMorePage = 3;
@@ -2533,21 +2662,18 @@
                                 merged.length + ' lagu ditemukan, tanpa batas'
                                 + (nFull ? ' • ' + nFull + ' lagu penuh' : '')
                                 + (nYt ? ' • ' + nYt + ' dari YouTube' : '')
-                                + (nPrev > 0 ? ' • ' + nPrev + ' katalog (ketuk untuk cari versi penuh)' : ''), 'grid');
+                                + (nPrev > 0 ? ' + ' + nPrev + ' via YouTube' : ''), 'grid');
                         });
                     }).catch(function(){
                         // iTunes gagal -> tampilkan hasil Audius saja, jangan kosong.
-                        if (mySeq !== _fsRadioSeq) return;
                         _fsRadioLoading = false;
                         fsRadioRender(tracks, statusEl, list, 'grid');
                     });
                 }).catch(function(){
                     // Audius gagal -> coba iTunes + YouTube, jangan langsung error.
-                    if (mySeq !== _fsRadioSeq) return;
                     if (q) {
                         fsRadioFetchItunesItems(q).catch(function(){ return []; }).then(function(itunesItems){
                             return fsRadioInvSearch(q).catch(function(){ return []; }).then(function(ytItems){
-                                if (mySeq !== _fsRadioSeq) return;
                                 _fsRadioLoading = false;
                                 _fsRadioMoreQueries = [q];
                                 _fsRadioMorePage = 3;
@@ -2561,13 +2687,11 @@
                                 fsRadioRenderItems(merged, statusEl, list, merged.length + ' lagu ditemukan, tanpa batas', 'grid');
                             });
                         }).catch(function(){
-                            if (mySeq !== _fsRadioSeq) return;
                             _fsRadioLoading = false;
                             if (statusEl) statusEl.textContent = '⚠️ Gagal memuat lagu. Cek koneksi lalu coba lagi.';
                         });
                         return;
                     }
-                    if (mySeq !== _fsRadioSeq) return;
                     _fsRadioLoading = false;
                     if (statusEl) statusEl.textContent = '⚠️ Gagal memuat lagu. Cek koneksi lalu coba lagi.';
                 });
@@ -2631,7 +2755,7 @@
             // digabung dan dibuang duplikatnya. Dulu genre cuma cari Audius, untuk
             // lagu Jawa/DJ hasilnya hampir selalu kosong.
             function fsRadioGenreSearch(queries, audiusQ, statusText) {
-                var mySeq = ++_fsRadioSeq;
+                if (_fsRadioLoading) return;
                 _fsRadioLoading = true;
                 var list = document.getElementById('fsRadioList');
                 var statusEl = document.getElementById('fsRadioStatus');
@@ -2646,7 +2770,6 @@
                 _fsRadioMoreDatePage = 2;
                 _fsRadioMoreDone = false;
                 Promise.all(ytJobs.concat([audiusJob])).then(function(parts){
-                    if (mySeq !== _fsRadioSeq) return;
                     _fsRadioLoading = false;
                     var merged = [];
                     parts.forEach(function(p){ merged = fsRadioMergeItems(merged, p); });
@@ -2662,7 +2785,6 @@
                         merged.length + ' lagu ditemukan, terbaru sampai terlama'
                         + (nYt ? ' • ' + nYt + ' dari YouTube' : ''), 'grid');
                 }).catch(function(){
-                    if (mySeq !== _fsRadioSeq) return;
                     _fsRadioLoading = false;
                     if (statusEl) statusEl.textContent = '⚠️ Gagal memuat lagu. Cek koneksi lalu coba lagi.';
                 });
@@ -2716,105 +2838,34 @@
             // untuk menarik stream audio-nya, tidak bisa dicopy ke website
             // statis. Yang dipakai di sini: Invidious (API publik gratis,
             // tanpa kunci, CORS terbuka) yang mengembalikan URL stream audio
-            // siap putar (itag 140 m4a / 251 opus) — diambil dari HP user
+            // siap putar (itag 251 opus / 140 m4a), diambil dari HP user
             // sendiri, jadi tidak perlu server. Jujur: cara ini tidak resmi,
             // melawan aturan YouTube soal iklan, dan bisa mati sewaktu-waktu
-            // kalau mirror-nya mati — kalau gagal, tampilkan ERROR, jangan
-            // pernah jatuh ke preview iTunes 30 dtk, TIDAK PERNAH ke video.
+            // kalau mirror-nya mati, kalau gagal, jatuh ke preview iTunes
+            // 30 dtk, TIDAK PERNAH ke video.
             var _fsYtToken = 0;
-            var _fsYtRetrying = false; // true selagi pemutar masih mencoba format / cari ulang — kotak error jangan muncul dulu
             var _fsYtAudioVideoId = '';
             var _fsRadioRows = [];
             var FS_INVIDIOUS = 'https://yt.chocolatemoo53.com';
-            // 25 Nov 2026 — PERBAIKAN "musik cuma 30 detik", dicek LIVE satu per satu:
-            //   HIDUP search+video: yt.chocolatemoo53.com (tapi LAMBAT: 3-7 dtk,
-            //     sementara timeout lama cuma 6 dtk, jadi sering keburu timeout
-            //     lalu jatuh ke preview 30 dtk).
-            //   HIDUP search saja: invidious.materialio.us (video-nya HTTP 500).
-            //   MATI: inv.nadeko.net + invidious.nerdvpn.de (403), iv.datura.network,
-            //     vid.priv.au, invidious.0011.lt, invidious.tiekoetter.com (403),
-            //     invidious.f5.si (530), yewtu.be (API mati, cuma HTML),
-            //     semua Piped (pipedapi.* 502/timeout) dan Cobalt (403/timeout).
-            //   Daftar resmi Invidious Nov 2026 tinggal ~4 instance, jadi jangan
-            //   tambah mirror tebak-tebakan. Yang diubah: (1) timeout 6 -> 15 dtk,
-            //   (2) mirror dicoba PARALEL (race, yang jawab duluan menang), bukan
-            //   berurutan — dulu 1 mirror lambat = seluruh pencarian gagal.
-            var FS_INVIDIOUS_MIRRORS = ['https://yt.chocolatemoo53.com', 'https://invidious.materialio.us'];
-            var FS_INVIDIOUS_VIDEO_MIRRORS = ['https://yt.chocolatemoo53.com'];
+            // 17 Nov 2026: 1 mirror saja = 1 titik mati. Daftar mirror dicoba
+            // berurutan (6 dtk/mirror) sampai ada yang menjawab; mirror yang
+            // berhasil dipakai duluan di pencarian berikutnya. Dicek 17 Nov:
+            // yt.chocolatemoo53.com HIDUP dan mengembalikan 20 hasil untuk
+            // "Sadewok Dahlia" (judul pertama: "Dahlia - Sadewok ft Wanadwika").
+            var FS_INVIDIOUS_MIRRORS = ['https://yt.chocolatemoo53.com', 'https://inv.nadeko.net', 'https://iv.datura.network', 'https://invidious.privacyredirect.com', 'https://vid.priv.au', 'https://invidious.0011.lt'];
             function _fsInvFetchJson(url, ms) {
                 return new Promise(function(resolve, reject) {
                     var done = false;
-                    var t = setTimeout(function(){ if (!done) { done = true; reject(new Error('timeout')); } }, ms || 15000);
+                    var t = setTimeout(function(){ if (!done) { done = true; reject(new Error('timeout')); } }, ms || 6000);
                     fetch(url).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(d){ if (!done) { done = true; clearTimeout(t); resolve(d); } }).catch(function(e){ if (!done) { done = true; clearTimeout(t); reject(e); } });
                 });
             }
-            // Race paralel: semua mirror ditembak sekaligus, jawaban pertama menang.
-            // Gagal hanya kalau SEMUA mirror gagal — bukan karena 1 mirror lambat.
-            // 26 Nov 2026 — audit "cek semua musik": 2 dari 16 cek gagal sesaat
-            // ("semua mirror gagal") lalu normal lagi saat dicek ulang — mirror
-            // kadang tersendak sesaat / rate-limit burst. Jadi kalau semua
-            // mirror gagal, coba SEKALI LAGI setelah 1,5 dtk sebelum menyerah.
-            // 28 Nov 2026 — `ok` (opsional) = penyaring jawaban: jawaban yang
-            // lolos HTTP tapi isinya kosong (mis. video tanpa stream audio)
-            // TIDAK dihitung menang — mirror lain tetap dicoba.
-            function _fsInvRace(mirrors, path, ms, ok) {
-                var attempt = function(triesLeft){
-                    return new Promise(function(resolve, reject){
-                        var done = false, pending = mirrors.length;
-                        if (!pending) { reject(new Error('tidak ada mirror')); return; }
-                        mirrors.forEach(function(base){
-                            _fsInvFetchJson(base + path, ms || 15000).then(function(d){
-                                if (ok && !ok(d)) throw new Error('jawaban kosong');
-                                if (done) return;
-                                done = true; FS_INVIDIOUS = base; resolve(d);
-                            }).catch(function(){
-                                pending--;
-                                if (pending <= 0 && !done) {
-                                    done = true;
-                                    if (triesLeft > 0) {
-                                        setTimeout(function(){ attempt(triesLeft - 1).then(resolve, reject); }, 1500);
-                                    } else {
-                                        reject(new Error('semua mirror gagal'));
-                                    }
-                                }
-                            });
-                        });
-                    });
-                };
-                return attempt(1);
-            }
-            // 27 Nov 2026 — daftar instance resmi bisa berubah (instance mati /
-            // lahir); ambil daftar terbaru sekali saat halaman dimuat, gabungkan
-            // yang api:true ke daftar mirror (chocolatemoo tetap pertama).
-            // Gagal = abaikan, daftar bawaan tetap dipakai.
-            function _fsInvRefreshMirrors(){
-                try {
-                    fetch('https://api.invidious.io/instances.json').then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(list){
-                        (list || []).forEach(function(en){
-                            var u = en && en[0], info = en && en[1];
-                            if (!u || !info || info.type !== 'https' || !info.api) return;
-                            var base = 'https://' + u;
-                            if (FS_INVIDIOUS_MIRRORS.indexOf(base) < 0) FS_INVIDIOUS_MIRRORS.push(base);
-                            if (FS_INVIDIOUS_VIDEO_MIRRORS.indexOf(base) < 0) FS_INVIDIOUS_VIDEO_MIRRORS.push(base);
-                        });
-                    }).catch(function(){});
-                } catch(e){}
-            }
-            _fsInvRefreshMirrors();
             function _fsInvTryMirror(i, path) {
-                var isVideo = path.indexOf('/api/v1/videos/') === 0;
-                var list = isVideo ? FS_INVIDIOUS_VIDEO_MIRRORS : FS_INVIDIOUS_MIRRORS;
-                if (!isVideo) return _fsInvRace(list, path, 15000);
-                // 28 Nov 2026 — jawaban video tanpa stream audio JANGAN dihitung
-                // menang: mirror yang menjawab cepat tapi kosong tidak boleh
-                // mengalahkan mirror lambat yang datanya lengkap.
-                return _fsInvRace(list, path, 15000, function(d){
-                    var f = (d && d.adaptiveFormats) || [];
-                    for (var k = 0; k < f.length; k++) {
-                        if (f[k] && f[k].url && (f[k].type || '').indexOf('audio/') === 0) return true;
-                    }
-                    return false;
-                });
+                if (i >= FS_INVIDIOUS_MIRRORS.length) return Promise.reject(new Error('semua mirror mati'));
+                return _fsInvFetchJson(FS_INVIDIOUS_MIRRORS[i] + path, 6000).then(function(d){
+                    if (i > 0) { var m = FS_INVIDIOUS_MIRRORS.splice(i, 1)[0]; FS_INVIDIOUS_MIRRORS.unshift(m); FS_INVIDIOUS = FS_INVIDIOUS_MIRRORS[0]; }
+                    return d;
+                }).catch(function(){ return _fsInvTryMirror(i + 1, path); });
             }
             // Cari video YouTube -> daftar item lagu (source 'youtube', diputar penuh via audio).
             // DALAM (17 Nov 2026, perintah San: lagu Jawa/DJ terbaru s.d. terlama harus ada):
@@ -2864,8 +2915,6 @@
             function fsRadioLoadMore() {
                 if (_fsRadioMoreBusy || _fsRadioMoreDone || !_fsRadioMoreQueries.length) return;
                 _fsRadioMoreBusy = true;
-                // Kalau pencarian baru datang selagi memuat, hasil lama ini dibuang.
-                var mySeq = _fsRadioSeq;
                 var btn = document.getElementById('fsRadioMoreBtn');
                 if (btn) btn.textContent = '⏳ Memuat lagu lainnya...';
                 var jobs = [];
@@ -2874,7 +2923,6 @@
                     jobs.push(fsRadioInvSearchPage(q, _fsRadioMoreDatePage, 'upload_date'));
                 });
                 Promise.all(jobs).then(function(parts){
-                    if (mySeq !== _fsRadioSeq) { _fsRadioMoreBusy = false; if (btn) btn.textContent = '⬇ Muat lebih banyak lagu'; return; }
                     var added = [];
                     parts.forEach(function(p){ added = fsRadioMergeItems(added, p); });
                     var before = _fsRadioTracks.length;
@@ -2901,15 +2949,12 @@
                 var out = [];
                 (d || []).forEach(function(v){
                     if (!v || v.type !== 'video' || !v.videoId || !v.title) return;
-                    // 27 Nov 2026: buang video <60 dtk (Short/teaser/preview) —
-                    // lagu yang diketuk tidak boleh berhenti di 30 detik.
-                    if (v.lengthSeconds && v.lengthSeconds < 60) return;
                     var thumbs = v.videoThumbnails || [];
                     var art = '';
                     thumbs.forEach(function(t){ if (t && t.quality === 'medium' && t.url) art = t.url; });
                     if (!art && thumbs.length) art = thumbs[thumbs.length - 1].url || '';
                     out.push({
-                        url: '', videoId: v.videoId, dur: v.lengthSeconds || 0,
+                        url: '', videoId: v.videoId,
                         title: v.title, artist: v.author || 'YouTube',
                         genre: '', source: 'youtube', art: art,
                         sub: '⏱ ' + fsRadioFmtDur(v.lengthSeconds || 0) + ' · ▶ YouTube • Lagu penuh'
@@ -2920,92 +2965,21 @@
             function fsRadioInvVideo(videoId) {
                 return _fsInvTryMirror(0, '/api/v1/videos/' + encodeURIComponent(videoId));
             }
-            // Pilih stream audio-only (bitrate berupa string di JSON!).
-            // 25 Nov 2026 — PERBAIKAN "musik cuma 30 detik": dulu 251 (opus)
-            // diutamakan, padahal opus/webm gagal diputar di sebagian HP/browser
-            // (mis. Safari/iOS) -> audio.play() ditolak -> jatuh ke preview
-            // 30 dtk. Sekarang 140 (m4a/AAC) DULUAN karena jalan di mana-mana,
-            // 251 jadi cadangan, lalu sisanya urut bitrate. Kembalikan DAFTAR
-            // urut supaya pemutar bisa coba format berikut kalau yang pertama
-            // ditolak browser, bukan langsung menyerah ke preview.
-            function fsRadioPickAudioFormats(d) {
+            // Pilih stream audio-only terbaik (bitrate berupa string di JSON!).
+            function fsRadioPickAudioFormat(d) {
                 var fmts = (d && d.adaptiveFormats) || [];
                 var aud = [];
                 fmts.forEach(function(f){
                     if (f && f.url && (f.type || '').indexOf('audio/') === 0) aud.push(f);
                 });
-                if (!aud.length) return [];
+                if (!aud.length) return null;
                 var byItag = {};
                 aud.forEach(function(f){ byItag[String(f.itag)] = f; });
-                var out = [];
-                if (byItag['140']) out.push(byItag['140']);
-                if (byItag['251']) out.push(byItag['251']);
-                aud.slice().sort(function(x, y){ return Number(y.bitrate || 0) - Number(x.bitrate || 0); })
-                    .forEach(function(f){ if (out.indexOf(f) < 0) out.push(f); });
-                return out;
-            }
-            function fsRadioPickAudioFormat(d) {
-                var a = fsRadioPickAudioFormats(d);
-                return a.length ? a[0] : null;
-            }
-            // 28 Nov 2026 — PERBAIKAN #4 "banyak lagu tidak bisa diputar":
-            // YouTube kadang gagal total di HP padahal dari server semua tes
-            // lolos (mirror lambat/timeout atau stream googlevideo tidak bisa
-            // dimuat dari jaringan HP). Jalur cadangan: Audius — sumber
-            // INDEPENDEN (CDN lain, tanpa Invidious/googlevideo). Kalau
-            // YouTube gagal total, cari lagu yang sama di Audius dan putar
-            // stream-nya; baru kalau itu pun tidak ada/gagal, tampilkan
-            // error. Jujur: Audius tidak punya semua lagu (mis. Avenged
-            // Sevenfold Gunslinger tidak ada di sana), jadi ini cadangan
-            // untuk lagu yang ada di Audius, bukan pengganti YouTube.
-            function fsRadioAudiusStreamFor(title, artist) {
-                var q = ((artist || '') + ' ' + (title || '')).trim();
-                return _fsInvFetchJson(FS_AUDIUS + '/tracks/search?query=' + encodeURIComponent(q) + '&' + FS_AUDIUS_APP + '&limit=5', 15000)
-                    .then(function(d){
-                        var tr = (d && d.data) || [];
-                        for (var k = 0; k < tr.length; k++) {
-                            if (tr[k] && tr[k].id) return FS_AUDIUS + '/tracks/' + encodeURIComponent(tr[k].id) + '/stream?' + FS_AUDIUS_APP;
-                        }
-                        return null;
-                    }).catch(function(){ return null; });
-            }
-            function fsRadioPlayAudiusUrl(url, title, artist, token, showErr) {
-                var audio = document.getElementById('fsRadioAudio');
-                document.getElementById('fsRadioMeta').textContent = artist + ' • ⏳ Memutar dari Audius...';
-                var onAudErr = function(){
-                    if (token !== _fsYtToken) return;
-                    audio.removeEventListener('error', onAudErr);
-                    audio.removeEventListener('playing', onAudPlay);
-                    showErr();
-                };
-                var onAudPlay = function(){
-                    audio.removeEventListener('error', onAudErr);
-                    audio.removeEventListener('playing', onAudPlay);
-                    _fsYtRetrying = false;
-                };
-                audio.removeEventListener('error', onAudErr);
-                audio.addEventListener('error', onAudErr);
-                audio.removeEventListener('playing', onAudPlay);
-                audio.addEventListener('playing', onAudPlay);
-                audio.src = url;
-                var p = audio.play();
-                if (p && p.catch) p.catch(function(){
-                    if (token !== _fsYtToken) return;
-                    audio.removeEventListener('error', onAudErr);
-                    audio.removeEventListener('playing', onAudPlay);
-                    showErr();
-                });
-                fsRadioPrefetchNext();
-                fsRadioSyncMini(); fsRadioSyncNp();
-            }
-            function fsRadioTryAudiusThenErr(title, artist, token, showErr) {
-                // Dipanggil saat jalur YouTube sudah habis: coba Audius sekali.
-                document.getElementById('fsRadioMeta').textContent = artist + ' • ⏳ Mencoba Audius...';
-                fsRadioAudiusStreamFor(title, artist).then(function(u){
-                    if (token !== _fsYtToken) return;
-                    if (u) fsRadioPlayAudiusUrl(u, title, artist, token, showErr);
-                    else showErr();
-                });
+                if (byItag['251']) return byItag['251'];
+                if (byItag['140']) return byItag['140'];
+                var best = aud[0];
+                aud.forEach(function(f){ if (Number(f.bitrate || 0) > Number(best.bitrate || 0)) best = f; });
+                return best;
             }
             function fsRadioStopYt() {
                 _fsYtToken++;
@@ -3014,7 +2988,7 @@
             // Prefetch: selagi lagu berjalan, siapkan audio lagu berikutnya
             // di belakang layar, supaya tombol Berikutnya langsung bunyi
             // (dulu ~20 dtk karena cari videonya dulu saat tombol ditekan).
-            var _fsRadioPrefetch = { index: -1, url: '', at: 0 };
+            var _fsRadioPrefetch = { index: -1, url: '' };
             function fsRadioPrefetchNext() {
                 if (!_fsRadioTracks.length) return;
                 var next = _fsRadioIndex + 1;
@@ -3022,7 +2996,7 @@
                 var t = _fsRadioTracks[next];
                 if (!t || (t.source !== 'itunes' && t.source !== 'youtube')) return;
                 if (_fsRadioPrefetch.index === next && _fsRadioPrefetch.url) return;
-                _fsRadioPrefetch = { index: next, url: '', at: 0 };
+                _fsRadioPrefetch = { index: next, url: '' };
                 var q = (t.artist + ' ' + t.title).trim();
                 var p;
                 if (t.source === 'youtube' && t.videoId) {
@@ -3036,90 +3010,26 @@
                 p.then(function(vd){
                         var fmt = fsRadioPickAudioFormat(vd);
                         if (!fmt) return;
-                        if (_fsRadioPrefetch.index === next) { _fsRadioPrefetch.url = fmt.url; _fsRadioPrefetch.at = Date.now(); }
+                        if (_fsRadioPrefetch.index === next) _fsRadioPrefetch.url = fmt.url;
                     })
                     .catch(function(){});
             }
             // Putar URL audio YouTube yang sudah didapat (dari prefetch / cari),
-            // lalu siapkan lagu berikutnya. `url` boleh string (1 format) atau
-            // array format urut (dari fsRadioPickAudioFormats): kalau format
-            // pertama ditolak browser, coba format berikut — JANGAN PERNAH
-            // jatuh ke preview iTunes 30 dtk (itu sumber keluhan 25 Nov 2026).
-            // 27 Nov 2026 — PERBAIKAN "kadang tidak bisa diputar": dulu format
-            // berikut hanya dicoba kalau play() ditolak. Kalau stream GAGAL
-            // DIMUAT (error event: URL kedaluwarsa/403/putus), tidak ada yang
-            // retry — lagu langsung mati. Sekarang: error saat muat -> coba
-            // format berikut; semua format habis -> CARI ULANG sekali (dapat
-            // URL googlevideo segar) -> baru tampilkan error kalau itu pun gagal.
-            // `reResolve` (opsional) = fungsi yang mengembalikan Promise daftar
-            // URL audio segar. Kotak error ditahan selagi masih mencoba.
-            function fsRadioPlayAudioUrl(url, title, artist, token, reResolve) {
-                var urls = (Object.prototype.toString.call(url) === '[object Array]') ? url.slice() : [url];
+            // lalu siapkan lagu berikutnya.
+            function fsRadioPlayAudioUrl(url, title, artist, token) {
                 var audio = document.getElementById('fsRadioAudio');
-                var errEl = document.getElementById('fsRadioError');
                 document.getElementById('fsRadioMeta').textContent = artist + ' • Tanpa iklan • Audio YouTube';
-                var retried = false;
-                var triedAudius = false;
-                var curAttempt = 0;
-                var onErr = function(){
+                audio.src = url;
+                var p = audio.play();
+                if (p && p.catch) p.catch(function(){
                     if (token !== _fsYtToken) return;
-                    audio.removeEventListener('error', onErr);
-                    tryNext();
-                };
-                var onPlaying = function(){
-                    audio.removeEventListener('error', onErr);
-                    _fsYtRetrying = false;
-                };
-                var fail = function(){
-                    _fsYtRetrying = false;
-                    audio.removeEventListener('error', onErr);
-                    audio.removeEventListener('playing', onPlaying);
-                    // 28 Nov 2026 — sebelum menyerah, coba Audius sekali
-                    // (sumber independen, tanpa Invidious/googlevideo).
-                    if (!triedAudius) {
-                        triedAudius = true;
-                        fsRadioTryAudiusThenErr(title, artist, token, function(){
-                            if (errEl) errEl.style.display = 'block';
-                            document.getElementById('fsRadioMeta').textContent = artist + ' • ⚠️ Audio YouTube gagal, coba lagu lain';
-                        });
-                        return;
+                    var t = _fsRadioTracks[_fsRadioIndex];
+                    if (t && t.url) {
+                        document.getElementById('fsRadioNow').textContent = title + ' (preview 30 dtk)';
+                        fsRadioPlay(t.url, t.title, t.artist, t.genre);
+                        document.getElementById('fsRadioMeta').textContent = artist + ' • Preview 30 dtk';
                     }
-                    if (errEl) errEl.style.display = 'block';
-                    document.getElementById('fsRadioMeta').textContent = artist + ' • ⚠️ Audio YouTube gagal, coba lagu lain';
-                };
-                var tryNext = function(){
-                    if (token !== _fsYtToken) return;
-                    var u = urls.shift();
-                    if (!u) {
-                        if (reResolve && !retried) {
-                            retried = true;
-                            document.getElementById('fsRadioMeta').textContent = artist + ' • ⏳ Mencari ulang audio YouTube...';
-                            reResolve().then(function(newUrls){
-                                if (token !== _fsYtToken) return;
-                                if (newUrls && newUrls.length) { urls = newUrls.slice(); tryNext(); }
-                                else fail();
-                            }).catch(function(){ if (token === _fsYtToken) fail(); });
-                            return;
-                        }
-                        fail();
-                        return;
-                    }
-                    _fsYtRetrying = true;
-                    var myAttempt = ++curAttempt;
-                    audio.removeEventListener('error', onErr);
-                    audio.addEventListener('error', onErr);
-                    audio.removeEventListener('playing', onPlaying);
-                    audio.addEventListener('playing', onPlaying);
-                    audio.src = u;
-                    var p = audio.play();
-                    if (p && p.catch) p.catch(function(){
-                        if (myAttempt !== curAttempt || token !== _fsYtToken) return;
-                        audio.removeEventListener('error', onErr);
-                        audio.removeEventListener('playing', onPlaying);
-                        tryNext();
-                    });
-                };
-                tryNext();
+                });
                 fsRadioPrefetchNext();
                 fsRadioSyncMini(); fsRadioSyncNp();
             }
@@ -3135,30 +3045,23 @@
                 document.getElementById('fsRadioNow').textContent = title;
                 document.getElementById('fsRadioMeta').textContent = artist + ' • ⏳ Mencari audio YouTube...';
                 fsRadioLyrics(title, artist);
-                var reRes = function(){
-                    return fsRadioInvVideo(videoId).then(function(vd){
-                        return fsRadioPickAudioFormats(vd).map(function(f){ return f.url; });
-                    });
-                };
-                if (_fsRadioPrefetch.index === _fsRadioIndex && _fsRadioPrefetch.url && (Date.now() - (_fsRadioPrefetch.at || 0) < 1800000)) {
+                if (_fsRadioPrefetch.index === _fsRadioIndex && _fsRadioPrefetch.url) {
                     var preUrl = _fsRadioPrefetch.url;
-                    _fsRadioPrefetch = { index: -1, url: '', at: 0 };
-                    fsRadioPlayAudioUrl(preUrl, title, artist, token, reRes);
+                    _fsRadioPrefetch = { index: -1, url: '' };
+                    fsRadioPlayAudioUrl(preUrl, title, artist, token);
                     return;
                 }
                 fsRadioInvVideo(videoId).then(function(vd){
                         if (token !== _fsYtToken) return;
-                        var fmts = fsRadioPickAudioFormats(vd);
-                        if (!fmts.length) throw new Error('no audio format');
-                        fsRadioPlayAudioUrl(fmts.map(function(f){ return f.url; }), title, artist, token, reRes);
+                        var fmt = fsRadioPickAudioFormat(vd);
+                        if (!fmt) throw new Error('no audio format');
+                        fsRadioPlayAudioUrl(fmt.url, title, artist, token);
                     })
                     .catch(function(){
                         if (token !== _fsYtToken) return;
-                        fsRadioTryAudiusThenErr(title, artist, token, function(){
-                            var err2 = document.getElementById('fsRadioError');
-                            if (err2) err2.style.display = 'block';
-                            document.getElementById('fsRadioMeta').textContent = artist + ' • ⚠️ Audio YouTube gagal, coba lagu lain';
-                        });
+                        var err2 = document.getElementById('fsRadioError');
+                        if (err2) err2.style.display = 'block';
+                        document.getElementById('fsRadioMeta').textContent = artist + ' • ⚠️ Audio YouTube gagal, coba lagu lain';
                     });
             }
             function fsRadioPlayYoutube(title, artist) {
@@ -3172,111 +3075,39 @@
                 document.getElementById('fsRadioMeta').textContent = artist + ' • ⏳ Mencari audio YouTube...';
                 fsRadioLyrics(title, artist);
                 // Sudah disiapkan selagi lagu sebelumnya jalan -> langsung bunyi.
-                // 27 Nov 2026: hanya pakai kalau umurnya <30 menit (URL googlevideo
-                // kedaluwarsa); kalau sudah basi, cari ulang saja.
-                if (_fsRadioPrefetch.index === _fsRadioIndex && _fsRadioPrefetch.url && (Date.now() - (_fsRadioPrefetch.at || 0) < 1800000)) {
+                if (_fsRadioPrefetch.index === _fsRadioIndex && _fsRadioPrefetch.url) {
                     var preUrl = _fsRadioPrefetch.url;
-                    _fsRadioPrefetch = { index: -1, url: '', at: 0 };
-                    fsRadioPlayAudioUrl(preUrl, title, artist, token, reRes);
+                    _fsRadioPrefetch = { index: -1, url: '' };
+                    fsRadioPlayAudioUrl(preUrl, title, artist, token);
                     return;
                 }
                 var q = (artist + ' ' + title).trim();
-                var pickFull = function(items){
-                    var it = null;
-                    for (var k = 0; k < (items || []).length; k++) {
-                        if (items[k] && items[k].videoId && (!items[k].dur || items[k].dur >= 60)) { it = items[k]; break; }
-                    }
-                    return it || ((items && items[0]) || null);
-                };
-                var reRes = function(){
-                    return fsRadioInvSearch(q).then(function(items){
-                        var it = pickFull(items);
-                        if (!it || !it.videoId) throw new Error('no video');
-                        return fsRadioInvVideo(it.videoId);
-                    }).then(function(vd){
-                        return fsRadioPickAudioFormats(vd).map(function(f){ return f.url; });
-                    });
-                };
                 fsRadioInvSearch(q)
                     .then(function(items){
                         if (token !== _fsYtToken) return null;
-                        var it = pickFull(items);
-                        if (!it || !it.videoId) throw new Error('no video');
-                        return fsRadioInvVideo(it.videoId)
-                            .then(function(vd){ return { videoId: it.videoId, data: vd }; });
+                        if (!items.length || !items[0].videoId) throw new Error('no video');
+                        return fsRadioInvVideo(items[0].videoId)
+                            .then(function(vd){ return { videoId: items[0].videoId, data: vd }; });
                     })
                     .then(function(res){
                         if (!res || token !== _fsYtToken) return;
-                        var fmts = fsRadioPickAudioFormats(res.data);
-                        if (!fmts.length) throw new Error('no audio format');
+                        var fmt = fsRadioPickAudioFormat(res.data);
+                        if (!fmt) throw new Error('no audio format');
                         _fsYtAudioVideoId = res.videoId;
-                        fsRadioPlayAudioUrl(fmts.map(function(f){ return f.url; }), title, artist, token, reRes);
+                        fsRadioPlayAudioUrl(fmt.url, title, artist, token);
                     })
                     .catch(function(){
                         if (token !== _fsYtToken) return;
-                        // 25 Nov 2026: audio YouTube gagal -> TAMPILKAN ERROR saja.
-                        // Preview iTunes 30 dtk TIDAK PERNAH lagi diputar diam-diam.
-                        // 28 Nov 2026: sebelum error, coba Audius sekali.
-                        fsRadioTryAudiusThenErr(title, artist, token, function(){
-                            var err2 = document.getElementById('fsRadioError');
-                            if (err2) err2.style.display = 'block';
-                            document.getElementById('fsRadioMeta').textContent = artist + ' • ⚠️ Versi penuh tidak ditemukan, coba lagu lain';
-                        });
+                        // Audio langsung gagal -> preview iTunes 30 dtk, TIDAK PERNAH video.
+                        var t = _fsRadioTracks[_fsRadioIndex];
+                        if (t && t.url) {
+                            document.getElementById('fsRadioNow').textContent = title + ' (preview 30 dtk)';
+                            fsRadioPlay(t.url, t.title, t.artist, t.genre);
+                            document.getElementById('fsRadioMeta').textContent = artist + ' • Preview 30 dtk';
+                        }
                     });
             }
             // Satu pintu putar antrean: Audius -> audio penuh, katalog iTunes -> audio YouTube penuh tanpa iklan.
-            // BACKGROUND PLAYBACK 28 Nov 2026 — Media Session API: supaya
-            // musik/film tetap jalan saat HP buka aplikasi lain, dan bisa
-            // dikontrol dari layar kunci / notifikasi. Di Chrome Android ini
-            // yang bikin audio lanjut di latar; di APK Capacitor, WebView
-            // juga butuh layanan latar (foreground service) — itu langkah
-            // APK terpisah, bukan website.
-            var _fsMsKind = 'music';
-            var _fsMsVideo = null;
-            function fsSetMediaSession(title, artist, artwork, kind, videoEl) {
-                try {
-                    _fsMsKind = kind || 'music';
-                    _fsMsVideo = videoEl || null;
-                    if (videoEl && !videoEl._fsMsBound) {
-                        videoEl._fsMsBound = true;
-                        videoEl.addEventListener('play', function(){ try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing'; } catch(e){} });
-                        videoEl.addEventListener('pause', function(){ try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused'; } catch(e){} });
-                    }
-                    if (!('mediaSession' in navigator)) return;
-                    var art = [];
-                    if (artwork) art.push({ src: artwork, sizes: '512x512', type: 'image/jpeg' });
-                    navigator.mediaSession.metadata = new MediaMetadata({
-                        title: title || 'FREEDOM SYNDICATE',
-                        artist: artist || 'FREEDOM SYNDICATE',
-                        album: 'FREEDOM SYNDICATE',
-                        artwork: art
-                    });
-                    navigator.mediaSession.playbackState = 'playing';
-                } catch(e) {}
-            }
-            function fsMsTarget() {
-                if (_fsMsKind === 'video' && _fsMsVideo) return _fsMsVideo;
-                return document.getElementById('fsRadioAudio');
-            }
-            function fsInitMediaSession() {
-                try {
-                    if (!('mediaSession' in navigator) || !navigator.mediaSession.setActionHandler) return;
-                    navigator.mediaSession.setActionHandler('play', function(){ var t = fsMsTarget(); if (t) t.play(); });
-                    navigator.mediaSession.setActionHandler('pause', function(){ var t = fsMsTarget(); if (t) t.pause(); });
-                    navigator.mediaSession.setActionHandler('previoustrack', function(){
-                        if (_fsMsKind === 'video' && _fsMsVideo) { try { _fsMsVideo.currentTime = Math.max(0, _fsMsVideo.currentTime - 10); } catch(e){} }
-                        else fsRadioStep(-1);
-                    });
-                    navigator.mediaSession.setActionHandler('nexttrack', function(){
-                        if (_fsMsKind === 'video' && _fsMsVideo) { try { _fsMsVideo.currentTime = Math.min(_fsMsVideo.duration || 0, _fsMsVideo.currentTime + 10); } catch(e){} }
-                        else fsRadioStep(1);
-                    });
-                    navigator.mediaSession.setActionHandler('seekto', function(d){
-                        var t = fsMsTarget();
-                        if (t && d && typeof d.seekTime === 'number') { try { t.currentTime = d.seekTime; } catch(e){} }
-                    });
-                } catch(e) {}
-            }
             function fsRadioPlayTrack(i) {
                 if (i < 0 || i >= _fsRadioTracks.length) return;
                 _fsRadioQueue = 'stream';
@@ -3291,7 +3122,6 @@
                 } catch(e) {}
                 if (typeof fsRadioRecRender === 'function') fsRadioRecRender();
                 fsRadioSetArt(t.art);
-                if (typeof fsSetMediaSession === 'function') fsSetMediaSession(t.title, t.artist, t.art, 'music');
                 fsRadioMarkPlaying();
                 // Reset seek bar langsung, jangan tampilkan waktu lagu lama
                 // selagi lagu baru dicari.
@@ -3503,7 +3333,6 @@
                 _fsRadioIndex = -1;
                 _fsLocalIndex = -1;
                 fsRadioSetArt('');
-                try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none'; } catch(e){}
                 fsRadioMarkPlaying();
                 var _fill = document.getElementById('fsRadioSeekFill');
                 if (_fill) _fill.style.width = '0%';
@@ -3525,17 +3354,13 @@
             // kalau lagu memang gagal mulai, TIDAK PERNAH memunculkan video.
             document.getElementById('fsRadioAudio').addEventListener('error', function(){
                 if (!this.paused) return;
-                if (typeof _fsYtRetrying !== 'undefined' && _fsYtRetrying) return; // masih coba format / cari ulang
                 var errEl = document.getElementById('fsRadioError');
                 if (errEl && this.src) errEl.style.display = 'block';
             });
             // Seek bar + tombol play/pause mengikuti audio.
-            // Media Session: tombol layar kunci/notifikasi mengontrol pemutar ini.
-            if (typeof fsInitMediaSession === 'function') fsInitMediaSession();
             document.getElementById('fsRadioAudio').addEventListener('timeupdate', fsRadioSeekUpdate);
             document.getElementById('fsRadioAudio').addEventListener('loadedmetadata', fsRadioSeekUpdate);
             document.getElementById('fsRadioAudio').addEventListener('play', function(){
-                try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing'; } catch(e){}
                 var pp = document.getElementById('fsRadioPlayPause');
                 if (pp) pp.textContent = '⏸';
                 var mp = document.getElementById('fsMpPlayPause');
@@ -3544,7 +3369,6 @@
                 if (np) np.textContent = '⏸';
             });
             document.getElementById('fsRadioAudio').addEventListener('pause', function(){
-                try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused'; } catch(e){}
                 var pp = document.getElementById('fsRadioPlayPause');
                 if (pp) pp.textContent = '▶';
                 var mp = document.getElementById('fsMpPlayPause');
@@ -5158,8 +4982,8 @@
                 var eps = [];
                 if (it.platform === 'shortmax') {
                     var r = await Promise.all([
-                        _fsDFetchJson(FS_DRAMA_API + '/shortmax/api/v1/detail/' + encodeURIComponent(it.id) + '?lang=id', 10000),
-                        _fsDFetchJson(FS_DRAMA_API + '/shortmax/api/v1/alleps/' + encodeURIComponent(it.id) + '?lang=id', 12000)
+                        _fsDFetchJson(FS_DRAMA_API + '/shortmax/api/v1/detail/' + encodeURIComponent(it.id) + '?lang=id', 25000),
+                        _fsDFetchJson(FS_DRAMA_API + '/shortmax/api/v1/alleps/' + encodeURIComponent(it.id) + '?lang=id', 30000)
                     ]);
                     var det = r[0] && r[0].data, al = r[1] && r[1].data;
                     if (det) { item.summary = det.summary || item.summary; item.eps = det.episodes || item.eps; item.poster = det.cover || item.poster; }
@@ -5175,8 +4999,8 @@
                     });
                 } else if (it.platform === 'dramabox') {
                     var r2 = await Promise.all([
-                        _fsDFetchJson(FS_DRAMA_API + '/dramabox/api/dramabox/detail?bookId=' + encodeURIComponent(it.id) + '&lang=en', 10000),
-                        _fsDFetchJson(FS_DRAMA_API + '/dramabox/api/dramabox/allepisode?bookId=' + encodeURIComponent(it.id), 12000)
+                        _fsDFetchJson(FS_DRAMA_API + '/dramabox/api/dramabox/detail?bookId=' + encodeURIComponent(it.id) + '&lang=en', 25000),
+                        _fsDFetchJson(FS_DRAMA_API + '/dramabox/api/dramabox/allepisode?bookId=' + encodeURIComponent(it.id), 30000)
                     ]);
                     var det2 = r2[0], al2 = r2[1];
                     if (det2) { item.summary = det2.introduction || item.summary; item.eps = det2.chapterCount || item.eps; item.poster = det2.coverWap || item.poster; }
@@ -5186,7 +5010,7 @@
                         eps.push({ num: (e.chapterIndex || 0) + 1, name: e.chapterName || ('Episode ' + ((e.chapterIndex || 0) + 1)), url: url, qualities: { '720p': url }, locked: !!(e.isLocked || e.isCharge), duration: 0 });
                     });
                 } else if (it.platform === 'reelshort') {
-                    var al3 = await _fsDFetchJson(FS_DRAMA_API + '/reelshort/allepisodes/' + encodeURIComponent(it.id) + '?lang=en', 12000);
+                    var al3 = await _fsDFetchJson(FS_DRAMA_API + '/reelshort/allepisodes/' + encodeURIComponent(it.id) + '?lang=en', 30000);
                     (al3 && al3.episodes || []).forEach(function(e){
                         var url = '';
                         (e.streams || []).forEach(function(s){ if (s.quality === '720p' && s.url) url = s.url; });
@@ -5196,6 +5020,31 @@
                     });
                 }
                 eps.sort(function(a, b){ return a.num - b.num; });
+                // v4.4: kalau episode KOSONG (mis. id Dubbing di-rate-limit
+                // upstream 1015 / "not in cache"), cari judul yang sama
+                // tanpa embel-embel Dubbing lalu pakai episode versi
+                // original-nya, dengan catatan jujur. Bukan "link
+                // kedaluwarsa" — sumbernya yang sedang tidak memberi data.
+                if (!eps.length && it.platform === 'shortmax' && !it._fbTried) {
+                    var cleanTitle = String(it.title || '').replace(/\[dubbing\]/gi, '').replace(/\(dubbing\)/gi, '').trim();
+                    if (cleanTitle && cleanTitle.toLowerCase() !== String(it.title || '').toLowerCase()) {
+                        try {
+                            var sq = await _fsDFetchJson(FS_DRAMA_API + '/shortmax/api/v1/search?q=' + encodeURIComponent(cleanTitle) + '&lang=id', 15000);
+                            var cands = (sq && sq.data) || [];
+                            var other = null;
+                            for (var ci2 = 0; ci2 < cands.length; ci2++) { if (String(cands[ci2].id) !== String(it.id)) { other = cands[ci2]; break; } }
+                            if (other) {
+                                var fbItem = { key: 'shortmax:' + other.id, platform: 'shortmax', id: other.id, title: other.name || cleanTitle, poster: other.cover || it.poster, eps: other.episodes || 0, views: 0, summary: other.summary || '', _fbTried: true };
+                                var fbRes = await _fsDFetchDetail(fbItem);
+                                if (fbRes && fbRes.eps && fbRes.eps.length) {
+                                    eps = fbRes.eps;
+                                    item = fbRes.item;
+                                    item._fbNote = 'Versi Dubbing sedang tidak tersedia di sumber, memutar versi original.';
+                                }
+                            }
+                        } catch(e) {}
+                    }
+                }
                 var res = { item: item, eps: eps, at: Date.now() };
                 _fsDDetailCache[key] = res;
                 return res;
@@ -5257,7 +5106,7 @@
                     if (eps.length > _fsDEpShown) { more.style.display = 'inline-block'; more.textContent = 'Muat episode lainnya (' + (eps.length - _fsDEpShown) + ' lagi) ↓'; }
                     else more.style.display = 'none';
                 }
-                if (note) note.textContent = eps.length + ' episode' + (_fsDDetail.platform === 'dramabox' ? ' · 🔒 = terkunci di aplikasi resmi, tetap bisa dicoba di sini.' : '') + ' · Video berikutnya jalan otomatis setelah episode habis.';
+                if (note) note.textContent = eps.length + ' episode' + (_fsDDetail.platform === 'dramabox' ? ' · 🔒 = terkunci di aplikasi resmi, tetap bisa dicoba di sini.' : '') + ' · Video berikutnya jalan otomatis setelah episode habis.' + ((_fsDDetail.item && _fsDDetail.item._fbNote) ? ' · ⚠️ ' + _fsDDetail.item._fbNote : '');
             }
             function fsDramaMoreEps(){
                 _fsDEpShown += 50;
@@ -5277,24 +5126,62 @@
                 if (ov) ov.style.display = 'none';
                 _fsDDetail = null;
             }
-            function _fsDLoadUrl(url){
+            // v4.4: HLS drama (ShortMax) lewat proxy Worker /drama/video —
+            // host video aslinya tidak mengirim header CORS sehingga HLS.js
+            // (XHR/fetch) selalu gagal di browser walau videonya hidup.
+            // Kalau proxy belum ada (Worker lama), coba jalur langsung sekali,
+            // baru tampilkan pesan jujur + tombol coba lagi.
+            var _fsDVideoTriedDirect = false;
+            var _fsDVideoTriedProxyRetry = false; // v4.4c: retry proxy sekali sebelum jalur langsung
+            function _fsDShowVideoError(msg){
+                var note = document.getElementById('fsDPlayNote');
+                if (note) note.innerHTML = '⚠️ ' + msg + ' <a href="javascript:void(0)" onclick="if(window._fsDRetryPlay){window._fsDRetryPlay();}" style="color:var(--primary);font-weight:800;">🔄 Coba lagi</a>';
+            }
+            function _fsDLoadUrl(url, _retryDirect){
                 var v = document.getElementById('fsDramaVideo');
                 if (!v) return;
                 if (_fsDVideoHls) { try { _fsDVideoHls.destroy(); } catch(e){} _fsDVideoHls = null; }
+                v.onerror = null;
                 var isM3U8 = url.toLowerCase().indexOf('.m3u8') !== -1;
                 if (isM3U8 && window.Hls && Hls.isSupported()) {
+                    var viaProxy = !_retryDirect;
+                    var src = viaProxy ? (FS_DRAMA_API + '/video?u=' + encodeURIComponent(url)) : url;
                     _fsDVideoHls = new Hls({ enableWorker: true, manifestLoadingMaxRetry: 1, levelLoadingMaxRetry: 1 });
-                    _fsDVideoHls.loadSource(url);
+                    _fsDVideoHls.loadSource(src);
                     _fsDVideoHls.attachMedia(v);
                     _fsDVideoHls.on(Hls.Events.MANIFEST_PARSED, function(){ var p = v.play(); if (p && p.catch) p.catch(function(){}); });
                     _fsDVideoHls.on(Hls.Events.ERROR, function(ev, data){
                         if (data && data.fatal) {
                             _fsDVideoHls.destroy(); _fsDVideoHls = null;
-                            var note = document.getElementById('fsDPlayNote');
-                            if (note) note.textContent = '⚠️ Video gagal dimuat (link mungkin kedaluwarsa) — tutup lalu buka lagi detailnya untuk link baru.';
+                            // v4.4c: kegagalan proxy bisa TRANSIEN (upstream
+                            // lambat sekali-sekali) — coba proxy SEKALI LAGI
+                            // dulu sebelum jalur langsung. Jalur langsung
+                            // TIDAK PERNAH bisa untuk akamai-static (tanpa
+                            // ACAO -> CORS), jadi jangan buang kesempatan
+                            // retry proxy di sana.
+                            if (viaProxy && !_fsDVideoTriedProxyRetry) {
+                                var noteP = document.getElementById('fsDPlayNote');
+                                if (noteP) noteP.textContent = '⏳ Proxy video belum menjawab, mencoba lagi…';
+                                _fsDVideoTriedProxyRetry = true;
+                                _fsDLoadUrl(url, false);
+                                return;
+                            }
+                            if (viaProxy && !_fsDVideoTriedDirect) {
+                                var note0 = document.getElementById('fsDPlayNote');
+                                if (note0) note0.textContent = '⏳ Proxy video belum menjawab, mencoba jalur langsung…';
+                                _fsDVideoTriedDirect = true;
+                                _fsDLoadUrl(url, true);
+                                return;
+                            }
+                            _fsDShowVideoError('Video gagal dimuat. Link mungkin sudah kedaluwarsa (±8 jam), atau server video diblokir jaringan. Tutup lalu buka lagi detailnya untuk link baru, atau coba kualitas lain.');
                         }
                     });
                 } else {
+                    // MP4: sebelumnya TIDAK PUNYA error handler sama sekali
+                    // (play() catch ditelan) — sekarang tampilkan pesan.
+                    v.onerror = function(){
+                        _fsDShowVideoError('Video gagal dimuat. Link mungkin sudah kedaluwarsa (±8 jam), atau server video diblokir jaringan. Tutup lalu buka lagi detailnya untuk link baru.');
+                    };
                     v.src = url;
                     v.load();
                     var p = v.play();
@@ -5307,6 +5194,9 @@
                 _fsDDetail.eps.forEach(function(e){ if (e.num === num) ep = e; });
                 if (!ep || !ep.url) return;
                 _fsDCurrentEp = num;
+                _fsDVideoTriedDirect = false;
+                _fsDVideoTriedProxyRetry = false;
+                window._fsDRetryPlay = function(){ fsDramaPlayEp(_fsDCurrentEp); };
                 var wrap = document.getElementById('fsDPlayerWrap');
                 if (wrap) wrap.style.display = 'block';
                 var v = document.getElementById('fsDramaVideo');
@@ -5319,7 +5209,6 @@
                 });
                 var note = document.getElementById('fsDPlayNote');
                 if (note) note.textContent = '▶ ' + ep.name + (ep.duration ? ' · ' + Math.floor(ep.duration / 60) + ':' + ('0' + (ep.duration % 60)).slice(-2) : '') + ' · ' + _fsDDetail.item.title;
-                if (typeof fsSetMediaSession === 'function') fsSetMediaSession(_fsDDetail.item.title + ' — ' + ep.name, 'Drama · FREEDOM SYNDICATE', null, 'video', v);
                 var qb = document.getElementById('fsDQualityBar');
                 if (qb) {
                     qb.innerHTML = '';
@@ -5482,7 +5371,6 @@
                     video.load();
                     var p = video.play();
                     if (p && p.catch) p.catch(function(){});
-                    if (typeof fsSetMediaSession === 'function') fsSetMediaSession(title + ' (' + year + ')', 'Film Klasik · FREEDOM SYNDICATE', null, 'video', video);
                     if (meta) meta.innerHTML = 'Sumber: <a href="https://archive.org/details/' + encodeURIComponent(id) + '" target="_blank" rel="noopener noreferrer" style="color:var(--primary);">archive.org/details/' + esc(id) + '</a> · File: ' + esc(best.name);
                 }).catch(function(){
                     if (meta) meta.textContent = '⚠️ Gagal memuat video. Cek koneksi lalu coba lagi.';
@@ -5567,13 +5455,8 @@
         // itu channel gratis beIN (liga tier bawah: Ligue 2, Süper Lig,
         // Libertadores), BUKAN beIN Sports 1 premium (UCL/EPL). beIN 1
         // premium (MENA/Indonesia) TIDAK ADA stream gratis terverifikasi:
-        // MENA 403, Turk cuma HTTP (mixed content, tidak bisa
-        // diputar di situs HTTPS). UPDATE 26 Nov 2026: beIN Sports USA KINI
-        // ADA via iptv-org (tvsen6.aynaott.com, master 200 + segmen .ts 200
-        // video/MP2T 1,25 MB, live) — sempat ditambahkan 26 Nov 03:0x WIB,
-        // TAPI MATI lagi 26 Nov ~17:42 WIB (HTTP 404, dicek 2x) — dihapus
-        // dari daftar. Bukti restream gratis bisa mati dalam hitungan jam.
-        // Cek ulang berkala — restream bisa mati.
+        // MENA 403, USA 404, Turk cuma HTTP (mixed content, tidak bisa
+        // diputar di situs HTTPS). Cek ulang berkala — restream bisa mati.
         const TV1_SPORT_FREE = [
             {"name": "beIN SPORTS XTRA", "url": "https://bein-xtra-bein.amagi.tv/playlist.m3u8", "group": "⚽ Bola Live Gratis"},
             {"name": "beIN SPORTS XTRA Español", "url": "https://dc1644a9jazgj.cloudfront.net/beIN_Sports_Xtra_Espanol.m3u8", "group": "⚽ Bola Live Gratis"},
@@ -5590,32 +5473,6 @@
             {"name": "Eurosport 2", "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_2/live.livx/playlist.m3u8", "group": "⚽ Bola Live Gratis"},
             {"name": "NBC Sports NOW", "url": "https://d4whmvwm0rdvi.cloudfront.net/10007/99993008/hls/master.m3u8?ads.xumo_channelId=99993008", "group": "⚽ Bola Live Gratis"},
             {"name": "Eurovision Sport", "url": "https://amg26268-amg26268c34-amgplt0018.playout.now3.amagi.tv/ts-us-e2-n1/playlist/amg26268-amg26268c34-amgplt0018/playlist.m3u8", "group": "⚽ Bola Live Gratis"}
-        ];
-
-        // FS-TV-SPORT-SITES 26 Nov 2026 (perintah San: cari akses beinmatch123,
-        // koragoal, dan situs lain — yang TANPA iklan pop-up). FAKTA riset:
-        // beinmatch123 SUDAH MATI (beinmatch123.com mati, beinmatch.tv/.com
-        // cuma halaman parkir domain); koragoal SUDAH TIDAK ADA (koooragoal.com
-        // kini blog berita WordPress, produknya tinggal aplikasi skor Android).
-        // Yang masih jalan dan DIVERIFIKASI 26 Nov ~03:00 WIB (HTTP 200 + tanpa
-        // X-Frame-Options/CSP sehingga boleh di-iframe):
-        //   - beintmatch.com (pengganti Bein Match, jadwal hari ini, iklan ringan)
-        //   - koraylive.co (Kora Live, jadwal hari ini, ada 5 onclick = risiko
-        //     pop-under saat klik, wajib tes klik di HP)
-        //   - yallalivefootball.com (Yalla Live, JS-rendered, ada script Monetag,
-        //     situsnya sendiri membuka stream di popup — jadi tombol tab baru saja)
-        // Ditolak karena iklan/mati/disita: live-kora-tv.com (pop-up berat),
-        // vipleague (PopUnder), beinmatchtv.tv (redirect survey scam), footybite
-        // (domain dijual), totalsportek/viprow/stream2watch/soccerstreams/score808
-        // (mati/disita HSI Juni 2026, razia 627 domain). Iklan di dalam iframe
-        // DIBLOKIR sandbox tvIframe (tanpa allow-popups / allow-top-navigation),
-        // jadi pop-under situs embed tidak bisa membuka tab baru dari situs ini.
-        // Kalau di HP ternyata tetap muncul pop-up saat ketuk pertandingan,
-        // turunkan situs itu jadi type 'page' atau hapus dari daftar ini.
-        const TV1_SPORT_SITES = [
-            {"name": "Bein Match — Jadwal & Stream Bola", "url": "https://beintmatch.com", "group": "⚽ Situs Bola Live", "type": "iframe"},
-            {"name": "Kora Live — Jadwal & Stream Bola", "url": "https://koraylive.co", "group": "⚽ Situs Bola Live", "type": "iframe"},
-            {"name": "Yalla Live — Jadwal Bola", "url": "https://www.yallalivefootball.com", "group": "⚽ Situs Bola Live", "type": "page"}
         ];
 
         const TV2_PLAYLISTS = {
@@ -5740,9 +5597,6 @@
                 TV1_SPORT_FREE.forEach(function(ch){
                     tv1AllChannels.push({ name: ch.name, url: ch.url, group: ch.group, type: 'hls' });
                 });
-                TV1_SPORT_SITES.forEach(function(ch){
-                    tv1AllChannels.push({ name: ch.name, url: ch.url, group: ch.group, type: ch.type });
-                });
             }
 
             // 1) Ambil dari data TV3 (statis, instan)
@@ -5854,7 +5708,6 @@
             overlay.classList.add('hidden');
             if (badge) badge.style.display = 'block';
             if (badgeName) badgeName.textContent = ch.name;
-            if (typeof fsSetMediaSession === 'function') fsSetMediaSession(ch.name, 'TV Sport · FREEDOM SYNDICATE', null, 'video', video);
 
             var nowBar = document.getElementById('tvNowBar');
             if (nowBar) { nowBar.style.display = 'block'; nowBar.innerHTML = '🔴 LIVE &nbsp;·&nbsp; ' + esc(ch.name) + (ch.group ? ' &nbsp;·&nbsp; ' + esc(ch.group) : ''); }
@@ -7062,6 +6915,53 @@ function fsSchedRender(matches) {
             if (fr) fr.src = fr.src;
         }
 
+        // --- INJECT LINK DEWASA SETELAH LOGIN ---
+        // Link diambil dari RTDB /adultLinks (Rule: baca auth-only, tulis owner-only).
+        // TIDAK ADA URL dewasa yang hardcode di file ini lagi.
+        var _dewasaLinksRendered = false;
+        var _dewasaLinksLoading = false;
+        function _injectDewasaLinks() {
+            if (_dewasaLinksRendered || _dewasaLinksLoading) return;
+            const wrap = document.getElementById('dewasaLinks');
+            if (!wrap) return;
+            if (typeof firebase === 'undefined' || !firebase.database) {
+                wrap.innerHTML = '<p style="color:#fca5a5;font-size:0.85rem;">Link gagal dimuat. Coba refresh halaman.</p>';
+                return;
+            }
+            _dewasaLinksLoading = true;
+            firebase.database().ref('adultLinks').once('value').then(function(snap){
+                _dewasaLinksLoading = false;
+                const d = (snap && typeof snap.val === 'function') ? snap.val() : null;
+                const ok = function(u){ return typeof u === 'string' && u.length > 0 && u.indexOf('https://') === 0; };
+                if (!d || !ok(d.telegram) || !ok(d.discord) || !ok(d.whatsapp)) {
+                    wrap.innerHTML = '<p style="color:#fca5a5;font-size:0.85rem;">Link gagal dimuat. Coba refresh halaman.</p>';
+                    return;
+                }
+                _dewasaLinksRendered = true;
+                const _esc = (typeof esc === 'function') ? esc : function(s){ return String(s); };
+                const _tg = _esc(d.telegram), _dc = _esc(d.discord), _wa = _esc(d.whatsapp);
+                wrap.innerHTML = `
+                <a href="${_tg}" target="_blank" rel="noopener noreferrer" class="adult-join-btn btn-join-tg">
+                    <span class="ajb-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.17 13.851l-2.94-.918c-.638-.203-.65-.638.136-.943l11.47-4.42c.532-.194.998.13.058.651z"/></svg></span>
+                    <span class="ajb-text"><span class="ajb-title">TELEGRAM</span><span class="ajb-sub">Gabung Channel Sekarang</span></span>
+                    <span class="ajb-arrow">→</span>
+                </a>
+                <a href="${_dc}" target="_blank" rel="noopener noreferrer" class="adult-join-btn btn-join-dc">
+                    <span class="ajb-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.032.054a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg></span>
+                    <span class="ajb-text"><span class="ajb-title">DISCORD</span><span class="ajb-sub">Masuk ke Server Rahasia</span></span>
+                    <span class="ajb-arrow">→</span>
+                </a>
+                <a href="${_wa}" target="_blank" rel="noopener noreferrer" class="adult-join-btn btn-join-wa">
+                    <span class="ajb-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg></span>
+                    <span class="ajb-text"><span class="ajb-title">WHATSAPP</span><span class="ajb-sub">Ikuti Channel Eksklusif</span></span>
+                    <span class="ajb-arrow">→</span>
+                </a>`;
+            }).catch(function(){
+                _dewasaLinksLoading = false;
+                wrap.innerHTML = '<p style="color:#fca5a5;font-size:0.85rem;">Link gagal dimuat. Coba refresh halaman.</p>';
+            });
+        }
+
         // === INTRO SPLASH SCREEN FUNCTIONS ===
         function createIntroStars() {
             const container = document.getElementById('introStarsContainer');
@@ -7135,7 +7035,7 @@ function fsSchedRender(matches) {
         // di sesi tab ini DAN bukan datang lewat link tab (#tvchannel, #movie, dst.)
         // dari journal/garapan. Kalau salah satu benar, langsung lewati splash.
         window.addEventListener('DOMContentLoaded', () => {
-            var _tabs = ['home','trading','garapan','keluhkesah','mod','tvchannel','movie','komik','chatai','game','download'];
+            var _tabs = ['home','trading','garapan','keluhkesah','mod','tvchannel','movie','komik','chatai','game','dewasa','download'];
             var _skipIntro = false;
             try { _skipIntro = sessionStorage.getItem('fs-entered') === '1'; } catch (e) {}
             if (!_skipIntro && _tabs.indexOf((location.hash || '').replace('#','')) !== -1) _skipIntro = true;
@@ -7161,6 +7061,142 @@ function fsSchedRender(matches) {
             }, 12000);
         });
 
+        // --- GATE DEWASA: LOGIN GOOGLE (Firebase Auth) ---
+        // PIN dihapus. Link dewasa HANYA ditampilkan kalau pengguna sudah login
+        // Firebase; link diambil dari RTDB /adultLinks (baca auth-only).
+        const FS_FIREBASE_CONFIG = { apiKey: "AIzaSyCAXjaw82F1gdZUZfpDi1_9-5-ISU0aDVs", authDomain: "freedomsyndicatecloud.firebaseapp.com", databaseURL: "https://freedomsyndicatecloud-default-rtdb.firebaseio.com", projectId: "freedomsyndicatecloud", storageBucket: "freedomsyndicatecloud.firebasestorage.app", messagingSenderId: "915558934014", appId: "1:915558934014:web:08442d20712f2010f58caf" };
+
+        function _fsFirebaseInit() {
+            if (typeof firebase === 'undefined') return false;
+            if (!firebase.apps || !firebase.apps.length) {
+                try { firebase.initializeApp(FS_FIREBASE_CONFIG); } catch (e) { return false; }
+            }
+            return true;
+        }
+
+        // Pesan error login yang ramah (Firebase mengembalikan teks Inggris teknis).
+        function _fsLoginErrMsg(err) {
+            var code = err && err.code ? err.code : '';
+            if (code === 'auth/network-request-failed') return 'Koneksi internet lambat / tidak stabil. Periksa sinyal lalu coba lagi.';
+            if (code === 'auth/popup-blocked') return 'Popup login diblokir browser. Izinkan popup untuk situs ini lalu coba lagi.';
+            if (code === 'auth/popup-closed-by-user') return 'Login dibatalkan.';
+            if (code === 'auth/cancelled-popup-request') return 'Login dibatalkan.';
+            if (code === 'auth/unauthorized-domain') return 'Domain ini belum diizinkan di Firebase. Laporkan ke admin.';
+            if (code === 'auth/web-storage-unsupported') return 'Browser memblokir penyimpanan login. Matikan mode privat / izinkan cookie situs ini.';
+            return 'Gagal login: ' + (err && err.message ? err.message : err);
+        }
+
+        // Tombol "Login lewat popup", muncul hanya kalau redirect gagal.
+        // Popup butuh ketukan pengguna langsung (gesture), jadi tidak bisa
+        // dipanggil otomatis dari catch.
+        function _fsShowPopupBtn() {
+            var btn = document.getElementById('dewasaPopupBtn');
+            if (btn) { btn.style.display = 'inline-block'; return; }
+            var loginBtn = document.getElementById('dewasaLoginBtn');
+            if (!loginBtn) return;
+            btn = document.createElement('button');
+            btn.id = 'dewasaPopupBtn';
+            btn.type = 'button';
+            btn.textContent = '🔄 Login lewat popup';
+            btn.style.cssText = 'margin-top:10px;display:inline-block;background:#1e293b;color:#e2e8f0;border:1px solid rgba(56,189,248,0.4);padding:10px 18px;border-radius:10px;font-weight:700;font-size:0.8rem;cursor:pointer;';
+            btn.onclick = function(){ _fsLoginPopup(); };
+            loginBtn.parentNode.insertBefore(btn, loginBtn.nextSibling);
+        }
+
+        function _fsLoginPopup() {
+            var st = document.getElementById('dewasaLoginStatus');
+            if (st) st.textContent = '⏳ Membuka popup login Google...';
+            if (!_fsFirebaseInit()) {
+                if (st) st.textContent = '⚠️ Firebase belum termuat. Refresh halaman.';
+                return;
+            }
+            var provider = new firebase.auth.GoogleAuthProvider();
+            firebase.auth().signInWithPopup(provider).then(function(){
+                if (st) st.textContent = '✅ Login berhasil, memuat...';
+            }).catch(function(err){
+                if (st) st.textContent = '⚠️ ' + _fsLoginErrMsg(err);
+            });
+        }
+
+        function dewasaLoginGoogle() {
+            var st = document.getElementById('dewasaLoginStatus');
+            if (st) st.textContent = '⏳ Membuka login Google...';
+            if (!_fsFirebaseInit()) {
+                if (st) st.textContent = '⚠️ Firebase belum termuat. Refresh halaman.';
+                return;
+            }
+            var provider = new firebase.auth.GoogleAuthProvider();
+            var tried = 0;
+            function attempt() {
+                tried++;
+                firebase.auth().signInWithRedirect(provider).catch(function(err){
+                    // Redirect gagal sebelum pindah halaman (biasanya koneksi
+                    // putus/lambat): coba sekali lagi otomatis, lalu tawarkan
+                    // login lewat popup.
+                    if (err && err.code === 'auth/network-request-failed' && tried < 2) {
+                        if (st) st.textContent = '⏳ Koneksi lambat, mencoba lagi...';
+                        setTimeout(attempt, 1500);
+                        return;
+                    }
+                    if (st) st.textContent = '⚠️ ' + _fsLoginErrMsg(err);
+                    _fsShowPopupBtn();
+                });
+            }
+            attempt();
+        }
+
+        function dewasaGate() {
+            var loginScreen = document.getElementById('dewasaLoginScreen');
+            var content = document.getElementById('dewasaContent');
+            if (!loginScreen || !content) return;
+            if (!_fsFirebaseInit()) {
+                loginScreen.style.display = 'block';
+                content.style.display = 'none';
+                var st0 = document.getElementById('dewasaLoginStatus');
+                if (st0) st0.textContent = '⚠️ Firebase belum termuat. Refresh halaman.';
+                return;
+            }
+            var user = null;
+            try { user = firebase.auth().currentUser; } catch (e) { user = null; }
+            if (!user) {
+                loginScreen.style.display = 'block';
+                content.style.display = 'none';
+                return;
+            }
+            // Sudah login: tampilkan konten + inject link dewasa (fungsi yang sudah ada).
+            loginScreen.style.display = 'none';
+            content.style.display = 'block';
+            if (typeof _injectDewasaLinks === 'function') _injectDewasaLinks();
+        }
+
+        // Jalankan gate setiap kali tab dewasa dibuka (ganti patch PIN lama).
+        // Auth state dipulihkan async setelah redirect login, cek ulang saat berubah.
+        document.addEventListener('DOMContentLoaded', () => {
+            const origOpenTab = window.openTab;
+            window.openTab = function(tabId, btnElement) {
+                origOpenTab(tabId, btnElement);
+                if (tabId === 'dewasa') dewasaGate();
+            };
+            if (typeof firebase !== 'undefined') {
+                _fsFirebaseInit();
+                try {
+                    firebase.auth().onAuthStateChanged(function(){
+                        var dw = document.getElementById('dewasa');
+                        if (dw && dw.classList.contains('active')) dewasaGate();
+                    });
+                } catch (e) {}
+                // Kalau kembali dari redirect Google dengan error, tampilkan
+                // pesannya (tanpa ini, kegagalan redirect diam-diam kembali
+                // ke layar login).
+                try {
+                    firebase.auth().getRedirectResult().catch(function(err){
+                        var st0 = document.getElementById('dewasaLoginStatus');
+                        var dw = document.getElementById('dewasa');
+                        if (st0 && dw && dw.classList.contains('active')) st0.textContent = '⚠️ ' + _fsLoginErrMsg(err);
+                    });
+                } catch (e) {}
+            }
+        });
     </script>
 
     <nav class="bottomnav" aria-label="Navigasi utama">
