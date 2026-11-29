@@ -1324,7 +1324,7 @@
                     <input type="text" id="chart-pair" style="background:#0a0e14; border:1px solid #30363d; color:var(--blue); padding:5px 6px; border-radius:8px; width:60px; flex:none; font-size:11px;" value="XAUUSD">
                     <button onclick="updateChart(true)" style="background:var(--blue); border:none; padding:5px 8px; border-radius:8px; font-size:10px; font-weight:bold; color:black; cursor:pointer; flex:none;">SWITCH</button>
                 </div>
-                <div id="fsc-srcnote" style="font-size:9px;color:#d4af37;line-height:1.4;margin-top:4px;">&#9888;&#65038; XAUUSD via PAXG (proxy emas Binance), bukan harga OANDA live, bisa beda beberapa dolar. Data crypto live dari Binance.</div>
+                <div id="fsc-srcnote" style="font-size:9px;color:#d4af37;line-height:1.4;margin-top:4px;">&#9888;&#65038; XAUUSD via PAXG (proxy emas Binance), bukan harga spot broker, bisa beda beberapa dolar. Data crypto live dari Binance.</div>
             </div>
             <div id="fsc-topbar">
                 <button type="button" id="fsc-back-journal">&larr; <span class="fsc-back-txt">Journal</span></button>
@@ -4924,15 +4924,75 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         const LWC_URLS = ['https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js', 'https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js', 'https://cdnjs.cloudflare.com/ajax/libs/lightweight-charts/4.1.3/lightweight-charts.standalone.production.js'];
         const TF = [['1', '1m', '1m', 60], ['3', '3m', '3m', 180], ['5', '5m', '5m', 300], ['15', '15m', '15m', 900], ['30', '30m', '30m', 1800], ['60', '1h', '1H', 3600], ['240', '4h', '4H', 14400], ['D', '1d', '1D', 86400]];
         const tfOf = k => TF.find(t => t[0] === k) || TF[2];
+        // ---- v4.5: hitung mundur close candle (UTC) ----
+        // Sisa waktu sampai candle berjalan menutup, dihitung dari batas
+        // timeframe UTC (bukan jam lokal): intraday = durasi - (epoch % durasi),
+        // 1D = detik sampai tengah malam UTC berikutnya. Tidak pernah 0 atau
+        // negatif — tepat di batas, candle baru dimulai dan sisa = penuh.
+        function cdRemaining() {
+            const T = tfOf(prefs.tf);
+            const now = Math.floor(Date.now() / 1000);
+            if (T[0] === 'D') {
+                const d = new Date(now * 1000);
+                return Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1) / 1000) - now;
+            }
+            const dur = T[3] || 60;
+            const r = dur - (now % dur);
+            return r > 0 ? r : dur;
+        }
+        function cdFmt(sec) {
+            sec = Math.max(0, Math.floor(sec || 0));
+            const p = n => String(n).padStart(2, '0');
+            if (tfOf(prefs.tf)[0] === 'D') return p(Math.floor(sec / 3600)) + ':' + p(Math.floor(sec % 3600 / 60)) + ':' + p(sec % 60);
+            return p(Math.floor(sec / 60)) + ':' + p(sec % 60);
+        }
+        function cdTick() {
+            const el = document.getElementById('fsc-cd-t');
+            if (el) el.textContent = cdFmt(cdRemaining());
+        }
+        function startCd() {
+            stopCd();
+            cdTick();
+            S.cdTimer = setInterval(cdTick, 1000);
+        }
+        function stopCd() {
+            if (S.cdTimer) { clearInterval(S.cdTimer); S.cdTimer = null; }
+        }
         const HOSTS = ['https://api.binance.com', 'https://data-api.binance.vision'];
         // ---- Twelve Data via Worker fs-ai (XAUUSD + forex live, bukan proxy PAXG) ----
         // Key disimpan sebagai secret di Worker — TIDAK PERNAH keluar ke
         // browser. Chart hanya memanggil /td/* di Worker ini; kalau Worker
         // gagal, chart jatuh kembali ke PAXG Binance (lihat open()).
         const FS_AI = 'https://fs-ai.sanlana1903.workers.dev';
+        // ---- v4.5: varian multi-exchange (kunci BASE.SUFFIX mengikat sumber) ----
+        // .EX = Exness (Worker /ex/*), .CB = Coinbase (api.coinbase.com +
+        // api.exchange.coinbase.com, tanpa key, ACAO *), .KR = Kraken
+        // (api.kraken.com, tanpa key). Tanpa suffix = bawaan (forex -> TD,
+        // crypto -> Binance). Bybit TIDAK ADA di sini: 403 geo-block saat
+        // verifikasi 29 Nov 2026 — jangan tambahkan tanpa bukti feed hidup.
+        const V45_SRC = { EX: 'ex', CB: 'cb', KR: 'kr' };
+        const variantSrc = k => { const m = String(k || '').toUpperCase().match(/\.([A-Z]+)$/); return (m && V45_SRC[m[1]]) || null; };
+        const variantBase = k => String(k || '').replace(/\.[A-Z]+$/i, '');
+        // Simbol exchange — HANYA pair yang spot/ticker + candles-nya lolos
+        // cek live 29 Nov 2026. Coinbase: TRX TIDAK ADA candles (NotFound)
+        // -> sengaja tidak ada di CB_SYM walau spot-nya hidup.
+        const CB_SYM = { BTC: 'BTC-USD', ETH: 'ETH-USD', SOL: 'SOL-USD', XRP: 'XRP-USD', DOGE: 'DOGE-USD', ADA: 'ADA-USD', LINK: 'LINK-USD', AVAX: 'AVAX-USD', LTC: 'LTC-USD', BNB: 'BNB-USD', PAXG: 'PAXG-USD' };
+        const KR_SYM = { BTC: 'XBTUSD', ETH: 'ETHUSD', SOL: 'SOLUSD', XRP: 'XRPUSD', DOGE: 'DOGEUSD', ADA: 'ADAUSD', LINK: 'LINKUSD', AVAX: 'AVAXUSD', LTC: 'LTCUSD', BNB: 'BNBUSD', TRX: 'TRXUSD', PAXG: 'PAXGUSD' };
+        const _v45base = p => variantBase(p).toUpperCase().replace(/USDT$/, '');
+        const cbSym = p => CB_SYM[_v45base(p)] || null;
+        const krSym = p => KR_SYM[_v45base(p)] || null;
+        const SRC_LABEL = { td: 'Twelve Data', ex: 'Exness', bin: 'Binance', cb: 'Coinbase', kr: 'Kraken', yh: 'Yahoo Finance' };
+        const dispOfPair = p => { const b = _v45base(p); if (TD_FX[b]) return TD_FX[b]; if (CB_SYM[b] || KR_SYM[b]) return b + '/USD'; return b; };
+        // Sumber bawaan bila kunci tanpa suffix: forex/IHSG -> TD, crypto -> Binance.
+        const defaultSrcFor = k => { const v = variantSrc(k); if (v) return v; const b = _v45base(k); if (b === 'IHSG' || b === 'JKSE' || TD_FX[b]) return 'td'; return 'bin'; };
+        // Sumber efektif: varian selalu menang; sumber manual yang tidak
+        // menyediakan pair itu jatuh kembali (TD untuk forex, Binance crypto).
+        const resolveSrc = (pair, want) => { const v = variantSrc(pair); if (v) return v; const b = _v45base(pair); if (want === 'cb' && !cbSym(pair)) return TD_FX[b] ? 'td' : 'bin'; if (want === 'kr' && !krSym(pair)) return TD_FX[b] ? 'td' : 'bin'; if (want === 'ex' && !exSymbol(pair)) return 'td'; return want; };
+        // Pilih pair + ikat sumbernya sekaligus (dipakai semua klik pair).
+        function pickPair(key) { savePrefs({ pair: key, src: defaultSrcFor(key) }); sync(); updateChart(true); }
         const TD_FX = { 'XAUUSD': 'XAU/USD', 'XAGUSD': 'XAG/USD', 'EURUSD': 'EUR/USD', 'GBPUSD': 'GBP/USD', 'USDJPY': 'USD/JPY', 'AUDUSD': 'AUD/USD', 'USDCAD': 'USD/CAD', 'USDCHF': 'USD/CHF', 'NZDUSD': 'NZD/USD', 'EURJPY': 'EUR/JPY', 'GBPJPY': 'GBP/JPY', 'IHSG': 'JKSE' };
         const TD_IV = { '1': '1min', '3': '3min', '5': '5min', '15': '15min', '30': '30min', '60': '1h', '240': '4h', 'D': '1day' };
-        const tdSym = p => { const k = String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return TD_FX[k] || null; };
+        const tdSym = p => { const k = variantBase(p).toUpperCase().replace(/[^A-Z0-9]/g, ''); return TD_FX[k] || null; };
         // Twelve Data: datetime "2026-11-25 04:30:00" (UTC untuk forex/emas),
         // atau "2026-11-25" untuk interval 1day.
         const tdTime = d => { const s = String(d || ''); const iso = s.length === 10 ? s + 'T00:00:00Z' : s.replace(' ', 'T') + 'Z'; return Math.floor(new Date(iso).getTime() / 1000); };
@@ -4977,7 +5037,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         // 503 / {error:'exness_not_configured'}, frontend jatuh kembali
         // ke Twelve Data (lihat open()).
         const EX_SYM = { 'XAUUSD': 'XAUUSDc', 'XAGUSD': 'XAGUSDc', 'EURUSD': 'EURUSDc', 'GBPUSD': 'GBPUSDc', 'USDJPY': 'USDJPYc', 'AUDUSD': 'AUDUSDc', 'USDCAD': 'USDCADc', 'USDCHF': 'USDCHFc', 'NZDUSD': 'NZDUSDc', 'EURJPY': 'EURJPYc', 'GBPJPY': 'GBPJPYc', 'BTC': 'BTCUSDc', 'ETH': 'ETHUSDc', 'SOL': 'SOLUSDc', 'XRP': 'XRPUSDc', 'LTC': 'LTCUSDc', 'DOGE': 'DOGEUSDc' };
-        const exSymbol = p => { let k = String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (k.endsWith('USDT')) k = k.slice(0, -4); return EX_SYM[k] || EX_SYM[k.replace(/USD$/, '')] || null; };
+        const exSymbol = p => { let k = variantBase(p).toUpperCase().replace(/[^A-Z0-9]/g, ''); if (k.endsWith('USDT')) k = k.slice(0, -4); return EX_SYM[k] || EX_SYM[k.replace(/USD$/, '')] || null; };
         const EX_IV = { '1': '1m', '3': '3m', '5': '5m', '15': '15m', '30': '30m', '60': '1h', '240': '4h', 'D': '1d' };
         async function exQuote(exSym) {
             const r = await fetch(FS_AI + '/ex/quote?symbol=' + encodeURIComponent(exSym));
@@ -4994,6 +5054,57 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             const arr = (j && (j.candles || j.values)) || null;
             if (!Array.isArray(arr) || !arr.length) throw new Error('Exness: data kosong');
             return arr.map(c => ({ time: +c.time, open: +c.open, high: +c.high, low: +c.low, close: +c.close, volume: +(c.volume || 0), takerBuyVol: 0 }));
+        }
+        // ---- v4.5: Coinbase + Kraken (API publik gratis, tanpa key, CORS *) ----
+        // Coinbase candles: [time, low, high, open, close, volume], terbaru
+        // dulu, maks 300 baris. Granularity yang ada: 60/300/900/1800/3600/
+        // 21600/86400 — TF 3m & 4h tidak ada, diagregasi dari 1m / 1h.
+        // Kraken OHLC: [time, open, high, low, close, vwap, volume, count],
+        // maks 720 baris; interval 1/5/15/30/60/240/1440 — TF 3m diagregasi.
+        function aggCandles(rows, f) {
+            const out = [];
+            for (let i = 0; i + f <= rows.length; i += f) { const g = rows.slice(i, i + f); out.push({ time: g[0].time, open: g[0].open, high: Math.max.apply(null, g.map(c => c.high)), low: Math.min.apply(null, g.map(c => c.low)), close: g[g.length - 1].close, volume: g.reduce((a, c) => a + (c.volume || 0), 0) }); }
+            return out.length ? out : rows;
+        }
+        const CB_GRAN = { '1': [60, 1], '3': [60, 3], '5': [300, 1], '15': [900, 1], '30': [1800, 1], '60': [3600, 1], '240': [3600, 4], 'D': [86400, 1] };
+        async function cbQuote(prod) {
+            const r = await fetch('https://api.coinbase.com/v2/prices/' + encodeURIComponent(prod) + '/spot');
+            if (!r.ok) throw new Error('Coinbase HTTP ' + r.status);
+            const j = await r.json().catch(() => null);
+            const a = j && j.data && j.data.amount;
+            if (a == null) throw new Error('Coinbase: harga kosong');
+            return { p: +a, pc: +a, bid: null, ask: null };
+        }
+        async function cbKlines(prod, tfKey) {
+            const g = CB_GRAN[tfKey] || CB_GRAN['15'];
+            const r = await fetch('https://api.exchange.coinbase.com/products/' + encodeURIComponent(prod) + '/candles?granularity=' + g[0]);
+            if (!r.ok) throw new Error('Coinbase HTTP ' + r.status);
+            const j = await r.json().catch(() => null);
+            if (!Array.isArray(j) || !j.length) throw new Error('Coinbase: data kosong');
+            let rows = j.slice().reverse().map(c => ({ time: +c[0], open: +c[3], high: +c[2], low: +c[1], close: +c[4], volume: +c[5] || 0 }));
+            if (g[1] > 1) rows = aggCandles(rows, g[1]);
+            return rows;
+        }
+        const KR_IV = { '1': [1, 1], '3': [1, 3], '5': [5, 1], '15': [15, 1], '30': [30, 1], '60': [60, 1], '240': [240, 1], 'D': [1440, 1] };
+        async function krQuote(kp) {
+            const r = await fetch('https://api.kraken.com/0/public/Ticker?pair=' + encodeURIComponent(kp));
+            if (!r.ok) throw new Error('Kraken HTTP ' + r.status);
+            const j = await r.json().catch(() => null);
+            const v = j && j.result ? Object.values(j.result)[0] : null;
+            if (!v || !v.c) throw new Error('Kraken: harga kosong');
+            return { p: +v.c[0], pc: v.o != null ? +v.o : +v.c[0], bid: v.b ? +v.b[0] : null, ask: v.a ? +v.a[0] : null };
+        }
+        async function krKlines(kp, tfKey) {
+            const iv = KR_IV[tfKey] || KR_IV['15'];
+            const r = await fetch('https://api.kraken.com/0/public/OHLC?pair=' + encodeURIComponent(kp) + '&interval=' + iv[0]);
+            if (!r.ok) throw new Error('Kraken HTTP ' + r.status);
+            const j = await r.json().catch(() => null);
+            if (!j || (j.error && j.error.length)) throw new Error('Kraken: ' + ((j && j.error && j.error[0]) || 'data kosong'));
+            const arr = j.result ? Object.values(j.result).find(v => Array.isArray(v)) : null;
+            if (!arr || !arr.length) throw new Error('Kraken: data kosong');
+            let rows = arr.map(c => ({ time: +c[0], open: +c[1], high: +c[2], low: +c[3], close: +c[4], volume: +c[6] || 0 })).sort((a, b) => a.time - b.time);
+            if (iv[1] > 1) rows = aggCandles(rows, iv[1]);
+            return rows;
         }
         // ---- IHSG via Yahoo Finance ----
         // Urutan: (1) Worker /td/* symbol JKSE — jalan setelah Worker
@@ -5042,6 +5153,8 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             if (mode === 'td') el.textContent = '⚠️ ' + pair + ' live via Twelve Data (gratis, 800 req/hari, data di-cache).';
             else if (mode === 'td-fallback') el.textContent = pair === 'XAUUSD' ? '⚠️ XAUUSD via PAXG (proxy emas Binance) — data Twelve Data sedang tidak tersedia.' : '⚠️ ' + pair + ' via Binance — data Twelve Data sedang tidak tersedia.';
             else if (mode === 'ex') el.textContent = '⚠️ ' + pair + ' live via Exness (harga broker — spread/bid-ask bisa berbeda dari Twelve Data).';
+            else if (mode === 'cb') el.textContent = '⚠️ ' + pair + ' live via Coinbase (harga spot Coinbase, tanpa key).';
+            else if (mode === 'kr') el.textContent = '⚠️ ' + pair + ' live via Kraken (harga spot Kraken, tanpa key).';
             else if (mode === 'yh') el.textContent = '⚠️ IHSG via Yahoo Finance — interval di bawah 1 jam dipetakan ke harian (Yahoo tidak menyediakan 1m untuk indeks ini).';
             else el.textContent = '⚠️ Data crypto live dari Binance.';
         }
@@ -5049,7 +5162,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         const PK = 'fs_chart_prefs_v1';
         const DEFIND = { ma: true, ema: false, rsi: false, vol: true, ema21: false, sma100: false, sma200: false, bb: false, macd: false, stoch: false, vwap: false, vp: false, ma5: false, ma10: false, ma30: false, ma60: false, fp: false };
         const prefs = Object.assign({ mode: 'mine', tf: '15', pair: 'XAUUSD', chartType: 'candle', layout: 1, theme: 'dark', src: 'td', ind: Object.assign({}, DEFIND) }, lsGet(PK, {}));
-        function normInd() { if (!prefs.ind) prefs.ind = {}; if (!prefs.indHidden || typeof prefs.indHidden !== 'object') prefs.indHidden = {}; Object.keys(DEFIND).forEach(k => { if (typeof prefs.ind[k] !== 'boolean') prefs.ind[k] = DEFIND[k]; }); if ([1, 2, 4].indexOf(prefs.layout) < 0) prefs.layout = 1; if (prefs.theme !== 'light') prefs.theme = 'dark'; if (['candle', 'line', 'area', 'bars', 'heikin'].indexOf(prefs.chartType) < 0) prefs.chartType = 'candle'; if (['td', 'ex', 'bin'].indexOf(prefs.src) < 0) prefs.src = 'td'; }
+        function normInd() { if (!prefs.ind) prefs.ind = {}; if (!prefs.indHidden || typeof prefs.indHidden !== 'object') prefs.indHidden = {}; Object.keys(DEFIND).forEach(k => { if (typeof prefs.ind[k] !== 'boolean') prefs.ind[k] = DEFIND[k]; }); if ([1, 2, 4].indexOf(prefs.layout) < 0) prefs.layout = 1; if (prefs.theme !== 'light') prefs.theme = 'dark'; if (['candle', 'line', 'area', 'bars', 'heikin'].indexOf(prefs.chartType) < 0) prefs.chartType = 'candle'; if (['td', 'ex', 'bin', 'cb', 'kr'].indexOf(prefs.src) < 0) prefs.src = 'td'; }
         normInd();
         prefs.mode = 'mine';
         if (!prefs.ind) prefs.ind = Object.assign({}, DEFIND); normInd();
@@ -5084,6 +5197,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         }
 
         function toBin(pair) {
+            pair = variantBase(pair);
             let p = String(pair || '').toUpperCase().split(':').pop().replace(/[^A-Z0-9]/g, '');
             if (!p) p = 'XAUUSD';
             if (/^(XAU|XAUUSD|GOLD|PAXG|PAXGUSDT)$/.test(p)) return 'PAXGUSDT';
@@ -5106,7 +5220,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = () => no(new Error('x')); document.head.appendChild(s); }); }
         async function ensureLWC() { if (window.LightweightCharts) return true; for (const u of LWC_URLS) { try { await loadScript(u); if (window.LightweightCharts) return true; } catch (e) {} } return false; }
 
-        const S = { id: 0, alive: false, tool: 'hand', dr: [], D: [], first: null, prev: null, fresh: false, down: null, color: '#38bdf8', sig: '', saveT: null, maS: null, emaS: null, volS: null, bbU: null, bbM: null, bbL: null, ema21S: null, sma100S: null, sma200S: null, ma5S: null, ma10S: null, ma30S: null, ma60S: null, vwapS: null, vpLines: [], rsiChart: null, rsiS: null, rsiEl: null, oscChart: null, oscS: null, oscS2: null, oscH: null, oscEl: null, oscKind: null, head: null, tick: null, bsEl: null, fpEl: null, ex: null, yh: false, alerts: [], replay: null, fullD: null, multi: [], multiPoll: null, liqCache: null, liqAt: 0, entry: null, entryLines: [], entryCard: null, entryDir: 0 };
+        const S = { id: 0, alive: false, tool: 'hand', dr: [], D: [], first: null, prev: null, fresh: false, down: null, color: '#38bdf8', sig: '', saveT: null, maS: null, emaS: null, volS: null, bbU: null, bbM: null, bbL: null, ema21S: null, sma100S: null, sma200S: null, ma5S: null, ma10S: null, ma30S: null, ma60S: null, vwapS: null, vpLines: [], rsiChart: null, rsiS: null, rsiEl: null, oscChart: null, oscS: null, oscS2: null, oscH: null, oscEl: null, oscKind: null, head: null, tick: null, bsEl: null, fpEl: null, ex: null, cb: null, kr: null, vsrc: null, yh: false, alerts: [], replay: null, fullD: null, multi: [], multiPoll: null, liqCache: null, liqAt: 0, entry: null, entryLines: [], entryCard: null, entryDir: 0 };
         const dkey = sym => 'fs_draw_' + (me() ? me().uid : 'anon') + '_' + sym;
         const rpath = sym => { const u = me(); return u ? 'users/' + u.uid + '/chartDrawings/' + clean(sym) : null; };
         const status = (t, c) => { const e = $('#fsc-status'); if (e) { e.textContent = t; e.style.color = c || '#6b7280'; const row = e.closest('.statusrow'); if (row) row.style.display = t ? 'flex' : 'none'; } };
@@ -5156,6 +5270,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             if (l == null || pr == null) return null; return { time: idxT(l), price: pr };
         }
         const fmtP = p => p >= 1000 ? p.toFixed(1) : p >= 1 ? p.toFixed(2) : p.toFixed(5);
+        const fmtT = t => { try { const d = new Date(t * 1000); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + d.getDate() + '/' + (d.getMonth() + 1); } catch (e) { return ''; } };
         const plotW = () => { let w = 60; try { w = S.chart.priceScale('right').width() || 60; } catch (e) {} return S.el.clientWidth - w; };
 
         // ---- alat gambar v4b: keluarga Fibonacci + VWAP/VP (pola overlay
@@ -5193,10 +5308,13 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         }
         function drawOne(g, d, pw) {
             const A = toPx(d.a), B = d.b ? toPx(d.b) : null; if (!A) return;
-            g.strokeStyle = g.fillStyle = d.c || '#38bdf8'; g.lineWidth = 1.6; g.setLineDash([]); g.font = '10px Poppins, sans-serif'; g.textBaseline = 'middle';
+            g.strokeStyle = g.fillStyle = d.c || '#38bdf8'; g.lineWidth = 1.6; if (S.drag && S.drag.d === d) g.lineWidth = 3; g.setLineDash([]); g.font = '10px Poppins, sans-serif'; g.textBaseline = 'middle';
             if (d.t === 'hl') {
                 g.beginPath(); g.moveTo(0, A.y); g.lineTo(pw, A.y); g.stroke();
                 const tx = fmtP(d.a.price), tw = g.measureText(tx).width + 8; g.fillRect(pw - tw, A.y - 8, tw, 16); g.fillStyle = '#000'; g.fillText(tx, pw - tw + 4, A.y);
+            } else if (d.t === 'vl') {
+                g.beginPath(); g.moveTo(A.x, 0); g.lineTo(A.x, 10000); g.stroke();
+                const tx = fmtT(d.a.time), tw = g.measureText(tx).width + 8, lx = Math.min(Math.max(A.x + 4, 0), Math.max(pw - tw, 0)); g.fillRect(lx, 4, tw, 16); g.fillStyle = '#000'; g.fillText(tx, lx + 4, 12);
             } else if (d.t === 'tl' && B) {
                 g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke();
                 [A, B].forEach(q => { g.beginPath(); g.arc(q.x, q.y, 3, 0, 7); g.fill(); });
@@ -5548,11 +5666,12 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
 
         // ---- interaksi menggambar ----
         const uid8 = () => Math.random().toString(36).slice(2, 9);
-        const mk = (a, b) => ({ id: uid8(), t: S.tool, a, b: (S.tool === 'hl' || S.tool === 'tx' || S.tool === 'avwap') ? null : b, c: S.color });
+        const mk = (a, b) => ({ id: uid8(), t: S.tool, a, b: (S.tool === 'hl' || S.tool === 'vl' || S.tool === 'tx' || S.tool === 'avwap') ? null : b, c: S.color });
         function segDist(p, a, b) { const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy; let t = l2 ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2 : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy)); }
         function dist(d, p) {
             const A = toPx(d.a), B = d.b ? toPx(d.b) : null; if (!A) return 1e9;
             if (d.t === 'hl') return Math.abs(p.y - A.y);
+            if (d.t === 'vl') return Math.abs(p.x - A.x);
             if (d.t === 'tx') return Math.hypot(p.x - A.x, p.y - A.y);
             if (d.t === 'avwap') { const pts = avwapPts(d.a).map(q => toPx({ time: q.time, price: q.v })).filter(Boolean); let m = 1e9; for (let i = 1; i < pts.length; i++) m = Math.min(m, segDist(p, pts[i - 1], pts[i])); return m; }
             if (!B) return 1e9;
@@ -5580,7 +5699,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             if (S.cv) { S.cv.style.pointerEvents = t === 'hand' ? 'none' : 'auto'; S.cv.style.cursor = t === 'erase' ? 'not-allowed' : 'crosshair'; }
             document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
             const db = $('#fsc-drawbtn'); if (db) db.classList.toggle('on', t !== 'hand');
-            const hints = { hand: '', tl: 'Seret garis, atau tap 2 titik', hl: 'Tap/seret ke level harga', rc: 'Seret kotak, atau tap 2 sudut', sd: 'Seret zona Supply, atau tap 2 sudut (atas & bawah)', dm: 'Seret zona Demand, atau tap 2 sudut (atas & bawah)', tx: 'Tap di chart, lalu tulis catatan', fb: 'Seret dari swing awal ke akhir', fbe: 'Seret dari swing awal ke akhir — level extension di luar', fbf: 'Seret dari titik awal ke akhir — kipas dari titik awal', fbt: 'Seret untuk lebar zona waktu — garis vertikal kelipatan Fib', fbc: 'Seret dari pusat ke tepi — lingkaran konsentris Fib', fbs: 'Seret dari pusat — spiral Fibonacci (perkiraan)', fbw: 'Seret dari titik awal — baji menyebar dari titik awal', avwap: 'Tap titik jangkar — VWAP dari titik itu (butuh volume, crypto)', fvrp: 'Seret rentang waktu — profil volume pada rentang itu (butuh volume, crypto)', erase: 'Tap gambar untuk menghapus' };
+            const hints = { hand: '', tl: 'Seret garis, atau tap 2 titik', hl: 'Tap/seret ke level harga — sentuh garis untuk menggeser', vl: 'Tap/seret ke waktu — sentuh garis untuk menggeser', rc: 'Seret kotak, atau tap 2 sudut', sd: 'Seret zona Supply, atau tap 2 sudut (atas & bawah)', dm: 'Seret zona Demand, atau tap 2 sudut (atas & bawah)', tx: 'Tap di chart, lalu tulis catatan', fb: 'Seret dari swing awal ke akhir', fbe: 'Seret dari swing awal ke akhir — level extension di luar', fbf: 'Seret dari titik awal ke akhir — kipas dari titik awal', fbt: 'Seret untuk lebar zona waktu — garis vertikal kelipatan Fib', fbc: 'Seret dari pusat ke tepi — lingkaran konsentris Fib', fbs: 'Seret dari pusat — spiral Fibonacci (perkiraan)', fbw: 'Seret dari titik awal — baji menyebar dari titik awal', avwap: 'Tap titik jangkar — VWAP dari titik itu (butuh volume, crypto)', fvrp: 'Seret rentang waktu — profil volume pada rentang itu (butuh volume, crypto)', erase: 'Tap gambar untuk menghapus' };
             const FG = { fib: ['fb', 'fbe', 'fbf', 'fbt', 'fbc', 'fbs', 'fbw'], vol: ['avwap', 'fvrp'] };
             document.querySelectorAll('[data-fly]').forEach(b => b.classList.toggle('on', (FG[b.dataset.fly] || []).indexOf(t) >= 0));
             closeFlyouts();
@@ -5620,6 +5739,22 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                     if (best) { S.dr = S.dr.filter(d => d !== best); persist(); S.sig = ''; draw(); }
                     return;
                 }
+                // v4.5 drag: sentuh TEPAT pada garis hl/vl/tl yang sudah ada
+                // (<=14px via dist(), tool sama, bukan alur 2-tap) lalu seret
+                // -> garis ikut pindah. Jauh dari garis -> pasang baru di bawah.
+                if (!S.first && (S.tool === 'hl' || S.tool === 'vl' || S.tool === 'tl')) {
+                    const dp0 = fromPx(q.x, q.y);
+                    if (dp0) {
+                        let best = null, bd = 14; S.dr.forEach(dd => { if (dd.t !== S.tool) return; const k = dist(dd, q); if (k < bd) { bd = k; best = dd; } });
+                        if (best) {
+                            S.down = { x: e.clientX, y: e.clientY };
+                            S.drag = { d: best, moved: 0, offT: dp0.time - best.a.time, offP: dp0.price - best.a.price, dT: best.b ? best.b.time - best.a.time : 0, dP: best.b ? best.b.price - best.a.price : 0 };
+                            S.sig = ''; draw(); showTapCrosshair(dp0);
+                            status(best.t === 'hl' ? 'Geser garis ke level baru…' : best.t === 'vl' ? 'Geser garis ke waktu baru…' : 'Geser garis tren…', '#38bdf8');
+                            return;
+                        }
+                    }
+                }
                 const dp = fromPx(q.x, q.y); if (!dp) return;
                 S.down = { x: e.clientX, y: e.clientY };
                 if (!S.first) { S.first = dp; S.fresh = true; } else S.fresh = false;
@@ -5628,9 +5763,24 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             cv.addEventListener('pointermove', e => {
                 if (S.tool === 'hand' || S.tool === 'erase') return;
                 const q = pt(e), dp = fromPx(q.x, q.y); if (!dp) return; showTapCrosshair(dp);
+                if (S.drag) {
+                    const dg = S.drag;
+                    if (S.down) dg.moved = Math.max(dg.moved, Math.hypot(e.clientX - S.down.x, e.clientY - S.down.y));
+                    if (dg.d.t === 'hl') dg.d.a.price = dp.price;
+                    else if (dg.d.t === 'vl') dg.d.a.time = dp.time;
+                    else if (dg.d.t === 'tl') { dg.d.a = { time: dp.time - dg.offT, price: dp.price - dg.offP }; if (dg.d.b) dg.d.b = { time: dg.d.a.time + dg.dT, price: dg.d.a.price + dg.dP }; }
+                    S.sig = ''; draw(); showTapCrosshair(dp); return;
+                }
                 if (!S.first) return; S.prev = mk(S.first, dp); draw();
             });
             cv.addEventListener('pointerup', e => {
+                if (S.drag) {
+                    const dg = S.drag; S.drag = null;
+                    const mv = S.down ? Math.hypot(e.clientX - S.down.x, e.clientY - S.down.y) : 0; S.down = null;
+                    S.sig = ''; draw();
+                    if (Math.max(dg.moved, mv) >= 8) persist();
+                    clearTapCrosshairSoon(); return;
+                }
                 if (S.tool === 'hand' || S.tool === 'erase' || !S.first || !S.down) return;
                 const moved = Math.hypot(e.clientX - S.down.x, e.clientY - S.down.y), q = pt(e), dp = fromPx(q.x, q.y);
                 S.down = null;
@@ -5638,11 +5788,11 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                     if (dp) { const txt = prompt('Catatan di chart:', ''); if (txt) { const d = mk(S.first, dp); d.txt = String(txt).slice(0, 60); S.dr.push(d); persist(); } }
                     S.first = null; S.prev = null; S.sig = ''; setTool('hand'); clearTapCrosshairSoon(); return;
                 }
-                if (S.tool !== 'hl' && S.tool !== 'avwap' && S.fresh && moved < 8) { S.prev = null; draw(); status('Tap titik kedua…', '#38bdf8'); return; }
+                if (S.tool !== 'hl' && S.tool !== 'vl' && S.tool !== 'avwap' && S.fresh && moved < 8) { S.prev = null; draw(); status('Tap titik kedua…', '#38bdf8'); return; }
                 if (dp) { S.dr.push(mk(S.first, dp)); persist(); }
                 S.first = null; S.prev = null; S.sig = ''; setTool('hand'); clearTapCrosshairSoon();
             });
-            cv.addEventListener('pointercancel', () => { S.first = null; S.prev = null; S.down = null; draw(); clearTapCrosshairNow(); });
+            cv.addEventListener('pointercancel', () => { S.first = null; S.prev = null; S.down = null; S.drag = null; draw(); clearTapCrosshairNow(); });
         }
 
         // ---- Sanity guard quote live (anti "batang raksasa") ----
@@ -5666,7 +5816,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             // sym di sini simbol "mentah" (TD/Exness: 'EUR/USD', 'XAU/USD',
             // 'BTC/USD') — BUKAN hasil toBin() yang meng-USDT-kan semuanya.
             const s = String(sym || '').toUpperCase().replace(/[^A-Z]/g, '');
-            return /^(BTC|ETH|SOL|XRP|DOGE|BNB|ADA|LINK|AVAX|LTC|TRX|PAXG)/.test(s);
+            return /^(XBT|BTC|ETH|SOL|XRP|DOGE|BNB|ADA|LINK|AVAX|LTC|TRX|PAXG)/.test(s);
         }
         function quoteIsSane(price, lastClose, isCrypto) {
             if (!(price > 0) || !(lastClose > 0)) return false;
@@ -5693,7 +5843,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         // sudah dijaga ambang di atas).
         function liveQuoteUpdate(q) {
             if (!S.D.length || !q || !(q.p > 0)) return;
-            const c = mergeQuote(S.D, q, isCryptoSym(S.td || S.ex || '')); if (!c) return;
+            const c = mergeQuote(S.D, q, isCryptoSym(S.cb || S.kr || S.td || S.ex || '')); if (!c) return;
             S.tick = q; checkAlerts(q.p); entryTick();
             if (prefs.chartType === 'heikin') S.series.setData(heikinData(S.D));
             else { const u = (prefs.chartType === 'candle' || prefs.chartType === 'bars') ? c : { time: c.time, value: c.close }; S.series.update(u); }
@@ -5702,20 +5852,20 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
 
         // ---- buka / tutup chart ----
         function close() {
-            S.alive = false; S.id++; clearInterval(S.poll); clearInterval(S.multiPoll); S.multiPoll = null; stopReplay(true);
+            S.alive = false; S.id++; clearInterval(S.poll); clearInterval(S.multiPoll); S.multiPoll = null; stopCd(); stopReplay(true);
             if (S.chart) { try { S.chart.remove(); } catch (e) {} S.chart = null; }
             if (S.rsiChart) { try { S.rsiChart.remove(); } catch (e) {} S.rsiChart = null; }
             if (S.oscChart) { try { S.oscChart.remove(); } catch (e) {} S.oscChart = null; }
             if (S.multi) S.multi.forEach(m => { try { if (m.chart) m.chart.remove(); } catch (e) {} if (m.el) m.el.remove(); }); S.multi = [];
             const area = document.getElementById('fsc-chartarea'); if (area) area.classList.remove('fsc-l2', 'fsc-l4');
-            S.maS = S.emaS = S.volS = S.rsiS = null; S.bbU = S.bbM = S.bbL = S.ema21S = S.sma100S = S.sma200S = S.vwapS = null; S.ma5S = S.ma10S = S.ma30S = S.ma60S = null; S.vpLines = []; S.oscS = S.oscS2 = S.oscH = null; S.oscKind = null; S.rsiEl = null; S.oscEl = null; S.head = null; S.tick = null; S.td = null; S.ex = null; S.yh = false; S.bsEl = null; S.fpEl = null; S.disp = null; S.entry = null; S.entryLines = []; if (S.entryCard) { try { S.entryCard.remove(); } catch (e) {} S.entryCard = null; }
+            S.maS = S.emaS = S.volS = S.rsiS = null; S.bbU = S.bbM = S.bbL = S.ema21S = S.sma100S = S.sma200S = S.vwapS = null; S.ma5S = S.ma10S = S.ma30S = S.ma60S = null; S.vpLines = []; S.oscS = S.oscS2 = S.oscH = null; S.oscKind = null; S.rsiEl = null; S.oscEl = null; S.head = null; S.tick = null; S.td = null; S.ex = null; S.cb = null; S.kr = null; S.vsrc = null; S.yh = false; S.bsEl = null; S.fpEl = null; S.disp = null; S.entry = null; S.entryLines = []; if (S.entryCard) { try { S.entryCard.remove(); } catch (e) {} S.entryCard = null; }
             const bar = $('#fsc-bar'); if (bar) bar.classList.remove('mine');
             closeDrawSheet(); closeIndMenu();
         }
         async function open(box, pair, tfKey) {
             close(); const id = S.id; const sym = toBin(pair); const T = tfOf(tfKey);
             if (document.getElementById('chart-tab') && document.getElementById('chart-tab').classList.contains('fsc-full')) { box.style.height = ''; } else { box.style.height = (window.innerWidth <= 768 ? '500px' : '520px'); } box.style.minHeight = ''; S.sym = sym; S.tool = 'hand';
-            box.innerHTML = '<div style="position:relative;width:100%;height:100%;display:flex;flex-direction:column"><div class="fsc-dtools"><button type="button" data-tool="hand" title="Geser">✋</button><button type="button" data-tool="tl" title="Garis Tren">╱</button><button type="button" data-tool="hl" title="Garis Horizontal">─</button><button type="button" data-fly="fib" title="Fibonacci">📈</button><button type="button" data-fly="vol" title="Anchored VWAP / Volume Profile">📊</button><button type="button" data-tool="tx" title="Teks">🔤</button><button type="button" data-tool="erase" title="Hapus gambar">🧽</button><button type="button" data-act="undo" title="Undo">↶</button><button type="button" data-act="drawsheet" title="Semua alat gambar">✏️</button></div><div class="fsc-flyout" id="fsc-fly-fib" style="top:122px"><div class="fsc-fly-h">FIBONACCI</div><button type="button" data-tool="fb">📈 Retracement</button><button type="button" data-tool="fbe">📈 Extension</button><button type="button" data-tool="fbf">🪭 Fan</button><button type="button" data-tool="fbt">🕐 Time Zone</button><button type="button" data-tool="fbc">⭕ Circles</button><button type="button" data-tool="fbs">🌀 Spiral</button><button type="button" data-tool="fbw">🔻 Wedge</button></div><div class="fsc-flyout" id="fsc-fly-vol" style="top:160px"><div class="fsc-fly-h">VWAP / VOLUME</div><button type="button" data-tool="avwap">〰️ Anchored VWAP</button><button type="button" data-tool="fvrp">📊 Volume Profile</button></div><div class="fsc-head" style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:6px 10px;background:#0d1117;border-bottom:1px solid #1f2937;font-size:12px;color:#e5e7eb"></div><div class="fsc-bs" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 10px;background:#0d1117;border-bottom:1px solid #1f2937;font-size:11px;color:#e5e7eb"><span>Bid <b class="fsc-bs-bid" style="color:#ef5350">—</b></span><span>Ask <b class="fsc-bs-ask" style="color:#26a69a">—</b></span><span>Spread <b class="fsc-bs-spr">—</b></span><span style="color:#6b7280;font-size:9px">info harga, bukan eksekusi</span><span style="flex:1"></span><button type="button" class="fsc-bs-sell" style="background:#3f1d1d;border:1px solid #ef5350;color:#fca5a5;border-radius:8px;padding:5px 14px;font-size:11px;font-weight:700;cursor:pointer;min-height:30px;font-family:Poppins,sans-serif">Jual</button><button type="button" class="fsc-bs-buy" style="background:#12351f;border:1px solid #22c55e;color:#86efac;border-radius:8px;padding:5px 14px;font-size:11px;font-weight:700;cursor:pointer;min-height:30px;font-family:Poppins,sans-serif">Beli</button></div><div class="fsc-wrap" style="position:relative;flex:1;min-height:0;overflow:hidden"><div class="fsc-chart" style="position:absolute;inset:0"></div><canvas class="fsc-cv" style="position:absolute;left:0;top:0;z-index:3;pointer-events:none;touch-action:none"></canvas><div class="fsc-msg" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#9ca3af;font-size:12px;pointer-events:none">Memuat chart…</div><div id="fsc-indlabels"></div><div class="fsc-replaybar" id="fsc-replaybar" style="display:none"><span class="fsc-rp-lbl" id="fsc-rp-lbl">Replay 0/0</span><button type="button" data-rp="restart" title="Kembali ke titik mulai">⏮</button><button type="button" data-rp="toggle" title="Play / Pause">▶</button><button type="button" data-rp="step" title="Maju 1 candle">⏭</button><button type="button" data-rp="speed" title="Kecepatan">1×</button><button type="button" data-rp="exit" title="Keluar dari Replay">✕</button></div></div><div class="fsc-rsi" style="height:96px;flex:none;display:none;border-top:1px solid #1f2937"></div><div class="fsc-osc" style="height:110px;flex:none;display:none;border-top:1px solid #1f2937"></div><div class="fsc-fp" style="flex:none;display:none;border-top:1px solid #1f2937;padding:6px 10px;background:#0d1117;font-size:10px;color:#e5e7eb;max-height:190px;overflow-y:auto"></div></div>';
+            box.innerHTML = '<div style="position:relative;width:100%;height:100%;display:flex;flex-direction:column"><div class="fsc-dtools"><button type="button" data-tool="hand" title="Geser">✋</button><button type="button" data-tool="tl" title="Garis Tren">╱</button><button type="button" data-tool="hl" title="Garis Horizontal">─</button><button type="button" data-tool="vl" title="Garis Vertikal">│</button><button type="button" data-fly="fib" title="Fibonacci">📈</button><button type="button" data-fly="vol" title="Anchored VWAP / Volume Profile">📊</button><button type="button" data-tool="tx" title="Teks">🔤</button><button type="button" data-tool="erase" title="Hapus gambar">🧽</button><button type="button" data-act="undo" title="Undo">↶</button><button type="button" data-act="drawsheet" title="Semua alat gambar">✏️</button></div><div class="fsc-flyout" id="fsc-fly-fib" style="top:122px"><div class="fsc-fly-h">FIBONACCI</div><button type="button" data-tool="fb">📈 Retracement</button><button type="button" data-tool="fbe">📈 Extension</button><button type="button" data-tool="fbf">🪭 Fan</button><button type="button" data-tool="fbt">🕐 Time Zone</button><button type="button" data-tool="fbc">⭕ Circles</button><button type="button" data-tool="fbs">🌀 Spiral</button><button type="button" data-tool="fbw">🔻 Wedge</button></div><div class="fsc-flyout" id="fsc-fly-vol" style="top:160px"><div class="fsc-fly-h">VWAP / VOLUME</div><button type="button" data-tool="avwap">〰️ Anchored VWAP</button><button type="button" data-tool="fvrp">📊 Volume Profile</button></div><div class="fsc-head" style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:6px 10px;background:#0d1117;border-bottom:1px solid #1f2937;font-size:12px;color:#e5e7eb"></div><div class="fsc-bs" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 10px;background:#0d1117;border-bottom:1px solid #1f2937;font-size:11px;color:#e5e7eb"><span>Bid <b class="fsc-bs-bid" style="color:#ef5350">—</b></span><span>Ask <b class="fsc-bs-ask" style="color:#26a69a">—</b></span><span>Spread <b class="fsc-bs-spr">—</b></span><span style="color:#6b7280;font-size:9px">info harga, bukan eksekusi</span><span style="flex:1"></span><button type="button" class="fsc-bs-sell" style="background:#3f1d1d;border:1px solid #ef5350;color:#fca5a5;border-radius:8px;padding:5px 14px;font-size:11px;font-weight:700;cursor:pointer;min-height:30px;font-family:Poppins,sans-serif">Jual</button><button type="button" class="fsc-bs-buy" style="background:#12351f;border:1px solid #22c55e;color:#86efac;border-radius:8px;padding:5px 14px;font-size:11px;font-weight:700;cursor:pointer;min-height:30px;font-family:Poppins,sans-serif">Beli</button></div><div class="fsc-wrap" style="position:relative;flex:1;min-height:0;overflow:hidden"><div class="fsc-chart" style="position:absolute;inset:0"></div><canvas class="fsc-cv" style="position:absolute;left:0;top:0;z-index:3;pointer-events:none;touch-action:none"></canvas><div class="fsc-msg" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#9ca3af;font-size:12px;pointer-events:none">Memuat chart…</div><div id="fsc-indlabels"></div><div class="fsc-replaybar" id="fsc-replaybar" style="display:none"><span class="fsc-rp-lbl" id="fsc-rp-lbl">Replay 0/0</span><button type="button" data-rp="restart" title="Kembali ke titik mulai">⏮</button><button type="button" data-rp="toggle" title="Play / Pause">▶</button><button type="button" data-rp="step" title="Maju 1 candle">⏭</button><button type="button" data-rp="speed" title="Kecepatan">1×</button><button type="button" data-rp="exit" title="Keluar dari Replay">✕</button></div></div><div class="fsc-rsi" style="height:96px;flex:none;display:none;border-top:1px solid #1f2937"></div><div class="fsc-osc" style="height:110px;flex:none;display:none;border-top:1px solid #1f2937"></div><div class="fsc-fp" style="flex:none;display:none;border-top:1px solid #1f2937;padding:6px 10px;background:#0d1117;font-size:10px;color:#e5e7eb;max-height:190px;overflow-y:auto"></div></div>';
             const bar = $('#fsc-bar'); if (bar) bar.classList.add('mine');
             const bsBuy = $('.fsc-bs-buy', box), bsSell = $('.fsc-bs-sell', box);
             if (bsBuy) bsBuy.addEventListener('click', () => tradeInfo('buy'));
@@ -5735,14 +5885,33 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 //   emas) supaya chart tidak pernah kosong.
                 // - Binance: paksa Binance, lewati TD.
                 const ihsg = isIhsg(pair);
-                const src = prefs.src || 'td';
+                const wantSrc = prefs.src || 'td';
+                const src = resolveSrc(pair, wantSrc);
                 let data, tk, td = null, exSym = null, yh = false, exWarn = '';
+                let cbP = null, krP = null;
+                if (src !== wantSrc) { prefs.src = src; savePrefs({}); exWarn = 'Sumber ' + (SRC_LABEL[wantSrc] || wantSrc) + ' tidak menyediakan ' + dispOfPair(pair) + ' — kembali ke ' + (SRC_LABEL[src] || src) + '.'; }
                 if (ihsg) {
                     try { const r = await Promise.all([tdKlines('JKSE', tfKey), tdQuote('JKSE')]); data = r[0]; tk = r[1]; td = 'JKSE'; setSrcNote('td', 'IHSG'); } catch (e) {}
                     if (!td) {
                         try { data = await yhKlines('^JKSE', tfKey); tk = await yhQuote('^JKSE'); yh = true; setSrcNote('yh', 'IHSG'); } catch (e) {}
                     }
                     if (!td && !yh) return fail('Data IHSG belum tersedia — Worker belum di-update');
+                } else if (src === 'cb') {
+                    cbP = cbSym(pair);
+                    if (cbP) {
+                        try { const r = await Promise.all([cbKlines(cbP, tfKey), cbQuote(cbP)]); data = r[0]; tk = r[1]; setSrcNote('cb', dispOfPair(pair)); } catch (e) {
+                            prefs.src = 'td'; savePrefs({}); sync(); cbP = null;
+                            exWarn = 'Feed Coinbase gagal (' + (e.message || 'error') + ') — kembali ke Twelve Data.';
+                        }
+                    } else { prefs.src = 'td'; savePrefs({}); sync(); exWarn = 'Coinbase tidak menyediakan ' + pair + ' — kembali ke Twelve Data.'; }
+                } else if (src === 'kr') {
+                    krP = krSym(pair);
+                    if (krP) {
+                        try { const r = await Promise.all([krKlines(krP, tfKey), krQuote(krP)]); data = r[0]; tk = r[1]; setSrcNote('kr', dispOfPair(pair)); } catch (e) {
+                            prefs.src = 'td'; savePrefs({}); sync(); krP = null;
+                            exWarn = 'Feed Kraken gagal (' + (e.message || 'error') + ') — kembali ke Twelve Data.';
+                        }
+                    } else { prefs.src = 'td'; savePrefs({}); sync(); exWarn = 'Kraken tidak menyediakan ' + pair + ' — kembali ke Twelve Data.'; }
                 } else if (src === 'ex') {
                     exSym = exSymbol(pair);
                     if (exSym) {
@@ -5754,7 +5923,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                         }
                     } else { prefs.src = 'td'; savePrefs({}); sync(); exWarn = 'Exness tidak menyediakan ' + pair + ' — kembali ke Twelve Data.'; }
                 }
-                if (!ihsg && !exSym) {
+                if (!ihsg && !exSym && !cbP && !krP) {
                     const t2 = tdSym(pair);
                     if (t2 && src !== 'bin') {
                         try { const r = await Promise.all([tdKlines(t2, tfKey), tdQuote(t2)]); data = r[0]; tk = r[1]; td = t2; setSrcNote('td', pair); } catch (e) {}
@@ -5769,7 +5938,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 if (exWarn) status(exWarn, '#eab308');
                 if (id !== S.id) return;
                 if (!data.length) return fail('Tidak ada data untuk ' + sym);
-                S.D = data; S.dr = dr; S.tick = tk; S.td = td; S.ex = exSym; S.yh = yh; S.disp = ihsg ? 'IHSG' : (td || (exSym ? String(pair).toUpperCase() : sym)); S.el = $('.fsc-chart', box); S.cv = $('.fsc-cv', box); S.head = $('.fsc-head', box); S.bsEl = $('.fsc-bs', box); S.fpEl = $('.fsc-fp', box); S.rsiEl = $('.fsc-rsi', box); S.oscEl = $('.fsc-osc', box);
+                S.D = data; S.dr = dr; S.tick = tk; S.td = td; S.ex = exSym; S.cb = cbP; S.kr = krP; S.vsrc = variantSrc(pair); S.yh = yh; S.disp = ihsg ? 'IHSG' : (td || ((exSym || cbP || krP) ? dispOfPair(pair) : sym)); S.el = $('.fsc-chart', box); S.cv = $('.fsc-cv', box); S.head = $('.fsc-head', box); S.bsEl = $('.fsc-bs', box); S.fpEl = $('.fsc-fp', box); S.rsiEl = $('.fsc-rsi', box); S.oscEl = $('.fsc-osc', box);
                 S.chart = LightweightCharts.createChart(S.el, { width: S.el.clientWidth, height: S.el.clientHeight, layout: { background: { color: '#0d1117' }, textColor: '#9ca3af' }, grid: { vertLines: { color: '#161e2e' }, horzLines: { color: '#161e2e' } }, rightPriceScale: { borderColor: '#1f2937' }, timeScale: { borderColor: '#1f2937', timeVisible: true, rightOffset: 10 }, crosshair: { mode: 0 } });
                 makeMainSeries(); applyIndicators();
                 S.chart.timeScale().setVisibleLogicalRange({ from: data.length - 90, to: data.length + 10 });
@@ -5786,7 +5955,13 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                     if (id !== S.id || !S.el.isConnected) { clearInterval(S.poll); S.poll = null; return; }
                     if (S.replay && S.replay.on) return;
                     try {
-                        if (S.ex) {
+                        if (S.cb) {
+                            const q = await cbQuote(S.cb); if (!q) throw new Error('Coinbase: quote kosong');
+                            liveQuoteUpdate(q);
+                        } else if (S.kr) {
+                            const q = await krQuote(S.kr); if (!q) throw new Error('Kraken: quote kosong');
+                            liveQuoteUpdate(q);
+                        } else if (S.ex) {
                             const q = await exQuote(S.ex); if (!q) throw new Error('Exness: quote kosong');
                             liveQuoteUpdate(q);
                         } else if (S.td) {
@@ -5823,6 +5998,9 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 };
                 S.pollTick = pollTick;
                 S.poll = setInterval(pollTick, 5000);
+                // v4.5: hitung mundur close candle — mulai lagi tiap buka chart
+                // (ganti pair/TF memanggil open()->close() dulu) selama mode penuh.
+                if (document.body.classList.contains('fsc-fullmode')) startCd();
                 // v4.2-b3: pulihkan updater saat tab kembali terlihat — browser
                 // me-throttle interval saat tab hidden; jalankan satu tick
                 // segera + pastikan interval hidup lagi.
@@ -5871,12 +6049,21 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
 
         // ---- Daftar Pantau (list bersih) ----
         const WL_GROUPS = [
-            { g: 'EMAS', items: [['XAUUSD', 'XAU/USD', 'Emas / Dollar A.S.', '🥇'], ['XAGUSD', 'XAG/USD', 'Perak / Dollar A.S.', '🥈']] },
+            { g: 'EMAS', items: [['XAUUSD', 'XAU/USD', 'Emas / Dollar A.S.', '🥇', 'emas gold'], ['XAGUSD', 'XAG/USD', 'Perak / Dollar A.S.', '🥈', 'perak silver']] },
             { g: 'SAHAM', items: [['IHSG', 'IHSG', 'Indeks Harga Saham Gabungan', '🇮🇩']] },
             { g: 'FOREX', items: [['EURUSD', 'EUR/USD', 'Euro / Dollar A.S.', '€'], ['GBPUSD', 'GBP/USD', 'Pound / Dollar A.S.', '£'], ['USDJPY', 'USD/JPY', 'Dollar A.S. / Yen Jepang', '¥'], ['AUDUSD', 'AUD/USD', 'Dolar Australia / Dollar A.S.', '$'], ['USDCAD', 'USD/CAD', 'Dollar A.S. / Dolar Kanada', '$'], ['USDCHF', 'USD/CHF', 'Dollar A.S. / Franc Swiss', '₣'], ['NZDUSD', 'NZD/USD', 'Dolar NZ / Dollar A.S.', '$'], ['EURJPY', 'EUR/JPY', 'Euro / Yen Jepang', '€'], ['GBPJPY', 'GBP/JPY', 'Pound / Yen Jepang', '£']] },
-            { g: 'CRYPTO', items: [['BTC', 'BTC', 'Bitcoin', '₿'], ['ETH', 'ETH', 'Ethereum', 'Ξ'], ['SOL', 'SOL', 'Solana', '◎'], ['BNB', 'BNB', 'BNB', '◆'], ['XRP', 'XRP', 'XRP', '✕'], ['DOGE', 'DOGE', 'Dogecoin', 'Ð'], ['ADA', 'ADA', 'Cardano', '₳'], ['LINK', 'LINK', 'Chainlink', '⬡'], ['AVAX', 'AVAX', 'Avalanche', '▲'], ['LTC', 'LTC', 'Litecoin', 'Ł'], ['PAXG', 'PAXG', 'PAX Gold', '🥇'], ['TRX', 'TRX', 'TRON', '◈']] }
+            { g: 'CRYPTO', items: [['BTC', 'BTC', 'Bitcoin', '₿'], ['ETH', 'ETH', 'Ethereum', 'Ξ'], ['SOL', 'SOL', 'Solana', '◎'], ['BNB', 'BNB', 'BNB', '◆'], ['XRP', 'XRP', 'XRP', '✕'], ['DOGE', 'DOGE', 'Dogecoin', 'Ð'], ['ADA', 'ADA', 'Cardano', '₳'], ['LINK', 'LINK', 'Chainlink', '⬡'], ['AVAX', 'AVAX', 'Avalanche', '▲'], ['LTC', 'LTC', 'Litecoin', 'Ł'], ['PAXG', 'PAXG', 'PAX Gold', '🥇', 'xau emas gold'], ['TRX', 'TRX', 'TRON', '◈']] }
         ];
         async function wlPrice(key) {
+            const vs = variantSrc(key);
+            if (vs) {
+                try {
+                    if (vs === 'ex') { const q = await exQuote(exSymbol(key)); if (q) return q; }
+                    else if (vs === 'cb') { const q = await cbQuote(cbSym(key)); if (q) return q; }
+                    else if (vs === 'kr') { const q = await krQuote(krSym(key)); if (q) return q; }
+                } catch (e) {}
+                return null;
+            }
             const td = tdSym(key);
             if (td) { try { const q = await tdQuote(td); if (q) return q; } catch (e) {} }
             if (isIhsg(key)) { try { const q = await yhQuote('^JKSE'); if (q) return q; } catch (e) {} }
@@ -5897,7 +6084,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         // ---- Daftar Pantau samping chart (desktop) + Pencarian Simbol ----
         function wlListHtml(q) {
             return WL_GROUPS.map(gr => {
-                const items = gr.items.filter(it => !q || it[0].toLowerCase().includes(q) || it[1].toLowerCase().includes(q) || it[2].toLowerCase().includes(q));
+                const items = gr.items.filter(it => !q || it[0].toLowerCase().includes(q) || it[1].toLowerCase().includes(q) || it[2].toLowerCase().includes(q) || (it[4] && it[4].toLowerCase().includes(q)));
                 if (!items.length) return '';
                 return '<div class="fsc-grp"><h4>' + gr.g + '</h4>' + items.map(it => wlRowHtml(it[0], it[1], it[2], it[3])).join('') + '</div>';
             }).join('') || '<div class="fsc-note" style="text-align:center;padding:14px 0">Tidak ada pair yang cocok.</div>';
@@ -5928,7 +6115,16 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             WL_GROUPS.forEach(gr => {
                 const c = gr.g === 'CRYPTO' ? 'crypto' : gr.g === 'SAHAM' ? 'indices' : 'forex';
                 if (cat && cat !== 'all' && c !== cat) return;
-                gr.items.forEach(it => out.push({ key: it[0], disp: it[1], name: it[2], ic: it[3], cat: c, src: SEARCH_SRC[c] }));
+                gr.items.forEach(it => {
+                    const base = it[0], kw = it[4] || '';
+                    out.push({ key: base, disp: it[1], name: it[2], ic: it[3], cat: c, src: SEARCH_SRC[c], kw: kw });
+                    if (c === 'crypto') {
+                        if (CB_SYM[base]) out.push({ key: base + '.CB', disp: base + '/USD', name: it[2] + ' — Coinbase', ic: it[3], cat: c, src: 'Coinbase', kw: kw + ' coinbase' });
+                        if (KR_SYM[base]) out.push({ key: base + '.KR', disp: base + '/USD', name: it[2] + ' — Kraken', ic: it[3], cat: c, src: 'Kraken', kw: kw + ' kraken' });
+                    } else if (c === 'forex') {
+                        if (EX_SYM[base]) out.push({ key: base + '.EX', disp: it[1], name: it[2] + ' — Exness', ic: it[3], cat: c, src: 'Exness', kw: kw + ' exness' });
+                    }
+                });
             });
             return out;
         }
@@ -5937,7 +6133,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             const tab = document.querySelector('#fsc-search-tabs .fsc-tab.on');
             const cat = tab ? tab.dataset.scat : 'all';
             const q = ((document.getElementById('fsc-search-input') || {}).value || '').toLowerCase().trim();
-            const items = searchItems(cat).filter(it => !q || it.key.toLowerCase().includes(q) || it.disp.toLowerCase().includes(q) || it.name.toLowerCase().includes(q));
+            const items = searchItems(cat).filter(it => !q || it.key.toLowerCase().includes(q) || it.disp.toLowerCase().includes(q) || it.name.toLowerCase().includes(q) || (it.kw && it.kw.toLowerCase().includes(q)));
             if (!items.length) { list.innerHTML = '<div class="fsc-note" style="text-align:center;padding:14px 0">' + (q ? 'Tidak ada pair "' + q + '" di sumber yang didukung.' : 'Tidak ada pair di kategori ini.') + '</div>'; return; }
             list.innerHTML = items.map(it => '<button type="button" class="fsc-srow" data-pair="' + it.key + '"><span class="ic">' + it.ic + '</span><span class="nm"><b>' + it.disp + '</b><span>' + it.name + ' · <span class="fsc-src">' + it.src + '</span></span></span><span class="pr"><b data-wlp>…</b><span data-wlc></span></span></button>').join('');
             list.querySelectorAll('.fsc-srow').forEach(async btn => {
@@ -5962,7 +6158,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             if (!S.alive || !S.D.length) { el.innerHTML = '<div class="fsc-note">Buka chart dulu untuk melihat detail simbol.</div>'; return; }
             const L = S.D[S.D.length - 1];
             let chg = null; if (S.tick && S.tick.pc) chg = (S.tick.p / S.tick.pc - 1) * 100;
-            el.innerHTML = '<div class="fsc-note">Pair: <b style="color:#f5c542">' + (S.disp || S.sym) + '</b><br>Sumber data: ' + (S.ex ? 'Exness (live, via Worker)' : S.yh ? 'Yahoo Finance (IHSG)' : S.td ? 'Twelve Data (live, via Worker)' : 'Binance') + '<br>Harga: <b>' + fmtP(L.close) + '</b>' + (chg === null ? '' : ' · <span style="color:' + (chg >= 0 ? '#22c55e' : '#ef4444') + '">' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '% 24j</span>') + '<br>Interval: ' + tfOf(prefs.tf)[2] + ' · Tipe: ' + prefs.chartType + '<br>Volume: ' + (S.td ? '0 — Twelve Data tidak memberi volume pada candle (Volume & VWAP tidak bermakna untuk pair ini)' : S.yh ? 'dari Yahoo Finance (volume harian)' : S.ex ? 'tick volume Exness' : 'live dari Binance') + '</div>' +
+            el.innerHTML = '<div class="fsc-note">Pair: <b style="color:#f5c542">' + (S.disp || S.sym) + '</b><br>Sumber data: ' + (S.cb ? 'Coinbase (live, tanpa key)' : S.kr ? 'Kraken (live, tanpa key)' : S.ex ? 'Exness (live, via Worker)' : S.yh ? 'Yahoo Finance (IHSG)' : S.td ? 'Twelve Data (live, via Worker)' : 'Binance') + '<br>Harga: <b>' + fmtP(L.close) + '</b>' + (chg === null ? '' : ' · <span style="color:' + (chg >= 0 ? '#22c55e' : '#ef4444') + '">' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '% 24j</span>') + '<br>Interval: ' + tfOf(prefs.tf)[2] + ' · Tipe: ' + prefs.chartType + '<br>Volume: ' + (S.td ? '0 — Twelve Data tidak memberi volume pada candle (Volume & VWAP tidak bermakna untuk pair ini)' : S.yh ? 'dari Yahoo Finance (volume harian)' : S.ex ? 'tick volume Exness' : S.cb ? 'live dari Coinbase' : S.kr ? 'live dari Kraken' : 'live dari Binance') + '</div>' +
                 '<div class="fsc-grp"><h4>LIKUIDASI BTC — MINGGUAN (ESTIMASI)</h4><div id="fsc-ctx-btc" class="fsc-note">Memuat…</div><div class="fsc-note" style="margin-top:4px">Agregat per minggu dari 1000 order likuidasi terakhir Binance — estimasi, bukan total minggu penuh.</div></div>' +
                 '<div class="fsc-grp"><h4>ZONA LIKUIDITAS — ESTIMASI</h4><div id="fsc-ctx-liq" class="fsc-note">Menghitung…</div><div class="fsc-note" style="margin-top:4px">Estimasi dari swing high/low candle yang dimuat — bukan data bursa.</div></div>';
             renderCtx();
@@ -6315,13 +6511,13 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
 
         // ---- sumber data + panel Jual/Beli (v3) ----
         function setSrc(s) {
-            if (['td', 'ex', 'bin'].indexOf(s) < 0) s = 'td';
+            if (['td', 'ex', 'bin', 'cb', 'kr'].indexOf(s) < 0) s = 'td';
             prefs.src = s; savePrefs({}); sync();
             // updateChart() membaca #chart-pair; samakan dulu dengan simbol
             // chart yang sedang tampil (S.disp) supaya ganti sumber tidak
             // membuka ulang pair lama yang tersimpan di input.
             const inp = document.getElementById('chart-pair');
-            if (inp && S.disp) inp.value = String(S.disp).replace('/', '');
+            if (inp && prefs.pair) inp.value = prefs.pair;
             updateChart(true);
         }
         function toastHonest(t, m) { try { if (window.showToast) { window.showToast(t, m, 'warn'); return; } } catch (e) {} status(m, '#eab308'); }
@@ -6340,7 +6536,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             if (!S.alive) return;
             let bid = null, ask = null;
             if (S.tick && (S.tick.bid != null || S.tick.ask != null)) { bid = S.tick.bid; ask = S.tick.ask; }
-            if ((bid == null || ask == null) && !S.td && !S.yh && !S.ex && S.sym) { try { const b = await bookTicker(S.sym); if (b) { bid = b.bid; ask = b.ask; } } catch (e) {} }
+            if ((bid == null || ask == null) && !S.td && !S.yh && !S.ex && !S.cb && !S.kr && S.sym) { try { const b = await bookTicker(S.sym); if (b) { bid = b.bid; ask = b.ask; } } catch (e) {} }
             const last = S.D && S.D.length ? S.D[S.D.length - 1].close : (S.tick ? S.tick.p : null);
             if (bid == null) bid = last; if (ask == null) ask = last;
             const bidTxt = bid != null ? fmtP(bid) : '—';
@@ -6402,7 +6598,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                     } catch (e) { errMsg = e.message || 'gagal muat'; }
                     const pane = document.createElement('div'); pane.className = 'fsc-mp';
                     pane.innerHTML = '<div class="fsc-mp-h"><span>' + pair + ' · ' + tfOf(prefs.tf)[2] + '</span><button type="button">Fokus</button></div><div class="fsc-mp-c"></div>';
-                    pane.querySelector('button').addEventListener('click', () => { savePrefs({ pair }); sync(); updateChart(true); });
+                    pane.querySelector('button').addEventListener('click', () => { pickPair(pair); });
                     m.appendChild(pane);
                     mp = { key, pair, el: pane, chart: null, series: null, D: [], td: td || null, sym: toBin(pair) };
                     S.multi.push(mp);
@@ -6468,10 +6664,10 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         function buildBar() {
             const tv = document.getElementById('tv_v60'); if (!tv || $('#fsc-bar')) return;
             const st = document.createElement('style');
-            st.textContent = '#fsc-bar{position:relative;background:#0d1117;border-bottom:1px solid #1f2937;padding:6px 8px;display:flex;flex-direction:column;gap:6px}#fsc-bar .row{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(to right,#000 90%,transparent 100%);mask-image:linear-gradient(to right,#000 90%,transparent 100%);padding-right:16px}#fsc-bar .row::-webkit-scrollbar{display:none}#fsc-bar .row:last-child{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}.fsc-b{background:#111827;border:1px solid #1f2937;color:#9ca3af;border-radius:8px;padding:4px 8px;font-size:11px;min-height:30px;flex:none;box-sizing:border-box;white-space:nowrap;font-family:Poppins,sans-serif;cursor:pointer}.fsc-b.on{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.6);color:#38bdf8}.fsc-b.gold.on{background:rgba(212,175,55,.18);border-color:#d4af37;color:#f5c542}.fsc-b.ico{padding:4px 7px;font-size:13px;line-height:1}#fsc-bar .sep{flex:none;width:1px;height:20px;background:#1f2937}.fsc-pop{position:fixed;top:0;left:0;z-index:95;display:none;min-width:160px;background:#111827;border:1px solid #1f2937;border-radius:10px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.5)}.fsc-pop.open{display:block}.fsc-pop .fsc-b{display:flex;width:100%;justify-content:space-between;align-items:center;margin:2px 0}.fsc-pop .fsc-b .ck{visibility:hidden;color:#38bdf8}.fsc-pop .fsc-b.on .ck{visibility:visible}.fsc-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:96;display:none}.fsc-backdrop.open{display:block}.fsc-sheet{position:fixed;left:0;right:0;bottom:0;z-index:97;background:#0d1117;border-top:1px solid #1f2937;border-radius:14px 14px 0 0;padding:8px 12px calc(14px + env(safe-area-inset-bottom,0px));max-height:72vh;overflow-y:auto;transform:translateY(105%);transition:transform .22s ease;box-shadow:0 -8px 30px rgba(0,0,0,.5);box-sizing:border-box}.fsc-sheet.open{transform:none}.fsc-sheet .grab{width:40px;height:4px;border-radius:2px;background:#1f2937;margin:2px auto 8px}.fsc-sheet h3{margin:0;font-size:13px;color:#e5e7eb;font-family:Poppins,sans-serif;display:flex;justify-content:space-between;align-items:center}.fsc-sheet h3 button{background:none;border:none;color:#9ca3af;font-size:16px;cursor:pointer;padding:4px 8px}.fsc-grp{margin-top:12px}.fsc-grp h4{margin:0 0 6px;font-size:10px;letter-spacing:1px;color:#6b7280;font-weight:600;font-family:Poppins,sans-serif}.fsc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fsc-grid .fsc-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:6px 4px;font-size:10px;line-height:1.25;text-align:center;white-space:normal}.fsc-grid .fsc-b .ti{font-size:17px;line-height:1}.fsc-grid input[type=color]{width:100%;min-height:52px;border:1px solid #1f2937;background:#111827;border-radius:8px;padding:4px;box-sizing:border-box}#fsc-status{font-size:10px}#fsc-hint{font-size:10px;color:#38bdf8}@media (max-width:768px){#fsc-bar{padding:6px 8px;gap:5px}#chart-tab.fsc-full #fsc-topbar{gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px}#fsc-back-journal .fsc-back-txt{display:none}#fsc-back-journal{padding:6px 8px}#fsc-top-sym{gap:6px}#fsc-top-chg{display:none}}.fsc-icbtn{min-height:36px;font-size:14px;padding:4px 12px}#fsc-bar .icrow{overflow-x:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}.fsc-search{width:100%;box-sizing:border-box;background:#0a0e14;border:1px solid #30363d;color:#e5e7eb;border-radius:8px;padding:8px 10px;font-size:12px;margin:8px 0 4px;font-family:Poppins,sans-serif}.fsc-tabs{display:flex;gap:6px;margin:6px 0;overflow-x:auto;scrollbar-width:none}.fsc-tabs::-webkit-scrollbar{display:none}.fsc-tab{flex:none;background:#111827;border:1px solid #1f2937;color:#9ca3af;border-radius:16px;padding:5px 10px;font-size:11px;cursor:pointer;font-family:Poppins,sans-serif;white-space:nowrap}.fsc-tab.on{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.6);color:#38bdf8}.fsc-wl{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;background:none;border:none;border-bottom:1px solid #1f2937;color:#e5e7eb;cursor:pointer;text-align:left;font-family:Poppins,sans-serif}.fsc-wl .ic{flex:none;width:34px;height:34px;border-radius:50%;background:#111827;border:1px solid #1f2937;display:flex;align-items:center;justify-content:center;font-size:16px}.fsc-wl .nm{flex:1;min-width:0}.fsc-wl .nm b{display:block;font-size:12px;color:#f5c542}.fsc-wl .nm span{font-size:10px;color:#9ca3af}.fsc-wl .pr{text-align:right;flex:none}.fsc-wl .pr b{display:block;font-size:12px}.fsc-wl .pr span{font-size:10px}.fsc-wl.on .nm b{color:#38bdf8}.fsc-arow{display:flex;justify-content:space-between;align-items:center;width:100%;background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:10px 12px;font-size:12px;cursor:pointer;margin:4px 0;font-family:Poppins,sans-serif}.fsc-arow span{color:#6b7280;font-size:10px}.fsc-aint{display:flex;gap:6px;margin:4px 0}.fsc-aint .fsc-b{flex:1;justify-content:center}.fsc-note{font-size:11px;color:#9ca3af;line-height:1.5}#fsc-multi{display:none}#fsc-multi.open{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1f2937}#fsc-chartarea.fsc-l2 #fsc-multi.open,#fsc-chartarea.fsc-l4 #fsc-multi.open{display:contents}#fsc-multi .fsc-mp{background:#0d1117;min-height:0;min-width:0;display:flex;flex-direction:column}#fsc-multi .fsc-mp-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;font-size:11px;color:#e5e7eb;border-bottom:1px solid #1f2937;font-family:Poppins,sans-serif}#fsc-multi .fsc-mp-h button{background:#111827;border:1px solid #1f2937;color:#f5c542;border-radius:6px;padding:3px 8px;font-size:10px;cursor:pointer;font-family:Poppins,sans-serif}#fsc-multi .fsc-mp-c{flex:1;position:relative;min-height:0;min-width:0;overflow:hidden}#tv_v60{position:relative;overflow:hidden;box-sizing:border-box}#tv_v60 .fsc-wrap{overflow:hidden;box-sizing:border-box}#tv_v60 .fsc-chart{overflow:hidden}#fsc-topbar,#fsc-strip{display:none}.fsc-dtools{display:none}#chart-tab.fsc-full.active{position:fixed;top:0;left:0;right:0;bottom:0;z-index:60;display:flex;flex-direction:column;overflow:hidden !important;background:#050a14;padding:0;height:auto !important}@media (max-width:768px){#chart-tab.fsc-full.active{bottom:calc(80px + env(safe-area-inset-bottom,0px))}}#chart-tab.fsc-full #fsc-chart-head{display:none}#chart-tab.fsc-full #fsc-chart-widgets-wrap{display:none}#chart-tab.fsc-full .fsc-head{display:none !important}#chart-tab.fsc-full .fsc-bs{display:none !important}#chart-tab.fsc-full .fsc-fp{display:none !important}#chart-tab.fsc-full #fsc-topbar{display:flex;order:1;flex:none;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:#0d1117;border-bottom:1px solid #1f2937;box-sizing:border-box}#fsc-topbar button{font-family:Poppins,sans-serif;cursor:pointer}#fsc-back-journal{background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;flex:none;min-height:32px}#fsc-top-sym{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;background:none;border:none;color:#e5e7eb;padding:4px 2px;font-size:12px;text-align:left;overflow:hidden}#fsc-top-sym b{color:#f5c542;font-size:13px;white-space:nowrap}#fsc-top-price{font-weight:700;font-size:14px;white-space:nowrap}#fsc-top-chg{font-size:11px;white-space:nowrap}#fsc-top-search{background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:6px 9px;font-size:12px;flex:none;min-height:32px}#chart-tab.fsc-full #fsc-strip{display:block;order:2;flex:none;background:#0d1117;border-bottom:1px solid #1f2937;box-sizing:border-box}#fsc-strip-list{display:flex;gap:6px;overflow-x:auto;padding:6px 8px;scrollbar-width:none}#fsc-strip-list::-webkit-scrollbar{display:none}.fsc-chip{flex:none;display:flex;align-items:center;gap:6px;background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:16px;padding:5px 10px;font-size:11px;font-family:Poppins,sans-serif;cursor:pointer;white-space:nowrap}.fsc-chip b{color:#f5c542;font-size:11px}.fsc-chip.on{border-color:#38bdf8;background:rgba(56,189,248,.15)}.fsc-chip.on b{color:#38bdf8}#chart-tab.fsc-full #fsc-mainrow{order:3;flex:1 1 auto;min-height:0;display:flex;flex-direction:row}#chart-tab.fsc-full #fsc-chartarea{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden}#chart-tab.fsc-full #tv_v60{flex:1 1 auto;min-height:0;min-width:0;height:auto !important}#chart-tab.fsc-full #fsc-chartarea.fsc-l2{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr}#chart-tab.fsc-full #fsc-chartarea.fsc-l4{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}#fsc-chartarea.fsc-l2 #tv_v60,#fsc-chartarea.fsc-l4 #tv_v60{height:100% !important;min-height:0;min-width:0}@media (max-width:768px){#chart-tab.fsc-full #fsc-chartarea.fsc-l2{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}#chart-tab.fsc-full #fsc-bar{order:4;flex:none}#fsc-bar .statusrow{display:none;position:absolute;left:8px;right:8px;bottom:calc(100% + 6px);background:#111827;border:1px solid #1f2937;border-radius:8px;padding:6px 10px;z-index:5;box-sizing:border-box}.fsc-dtools{position:absolute;left:6px;top:8px;z-index:6;display:none;flex-direction:column;gap:4px}#chart-tab.fsc-full .fsc-dtools{display:flex}.fsc-dtools button{width:34px;height:34px;flex:none;background:rgba(13,17,23,.88);border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:Poppins,sans-serif}.fsc-dtools button.on{background:rgba(56,189,248,.2);border-color:#38bdf8;color:#38bdf8}body.fsc-fullmode .ticker-wrap,body.fsc-fullmode .fixed-top,body.fsc-fullmode .menu-toggle{display:none !important}#fsc-bs-sheet{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11px;color:#e5e7eb;padding:8px 0}#fsc-bs-sheet button{flex:1}#fsc-fp-mirror{font-size:10px;color:#e5e7eb}#fsc-anasheet .fsc-b .ck{visibility:hidden}#fsc-anasheet .fsc-b.on .ck{visibility:visible}#fsc-mainrow{display:block}#fsc-chartarea{display:block}#fsc-watch{display:none}#chart-tab.fsc-full #fsc-watch{display:none}@media (min-width:769px){#chart-tab.fsc-full #fsc-watch{display:flex;flex:none;width:264px;min-width:0;border-left:1px solid #1f2937;background:#0d1117;flex-direction:column;overflow:hidden}#chart-tab.fsc-full.fsc-watch-off #fsc-watch{display:none}}#fsc-watch .fsc-watch-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid #1f2937;font-size:12px;color:#e5e7eb}#fsc-watch .fsc-watch-h button{background:none;border:none;color:#9ca3af;font-size:14px;cursor:pointer;padding:4px 8px}#fsc-watch .fsc-search{margin:8px 10px 4px;width:calc(100% - 20px)}#fsc-watch-list{flex:1;overflow-y:auto;padding:0 10px 12px;scrollbar-width:thin}#fsc-top-trade{flex:none;min-height:32px;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;border:1px solid}#fsc-top-sell{background:#3f1d1d;border-color:#ef5350;color:#fca5a5}#fsc-top-buy{background:#12351f;border-color:#22c55e;color:#86efac}#fsc-watch-toggle{background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:6px 9px;font-size:12px;flex:none;min-height:32px}.fsc-flyout{position:absolute;left:46px;z-index:7;display:none;flex-direction:column;gap:4px;background:rgba(13,17,23,.96);border:1px solid #1f2937;border-radius:10px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.5);min-width:150px}.fsc-flyout.open{display:flex}.fsc-flyout .fsc-fly-h{font-size:9px;letter-spacing:1px;color:#6b7280;padding:2px 6px}.fsc-flyout button{display:flex;align-items:center;gap:8px;background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:7px 10px;font-size:11px;cursor:pointer;text-align:left;font-family:Poppins,sans-serif}.fsc-flyout button.on{border-color:#38bdf8;background:rgba(56,189,248,.15);color:#38bdf8}#fsc-indlabels{position:absolute;left:8px;top:8px;z-index:5;display:none;flex-direction:column;gap:4px;pointer-events:none;max-width:62%}#chart-tab.fsc-full #fsc-indlabels{left:48px}.fsc-indlab{display:flex;align-items:center;gap:6px;background:rgba(13,17,23,.88);border:1px solid #1f2937;border-radius:6px;padding:2px 4px 2px 8px;font-size:10px;color:#e5e7eb;pointer-events:auto;white-space:nowrap;max-width:100%}.fsc-indlab.hid{opacity:.55}.fsc-indlab-nm{color:#f5c542;font-weight:700}.fsc-indlab-vl{color:#9ca3af}.fsc-indlab button{background:none;border:none;color:#9ca3af;font-size:11px;cursor:pointer;padding:2px 4px;line-height:1}.fsc-indlab button:hover{color:#e5e7eb}.fsc-indlab button:last-child:hover{color:#ef5350}.fsc-b.hid{opacity:.55}.fsc-replaybar{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;z-index:7;display:none;align-items:center;gap:6px;background:rgba(13,17,23,.94);border:1px solid #1f2937;border-radius:10px;padding:6px 8px;box-shadow:0 8px 24px rgba(0,0,0,.5)}.fsc-replaybar .fsc-rp-lbl{font-size:10px;color:#9ca3af;white-space:nowrap;font-family:Poppins,sans-serif}.fsc-replaybar button{background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;min-width:32px;min-height:30px;font-size:13px;cursor:pointer;font-family:Poppins,sans-serif}.fsc-replaybar button:hover{border-color:#38bdf8;color:#38bdf8}.fsc-src{font-size:9px;color:#38bdf8;border:1px solid rgba(56,189,248,.4);border-radius:4px;padding:1px 5px;white-space:nowrap;flex:none}.fsc-srow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;background:none;border:none;border-bottom:1px solid #1f2937;color:#e5e7eb;cursor:pointer;text-align:left;font-family:Poppins,sans-serif}.fsc-srow .ic{flex:none;width:34px;height:34px;border-radius:50%;background:#111827;border:1px solid #1f2937;display:flex;align-items:center;justify-content:center;font-size:16px}.fsc-srow .nm{flex:1;min-width:0}.fsc-srow .nm b{display:block;font-size:12px;color:#f5c542}.fsc-srow .nm span{font-size:10px;color:#9ca3af;display:block}.fsc-srow .pr{text-align:right;flex:none}.fsc-srow .pr b{display:block;font-size:12px}.fsc-srow .pr span{font-size:10px}.fsc-en-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fsc-en-lbl{display:block;font-size:10px;color:#9ca3af;margin-bottom:3px;font-family:Poppins,sans-serif}.fsc-en-in{width:100%;box-sizing:border-box;min-height:40px;background:#0a0e14;border:1px solid #30363d;color:#e5e7eb;border-radius:8px;padding:8px 10px;font-size:13px;font-family:Poppins,sans-serif}.fsc-en-in[readonly]{color:#f5c542;font-weight:700}#fsc-anasheet .fsc-en-btn{min-height:40px}.fsc-entry-card{position:absolute;top:8px;right:68px;z-index:6;display:flex;flex-direction:column;gap:3px;background:rgba(13,17,23,.94);border:1px solid #1f2937;border-radius:10px;padding:8px 10px;font-size:11px;color:#e5e7eb;max-width:250px;box-shadow:0 8px 24px rgba(0,0,0,.5);box-sizing:border-box}.fsc-entry-card b{color:#f5c542;font-size:12px}.fsc-entry-card .fsc-en-pnl{font-weight:700;font-size:14px}.fsc-entry-card .fsc-en-px{color:#9ca3af}.fsc-entry-card button{background:#3f1d1d;border:1px solid #ef5350;color:#fca5a5;border-radius:8px;min-height:40px;font-size:12px;font-weight:700;cursor:pointer;font-family:Poppins,sans-serif}.fsc-entry-card .fsc-en-note{font-size:9px;color:#6b7280;line-height:1.4}.history-card{box-sizing:border-box;max-width:100%}.history-card .h-detail{overflow-wrap:break-word;word-break:break-word}@media (max-width:768px){.fsc-en-grid{grid-template-columns:1fr}.fsc-entry-card{top:auto;bottom:52px;right:64px;left:48px;max-width:none;font-size:12px}.history-card{padding:12px}.history-card .h-detail{font-size:11px}}';
+            st.textContent = '#fsc-bar{position:relative;background:#0d1117;border-bottom:1px solid #1f2937;padding:6px 8px;display:flex;flex-direction:column;gap:6px}#fsc-bar .row{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(to right,#000 90%,transparent 100%);mask-image:linear-gradient(to right,#000 90%,transparent 100%);padding-right:16px}#fsc-bar .row::-webkit-scrollbar{display:none}#fsc-bar .row:last-child{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}.fsc-b{background:#111827;border:1px solid #1f2937;color:#9ca3af;border-radius:8px;padding:4px 8px;font-size:11px;min-height:30px;flex:none;box-sizing:border-box;white-space:nowrap;font-family:Poppins,sans-serif;cursor:pointer}.fsc-b.on{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.6);color:#38bdf8}.fsc-b.gold.on{background:rgba(212,175,55,.18);border-color:#d4af37;color:#f5c542}.fsc-b.ico{padding:4px 7px;font-size:13px;line-height:1}#fsc-bar .sep{flex:none;width:1px;height:20px;background:#1f2937}#fsc-cd{display:flex;align-items:center;gap:5px;flex:none;background:#111827;border:1px solid #1f2937;border-radius:8px;padding:4px 9px;font-size:11px;min-height:30px;box-sizing:border-box;color:#9ca3af;font-family:Poppins,sans-serif;white-space:nowrap}#fsc-cd b{color:#f5c542;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.5px}#fsc-cd .fsc-cd-ic{font-size:12px;line-height:1}.fsc-pop{position:fixed;top:0;left:0;z-index:95;display:none;min-width:160px;background:#111827;border:1px solid #1f2937;border-radius:10px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.5)}.fsc-pop.open{display:block}.fsc-pop .fsc-b{display:flex;width:100%;justify-content:space-between;align-items:center;margin:2px 0}.fsc-pop .fsc-b .ck{visibility:hidden;color:#38bdf8}.fsc-pop .fsc-b.on .ck{visibility:visible}.fsc-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:96;display:none}.fsc-backdrop.open{display:block}.fsc-sheet{position:fixed;left:0;right:0;bottom:0;z-index:97;background:#0d1117;border-top:1px solid #1f2937;border-radius:14px 14px 0 0;padding:8px 12px calc(14px + env(safe-area-inset-bottom,0px));max-height:72vh;overflow-y:auto;transform:translateY(105%);transition:transform .22s ease;box-shadow:0 -8px 30px rgba(0,0,0,.5);box-sizing:border-box}.fsc-sheet.open{transform:none}.fsc-sheet .grab{width:40px;height:4px;border-radius:2px;background:#1f2937;margin:2px auto 8px}.fsc-sheet h3{margin:0;font-size:13px;color:#e5e7eb;font-family:Poppins,sans-serif;display:flex;justify-content:space-between;align-items:center}.fsc-sheet h3 button{background:none;border:none;color:#9ca3af;font-size:16px;cursor:pointer;padding:4px 8px}.fsc-grp{margin-top:12px}.fsc-grp h4{margin:0 0 6px;font-size:10px;letter-spacing:1px;color:#6b7280;font-weight:600;font-family:Poppins,sans-serif}.fsc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fsc-grid .fsc-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:6px 4px;font-size:10px;line-height:1.25;text-align:center;white-space:normal}.fsc-grid .fsc-b .ti{font-size:17px;line-height:1}.fsc-grid input[type=color]{width:100%;min-height:52px;border:1px solid #1f2937;background:#111827;border-radius:8px;padding:4px;box-sizing:border-box}#fsc-status{font-size:10px}#fsc-hint{font-size:10px;color:#38bdf8}@media (max-width:768px){#fsc-bar{padding:6px 8px;gap:5px}#chart-tab.fsc-full #fsc-topbar{gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px}#fsc-back-journal .fsc-back-txt{display:none}#fsc-back-journal{padding:6px 8px}#fsc-top-sym{gap:6px}#fsc-top-chg{display:none}}.fsc-icbtn{min-height:36px;font-size:14px;padding:4px 12px}#fsc-bar .icrow{overflow-x:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}.fsc-search{width:100%;box-sizing:border-box;background:#0a0e14;border:1px solid #30363d;color:#e5e7eb;border-radius:8px;padding:8px 10px;font-size:12px;margin:8px 0 4px;font-family:Poppins,sans-serif}.fsc-tabs{display:flex;gap:6px;margin:6px 0;overflow-x:auto;scrollbar-width:none}.fsc-tabs::-webkit-scrollbar{display:none}.fsc-tab{flex:none;background:#111827;border:1px solid #1f2937;color:#9ca3af;border-radius:16px;padding:5px 10px;font-size:11px;cursor:pointer;font-family:Poppins,sans-serif;white-space:nowrap}.fsc-tab.on{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.6);color:#38bdf8}.fsc-wl{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;background:none;border:none;border-bottom:1px solid #1f2937;color:#e5e7eb;cursor:pointer;text-align:left;font-family:Poppins,sans-serif}.fsc-wl .ic{flex:none;width:34px;height:34px;border-radius:50%;background:#111827;border:1px solid #1f2937;display:flex;align-items:center;justify-content:center;font-size:16px}.fsc-wl .nm{flex:1;min-width:0}.fsc-wl .nm b{display:block;font-size:12px;color:#f5c542}.fsc-wl .nm span{font-size:10px;color:#9ca3af}.fsc-wl .pr{text-align:right;flex:none}.fsc-wl .pr b{display:block;font-size:12px}.fsc-wl .pr span{font-size:10px}.fsc-wl.on .nm b{color:#38bdf8}.fsc-arow{display:flex;justify-content:space-between;align-items:center;width:100%;background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:10px 12px;font-size:12px;cursor:pointer;margin:4px 0;font-family:Poppins,sans-serif}.fsc-arow span{color:#6b7280;font-size:10px}.fsc-aint{display:flex;gap:6px;margin:4px 0}.fsc-aint .fsc-b{flex:1;justify-content:center}.fsc-note{font-size:11px;color:#9ca3af;line-height:1.5}#fsc-multi{display:none}#fsc-multi.open{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1f2937}#fsc-chartarea.fsc-l2 #fsc-multi.open,#fsc-chartarea.fsc-l4 #fsc-multi.open{display:contents}#fsc-multi .fsc-mp{background:#0d1117;min-height:0;min-width:0;display:flex;flex-direction:column}#fsc-multi .fsc-mp-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;font-size:11px;color:#e5e7eb;border-bottom:1px solid #1f2937;font-family:Poppins,sans-serif}#fsc-multi .fsc-mp-h button{background:#111827;border:1px solid #1f2937;color:#f5c542;border-radius:6px;padding:3px 8px;font-size:10px;cursor:pointer;font-family:Poppins,sans-serif}#fsc-multi .fsc-mp-c{flex:1;position:relative;min-height:0;min-width:0;overflow:hidden}#tv_v60{position:relative;overflow:hidden;box-sizing:border-box}#tv_v60 .fsc-wrap{overflow:hidden;box-sizing:border-box}#tv_v60 .fsc-chart{overflow:hidden}#fsc-topbar,#fsc-strip{display:none}.fsc-dtools{display:none}#chart-tab.fsc-full.active{position:fixed;top:0;left:0;right:0;bottom:0;z-index:60;display:flex;flex-direction:column;overflow:hidden !important;background:#050a14;padding:0;height:auto !important}@media (max-width:768px){#chart-tab.fsc-full.active{bottom:calc(80px + env(safe-area-inset-bottom,0px))}}#chart-tab.fsc-full #fsc-chart-head{display:none}#chart-tab.fsc-full #fsc-chart-widgets-wrap{display:none}#chart-tab.fsc-full .fsc-head{display:none !important}#chart-tab.fsc-full .fsc-bs{display:none !important}#chart-tab.fsc-full .fsc-fp{display:none !important}#chart-tab.fsc-full #fsc-topbar{display:flex;order:1;flex:none;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:#0d1117;border-bottom:1px solid #1f2937;box-sizing:border-box}#fsc-topbar button{font-family:Poppins,sans-serif;cursor:pointer}#fsc-back-journal{background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;flex:none;min-height:32px}#fsc-top-sym{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;background:none;border:none;color:#e5e7eb;padding:4px 2px;font-size:12px;text-align:left;overflow:hidden}#fsc-top-sym b{color:#f5c542;font-size:13px;white-space:nowrap}#fsc-top-price{font-weight:700;font-size:14px;white-space:nowrap}#fsc-top-chg{font-size:11px;white-space:nowrap}#fsc-top-search{background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:6px 9px;font-size:12px;flex:none;min-height:32px}#chart-tab.fsc-full #fsc-strip{display:block;order:2;flex:none;background:#0d1117;border-bottom:1px solid #1f2937;box-sizing:border-box}#fsc-strip-list{display:flex;gap:6px;overflow-x:auto;padding:6px 8px;scrollbar-width:none}#fsc-strip-list::-webkit-scrollbar{display:none}.fsc-chip{flex:none;display:flex;align-items:center;gap:6px;background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:16px;padding:5px 10px;font-size:11px;font-family:Poppins,sans-serif;cursor:pointer;white-space:nowrap}.fsc-chip b{color:#f5c542;font-size:11px}.fsc-chip.on{border-color:#38bdf8;background:rgba(56,189,248,.15)}.fsc-chip.on b{color:#38bdf8}#chart-tab.fsc-full #fsc-mainrow{order:3;flex:1 1 auto;min-height:0;display:flex;flex-direction:row}#chart-tab.fsc-full #fsc-chartarea{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden}#chart-tab.fsc-full #tv_v60{flex:1 1 auto;min-height:0;min-width:0;height:auto !important}#chart-tab.fsc-full #fsc-chartarea.fsc-l2{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr}#chart-tab.fsc-full #fsc-chartarea.fsc-l4{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}#fsc-chartarea.fsc-l2 #tv_v60,#fsc-chartarea.fsc-l4 #tv_v60{height:100% !important;min-height:0;min-width:0}@media (max-width:768px){#chart-tab.fsc-full #fsc-chartarea.fsc-l2{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}#chart-tab.fsc-full #fsc-bar{order:4;flex:none}#fsc-bar .statusrow{display:none;position:absolute;left:8px;right:8px;bottom:calc(100% + 6px);background:#111827;border:1px solid #1f2937;border-radius:8px;padding:6px 10px;z-index:5;box-sizing:border-box}.fsc-dtools{position:absolute;left:6px;top:8px;z-index:6;display:none;flex-direction:column;gap:4px}#chart-tab.fsc-full .fsc-dtools{display:flex}.fsc-dtools button{width:34px;height:34px;flex:none;background:rgba(13,17,23,.88);border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:Poppins,sans-serif}.fsc-dtools button.on{background:rgba(56,189,248,.2);border-color:#38bdf8;color:#38bdf8}body.fsc-fullmode .ticker-wrap,body.fsc-fullmode .fixed-top,body.fsc-fullmode .menu-toggle{display:none !important}#fsc-bs-sheet{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11px;color:#e5e7eb;padding:8px 0}#fsc-bs-sheet button{flex:1}#fsc-fp-mirror{font-size:10px;color:#e5e7eb}#fsc-anasheet .fsc-b .ck{visibility:hidden}#fsc-anasheet .fsc-b.on .ck{visibility:visible}#fsc-mainrow{display:block}#fsc-chartarea{display:block}#fsc-watch{display:none}#chart-tab.fsc-full #fsc-watch{display:none}@media (min-width:769px){#chart-tab.fsc-full #fsc-watch{display:flex;flex:none;width:264px;min-width:0;border-left:1px solid #1f2937;background:#0d1117;flex-direction:column;overflow:hidden}#chart-tab.fsc-full.fsc-watch-off #fsc-watch{display:none}}#fsc-watch .fsc-watch-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid #1f2937;font-size:12px;color:#e5e7eb}#fsc-watch .fsc-watch-h button{background:none;border:none;color:#9ca3af;font-size:14px;cursor:pointer;padding:4px 8px}#fsc-watch .fsc-search{margin:8px 10px 4px;width:calc(100% - 20px)}#fsc-watch-list{flex:1;overflow-y:auto;padding:0 10px 12px;scrollbar-width:thin}#fsc-top-trade{flex:none;min-height:32px;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;border:1px solid}#fsc-top-sell{background:#3f1d1d;border-color:#ef5350;color:#fca5a5}#fsc-top-buy{background:#12351f;border-color:#22c55e;color:#86efac}#fsc-watch-toggle{background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:6px 9px;font-size:12px;flex:none;min-height:32px}.fsc-flyout{position:absolute;left:46px;z-index:7;display:none;flex-direction:column;gap:4px;background:rgba(13,17,23,.96);border:1px solid #1f2937;border-radius:10px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.5);min-width:150px}.fsc-flyout.open{display:flex}.fsc-flyout .fsc-fly-h{font-size:9px;letter-spacing:1px;color:#6b7280;padding:2px 6px}.fsc-flyout button{display:flex;align-items:center;gap:8px;background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:7px 10px;font-size:11px;cursor:pointer;text-align:left;font-family:Poppins,sans-serif}.fsc-flyout button.on{border-color:#38bdf8;background:rgba(56,189,248,.15);color:#38bdf8}#fsc-indlabels{position:absolute;left:8px;top:8px;z-index:5;display:none;flex-direction:column;gap:4px;pointer-events:none;max-width:62%}#chart-tab.fsc-full #fsc-indlabels{left:48px}.fsc-indlab{display:flex;align-items:center;gap:6px;background:rgba(13,17,23,.88);border:1px solid #1f2937;border-radius:6px;padding:2px 4px 2px 8px;font-size:10px;color:#e5e7eb;pointer-events:auto;white-space:nowrap;max-width:100%}.fsc-indlab.hid{opacity:.55}.fsc-indlab-nm{color:#f5c542;font-weight:700}.fsc-indlab-vl{color:#9ca3af}.fsc-indlab button{background:none;border:none;color:#9ca3af;font-size:11px;cursor:pointer;padding:2px 4px;line-height:1}.fsc-indlab button:hover{color:#e5e7eb}.fsc-indlab button:last-child:hover{color:#ef5350}.fsc-b.hid{opacity:.55}.fsc-replaybar{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;z-index:7;display:none;align-items:center;gap:6px;background:rgba(13,17,23,.94);border:1px solid #1f2937;border-radius:10px;padding:6px 8px;box-shadow:0 8px 24px rgba(0,0,0,.5)}.fsc-replaybar .fsc-rp-lbl{font-size:10px;color:#9ca3af;white-space:nowrap;font-family:Poppins,sans-serif}.fsc-replaybar button{background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;min-width:32px;min-height:30px;font-size:13px;cursor:pointer;font-family:Poppins,sans-serif}.fsc-replaybar button:hover{border-color:#38bdf8;color:#38bdf8}.fsc-src{font-size:9px;color:#38bdf8;border:1px solid rgba(56,189,248,.4);border-radius:4px;padding:1px 5px;white-space:nowrap;flex:none}.fsc-srow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;background:none;border:none;border-bottom:1px solid #1f2937;color:#e5e7eb;cursor:pointer;text-align:left;font-family:Poppins,sans-serif}.fsc-srow .ic{flex:none;width:34px;height:34px;border-radius:50%;background:#111827;border:1px solid #1f2937;display:flex;align-items:center;justify-content:center;font-size:16px}.fsc-srow .nm{flex:1;min-width:0}.fsc-srow .nm b{display:block;font-size:12px;color:#f5c542}.fsc-srow .nm span{font-size:10px;color:#9ca3af;display:block}.fsc-srow .pr{text-align:right;flex:none}.fsc-srow .pr b{display:block;font-size:12px}.fsc-srow .pr span{font-size:10px}.fsc-en-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fsc-en-lbl{display:block;font-size:10px;color:#9ca3af;margin-bottom:3px;font-family:Poppins,sans-serif}.fsc-en-in{width:100%;box-sizing:border-box;min-height:40px;background:#0a0e14;border:1px solid #30363d;color:#e5e7eb;border-radius:8px;padding:8px 10px;font-size:13px;font-family:Poppins,sans-serif}.fsc-en-in[readonly]{color:#f5c542;font-weight:700}#fsc-anasheet .fsc-en-btn{min-height:40px}.fsc-entry-card{position:absolute;top:8px;right:68px;z-index:6;display:flex;flex-direction:column;gap:3px;background:rgba(13,17,23,.94);border:1px solid #1f2937;border-radius:10px;padding:8px 10px;font-size:11px;color:#e5e7eb;max-width:250px;box-shadow:0 8px 24px rgba(0,0,0,.5);box-sizing:border-box}.fsc-entry-card b{color:#f5c542;font-size:12px}.fsc-entry-card .fsc-en-pnl{font-weight:700;font-size:14px}.fsc-entry-card .fsc-en-px{color:#9ca3af}.fsc-entry-card button{background:#3f1d1d;border:1px solid #ef5350;color:#fca5a5;border-radius:8px;min-height:40px;font-size:12px;font-weight:700;cursor:pointer;font-family:Poppins,sans-serif}.fsc-entry-card .fsc-en-note{font-size:9px;color:#6b7280;line-height:1.4}.history-card{box-sizing:border-box;max-width:100%}.history-card .h-detail{overflow-wrap:break-word;word-break:break-word}@media (max-width:768px){.fsc-en-grid{grid-template-columns:1fr}.fsc-entry-card{top:auto;bottom:52px;right:64px;left:48px;max-width:none;font-size:12px}.history-card{padding:12px}.history-card .h-detail{font-size:11px}}';
             document.head.appendChild(st);
             const bar = document.createElement('div'); bar.id = 'fsc-bar';
-            bar.innerHTML = '<div class="row tfrow">' + TF.map(t => '<button class="fsc-b" data-tf="' + t[0] + '">' + t[2] + '</button>').join('') + '<span class="sep"></span><button class="fsc-b" id="fsc-morebtn" type="button" title="Semua fitur">⋯</button></div>' +
+            bar.innerHTML = '<div class="row tfrow"><span id="fsc-cd" title="Waktu sampai candle berjalan menutup (UTC)"><span class="fsc-cd-ic">🕐</span><span>Tutup</span>&nbsp;<b id="fsc-cd-t">--:--</b></span><span class="sep"></span>' + TF.map(t => '<button class="fsc-b" data-tf="' + t[0] + '">' + t[2] + '</button>').join('') + '<span class="sep"></span><button class="fsc-b" id="fsc-morebtn" type="button" title="Semua fitur">⋯</button></div>' +
                 '<div class="row statusrow"><span id="fsc-status"></span><span id="fsc-hint"></span></div>';
             const mainrow = document.getElementById('fsc-mainrow');
             if (mainrow && mainrow.parentNode) mainrow.parentNode.insertBefore(bar, mainrow.nextSibling);
@@ -6493,6 +6689,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 '<button class="fsc-b" data-tool="hand"><span class="ti">✋</span>Geser</button>' +
                 '<button class="fsc-b" data-tool="tl"><span class="ti">╱</span>Garis Tren</button>' +
                 '<button class="fsc-b" data-tool="hl"><span class="ti">─</span>Garis Horizontal</button>' +
+                '<button class="fsc-b" data-tool="vl"><span class="ti">│</span>Garis Vertikal</button>' +
                 '<button class="fsc-b" data-tool="rc"><span class="ti">▭</span>Kotak</button>' +
                 '<button class="fsc-b" data-tool="sd"><span class="ti">🟥</span>Supply</button>' +
                 '<button class="fsc-b" data-tool="dm"><span class="ti">🟦</span>Demand</button>' +
@@ -6529,20 +6726,20 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 '<input class="fsc-search" id="fsc-search-input" placeholder="Cari pair, saham, indeks…" autocomplete="off">' +
                 '<div class="fsc-tabs" id="fsc-search-tabs"><button class="fsc-tab on" data-scat="all">Semua</button><button class="fsc-tab" data-scat="forex">Forex</button><button class="fsc-tab" data-scat="crypto">Crypto</button><button class="fsc-tab" data-scat="indices">Indices</button></div>' +
                 '<div id="fsc-search-list"></div>' +
-                '<div class="fsc-note" style="margin-top:8px">Saham & Futures belum didukung — pair yang tersedia: Forex (Twelve Data · Exness), Crypto (Binance), IHSG (Yahoo Finance). Harga memakai data pantau yang sama dengan strip atas.</div>';
+                '<div class="fsc-note" style="margin-top:8px">Saham & Futures belum didukung — pair yang tersedia: Forex (Twelve Data · Exness), Crypto (Binance · Coinbase · Kraken), IHSG (Yahoo Finance). Tiap pair punya varian per exchange — pilih variannya, chart + harga memakai feed exchange itu.</div>';
             document.body.appendChild(ss);
             const it = document.createElement('div'); it.className = 'fsc-sheet'; it.id = 'fsc-intsheet';
             it.innerHTML = '<div class="grab"></div><h3>Interval <button type="button" id="fsc-int-close" aria-label="Tutup">✕</button></h3><div class="fsc-grp"><h4>FAVORIT</h4><div class="fsc-grid">' + TF.map(t => `<button class="fsc-b" data-tf="${t[0]}">${t[2]}</button>`).join('') + '</div></div>';
             document.body.appendChild(it);
             const an = document.createElement('div'); an.className = 'fsc-sheet'; an.id = 'fsc-anasheet';
             an.innerHTML = '<div class="grab"></div><h3>⋯ Semua Fitur <button type="button" id="fsc-ana-close" aria-label="Tutup">✕</button></h3>' +
-                '<div class="fsc-grp"><h4>SUMBER DATA</h4><div class="fsc-aint"><button class="fsc-b gold" data-src="td">Twelve Data</button><button class="fsc-b gold" data-src="ex">Exness</button><button class="fsc-b gold" data-src="bin">Binance</button></div></div>' +
+                '<div class="fsc-grp"><h4>SUMBER DATA</h4><div class="fsc-aint"><button class="fsc-b gold" data-src="td">Twelve Data</button><button class="fsc-b gold" data-src="ex">Exness</button><button class="fsc-b gold" data-src="bin">Binance</button><button class="fsc-b gold" data-src="cb">Coinbase</button><button class="fsc-b gold" data-src="kr">Kraken</button></div></div>' +
                 '<div class="fsc-grp"><h4>TIPE CHART</h4><div class="fsc-aint"><button class="fsc-b gold" data-ctype="candle">Candle</button><button class="fsc-b gold" data-ctype="bars">Bar</button><button class="fsc-b gold" data-ctype="line">Line</button><button class="fsc-b gold" data-ctype="area">Area</button><button class="fsc-b gold" data-ctype="heikin">Heikin</button></div></div>' +
                 '<div class="fsc-grp"><h4>INDIKATOR</h4><button type="button" class="fsc-arow" id="fsc-ana-ind">Indikator <span>tanpa batas ›</span></button><div id="fsc-ana-active" style="margin-top:6px"></div></div>' +
                 '<div class="fsc-grp"><h4>MULTI-CHART</h4><div class="fsc-aint"><button class="fsc-b" data-layout="1">1 panel</button><button class="fsc-b" data-layout="2">2 panel</button><button class="fsc-b" data-layout="4">4 panel</button></div></div>' +
                 '<div class="fsc-grp"><h4>JUAL / BELI — INFO HARGA</h4><div id="fsc-bs-sheet"><span>Bid <b class="fsc-bs-bid" style="color:#ef5350">—</b></span><span>Ask <b class="fsc-bs-ask" style="color:#26a69a">—</b></span><span>Spread <b class="fsc-bs-spr">—</b></span><span style="color:#6b7280;font-size:9px">info harga, bukan eksekusi</span><button type="button" class="fsc-b" data-act="sell" style="background:#3f1d1d;border-color:#ef5350;color:#fca5a5;font-weight:700">Jual</button><button type="button" class="fsc-b" data-act="buy" style="background:#12351f;border-color:#22c55e;color:#86efac;font-weight:700">Beli</button></div></div>' +
                 '<div class="fsc-grp"><h4>🎯 PASANG ENTRY — SIMULASI</h4>' +
-                '<div class="fsc-note" style="margin-bottom:6px">Simulasi pencatatan, bukan order MT5 — harga dari chart (TD/Binance/Exness). Entry tercatat ke Tab Monitor. Entry hanya dipantau saat chart pair-nya terbuka.</div>' +
+                '<div class="fsc-note" style="margin-bottom:6px">Simulasi pencatatan, bukan order MT5 — harga dari chart (TD/Binance/Exness/Coinbase/Kraken). Entry tercatat ke Tab Monitor. Entry hanya dipantau saat chart pair-nya terbuka.</div>' +
                 '<div class="fsc-aint"><button type="button" class="fsc-b fsc-en-btn" data-act="entry-buy" style="background:#12351f;border-color:#22c55e;color:#86efac;font-weight:700">📈 Pasang Entry BUY</button><button type="button" class="fsc-b fsc-en-btn" data-act="entry-sell" style="background:#3f1d1d;border-color:#ef5350;color:#fca5a5;font-weight:700">📉 Pasang Entry SELL</button></div>' +
                 '<div id="fsc-en-form" style="display:none;margin-top:8px"><div class="fsc-en-grid">' +
                 '<div><label class="fsc-en-lbl">Harga entry</label><input id="fsc-en-price" class="fsc-en-in" readonly></div>' +
@@ -6572,11 +6769,11 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             ss.querySelector('#fsc-search-close').addEventListener('click', closeSheets);
             ss.querySelector('#fsc-search-input').addEventListener('input', () => renderSearch());
             ss.querySelector('#fsc-search-tabs').addEventListener('click', e => { const b = e.target.closest('.fsc-tab'); if (!b) return; ss.querySelectorAll('.fsc-tab').forEach(x => x.classList.toggle('on', x === b)); renderSearch(); });
-            ss.querySelector('#fsc-search-list').addEventListener('click', e => { const b = e.target.closest('.fsc-srow'); if (!b) return; savePrefs({ pair: b.dataset.pair }); sync(); updateChart(true); closeSheets(); renderStrip(); });
+            ss.querySelector('#fsc-search-list').addEventListener('click', e => { const b = e.target.closest('.fsc-srow'); if (!b) return; pickPair(b.dataset.pair); closeSheets(); renderStrip(); });
             wl.querySelector('#fsc-wl-close').addEventListener('click', closeSheets);
             wl.querySelector('#fsc-wl-search').addEventListener('input', renderWatchlist);
             const wlr = wl.querySelector('#fsc-wl-refresh'); if (wlr) wlr.addEventListener('click', renderWatchlist);
-            wl.querySelector('#fsc-wl-list').addEventListener('click', e => { const b = e.target.closest('.fsc-wl'); if (!b) return; savePrefs({ pair: b.dataset.pair }); sync(); updateChart(true); closeSheets(); });
+            wl.querySelector('#fsc-wl-list').addEventListener('click', e => { const b = e.target.closest('.fsc-wl'); if (!b) return; pickPair(b.dataset.pair); closeSheets(); });
             it.querySelector('#fsc-int-close').addEventListener('click', closeSheets);
             it.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.id === 'fsc-int-close') return; handleCtl(b); });
             an.querySelector('#fsc-ana-close').addEventListener('click', closeSheets);
@@ -6604,8 +6801,8 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             const wtg = document.getElementById('fsc-watch-toggle'); if (wtg) wtg.addEventListener('click', () => { if (window.innerWidth <= 768) { openWatchlist(); return; } const tab = document.getElementById('chart-tab'); if (!tab) return; tab.classList.toggle('fsc-watch-off'); if (!tab.classList.contains('fsc-watch-off')) renderWatch(); setTimeout(fitChart, 60); });
             const wcl = document.getElementById('fsc-watch-close'); if (wcl) wcl.addEventListener('click', () => { const tab = document.getElementById('chart-tab'); if (tab) tab.classList.add('fsc-watch-off'); setTimeout(fitChart, 60); });
             const wsr = document.getElementById('fsc-watch-search'); if (wsr) wsr.addEventListener('input', renderWatch);
-            const wl2 = document.getElementById('fsc-watch-list'); if (wl2) wl2.addEventListener('click', e => { const b = e.target.closest('.fsc-wl'); if (!b) return; savePrefs({ pair: b.dataset.pair }); sync(); updateChart(true); renderStrip(); renderWatch(); });
-            const sl = document.getElementById('fsc-strip-list'); if (sl) sl.addEventListener('click', e => { const b = e.target.closest('.fsc-chip'); if (!b) return; savePrefs({ pair: b.dataset.pair }); sync(); updateChart(true); renderStrip(); });
+            const wl2 = document.getElementById('fsc-watch-list'); if (wl2) wl2.addEventListener('click', e => { const b = e.target.closest('.fsc-wl'); if (!b) return; pickPair(b.dataset.pair); renderStrip(); renderWatch(); });
+            const sl = document.getElementById('fsc-strip-list'); if (sl) sl.addEventListener('click', e => { const b = e.target.closest('.fsc-chip'); if (!b) return; pickPair(b.dataset.pair); renderStrip(); });
             document.addEventListener('click', e => {
                 const b = e.target.closest('.fsc-dtools button');
                 if (b) { if (b.dataset.fly) { toggleFlyout(b.dataset.fly); return; } handleCtl(b); return; }
@@ -6633,6 +6830,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             const inp = $('#chart-pair'); if (inp && prefs.pair) inp.value = prefs.pair;
             const bar = $('#fsc-bar'); if (bar) bar.classList.toggle('mine', true);
             syncReplayBar();
+            cdTick(); // v4.5: hitung mundur langsung ikut interval baru
             status('', '');
         }
 
@@ -6697,6 +6895,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         function enterFull() {
             const tab = document.getElementById('chart-tab'); if (!tab) return;
             tab.classList.add('fsc-full'); document.body.classList.add('fsc-fullmode');
+            startCd(); // v4.5: hitung mundur close candle (1 detik; berhenti di exitFull/close)
             renderStrip(); renderWatch(); updateTopbar();
             clearInterval(stripTimer); stripTimer = setInterval(() => { if (document.body.classList.contains('fsc-fullmode')) renderStrip(); }, 15000);
             requestAnimationFrame(() => { fitChart(); setTimeout(fitChart, 120); });
@@ -6715,11 +6914,12 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             const tab = document.getElementById('chart-tab'); if (tab) tab.classList.remove('fsc-full');
             document.body.classList.remove('fsc-fullmode');
             clearInterval(stripTimer); stripTimer = null;
+            stopCd(); // v4.5: hitung mundur berhenti saat keluar mode penuh
             requestAnimationFrame(() => fitChart());
         }
         function setMode(m) { prefs.mode = 'mine'; savePrefs({}); sync(); updateChart(true); }
 
-        window.FSChart = { prefs: () => prefs, savePrefs, open, close, setMode, setSrc, enterFull, exitFull, renderStrip, fitChart, tvInterval: k => tfOf(k)[0], tvSymbol, openWatchlist, openInterval: openIntervalSheet, openAnalysis: openAnalysisSheet, openSymbolSearch, renderWatch, renderIndLabels, toggleIndHidden, replayState: () => S.replay ? { on: S.replay.on, playing: S.replay.playing, idx: S.replay.idx, total: S.replay.total, speed: S.replay.speed, startIdx: S.replay.startIdx } : null, replayAt, replayPlay, replayPause, replayStep, drawCount: () => S.dr.length, indHidden: () => Object.assign({}, prefs.indHidden || {}), lastCandles: n => S.D.slice(-(n || 1)), multiLast: () => (S.multi || []).map(mp => ({ pair: mp.pair, last: mp.D && mp.D.length ? mp.D[mp.D.length - 1] : null })), pollMulti: () => multiPollTick(), mergeQuote, entryState, entries, closeEntryManual, entryTick };
+        window.FSChart = { prefs: () => prefs, savePrefs, open, close, setMode, setSrc, enterFull, exitFull, renderStrip, fitChart, tvInterval: k => tfOf(k)[0], tvSymbol, openWatchlist, openInterval: openIntervalSheet, openAnalysis: openAnalysisSheet, openSymbolSearch, renderWatch, renderIndLabels, toggleIndHidden, replayState: () => S.replay ? { on: S.replay.on, playing: S.replay.playing, idx: S.replay.idx, total: S.replay.total, speed: S.replay.speed, startIdx: S.replay.startIdx } : null, replayAt, replayPlay, replayPause, replayStep, drawCount: () => S.dr.length, drawings: () => JSON.parse(JSON.stringify(S.dr || [])), setDrawTool: t => setTool(t), indHidden: () => Object.assign({}, prefs.indHidden || {}), lastCandles: n => S.D.slice(-(n || 1)), multiLast: () => (S.multi || []).map(mp => ({ pair: mp.pair, last: mp.D && mp.D.length ? mp.D[mp.D.length - 1] : null })), pollMulti: () => multiPollTick(), mergeQuote, entryState, entries, closeEntryManual, entryTick };
 
         function init() {
             loadAlerts(); buildBar();
