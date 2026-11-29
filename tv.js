@@ -1,13 +1,29 @@
-// FS TV MODE — navigasi remote (D-pad) + tampilan 10-foot untuk Android TV.
-// Dipakai di semua halaman (index, hiburan, dst). Aktif otomatis kalau
-// user-agent TV terdeteksi, atau kalau member menekan tombol "📺 TV".
-// Pilihan tersimpan di localStorage 'fsTVMode' ('1'/'0'); ?tv=1 / ?tv=0
-// memaksa sekali jalan. Di luar Mode TV, file ini tidak mengubah apa pun.
+// FS TV MODE v3 — navigasi remote ala TV Mode FS (25 Nov 2026).
+// Dipakai di semua halaman. Aktif otomatis kalau user-agent TV
+// terdeteksi, atau ?tv=1, atau localStorage 'fsTVMode' = '1'.
+// APK TV khusus memuat situs dengan ?tv=1, jadi mode ini SELALU
+// aktif di APK TV — tidak lagi bergantung pada tebakan user-agent
+// box generik yang sering polos tanpa kata "TV".
+//
+// Cara kerja ala TV Mode FS (bukan navigasi spasial bebas):
+// - Elemen difokus dikelompokkan jadi BARIS (satu baris kartu/tombol).
+// - Kiri/kanan = pindah di DALAM baris yang sama, tidak pernah loncat
+//   ke baris lain. Di ujung baris, panah berhenti (tidak loncat acak).
+// - Atas/bawah = pindah ke baris di atas/bawah, ke kolom terdekat
+//   dengan posisi terakhir (kolom diingat, seperti TV Mode FS).
+// - Fokus selalu kelihatan: kartu membesar + cincin emas, dan baris
+//   yang difokus digulir ke tengah layar.
+// - Enter/OK = buka, Back/Esc = tutup detail/modal dulu, kalau tidak
+//   ada yang ditutup baru mundur ke halaman sebelumnya.
+// - Remote Android mengirim panah sebagai Arrow keys, tapi sebagian
+//   box mengirim keyCode D-pad mentah (19-22) dan OK = 23/66, Back = 4
+//   — semuanya ditangani, jadi remote apa pun jalan.
 (function () {
   'use strict';
 
   var KEY = 'fsTVMode';
   var root = document.documentElement;
+  var lastCx = null; // kolom terakhir, diingat antar pindah baris
 
   function ua() { try { return navigator.userAgent || ''; } catch (e) { return ''; } }
 
@@ -15,25 +31,20 @@
     return /(android tv|google tv|smart[- ]?tv|aft[A-Z0-9]*|bravia|hbbtv|netcast|webos|tizen|viera|aquos|roku|fire tv|droidlogic|amlogic|opera tv|mibox|mi box|shield|b860h|s905|rk33|h96|tx3|mecool|ugoos|beelink|tanix|x96|hk1|\batv[0-9])/i.test(ua());
   }
 
-  // Heuristik box Android TV generik: user-agent-nya sering polos tanpa kata
-  // "TV" (mis. "Linux; Android 11; B860H ... wv"). Yang membedakan TV dari
-  // HP/tablet Android: layar lebar + tidak ada sentuhan + tidak ada hover.
-  // HP/tablet selalu punya sentuhan -> tidak kena. Laptop bukan Android.
+  // Box Android TV generik: user-agent sering polos ("Linux; Android 11;
+  // B860H ... wv") tanpa kata TV. Pembeda TV dari HP/tablet: layar lebar
+  // + TIDAK ADA sentuhan. v2 masih menuntut matchMedia hover:none, yang
+  // di WebView banyak box tidak terpenuhi — itu sebabnya Mode TV tidak
+  // pernah aktif di TV San. v3: Android + lebar >= 1024 + tanpa sentuhan
+  // saja sudah cukup, tanpa syarat hover.
   function isLikelyTV() {
     if (!/android/i.test(ua())) return false;
     var w = 0;
-    try {
-      w = Math.max(window.screen ? window.screen.width : 0, window.innerWidth || 0);
-    } catch (e) {}
-    if (w < 1280) return false;
+    try { w = Math.max(window.screen ? window.screen.width : 0, window.innerWidth || 0); } catch (e) {}
+    if (w < 1024) return false;
     var touch = false;
     try { touch = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window; } catch (e) {}
     if (touch) return false;
-    try {
-      if (window.matchMedia) {
-        return window.matchMedia('(hover: none)').matches || window.matchMedia('(pointer: none)').matches;
-      }
-    } catch (e) {}
     return true;
   }
 
@@ -47,11 +58,17 @@
   function stored() {
     try { return localStorage.getItem(KEY); } catch (e) { return null; }
   }
+  function save(v) {
+    try { localStorage.setItem(KEY, v); } catch (e) {}
+  }
 
   function shouldBeTV() {
     var p = param('tv');
-    if (p === '1') return true;
-    if (p === '0') return false;
+    // BUG v2: ?tv=1 tidak disimpan, jadi pindah halaman saja Mode TV
+    // mati lagi (halaman lain tidak bawa ?tv=1). v3: sekali ?tv=1,
+    // simpan '1' permanen sampai San mematikan manual.
+    if (p === '1') { save('1'); return true; }
+    if (p === '0') { save('0'); return false; }
     var s = stored();
     if (s === '1') return true;
     if (s === '0') return false;
@@ -80,9 +97,19 @@
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
 
-  // --- kursor ala Netflix: highlight mengambang yang meluncur halus ---
-  // Bukan outline bawaan (yang loncat instan), tapi satu kotak emas yang
-  // mengikuti elemen terfokus dengan transisi CSS + kartu ikut membesar.
+  // --- petunjuk tombol remote ala TV Mode FS (bawah layar) ---
+  function ensureHint() {
+    var h = document.getElementById('fsTvHint');
+    if (h) return h;
+    h = document.createElement('div');
+    h.id = 'fsTvHint';
+    h.setAttribute('aria-hidden', 'true');
+    h.innerHTML = '<span><b>&larr; &uarr; &darr; &rarr;</b> Pilih</span><span><b>OK</b> Buka</span><span><b>Back</b> Kembali</span>';
+    document.body.appendChild(h);
+    return h;
+  }
+
+  // --- kursor ala TV Mode FS: highlight emas mengambang ---
   var cursorEl = null;
   var cursorTarget = null;
   var cursorRecheck = null;
@@ -118,10 +145,6 @@
     if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !el.isContentEditable) {
       el.classList.add('fs-tv-focus');
     }
-    // Kartu membesar pakai transisi 0.18s; baca ulang rect sekali setelah
-    // selesai supaya kursor membungkus ukuran akhirnya, bukan sebelum scale.
-    // Hanya dijadwalkan saat target baru (bukan tiap pemanggilan) supaya
-    // tidak jadi timer berulang.
     if (isNew) {
       if (cursorRecheck) clearTimeout(cursorRecheck);
       cursorRecheck = setTimeout(function () { cursorRecheck = null; if (document.activeElement === el) positionCursor(); }, 200);
@@ -134,11 +157,6 @@
   }
 
   // --- kartu <div onclick> dijadikan bisa difokus remote ---
-  // PENTING (bug TV Mode v2, 23 Nov 2026): semua kartu film/musik/anime/TV
-  // di hiburan.html dibuat lewat JS dengan `card.onclick = function(){...}`
-  // (29x) — itu TIDAK membuat atribut onclick, jadi cek hasAttribute saja
-  // tidak pernah kena dan kartu tidak pernah dapat tabindex: kursor remote
-  // tidak bisa diarahkan ke kartu sama sekali. Cek juga properti .onclick.
   function isClickable(el) {
     if (!el || el.nodeType !== 1) return false;
     try { if (typeof el.onclick === 'function') return true; } catch (e) {}
@@ -174,81 +192,104 @@
     observer.observe(document.body, { childList: true, subtree: true });
   }
 
-  // --- daftar elemen yang bisa difokus ---
+  // --- daftar elemen yang bisa difokus (hanya yang benar-benar terlihat) ---
+  function isVisibleEl(el) {
+    if (el.id === 'fsTvToggle' || el.id === 'fsTvCursor' || el.id === 'fsTvHint') return false;
+    if (el.closest('[hidden]')) return false;
+    // Sidebar tertutup: tombolnya di luar layar kiri, jangan ikut navigasi.
+    var side = el.closest('#sidebar');
+    if (side && !side.classList.contains('active') && side.getBoundingClientRect().left < 0) return false;
+    var r = el.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) return false;
+    // Di luar layar kiri/kanan = tidak bisa dipilih sekarang.
+    if (r.right < 0 || r.left > (window.innerWidth || 1920)) return false;
+    var vis = null;
+    try { vis = getComputedStyle(el).visibility; } catch (e) {}
+    if (vis === 'hidden') return false;
+    return true;
+  }
+
   function focusables() {
     var sel = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
     var all = document.querySelectorAll(sel);
     var out = [];
     for (var i = 0; i < all.length; i++) {
-      var el = all[i];
-      if (el.closest('[hidden]')) continue;
-      var r = el.getBoundingClientRect();
-      // display:none = rect nol. Jangan pakai offsetParent: elemen di dalam
-      // ancestor position:fixed (sidebar, modal detail) offsetParent-nya null
-      // padahal terlihat dan harus bisa difokus remote.
-      if (r.width === 0 && r.height === 0) continue;
-      var vis = null;
-      try { vis = getComputedStyle(el).visibility; } catch (e) {}
-      if (vis === 'hidden') continue;
-      out.push(el);
+      if (isVisibleEl(all[i])) out.push(all[i]);
     }
     return out;
   }
 
-  // --- navigasi spasial: panah pindah ke elemen terdekat di arah itu ---
+  // --- navigasi BARIS ala TV Mode FS ---
+  // Kelompokkan elemen jadi baris berdasarkan posisi vertikal (tengah
+  // elemen). Toleransi = setengah tinggi elemen, jadi kartu yang sedikit
+  // miring tetap satu baris.
+  function rowsOf(els) {
+    var items = els.map(function (el) {
+      var r = el.getBoundingClientRect();
+      return { el: el, cx: r.left + r.width / 2, cy: r.top + r.height / 2, top: r.top, bottom: r.bottom, left: r.left };
+    });
+    items.sort(function (a, b) { return (a.cy - b.cy) || (a.cx - b.cx); });
+    var rows = [];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var placed = false;
+      for (var j = 0; j < rows.length; j++) {
+        var row = rows[j];
+        var mid = row.reduce(function (s, x) { return s + x.cy; }, 0) / row.length;
+        var tol = 48;
+        if (Math.abs(it.cy - mid) < tol) { row.push(it); placed = true; break; }
+      }
+      if (!placed) rows.push([it]);
+    }
+    rows.forEach(function (row) { row.sort(function (a, b) { return a.cx - b.cx; }); });
+    rows.sort(function (a, b) { return a[0].cy - b[0].cy; });
+    return rows;
+  }
+
+  function focusEl(el, center) {
+    if (!el) return;
+    try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} }
+    var r = el.getBoundingClientRect();
+    lastCx = r.left + r.width / 2;
+    try {
+      el.scrollIntoView({ block: center ? 'center' : 'nearest', inline: 'nearest', behavior: 'smooth' });
+    } catch (e) {}
+    positionCursor();
+    setTimeout(positionCursor, 220);
+  }
+
   function move(dir) {
     var cur = document.activeElement;
     var els = focusables();
     if (!els.length) return;
-    if (!cur || cur === document.body || els.indexOf(cur) === -1) {
-      els[0].focus();
-      try { els[0].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } catch (e) {}
-      positionCursor();
-      return;
-    }
-    var r = cur.getBoundingClientRect();
-    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    var best = null, bestScore = Infinity;
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      if (el === cur) continue;
-      var b = el.getBoundingClientRect();
-      var ex = b.left + b.width / 2, ey = b.top + b.height / 2;
-      var dx = ex - cx, dy = ey - cy;
-      var primary, secondary;
-      if (dir === 'left') { if (dx > -4) continue; primary = -dx; secondary = Math.abs(dy); }
-      else if (dir === 'right') { if (dx < 4) continue; primary = dx; secondary = Math.abs(dy); }
-      else if (dir === 'up') { if (dy > -4) continue; primary = -dy; secondary = Math.abs(dx); }
-      else { if (dy < 4) continue; primary = dy; secondary = Math.abs(dx); }
-      // Kerucut arah: jangan lompat ke elemen yang jauh menyamping.
-      if (secondary > primary * 1.5 + 80) continue;
-      var score = primary + secondary * 2.5;
-      if (score < bestScore) { bestScore = score; best = el; }
-    }
-    // Kalau tidak ada yang lolos kerucut (mis. baris berikutnya agak miring),
-    // jangan biarkan panah mati: ambil yang terdekat di arah itu apa pun.
-    if (!best) {
-      bestScore = Infinity;
-      for (var j = 0; j < els.length; j++) {
-        var el2 = els[j];
-        if (el2 === cur) continue;
-        var b2 = el2.getBoundingClientRect();
-        var ex2 = b2.left + b2.width / 2, ey2 = b2.top + b2.height / 2;
-        var dx2 = ex2 - cx, dy2 = ey2 - cy;
-        var p2, s2;
-        if (dir === 'left') { if (dx2 > -4) continue; p2 = -dx2; s2 = Math.abs(dy2); }
-        else if (dir === 'right') { if (dx2 < 4) continue; p2 = dx2; s2 = Math.abs(dy2); }
-        else if (dir === 'up') { if (dy2 > -4) continue; p2 = -dy2; s2 = Math.abs(dx2); }
-        else { if (dy2 < 4) continue; p2 = dy2; s2 = Math.abs(dx2); }
-        var score2 = p2 + s2 * 2.5;
-        if (score2 < bestScore) { bestScore = score2; best = el2; }
+    if (!cur || cur === document.body || els.indexOf(cur) === -1) { focusEl(els[0], false); return; }
+    var rows = rowsOf(els);
+    var curRow = -1, curIdx = -1;
+    for (var i = 0; i < rows.length; i++) {
+      for (var j = 0; j < rows[i].length; j++) {
+        if (rows[i][j].el === cur) { curRow = i; curIdx = j; }
       }
     }
-    if (best) {
-      best.focus();
-      try { best.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } catch (e) {}
-      positionCursor();
+    if (curRow === -1) { focusEl(els[0], false); return; }
+    var cr = cur.getBoundingClientRect();
+    var cx = lastCx !== null ? lastCx : cr.left + cr.width / 2;
+    if (dir === 'left') {
+      if (curIdx > 0) focusEl(rows[curRow][curIdx - 1].el, false);
+      return; // ujung kiri: berhenti, jangan loncat ke baris lain
     }
+    if (dir === 'right') {
+      if (curIdx < rows[curRow].length - 1) focusEl(rows[curRow][curIdx + 1].el, false);
+      return; // ujung kanan: berhenti
+    }
+    var targetRow = dir === 'up' ? curRow - 1 : curRow + 1;
+    if (targetRow < 0 || targetRow >= rows.length) return; // ujung atas/bawah: berhenti
+    // Baris tujuan: elemen dengan tengah-x terdekat kolom terakhir.
+    var best = null, bestScore = Infinity;
+    for (var k = 0; k < rows[targetRow].length; k++) {
+      var s = Math.abs(rows[targetRow][k].cx - cx);
+      if (s < bestScore) { bestScore = s; best = rows[targetRow][k].el; }
+    }
+    if (best) focusEl(best, true);
   }
 
   function isTyping(el) {
@@ -258,8 +299,6 @@
   }
 
   function closeTopModal() {
-    // Jangan pakai offsetParent: overlay position:fixed offsetParent-nya null
-    // padahal terlihat. Cek display + rect saja.
     var det = document.getElementById('fsADetail');
     if (det && det.style.display !== 'none' && det.getBoundingClientRect().width > 0) {
       det.style.display = 'none';
@@ -281,16 +320,31 @@
     return false;
   }
 
+  // Normalisasi tombol remote: Arrow keys + keyCode D-pad mentah Android.
+  function normKey(e) {
+    var k = e.key || '';
+    if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown' ||
+        k === 'Enter' || k === ' ' || k === 'Escape' || k === 'BrowserBack') return k;
+    var c = e.keyCode || e.which || 0;
+    if (c === 19) return 'ArrowUp';
+    if (c === 20) return 'ArrowDown';
+    if (c === 21) return 'ArrowLeft';
+    if (c === 22) return 'ArrowRight';
+    if (c === 23 || c === 66) return 'Enter'; // DPAD_CENTER / Enter
+    if (c === 4) return 'BrowserBack'; // Back remote Android
+    return k;
+  }
+
   function onKey(e) {
     if (!root.classList.contains('tv-mode')) return;
-    var k = e.key;
+    var k = normKey(e);
     var t = e.target;
     if (k === 'Escape' || k === 'BrowserBack') {
       if (isTyping(t)) { try { t.blur(); } catch (err) {} return; }
       if (closeTopModal()) { e.preventDefault(); e.stopPropagation(); }
-      return;
+      return; // kalau tidak ada modal: biarkan WebView/history yang mundur
     }
-    if (isTyping(t)) return; // Panah di kolom teks = gerak kursor, jangan dibajak.
+    if (isTyping(t)) return;
     if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown') {
       e.preventDefault(); e.stopPropagation();
       move(k === 'ArrowLeft' ? 'left' : k === 'ArrowRight' ? 'right' : k === 'ArrowUp' ? 'up' : 'down');
@@ -300,7 +354,6 @@
       var el = document.activeElement;
       if (!el || el === document.body) return;
       var tag = (el.tagName || '').toUpperCase();
-      // Tombol/link/input sudah ditangani browser; kartu div perlu klik manual.
       if (tag === 'DIV' || el.getAttribute('role') === 'button') {
         e.preventDefault(); e.stopPropagation();
         el.click();
@@ -310,27 +363,29 @@
 
   function focusFirst() {
     var els = focusables();
+    if (!els.length) return;
+    // Prioritas: tab hiburan pertama, kalau tidak ada baru elemen pertama.
     var strip = document.querySelector('.fs-tabstrip button');
     var target = strip || els[0];
-    if (target) {
-      try { target.focus(); target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } catch (e) {}
-      positionCursor();
-    }
+    focusEl(target, false);
   }
 
-  function setTV(on, save) {
+  function setTV(on, saveIt) {
     if (on) {
       root.classList.add('tv-mode');
       enhance(document.body);
       watchCards();
-      if (save) { try { localStorage.setItem(KEY, '1'); } catch (e) {} }
+      ensureHint();
+      if (saveIt) save('1');
       syncToggle();
       setTimeout(focusFirst, 350);
       setTimeout(positionCursor, 500);
+      // Kartu yang baru dimuat (film/musik dari API) butuh fokus ulang.
+      setTimeout(focusFirst, 1500);
     } else {
       root.classList.remove('tv-mode');
       hideCursor();
-      if (save) { try { localStorage.setItem(KEY, '0'); } catch (e) {} }
+      if (saveIt) save('0');
       syncToggle();
     }
   }
@@ -339,9 +394,7 @@
     ensureToggle();
     if (shouldBeTV()) setTV(true, false);
     document.addEventListener('keydown', onKey, true);
-    // Kursor ikut setiap perpindahan fokus (termasuk fokus native WebView).
     document.addEventListener('focusin', function () { positionCursor(); });
-    // Saat halaman bergeser (scroll halus), kursor ikut bergeser.
     var scrollT = null;
     window.addEventListener('scroll', function () {
       if (!root.classList.contains('tv-mode')) return;
@@ -349,6 +402,25 @@
       scrollT = setTimeout(function () { scrollT = null; positionCursor(); }, 60);
     }, true);
     window.addEventListener('resize', function () { positionCursor(); });
+    // Pindah tab hiburan: fokus ulang ke kartu pertama tab baru.
+    document.addEventListener('click', function (ev) {
+      if (!root.classList.contains('tv-mode')) return;
+      var b = ev.target && ev.target.closest ? ev.target.closest('.fs-tabstrip button') : null;
+      if (b) setTimeout(focusFirst, 450);
+    }, true);
+    // Modal detail dibuka: fokus tombol Putar-nya.
+    var mo = null;
+    if (window.MutationObserver) {
+      mo = new MutationObserver(function () {
+        if (!root.classList.contains('tv-mode')) return;
+        var det = document.getElementById('fsCinemaDetail');
+        if (det && det.style.display !== 'none') {
+          var play = det.querySelector('button');
+          if (play && document.activeElement !== play) setTimeout(function () { focusEl(play, true); }, 300);
+        }
+      });
+      if (document.body) mo.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['style'] });
+    }
     window.FS_TV = { setTV: setTV, isTV: function () { return root.classList.contains('tv-mode'); } };
   }
 

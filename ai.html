@@ -194,6 +194,7 @@ function _fsFetchJson(url, ms) {
             <li><button onclick="openTab('chatai', this)" class="active-tab">🤖 Chat Ai</button></li>
             <li class="side-label">🕌 IBADAH</li>
             <li><button onclick="location.href='ibadah.html'">📖 Al Qur'an</button></li>
+            <li><button onclick="location.href='ibadah.html#jawa'">ꦗ Jawa</button></li>
             <li class="side-label">🛠️ TOOLS</li>
             <li><button onclick="location.href='tools.html'">🛠️ Tools</button></li>
             <li><button onclick="location.href='tools.html#download'">⬇️ Download App</button></li>
@@ -237,18 +238,65 @@ function _fsFetchJson(url, ms) {
         var aiHistory = [];
         var aiBusy = false;
         var AI_SYS = 'Kamu adalah AI Assistant FREEDOM SYNDICATE. Jawab SELALU dalam Bahasa Indonesia, ringkas dan jelas. Jika ditanya harga kripto, pakai data harga live yang diberikan dan sebutkan harganya; jangan mengarang angka. Jika tidak ada data harga, katakan terus terang.';
-        // Harga live dari TradingView (scanner API, gratis, tanpa kunci), simbol
-        // apa pun yang disebut user langsung dicoba: kripto via BINANCE, emas
-        // (XAU/EMAS/GOLD) via OANDA:XAUUSD, forex via OANDA, saham via NASDAQ/NYSE.
-        // Tidak ada daftar koin tetap.
+        // Harga live dari API FS sendiri (Worker fs-ai, tanpa kunci di browser):
+        // Exness dulu (candle 1m terakhir, tanpa kuota harian), lalu Twelve
+        // Data (/td/quote, kuota 800/hari — bisa habis), lalu Binance Vision
+        // untuk kripto yang tidak ada di Exness. Yahoo (/yh/chart) HANYA
+        // melayani ^JKSE, jadi tidak bisa dipakai untuk simbol bebas. Bila
+        // semua sumber gagal, kembalikan '' — AI menjawab jujur tanpa angka,
+        // bukan angka palsu. Simbol apa pun yang disebut user langsung dicoba;
+        // tidak ada daftar koin tetap.
         var AI_GOLD = { XAU: 1, EMAS: 1, GOLD: 1 };
         var AI_STOP = { HARGA:1, CEK:1, BERAPA:1, SAAT:1, INI:1, SEKARANG:1, TOLONG:1, APA:1, BAGAIMANA:1, GIMANA:1, DAN:1, ATAU:1, YANG:1, DI:1, KE:1, DARI:1, UNTUK:1, DENGAN:1, SAYA:1, KAMU:1, AKU:1, KITA:1, DIA:1, ITU:1, JIKA:1, KALAU:1, BISA:1, MOHON:1, MAU:1, INGIN:1, TIDAK:1, NGGAK:1, GAK:1, LAGI:1, MASIH:1, SUDAH:1, BELUM:1, DONG:1, YA:1, SIH:1, AJA:1, SAJA:1, TANYA:1, LIHAT:1, KASIH:1, BERIKAN:1, INFO:1, TERKINI:1, LIVE:1, UPDATE:1, SEMUA:1, HARUS:1, TAU:1, TAHU:1, KENAPA:1, ORANG:1, MEREKA:1 };
-        function aiTvTickers(w) {
+        // Koin yang tersedia di Exness (Worker /ex/quote): BTC ETH SOL XRP LTC DOGE.
+        var AI_EX_CRYPTO = { BTC: 'BTCUSD', ETH: 'ETHUSD', SOL: 'SOLUSD', XRP: 'XRPUSD', LTC: 'LTCUSD', DOGE: 'DOGEUSD' };
+        // Pasangan forex yang tersedia di Exness + Twelve Data (allowlist Worker).
+        var AI_FX = { EURUSD: 1, GBPUSD: 1, USDJPY: 1, AUDUSD: 1, USDCAD: 1, USDCHF: 1, NZDUSD: 1, EURJPY: 1, GBPJPY: 1 };
+        var AI_SILVER = { XAG: 1, SILVER: 1, PERAK: 1 };
+        // Petakan satu kata user -> daftar sumber harga FS, urut prioritas.
+        // Exness dulu (candle 1m, tanpa kuota harian), Twelve Data sesudahnya
+        // (kuota 800/hari, bisa habis), Binance Vision terakhir untuk kripto
+        // yang tidak ada di Exness. Saham tidak dilayani sumber FS mana pun.
+        function aiFsSources(w) {
           var base = w.replace(/(USDT|USD)$/, '');
-          if (AI_GOLD[base] || AI_GOLD[w]) return { label: 'XAUUSD (emas)', tickers: ['OANDA:XAUUSD', 'FOREXCOM:XAUUSD'] };
-          if (/^(EUR|GBP|AUD|NZD|USD|CAD|CHF|JPY|CNY|SEK|NOK|DKK|PLN|CZK|HUF|TRY|ZAR|MXN|SGD|HKD)(USD|EUR|GBP|JPY|AUD|CAD|CHF|NZD)$/.test(w) && w.length === 6) return { label: w, tickers: ['OANDA:' + w] };
+          if (AI_GOLD[base] || AI_GOLD[w]) return { label: 'XAUUSD (emas)', sources: [{ kind: 'ex', symbol: 'XAUUSDc' }, { kind: 'td', symbol: 'XAU/USD' }, { kind: 'bn', symbol: 'PAXGUSDT' }] };
+          if (AI_SILVER[base] || AI_SILVER[w]) return { label: 'XAGUSD (perak)', sources: [{ kind: 'ex', symbol: 'XAGUSDc' }, { kind: 'td', symbol: 'XAG/USD' }] };
+          if (AI_FX[w]) return { label: w, sources: [{ kind: 'ex', symbol: w + 'c' }, { kind: 'td', symbol: w.slice(0, 3) + '/' + w.slice(3) }] };
           if (!base || base.length < 2) return null;
-          return { label: base, tickers: ['BINANCE:' + base + 'USDT', 'BINANCE:' + base + 'USD', 'NASDAQ:' + base, 'NYSE:' + base] };
+          if (AI_EX_CRYPTO[base]) return { label: base, sources: [{ kind: 'ex', symbol: AI_EX_CRYPTO[base] + 'c' }, { kind: 'bn', symbol: base + 'USDT' }] };
+          return { label: base, sources: [{ kind: 'bn', symbol: base + 'USDT' }] };
+        }
+        // Ambil satu harga dari satu sumber FS. Kembalikan angka, atau null
+        // bila sumber gagal — TIDAK PERNAH mengarang angka.
+        async function aiFsFetch(src) {
+          try {
+            var r, j;
+            if (src.kind === 'ex') {
+              r = await fetch(AI_WORKER_URL + '/ex/quote?symbol=' + encodeURIComponent(src.symbol));
+              if (!r.ok) return null;
+              j = await r.json();
+              return (j && typeof j.price === 'number' && isFinite(j.price)) ? j.price : null;
+            }
+            if (src.kind === 'td') {
+              r = await fetch(AI_WORKER_URL + '/td/quote?symbol=' + encodeURIComponent(src.symbol));
+              if (!r.ok) return null; // 429 kuota habis / 400 simbol ditolak
+              j = await r.json();
+              var c = (j && j.close != null) ? +j.close : NaN;
+              return isFinite(c) ? c : null;
+            }
+            // Binance Vision (host data pasar publik; api.binance.com cadangan).
+            var hosts = ['https://data-api.binance.vision', 'https://api.binance.com'];
+            for (var h = 0; h < hosts.length; h++) {
+              try {
+                r = await fetch(hosts[h] + '/api/v3/ticker/price?symbol=' + encodeURIComponent(src.symbol));
+                if (!r.ok) continue;
+                j = await r.json();
+                var p = (j && j.price != null) ? +j.price : NaN;
+                if (isFinite(p)) return p;
+              } catch (e) {}
+            }
+            return null;
+          } catch (e) { return null; }
         }
         function aiFmtPrice(p) {
           if (p >= 10) return p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -263,22 +311,18 @@ function _fsFetchJson(url, ms) {
           words.forEach(function(w){ if (!AI_STOP[w] && cands.indexOf(w) < 0) cands.push(w); });
           if (!cands.length) return '';
           var results = await Promise.all(cands.slice(0, 5).map(async function(w){
-            var t = aiTvTickers(w);
+            var t = aiFsSources(w);
             if (!t) return null;
-            for (var i = 0; i < t.tickers.length; i++) {
-              try {
-                var r = await fetch('https://scanner.tradingview.com/symbol?symbol=' + encodeURIComponent(t.tickers[i]) + '&fields=close');
-                if (!r.ok) continue;
-                var j = await r.json();
-                if (j && typeof j.close === 'number') return { label: t.label, price: j.close, ticker: t.tickers[i] };
-              } catch (e) {}
+            for (var i = 0; i < t.sources.length; i++) {
+              var p = await aiFsFetch(t.sources[i]);
+              if (p != null) return { label: t.label, price: p, src: t.sources[i].kind + ':' + t.sources[i].symbol };
             }
             return null;
           }));
           var seen = {}, parts = [];
-          results.forEach(function(p){ if (p && !seen[p.ticker]) { seen[p.ticker] = 1; parts.push(p.label + ' $' + aiFmtPrice(p.price)); } });
+          results.forEach(function(p){ if (p && !seen[p.src]) { seen[p.src] = 1; parts.push(p.label + ' $' + aiFmtPrice(p.price)); } });
           if (!parts.length) return '';
-          return '\n\n[HARGA LIVE TradingView, ' + new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ']: ' + parts.join(', ') + '.';
+          return '\n\n[HARGA LIVE FS, ' + new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ']: ' + parts.join(', ') + '.';
         }
         function aiFmt(s) {
           var e = String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');

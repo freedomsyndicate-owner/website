@@ -736,6 +736,13 @@
         .fs-tool-tile .fs-tt-ico { font-size: 1.35rem; line-height: 1; }
         .fs-tool-tile .fs-tt-name { font-size: 0.68rem; font-weight: 800; line-height: 1.2; }
         .fs-tool-tile .fs-tt-desc { font-size: 0.53rem; opacity: 0.85; line-height: 1.3; }
+        /* v48 (29 Nov 2026, D2): JANGAN tempel class fsb-card di tile — aturan
+           a.fsb-card{display:block} di fs-bento.css (v46, untuk tautan Ledger)
+           menimpa display:flex tile di atas, isi tile (ikon/nama/deskripsi)
+           mengalir sebaris dan teksnya menyatu. Aturan di bawah mengunci
+           ulang layout tile dengan spesifisitas lebih tinggi (0,2,1 lawan
+           0,1,1) supaya tetap tegak walau bento berubah. */
+        .fs-tool-grid a.fs-tool-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; border-radius: 14px; border: none; }
         /* TOOLS v3: launcher grid + satu tool per tampilan (tanpa scroll panjang). */
         /* TOOLS v3: launcher grid + satu tool per tampilan (tanpa scroll panjang). */
         #tools .fs-tool-view { display: none; }
@@ -1472,7 +1479,7 @@
         html.tv-mode .fs-tv-focus { transform: scale(1.08); z-index: 2; position: relative; }
         html.tv-mode a[href], html.tv-mode button, html.tv-mode [tabindex] { transition: transform 0.18s ease-out; }
         html.tv-mode { scroll-behavior: smooth; }
-        /* v3 (25 Nov 2026, ala YouTube TV): petunjuk remote di bawah layar,
+        /* v3 (25 Nov 2026, TV Mode FS): petunjuk remote di bawah layar,
            hanya tampil di Mode TV. Tombol toggle TV dikecilkan di TV agar
            tidak merebut fokus remote. */
         #fsTvHint { display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 1002; background: rgba(2,6,23,0.88); border: 1px solid rgba(232,169,12,0.45); color: #cbd5e1; border-radius: 999px; padding: 10px 22px; font-size: 0.95rem; gap: 22px; pointer-events: none; white-space: nowrap; }
