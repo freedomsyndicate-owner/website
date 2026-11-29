@@ -1529,6 +1529,12 @@
                 </div>
                 <div style="display:flex;justify-content:space-between;font-size:8px;color:#94A3B8;margin-top:2px;"><span>0</span><span>100</span></div>
             </div>
+
+            <!-- RIWAYAT TRADE (v4.1c) — duplikat tampilan #hist (tab Journal); diisi render() -->
+            <div style="background:var(--card); border:1px solid #1f2937; border-radius:15px; padding:15px; margin-top:15px;margin-bottom:10px;">
+                <div style="font-weight:700;font-size:12px;margin-bottom:8px;">📋 Riwayat Trade</div>
+                <div id="hist-mon"></div>
+            </div>
             </div><!-- end monitor-content-inner -->
         </div></div>
 
@@ -2382,6 +2388,81 @@ window.openTab=function(id,el){if(_o)_o.apply(this,arguments);setTimeout(()=>{if
         const auth = firebase.auth(), rtdb = firebase.database();
         let curUser = null, sRes = '', sSession = '', sStyle = '', bB = '', bA = '', myChart = null, allTrades = [], dailyChart = null, traderScoreChart = null;
 
+        // ---- FSEntry v4.1: jembatan Entry (chart/backtest) -> Tab Monitor ----
+        // Satu-satunya penghubung ke users/<uid>/trades. Entry yang ditutup
+        // (live/replay/backtest) dicatat dengan skema trade yang sama dengan
+        // form Monitor, supaya WR / NET P&L / equity / streaks ikut bergerak.
+        window.FSEntry = (function () {
+            const Q_KEY = 'fs_trades_queue', OPEN_KEY = 'fs_open_entries';
+            const MULT = { XAUUSD: 100, BTCUSD: 1, ETHUSD: 1, SOLUSD: 1, BNBUSD: 1 };
+            function pairOf(sym) {
+                let s = String(sym || '').toUpperCase().replace(/\s+/g, '');
+                if (s === 'IHSG' || s === 'JKSE' || s === '^JKSE') return 'IHSG';
+                s = s.replace(/\//g, '');
+                if (s === 'XAUUSD' || s === 'PAXGUSDT' || s === 'PAXG' || s === 'XAU') return 'XAUUSD';
+                if (s.endsWith('USDT')) return s.slice(0, -4) + 'USD';
+                return s;
+            }
+            function multOf(sym) { const m = MULT[pairOf(sym)]; return m == null ? null : m; }
+            function pipInfo(sym) {
+                const s = String(sym || '').toUpperCase();
+                if (s.indexOf('JPY') >= 0) return { pip: 0.01, unit: 'pips' };
+                if (pairOf(sym) === 'IHSG') return { pip: 1, unit: 'poin' };
+                return { pip: 0.0001, unit: 'pips' };
+            }
+            function sessionOf(dateStr, timeStr) {
+                const p = String(timeStr || '00:00').split(':');
+                const mins = (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
+                if (mins >= 7 * 60 && mins < 14 * 60) return 'ASIA';
+                if (mins >= 14 * 60 && mins < 20 * 60) return 'LONDON';
+                if (mins >= 20 * 60 || mins < 60) return 'NY';
+                return 'SYDNEY';
+            }
+            function candleDT(timeSec) {
+                const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+                const parts = {};
+                fmt.formatToParts(new Date((timeSec || 0) * 1000)).forEach(x => { parts[x.type] = x.value; });
+                return { date: parts.year + '-' + parts.month + '-' + parts.day, time: parts.hour + ':' + parts.minute };
+            }
+            function readQueue() { try { const v = JSON.parse(localStorage.getItem(Q_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+            function writeQueue(q) { try { localStorage.setItem(Q_KEY, JSON.stringify(q)); } catch (e) {} }
+            function queue(rec) { const q = readQueue(); q.push(rec); writeQueue(q); }
+            function pushTrade(rec) {
+                if (curUser) {
+                    return rtdb.ref('users/' + curUser.uid + '/trades').push(rec)
+                        .then(r => ({ pushed: true, key: r && r.key }))
+                        .catch(() => { queue(rec); return { queued: true }; });
+                }
+                queue(rec);
+                return Promise.resolve({ queued: true });
+            }
+            function flushQueue() {
+                if (!curUser) return;
+                const q = readQueue(); if (!q.length) return;
+                const rest = [];
+                const step = () => {
+                    const rec = q.shift();
+                    if (!rec) { writeQueue(rest); return; }
+                    rtdb.ref('users/' + curUser.uid + '/trades').push(rec)
+                        .then(() => step())
+                        .catch(() => { rest.push(rec); step(); });
+                };
+                step();
+            }
+            function saveOpenEntries(map) {
+                try { localStorage.setItem(OPEN_KEY, JSON.stringify(map || {})); } catch (e) {}
+                if (curUser) { try { rtdb.ref('users/' + curUser.uid + '/openEntries').set(map || {}).catch(() => {}); } catch (e) {} }
+            }
+            function loadOpenEntries() { try { const v = JSON.parse(localStorage.getItem(OPEN_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+            function resOf(why, pnl) {
+                if (why === 'TP') return 'TP';
+                if (why === 'SL') return 'SL';
+                return pnl > 0 ? 'TP' : (pnl < 0 ? 'SL' : 'BE');
+            }
+            return { pairOf, multOf, pipInfo, sessionOf, candleDT, pushTrade, flushQueue, saveOpenEntries, loadOpenEntries, resOf };
+        })();
+
+
         // Cegah dokumen ikut ter-scroll (header + tombol menu harus selalu terlihat)
         window.addEventListener('scroll', () => { if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0); }, { passive: true });
 
@@ -2466,6 +2547,7 @@ window.openTab=function(id,el){if(_o)_o.apply(this,arguments);setTimeout(()=>{if
         auth.onAuthStateChanged(u => { 
             if(u){ 
                 curUser = u; 
+                try { if (window.FSEntry) window.FSEntry.flushQueue(); } catch (e) {} // v4.1: kirim antrean trade yang tercatat saat belum login
                 document.getElementById('auth-screen').style.display='none'; 
                 document.getElementById('display-user').innerText="ACTIVE: "+u.email;
 
@@ -3522,6 +3604,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         function openZoom(s) { document.getElementById('zoom-target').src = s; document.getElementById('modal-zoom').style.display = 'flex'; }
 
         function render(trades) {
+            const pnlUsd = t => (t.pnlUnit === 'pips' || t.pnlUnit === 'poin') ? 0 : (Number(t.pnl) || 0); // v4.1: trade pips/poin tidak masuk agregat $ (WR/streak tetap dari res)
             const h = document.getElementById('hist'); h.innerHTML = ''; 
             let totalP = 0, win = 0, filteredCount = 0, eqData = [0], labels = ['Start'];
             let grossProfit = 0, grossLoss = 0, sumWin = 0, sumLoss = 0, cntWin = 0, cntLoss = 0;
@@ -3535,7 +3618,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             sorted.forEach(t => { 
                 const tM = t.date ? t.date.split('-')[1] : ''; 
                 if((fP==='ALL'||t.pair===fP) && (fM==='ALL'||tM===fM)) { 
-                    const pnl = Number(t.pnl) || 0;
+                    const pnl = pnlUsd(t);
                     totalP += pnl; if(t.res === 'TP') win++; filteredCount++; eqData.push(totalP); labels.push(t.date);
                     if(!daysData[t.date]) daysData[t.date] = 0; daysData[t.date] += pnl;
 
@@ -3558,9 +3641,10 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             });
             sorted.slice().reverse().forEach(t => { 
                 const card = document.createElement('div'); card.className = 'history-card'; 
-                card.innerHTML = `<div class="btn-del" onclick="del('${t.id}')">✕</div><div class="h-header">${t.date} | ${t.time} | ${t.pair} (${t.res})</div><div class="h-detail"><b>Session:</b> ${t.session} | <b>Model:</b> ${t.entry_style}<br><b>POI:</b> ${t.poi && t.poi.length > 0 ? t.poi.join(', ') : '-'}<br><b>Margin:</b> $${t.margin} | <b>RR:</b> ${t.rr} | <b>P&L:</b> $${t.pnl}</div><div class="tracker-display">${t.bef ? `<img src="${t.bef}" class="tracker-img" onclick="openZoom('${t.bef}')">` : ''}${t.aft ? `<img src="${t.aft}" class="tracker-img" onclick="openZoom('${t.aft}')">` : ''}</div>`; 
+                card.innerHTML = `<div class="btn-del" onclick="del('${t.id}')">✕</div><div class="h-header">${t.date} | ${t.time} | ${t.pair} (${t.res})</div><div class="h-detail"><b>Session:</b> ${t.session} | <b>Model:</b> ${t.entry_style}<br><b>POI:</b> ${t.poi && t.poi.length > 0 ? t.poi.join(', ') : '-'}<br><b>Margin:</b> $${t.margin} | <b>RR:</b> ${t.rr} | <b>P&L:</b> ${t.pnlUnit ? ((Number(t.pnl) || 0).toFixed(2) + ' ' + t.pnlUnit) : ('$' + t.pnl)}</div><div class="tracker-display">${t.bef ? `<img src="${t.bef}" class="tracker-img" onclick="openZoom('${t.bef}')">` : ''}${t.aft ? `<img src="${t.aft}" class="tracker-img" onclick="openZoom('${t.aft}')">` : ''}</div>`; 
                 h.appendChild(card);
             });
+            var hm = document.getElementById('hist-mon'); if (hm) hm.innerHTML = h.innerHTML; // v4.1c: duplikat riwayat ke Tab Monitor (kartu tanpa id elemen — aman dari duplikat id)
 
             // ===== BASIC STATS =====
             document.getElementById('st-pnl').innerText = `$ ${totalP.toFixed(2)}`; 
@@ -4336,10 +4420,10 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 function paint() {
                     q('.s-bal').textContent = money(S.bal + floating()); const p = S.pos;
                     const el = q('.s-pos'); if (p) { const f = floating(); el.className = 's-pos ' + (f >= 0 ? 'g' : 'r'); el.textContent = (p.dir > 0 ? 'BUY ' : 'SELL ') + p.lots + ' @ ' + p.entry.toFixed(2) + ' (' + money(f) + ')'; } else { el.className = 's-pos m'; el.textContent = ','; }
-                    q('.s-log').innerHTML = S.closed.slice(-8).reverse().map(t => `<div style="display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.04)"><span>${t.dir > 0 ? 'BUY' : 'SELL'} ${t.lots} · ${t.why}</span><b class="${t.pnl >= 0 ? 'g' : 'r'}">${money(t.pnl)}</b></div>`).join('');
+                    q('.s-log').innerHTML = S.closed.slice(-8).reverse().map(t => `<div style="display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.04)"><span>${t.dir > 0 ? 'BUY' : 'SELL'} ${t.lots} · ${t.why}${t.tag || ''}</span><b class="${t.pnl >= 0 ? 'g' : 'r'}">${money(t.pnl)}</b></div>`).join('');
                     info();
                 }
-                function closePos(price, why) { const p = S.pos; if (!p) return; const pnl = (price - p.entry) * p.dir * p.lots * BT[S.sym].mult; S.bal += pnl; S.closed.push({ dir: p.dir, lots: p.lots, pnl, why }); S.pos = null; }
+                function closePos(price, why) { const p = S.pos; if (!p) return; const pnl = (price - p.entry) * p.dir * p.lots * BT[S.sym].mult; S.bal += pnl; const it = { dir: p.dir, lots: p.lots, pnl, why }; S.closed.push(it); S.pos = null; try { const FE = window.FSEntry; if (FE && S.data[S.cur]) { const c = S.data[S.cur], dt = FE.candleDT(c.time); const rec = { date: dt.date, time: dt.time, pair: FE.pairOf(S.sym), session: FE.sessionOf(dt.date, dt.time), poi: [], entry_style: 'Backtest', reason: 'Backtest ' + (p.dir > 0 ? 'BUY' : 'SELL') + ' ' + p.lots + ' lot', rr: ((p.tpPips || 0) + '/' + (p.slPips || 0)), pnl: Math.round(pnl * 100) / 100, res: FE.resOf(why, pnl), margin: 0, bef: '', aft: '' }; FE.pushTrade(rec).then(r => { it.tag = (r && r.queued) ? ' \u23f3antre' : ' \u2713Monitor'; paint(); }).catch(() => { it.tag = ' \u23f3antre'; paint(); }); } } catch (e) {} }
                 function checkExit(c) {
                     const p = S.pos; if (!p) return;
                     if (p.dir > 0) { if (p.sl && c.low <= p.sl) return closePos(p.sl, 'SL'); if (p.tp && c.high >= p.tp) return closePos(p.tp, 'TP'); }
@@ -4375,7 +4459,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                     if (!S.data.length) return toast('Load data dulu', 'Klik Load untuk memuat candle.');
                     if (S.pos) return toast('Posisi masih terbuka', 'Tutup dulu posisi sebelumnya.');
                     const c = S.data[S.cur], pip = BT[S.sym].pip, sl = num(q('.s-sl').value), tp = num(q('.s-tp').value), lots = num(q('.s-lot').value) || 0.1;
-                    S.pos = { dir, lots, entry: c.close, sl: sl ? c.close - dir * sl * pip : 0, tp: tp ? c.close + dir * tp * pip : 0 }; paint();
+                    S.pos = { dir, lots, entry: c.close, sl: sl ? c.close - dir * sl * pip : 0, tp: tp ? c.close + dir * tp * pip : 0, tpPips: tp, slPips: sl }; paint();
                 }
                 q('.s-load').onclick = load; q('.s-play').onclick = play; q('.s-step').onclick = () => { if (S.data.length) step(); };
                 q('.s-rst').onclick = () => { if (!S.data.length) return; stop(); const k = S.data.length - 1; load(); };
@@ -4985,7 +5069,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = () => no(new Error('x')); document.head.appendChild(s); }); }
         async function ensureLWC() { if (window.LightweightCharts) return true; for (const u of LWC_URLS) { try { await loadScript(u); if (window.LightweightCharts) return true; } catch (e) {} } return false; }
 
-        const S = { id: 0, alive: false, tool: 'hand', dr: [], D: [], first: null, prev: null, fresh: false, down: null, color: '#38bdf8', sig: '', saveT: null, maS: null, emaS: null, volS: null, bbU: null, bbM: null, bbL: null, ema21S: null, sma100S: null, sma200S: null, ma5S: null, ma10S: null, ma30S: null, ma60S: null, vwapS: null, vpLines: [], rsiChart: null, rsiS: null, rsiEl: null, oscChart: null, oscS: null, oscS2: null, oscH: null, oscEl: null, oscKind: null, head: null, tick: null, bsEl: null, fpEl: null, ex: null, yh: false, alerts: [], replay: null, fullD: null, multi: [], multiPoll: null, liqCache: null, liqAt: 0 };
+        const S = { id: 0, alive: false, tool: 'hand', dr: [], D: [], first: null, prev: null, fresh: false, down: null, color: '#38bdf8', sig: '', saveT: null, maS: null, emaS: null, volS: null, bbU: null, bbM: null, bbL: null, ema21S: null, sma100S: null, sma200S: null, ma5S: null, ma10S: null, ma30S: null, ma60S: null, vwapS: null, vpLines: [], rsiChart: null, rsiS: null, rsiEl: null, oscChart: null, oscS: null, oscS2: null, oscH: null, oscEl: null, oscKind: null, head: null, tick: null, bsEl: null, fpEl: null, ex: null, yh: false, alerts: [], replay: null, fullD: null, multi: [], multiPoll: null, liqCache: null, liqAt: 0, entry: null, entryLines: [], entryCard: null, entryDir: 0 };
         const dkey = sym => 'fs_draw_' + (me() ? me().uid : 'anon') + '_' + sym;
         const rpath = sym => { const u = me(); return u ? 'users/' + u.uid + '/chartDrawings/' + clean(sym) : null; };
         const status = (t, c) => { const e = $('#fsc-status'); if (e) { e.textContent = t; e.style.color = c || '#6b7280'; const row = e.closest('.statusrow'); if (row) row.style.display = t ? 'flex' : 'none'; } };
@@ -5527,7 +5611,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         function liveQuoteUpdate(q) {
             if (!S.D.length || !q || !(q.p > 0)) return;
             const c = mergeQuote(S.D, q, isCryptoSym(S.td || S.ex || '')); if (!c) return;
-            S.tick = q; checkAlerts(q.p);
+            S.tick = q; checkAlerts(q.p); entryTick();
             if (prefs.chartType === 'heikin') S.series.setData(heikinData(S.D));
             else { const u = (prefs.chartType === 'candle' || prefs.chartType === 'bars') ? c : { time: c.time, value: c.close }; S.series.update(u); }
             applyIndicators();
@@ -5541,7 +5625,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             if (S.oscChart) { try { S.oscChart.remove(); } catch (e) {} S.oscChart = null; }
             if (S.multi) S.multi.forEach(m => { try { if (m.chart) m.chart.remove(); } catch (e) {} if (m.el) m.el.remove(); }); S.multi = [];
             const area = document.getElementById('fsc-chartarea'); if (area) area.classList.remove('fsc-l2', 'fsc-l4');
-            S.maS = S.emaS = S.volS = S.rsiS = null; S.bbU = S.bbM = S.bbL = S.ema21S = S.sma100S = S.sma200S = S.vwapS = null; S.ma5S = S.ma10S = S.ma30S = S.ma60S = null; S.vpLines = []; S.oscS = S.oscS2 = S.oscH = null; S.oscKind = null; S.rsiEl = null; S.oscEl = null; S.head = null; S.tick = null; S.td = null; S.ex = null; S.yh = false; S.bsEl = null; S.fpEl = null; S.disp = null;
+            S.maS = S.emaS = S.volS = S.rsiS = null; S.bbU = S.bbM = S.bbL = S.ema21S = S.sma100S = S.sma200S = S.vwapS = null; S.ma5S = S.ma10S = S.ma30S = S.ma60S = null; S.vpLines = []; S.oscS = S.oscS2 = S.oscH = null; S.oscKind = null; S.rsiEl = null; S.oscEl = null; S.head = null; S.tick = null; S.td = null; S.ex = null; S.yh = false; S.bsEl = null; S.fpEl = null; S.disp = null; S.entry = null; S.entryLines = []; if (S.entryCard) { try { S.entryCard.remove(); } catch (e) {} S.entryCard = null; }
             const bar = $('#fsc-bar'); if (bar) bar.classList.remove('mine');
             closeDrawSheet(); closeIndMenu();
         }
@@ -5608,7 +5692,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 S.chart.timeScale().setVisibleLogicalRange({ from: data.length - 90, to: data.length + 10 });
                 try { S.chart.timeScale().subscribeVisibleLogicalRangeChange(r => { if (!r) return; S.multi.forEach(mp => { try { if (mp.chart) mp.chart.timeScale().setVisibleLogicalRange(r); } catch (e) {} }); }); } catch (e) {}
                 try { const r = S.chart.timeScale().getVisibleLogicalRange(); if (r && S.rsiChart) S.rsiChart.timeScale().setVisibleLogicalRange(r); } catch (e) {}
-                msg.remove(); bindCanvas(); S.alive = true; /* v4g: applyIndicators() ran above while S.alive was still false, so renderIndLabels() cleared the labels and updateTopbar() showed '—'. Re-run both now that the chart is alive, otherwise every pair/TF switch (and reload) leaves a blank topbar + no indicator labels until the 5s poll tick. */ renderIndLabels(); updateHeader(); S.sig = ''; applyTheme(); renderMulti();
+                msg.remove(); bindCanvas(); S.alive = true; /* v4g: applyIndicators() ran above while S.alive was still false, so renderIndLabels() cleared the labels and updateTopbar() showed '—'. Re-run both now that the chart is alive, otherwise every pair/TF switch (and reload) leaves a blank topbar + no indicator labels until the 5s poll tick. */ renderIndLabels(); updateHeader(); restoreEntry(); S.sig = ''; applyTheme(); renderMulti();
                 if (window.ResizeObserver) { let __roW = -1, __roH = -1; new ResizeObserver(() => { if (!S.chart || !S.el.isConnected) return; const __w = S.el.clientWidth, __h = S.el.clientHeight; if (Math.abs(__w - __roW) < 1 && Math.abs(__h - __roH) < 1) return; __roW = __w; __roH = __h; S.chart.applyOptions({ width: __w, height: __h }); if (S.rsiChart && S.rsiEl && S.rsiEl.isConnected) S.rsiChart.applyOptions({ width: S.rsiEl.clientWidth, height: 96 }); if (S.oscChart && S.oscEl && S.oscEl.isConnected) S.oscChart.applyOptions({ width: S.oscEl.clientWidth, height: 110 }); (S.multi || []).forEach(mp => { if (mp.chart && mp.el && mp.el.isConnected) { const cel = mp.el.querySelector('.fsc-mp-c'); if (cel) { try { mp.chart.applyOptions({ width: cel.clientWidth, height: cel.clientHeight || 200 }); } catch (e) {} } } }); S.sig = ''; }).observe(S.el); }
                 setTool('hand'); requestAnimationFrame(loop); refreshBS();
                 clearInterval(S.poll);
@@ -5628,7 +5712,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                             const q = await yhQuote('^JKSE'); if (!q) return;
                             liveQuoteUpdate(q);
                         } else {
-                            (await kl(sym, T[1], '&limit=2')).forEach(c => { const L = S.D[S.D.length - 1]; if (L && L.time === c.time) S.D[S.D.length - 1] = c; else if (!L || c.time > L.time) S.D.push(c); if (prefs.chartType !== 'heikin') { const u = (prefs.chartType === 'candle' || prefs.chartType === 'bars') ? c : { time: c.time, value: c.close }; S.series.update(u); } }); if (prefs.chartType === 'heikin') S.series.setData(heikinData(S.D)); const _Lb = S.D[S.D.length - 1]; if (_Lb) checkAlerts(_Lb.close); applyIndicators();
+                            (await kl(sym, T[1], '&limit=2')).forEach(c => { const L = S.D[S.D.length - 1]; if (L && L.time === c.time) S.D[S.D.length - 1] = c; else if (!L || c.time > L.time) S.D.push(c); if (prefs.chartType !== 'heikin') { const u = (prefs.chartType === 'candle' || prefs.chartType === 'bars') ? c : { time: c.time, value: c.close }; S.series.update(u); } }); if (prefs.chartType === 'heikin') S.series.setData(heikinData(S.D)); const _Lb = S.D[S.D.length - 1]; if (_Lb) checkAlerts(_Lb.close); applyIndicators(); entryTick();
                         }
                         refreshBS();
                     } catch (e) {}
@@ -5652,6 +5736,10 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         function handleCtl(b) {
             if (b.dataset.layout) { setLayout(+b.dataset.layout); return true; }
             if (b.dataset.act === 'drawsheet') { openDrawSheet(); return true; }
+            if (b.dataset.act === 'entry-buy') { showEntryForm(1); return true; }
+            if (b.dataset.act === 'entry-sell') { showEntryForm(-1); return true; }
+            if (b.dataset.act === 'entry-confirm') { confirmEntry(); return true; }
+            if (b.dataset.act === 'entry-cancel') { hideEntryForm(); return true; }
             if (b.dataset.act === 'buy') { tradeInfo('buy'); return true; }
             if (b.dataset.act === 'sell') { tradeInfo('sell'); return true; }
             if (b.dataset.act === 'replay') { toggleReplay(); return true; }
@@ -5827,6 +5915,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             if (!S.replay || !S.fullD) return;
             S.D = S.fullD.slice(0, S.replay.idx);
             makeMainSeries(); applyIndicators();
+            drawEntryLines(); entryTick();
             try { S.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, S.replay.idx - 89), to: S.replay.idx + 5 }); } catch (e) {}
             syncReplayBar();
         }
@@ -5892,7 +5981,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             return true;
         }
         function stopReplay(silent) {
-            if (S.replay) { if (S.replay.timer) { clearTimeout(S.replay.timer); clearInterval(S.replay.timer); S.replay.timer = null; } if (S.fullD && S.fullD.length) { S.D = S.fullD; S.fullD = null; if (S.alive) { makeMainSeries(); applyIndicators(); try { S.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, S.D.length - 90), to: S.D.length + 10 }); } catch (e) {} } } S.replay = null; }
+            if (S.replay) { if (S.replay.timer) { clearTimeout(S.replay.timer); clearInterval(S.replay.timer); S.replay.timer = null; } if (S.fullD && S.fullD.length) { S.D = S.fullD; S.fullD = null; if (S.alive) { makeMainSeries(); applyIndicators(); drawEntryLines(); try { S.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, S.D.length - 90), to: S.D.length + 10 }); } catch (e) {} } } S.replay = null; }
             syncReplayBtn(); syncReplayBar();
             if (!silent) status('⏹ Replay berhenti — data penuh kembali.', '#9ca3af');
         }
@@ -5917,6 +6006,200 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             try { if (S.head) { S.head.style.background = tc.headBg; S.head.style.color = tc.headTx; } if (S.bsEl) { S.bsEl.style.background = tc.headBg; S.bsEl.style.color = tc.headTx; } if (S.fpEl) { S.fpEl.style.background = tc.bg; S.fpEl.style.color = tc.headTx; } } catch (e) {}
             try { if (S.rsiEl) S.rsiEl.style.background = tc.bg; if (S.oscEl) S.oscEl.style.background = tc.bg; } catch (e) {}
         }
+
+
+        // ---- v4.1 PASANG ENTRY — SIMULASI (live + replay) -> Tab Monitor ----
+        // Entry BUKAN order MT5: hanya pencatatan simulasi dari harga chart.
+        // Satu chart memantau satu entry; entry pair lain tersimpan dan
+        // dipulihkan saat chart pair itu dibuka. Pemantauan jeda saat chart
+        // pair-nya tidak terbuka (lihat juga catatan di kartu + sheet).
+        // P&L: $ bila ada pengali (FSEntry.multOf), kalau tidak: pips/poin
+        // mentah (selisih harga / pip, TANPA dikali lot — bukan uang, jadi
+        // tidak boleh dikarang jadi $; lot ditampilkan terpisah di kartu).
+        const ENTRY_PIP = { PAXGUSDT: 0.1, BTCUSDT: 1, ETHUSDT: 0.1, SOLUSDT: 0.01, BNBUSDT: 0.1 };
+        function entryPip(sym) {
+            const p = ENTRY_PIP[String(sym || '').toUpperCase()];
+            if (p != null) return p;
+            const FE = window.FSEntry;
+            return FE ? FE.pipInfo(sym).pip : 0.0001;
+        }
+        function entryCalc(E, price) {
+            const FE = window.FSEntry;
+            const mult = FE ? FE.multOf(E.sym) : null;
+            if (mult != null) return { val: Math.round((price - E.entry) * E.dir * E.lots * mult * 100) / 100, unit: '$' };
+            const info = FE ? FE.pipInfo(E.sym) : { pip: 0.0001, unit: 'pips' };
+            return { val: Math.round((price - E.entry) * E.dir / info.pip * 100) / 100, unit: info.unit };
+        }
+        function entryToast(t, m) { try { if (window.showToast) { window.showToast(t, m, 'ok'); return; } } catch (e) {} status(m, '#38bdf8'); }
+        function entryPnlTxt(c) {
+            if (c.unit === '$') return (c.val >= 0 ? '+$' : '-$') + Math.abs(c.val).toFixed(2);
+            return (c.val >= 0 ? '+' : '') + c.val.toFixed(2) + ' ' + c.unit;
+        }
+        function persistEntries(removePair) {
+            const FE = window.FSEntry; if (!FE) return;
+            const map = FE.loadOpenEntries();
+            if (S.entry) map[S.entry.pair] = S.entry;
+            if (removePair) delete map[removePair];
+            FE.saveOpenEntries(map);
+        }
+        function drawEntryLines() {
+            clearEntryLines();
+            const E = S.entry; if (!E || !S.chart || !S.series) return;
+            if (typeof S.series.createPriceLine !== 'function') return; // chart cadangan (canvas) tidak punya price line
+            const mk = (price, color, title) => { try { return S.series.createPriceLine({ price, color, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title }); } catch (e) { return null; } };
+            const lines = [];
+            const le = mk(E.entry, '#38bdf8', 'Entry ' + fmtP(E.entry)); if (le) lines.push(le);
+            if (E.sl) { const l = mk(E.sl, '#ef4444', 'SL ' + fmtP(E.sl)); if (l) lines.push(l); }
+            if (E.tp) { const l = mk(E.tp, '#22c55e', 'TP ' + fmtP(E.tp)); if (l) lines.push(l); }
+            S.entryLines = lines;
+        }
+        function clearEntryLines() {
+            if (S.series && S.entryLines && S.entryLines.length) {
+                S.entryLines.forEach(l => { try { S.series.removePriceLine(l); } catch (e) {} });
+            }
+            S.entryLines = [];
+        }
+        function removeEntryCard() { if (S.entryCard) { try { S.entryCard.remove(); } catch (e) {} S.entryCard = null; } }
+        function renderEntryCard() {
+            const E = S.entry; if (!E) return;
+            let card = S.entryCard;
+            if (!card || !card.isConnected) {
+                const wrap = (S.el && S.el.closest) ? S.el.closest('.fsc-wrap') : null;
+                const host = wrap || (S.el && S.el.parentNode) || document.body;
+                card = document.createElement('div');
+                card.className = 'fsc-entry-card';
+                card.innerHTML = '<b class="fsc-en-t"></b><span class="fsc-en-pnl"></span><span class="fsc-en-px"></span><button type="button" data-entry-close>Tutup Manual</button><span class="fsc-en-note">Simulasi pencatatan, bukan order MT5. Entry hanya dipantau saat chart pair ini terbuka.</span>';
+                card.addEventListener('click', ev => { if (ev.target.closest('[data-entry-close]')) closeEntryManual(); });
+                host.appendChild(card);
+                S.entryCard = card;
+            }
+            const t = card.querySelector('.fsc-en-t');
+            if (t) t.textContent = (E.dir > 0 ? '📈 BUY ' : '📉 SELL ') + E.pair + ' · ' + E.lots + ' lot · ' + E.mode;
+            updateEntryCard(S.D && S.D.length ? S.D[S.D.length - 1].close : E.entry);
+        }
+        function updateEntryCard(price) {
+            const E = S.entry, card = S.entryCard;
+            if (!E || !card || !card.isConnected || price == null) return;
+            const c = entryCalc(E, price);
+            const pnlEl = card.querySelector('.fsc-en-pnl'), pxEl = card.querySelector('.fsc-en-px');
+            if (pnlEl) { pnlEl.textContent = entryPnlTxt(c); pnlEl.style.color = c.val > 0 ? '#22c55e' : c.val < 0 ? '#ef4444' : '#9ca3af'; }
+            if (pxEl) pxEl.textContent = 'Harga: ' + fmtP(price) + ' · Entry: ' + fmtP(E.entry);
+        }
+        function showEntryForm(dir) {
+            if (!S.alive || !S.D.length) { entryToast('Buka chart dulu', 'Pilih pair lalu pasang entry.'); return; }
+            if (S.entry) { entryToast('Tutup dulu entry yang terbuka', 'Satu chart hanya memantau satu entry.'); return; }
+            const form = document.getElementById('fsc-en-form'); if (!form) return;
+            const last = S.D[S.D.length - 1];
+            S.entryDir = dir;
+            const pe = document.getElementById('fsc-en-price'); if (pe) pe.value = String(last.close);
+            const sl = document.getElementById('fsc-en-sl'); if (sl) sl.value = '';
+            const tp = document.getElementById('fsc-en-tp'); if (tp) tp.value = '';
+            const lt = document.getElementById('fsc-en-lot'); if (lt && !lt.value) lt.value = '0.01';
+            const nt = document.getElementById('fsc-en-note'); if (nt) nt.value = '';
+            const cf = document.getElementById('fsc-en-confirm'); if (cf) cf.textContent = '✓ Konfirmasi ' + (dir > 0 ? 'BUY' : 'SELL');
+            form.style.display = 'block';
+        }
+        function hideEntryForm() { const f = document.getElementById('fsc-en-form'); if (f) f.style.display = 'none'; }
+        function confirmEntry() {
+            const FE = window.FSEntry;
+            if (!FE) { entryToast('Monitor tidak tersedia', 'Coba muat ulang halaman.'); return; }
+            if (!S.alive || !S.D.length) { entryToast('Buka chart dulu', 'Pilih pair lalu pasang entry.'); return; }
+            if (S.entry) { entryToast('Tutup dulu entry yang terbuka', 'Satu chart hanya memantau satu entry.'); hideEntryForm(); return; }
+            const dir = S.entryDir || 1;
+            const entry = parseFloat((document.getElementById('fsc-en-price') || {}).value);
+            const slV = parseFloat((document.getElementById('fsc-en-sl') || {}).value);
+            const tpV = parseFloat((document.getElementById('fsc-en-tp') || {}).value);
+            const lots = parseFloat((document.getElementById('fsc-en-lot') || {}).value);
+            const note = ((document.getElementById('fsc-en-note') || {}).value || '').trim();
+            if (!(entry > 0)) { entryToast('Harga entry tidak valid', 'Buka chart dulu lalu tekan Pasang Entry lagi.'); return; }
+            if (!(lots > 0)) { entryToast('Lot harus lebih dari 0', 'Isi lot, contoh 0.01.'); return; }
+            const sl = isFinite(slV) && slV > 0 ? slV : 0;
+            const tp = isFinite(tpV) && tpV > 0 ? tpV : 0;
+            if (dir > 0) {
+                if (sl && sl >= entry) { entryToast('SL tidak valid', 'Untuk BUY, SL harus di bawah harga entry.'); return; }
+                if (tp && tp <= entry) { entryToast('TP tidak valid', 'Untuk BUY, TP harus di atas harga entry.'); return; }
+            } else {
+                if (sl && sl <= entry) { entryToast('SL tidak valid', 'Untuk SELL, SL harus di atas harga entry.'); return; }
+                if (tp && tp >= entry) { entryToast('TP tidak valid', 'Untuk SELL, TP harus di bawah harga entry.'); return; }
+            }
+            const last = S.D[S.D.length - 1];
+            const E = { id: 'e' + Date.now(), dir, pair: FE.pairOf(S.sym), sym: S.sym, entry, sl, tp, lots, note, mode: (S.replay && S.replay.on) ? 'Backtest' : 'Live', openedAt: FE.candleDT(last.time), entryTime: last.time };
+            S.entry = E;
+            drawEntryLines(); renderEntryCard(); persistEntries(); hideEntryForm();
+            entryToast('Entry ' + (dir > 0 ? 'BUY' : 'SELL') + ' ' + E.pair + ' tercatat', 'Entry @ ' + fmtP(entry) + ' · ' + lots + ' lot (' + E.mode + ') — dipantau di chart ini, tercatat ke Monitor saat ditutup.');
+        }
+        function closeEntryManual() {
+            if (!S.entry) { entryToast('Tidak ada entry terbuka', 'Pasang entry dulu dari sheet ⋯.'); return Promise.resolve(null); }
+            const last = S.D && S.D.length ? S.D[S.D.length - 1].close : S.entry.entry;
+            return closeEntry(last, 'Manual');
+        }
+        function closeEntry(price, why) {
+            const E = S.entry; if (!E) return Promise.resolve(null);
+            const FE = window.FSEntry;
+            const calc = entryCalc(E, price);
+            const pnl = calc.val, unit = calc.unit;
+            const res = FE ? FE.resOf(why, pnl) : (why === 'TP' ? 'TP' : why === 'SL' ? 'SL' : (pnl > 0 ? 'TP' : pnl < 0 ? 'SL' : 'BE'));
+            const last = S.D && S.D.length ? S.D[S.D.length - 1] : null;
+            const dt = FE ? FE.candleDT(last ? last.time : Math.floor(Date.now() / 1000)) : { date: '', time: '' };
+            const pip = entryPip(E.sym);
+            const tpP = E.tp ? Math.round(Math.abs(E.tp - E.entry) / pip) : 0;
+            const slP = E.sl ? Math.round(Math.abs(E.sl - E.entry) / pip) : 0;
+            const rec = { date: dt.date, time: dt.time, pair: E.pair, session: FE ? FE.sessionOf(dt.date, dt.time) : 'N/A', poi: [], entry_style: E.mode, reason: (E.mode === 'Backtest' ? 'Backtest ' : 'Live ') + (E.dir > 0 ? 'BUY' : 'SELL') + ' ' + E.lots + ' lot' + (E.note ? ' — ' + E.note : ''), rr: (E.tp && E.sl) ? (tpP + '/' + slP) : '-', pnl: pnl, res: res, margin: 0, bef: '', aft: '' };
+            if (unit !== '$') rec.pnlUnit = unit;
+            const pair = E.pair;
+            S.entry = null; clearEntryLines(); removeEntryCard(); persistEntries(pair);
+            const pnlTxt = entryPnlTxt(calc);
+            if (!FE) { entryToast('Entry ditutup ' + res + ' ' + pnlTxt, 'Monitor tidak tersedia.'); return Promise.resolve({ queued: false, rec }); }
+            return FE.pushTrade(rec).then(r => {
+                const queued = !!(r && r.queued);
+                entryToast('Entry ditutup ' + res + ' ' + pnlTxt, queued ? 'Antre — akan dikirim ke Monitor saat login.' : 'Tercatat di Tab Monitor.');
+                return { queued, rec };
+            }).catch(() => { entryToast('Entry ditutup ' + res + ' ' + pnlTxt, 'Antre — akan dikirim ke Monitor saat login.'); return { queued: true, rec }; });
+        }
+        // Cek TP/SL entry terbuka pada candle terakhir S.D. Guard dobel-tutup:
+        // closeEntry meng-nol-kan S.entry, dan tiap cabang return langsung.
+        // Close candle selalu dicek; high/low hanya untuk candle SESUDAH
+        // candle saat entry dipasang (low/high candle pemasangan sudah terjadi
+        // sebelum entry ada — kalau ikut dicek, entry langsung kena SL/TP
+        // palsu). Di replay, candle sebelum entryTime dilewati total.
+        function entryTick() {
+            const E = S.entry; if (!E || !S.D.length) return;
+            const c = S.D[S.D.length - 1]; if (!c) return;
+            updateEntryCard(c.close);
+            if (S.replay && S.replay.on && c.time < E.entryTime) return;
+            if (E.dir > 0) {
+                if (E.sl && c.close <= E.sl) return closeEntry(E.sl, 'SL');
+                if (E.tp && c.close >= E.tp) return closeEntry(E.tp, 'TP');
+                if (c.time > E.entryTime) {
+                    if (E.sl && c.low <= E.sl) return closeEntry(E.sl, 'SL');
+                    if (E.tp && c.high >= E.tp) return closeEntry(E.tp, 'TP');
+                }
+            } else {
+                if (E.sl && c.close >= E.sl) return closeEntry(E.sl, 'SL');
+                if (E.tp && c.close <= E.tp) return closeEntry(E.tp, 'TP');
+                if (c.time > E.entryTime) {
+                    if (E.sl && c.high >= E.sl) return closeEntry(E.sl, 'SL');
+                    if (E.tp && c.low <= E.tp) return closeEntry(E.tp, 'TP');
+                }
+            }
+        }
+        function restoreEntry() {
+            const FE = window.FSEntry; if (!FE || !S.alive || S.entry) return;
+            const map = FE.loadOpenEntries();
+            const pair = FE.pairOf(S.sym);
+            const E = map && map[pair];
+            if (!E || E.pair !== pair) return;
+            S.entry = E;
+            drawEntryLines(); renderEntryCard();
+            status('Entry ' + (E.dir > 0 ? 'BUY' : 'SELL') + ' ' + E.pair + ' dipulihkan — pemantauan dilanjutkan di chart ini.', '#38bdf8');
+        }
+        function entryState() {
+            const E = S.entry; if (!E) return null;
+            const last = S.D && S.D.length ? S.D[S.D.length - 1].close : null;
+            const c = last == null ? null : entryCalc(E, last);
+            return { dir: E.dir, pair: E.pair, entry: E.entry, sl: E.sl, tp: E.tp, lots: E.lots, mode: E.mode, floating: c ? c.val : null, floatingUnit: c ? c.unit : null };
+        }
+        function entries() { return S.entry ? [Object.assign({}, S.entry)] : []; }
 
         // ---- sumber data + panel Jual/Beli (v3) ----
         function setSrc(s) {
@@ -6073,7 +6356,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         function buildBar() {
             const tv = document.getElementById('tv_v60'); if (!tv || $('#fsc-bar')) return;
             const st = document.createElement('style');
-            st.textContent = '#fsc-bar{position:relative;background:#0d1117;border-bottom:1px solid #1f2937;padding:6px 8px;display:flex;flex-direction:column;gap:6px}#fsc-bar .row{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(to right,#000 90%,transparent 100%);mask-image:linear-gradient(to right,#000 90%,transparent 100%);padding-right:16px}#fsc-bar .row::-webkit-scrollbar{display:none}#fsc-bar .row:last-child{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}.fsc-b{background:#111827;border:1px solid #1f2937;color:#9ca3af;border-radius:8px;padding:4px 8px;font-size:11px;min-height:30px;flex:none;box-sizing:border-box;white-space:nowrap;font-family:Poppins,sans-serif;cursor:pointer}.fsc-b.on{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.6);color:#38bdf8}.fsc-b.gold.on{background:rgba(212,175,55,.18);border-color:#d4af37;color:#f5c542}.fsc-b.ico{padding:4px 7px;font-size:13px;line-height:1}#fsc-bar .sep{flex:none;width:1px;height:20px;background:#1f2937}.fsc-pop{position:fixed;top:0;left:0;z-index:95;display:none;min-width:160px;background:#111827;border:1px solid #1f2937;border-radius:10px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.5)}.fsc-pop.open{display:block}.fsc-pop .fsc-b{display:flex;width:100%;justify-content:space-between;align-items:center;margin:2px 0}.fsc-pop .fsc-b .ck{visibility:hidden;color:#38bdf8}.fsc-pop .fsc-b.on .ck{visibility:visible}.fsc-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:96;display:none}.fsc-backdrop.open{display:block}.fsc-sheet{position:fixed;left:0;right:0;bottom:0;z-index:97;background:#0d1117;border-top:1px solid #1f2937;border-radius:14px 14px 0 0;padding:8px 12px calc(14px + env(safe-area-inset-bottom,0px));max-height:72vh;overflow-y:auto;transform:translateY(105%);transition:transform .22s ease;box-shadow:0 -8px 30px rgba(0,0,0,.5);box-sizing:border-box}.fsc-sheet.open{transform:none}.fsc-sheet .grab{width:40px;height:4px;border-radius:2px;background:#1f2937;margin:2px auto 8px}.fsc-sheet h3{margin:0;font-size:13px;color:#e5e7eb;font-family:Poppins,sans-serif;display:flex;justify-content:space-between;align-items:center}.fsc-sheet h3 button{background:none;border:none;color:#9ca3af;font-size:16px;cursor:pointer;padding:4px 8px}.fsc-grp{margin-top:12px}.fsc-grp h4{margin:0 0 6px;font-size:10px;letter-spacing:1px;color:#6b7280;font-weight:600;font-family:Poppins,sans-serif}.fsc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fsc-grid .fsc-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:6px 4px;font-size:10px;line-height:1.25;text-align:center;white-space:normal}.fsc-grid .fsc-b .ti{font-size:17px;line-height:1}.fsc-grid input[type=color]{width:100%;min-height:52px;border:1px solid #1f2937;background:#111827;border-radius:8px;padding:4px;box-sizing:border-box}#fsc-status{font-size:10px}#fsc-hint{font-size:10px;color:#38bdf8}@media (max-width:768px){#fsc-bar{padding:6px 8px;gap:5px}#chart-tab.fsc-full #fsc-topbar{gap:6px;padding:8px 8px}#fsc-back-journal .fsc-back-txt{display:none}#fsc-back-journal{padding:6px 8px}#fsc-top-sym{gap:6px}#fsc-top-chg{display:none}}.fsc-icbtn{min-height:36px;font-size:14px;padding:4px 12px}#fsc-bar .icrow{overflow-x:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}.fsc-search{width:100%;box-sizing:border-box;background:#0a0e14;border:1px solid #30363d;color:#e5e7eb;border-radius:8px;padding:8px 10px;font-size:12px;margin:8px 0 4px;font-family:Poppins,sans-serif}.fsc-tabs{display:flex;gap:6px;margin:6px 0;overflow-x:auto;scrollbar-width:none}.fsc-tabs::-webkit-scrollbar{display:none}.fsc-tab{flex:none;background:#111827;border:1px solid #1f2937;color:#9ca3af;border-radius:16px;padding:5px 10px;font-size:11px;cursor:pointer;font-family:Poppins,sans-serif;white-space:nowrap}.fsc-tab.on{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.6);color:#38bdf8}.fsc-wl{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;background:none;border:none;border-bottom:1px solid #1f2937;color:#e5e7eb;cursor:pointer;text-align:left;font-family:Poppins,sans-serif}.fsc-wl .ic{flex:none;width:34px;height:34px;border-radius:50%;background:#111827;border:1px solid #1f2937;display:flex;align-items:center;justify-content:center;font-size:16px}.fsc-wl .nm{flex:1;min-width:0}.fsc-wl .nm b{display:block;font-size:12px;color:#f5c542}.fsc-wl .nm span{font-size:10px;color:#9ca3af}.fsc-wl .pr{text-align:right;flex:none}.fsc-wl .pr b{display:block;font-size:12px}.fsc-wl .pr span{font-size:10px}.fsc-wl.on .nm b{color:#38bdf8}.fsc-arow{display:flex;justify-content:space-between;align-items:center;width:100%;background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:10px 12px;font-size:12px;cursor:pointer;margin:4px 0;font-family:Poppins,sans-serif}.fsc-arow span{color:#6b7280;font-size:10px}.fsc-aint{display:flex;gap:6px;margin:4px 0}.fsc-aint .fsc-b{flex:1;justify-content:center}.fsc-note{font-size:11px;color:#9ca3af;line-height:1.5}#fsc-multi{display:none}#fsc-multi.open{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1f2937}#fsc-chartarea.fsc-l2 #fsc-multi.open,#fsc-chartarea.fsc-l4 #fsc-multi.open{display:contents}#fsc-multi .fsc-mp{background:#0d1117;min-height:0;min-width:0;display:flex;flex-direction:column}#fsc-multi .fsc-mp-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;font-size:11px;color:#e5e7eb;border-bottom:1px solid #1f2937;font-family:Poppins,sans-serif}#fsc-multi .fsc-mp-h button{background:#111827;border:1px solid #1f2937;color:#f5c542;border-radius:6px;padding:3px 8px;font-size:10px;cursor:pointer;font-family:Poppins,sans-serif}#fsc-multi .fsc-mp-c{flex:1;position:relative;min-height:0;min-width:0;overflow:hidden}#tv_v60{position:relative;overflow:hidden;box-sizing:border-box}#tv_v60 .fsc-wrap{overflow:hidden;box-sizing:border-box}#tv_v60 .fsc-chart{overflow:hidden}#fsc-topbar,#fsc-strip{display:none}.fsc-dtools{display:none}#chart-tab.fsc-full.active{position:fixed;top:0;left:0;right:0;bottom:0;z-index:60;display:flex;flex-direction:column;overflow:hidden !important;background:#050a14;padding:0;height:auto !important}@media (max-width:768px){#chart-tab.fsc-full.active{bottom:calc(70px + env(safe-area-inset-bottom,0px))}}#chart-tab.fsc-full #fsc-chart-head{display:none}#chart-tab.fsc-full #fsc-chart-widgets-wrap{display:none}#chart-tab.fsc-full .fsc-head{display:none !important}#chart-tab.fsc-full .fsc-bs{display:none !important}#chart-tab.fsc-full .fsc-fp{display:none !important}#chart-tab.fsc-full #fsc-topbar{display:flex;order:1;flex:none;align-items:center;gap:8px;padding:8px 10px;background:#0d1117;border-bottom:1px solid #1f2937;box-sizing:border-box}#fsc-topbar button{font-family:Poppins,sans-serif;cursor:pointer}#fsc-back-journal{background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;flex:none;min-height:32px}#fsc-top-sym{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;background:none;border:none;color:#e5e7eb;padding:4px 2px;font-size:12px;text-align:left;overflow:hidden}#fsc-top-sym b{color:#f5c542;font-size:13px;white-space:nowrap}#fsc-top-price{font-weight:700;font-size:14px;white-space:nowrap}#fsc-top-chg{font-size:11px;white-space:nowrap}#fsc-top-search{background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:6px 9px;font-size:12px;flex:none;min-height:32px}#chart-tab.fsc-full #fsc-strip{display:block;order:2;flex:none;background:#0d1117;border-bottom:1px solid #1f2937;box-sizing:border-box}#fsc-strip-list{display:flex;gap:6px;overflow-x:auto;padding:6px 8px;scrollbar-width:none}#fsc-strip-list::-webkit-scrollbar{display:none}.fsc-chip{flex:none;display:flex;align-items:center;gap:6px;background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:16px;padding:5px 10px;font-size:11px;font-family:Poppins,sans-serif;cursor:pointer;white-space:nowrap}.fsc-chip b{color:#f5c542;font-size:11px}.fsc-chip.on{border-color:#38bdf8;background:rgba(56,189,248,.15)}.fsc-chip.on b{color:#38bdf8}#chart-tab.fsc-full #fsc-mainrow{order:3;flex:1 1 auto;min-height:0;display:flex;flex-direction:row}#chart-tab.fsc-full #fsc-chartarea{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden}#chart-tab.fsc-full #tv_v60{flex:1 1 auto;min-height:0;min-width:0;height:auto !important}#chart-tab.fsc-full #fsc-chartarea.fsc-l2{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr}#chart-tab.fsc-full #fsc-chartarea.fsc-l4{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}#fsc-chartarea.fsc-l2 #tv_v60,#fsc-chartarea.fsc-l4 #tv_v60{height:100% !important;min-height:0;min-width:0}@media (max-width:768px){#chart-tab.fsc-full #fsc-chartarea.fsc-l2{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}#chart-tab.fsc-full #fsc-bar{order:4;flex:none}#fsc-bar .statusrow{display:none;position:absolute;left:8px;right:8px;bottom:calc(100% + 6px);background:#111827;border:1px solid #1f2937;border-radius:8px;padding:6px 10px;z-index:5;box-sizing:border-box}.fsc-dtools{position:absolute;left:6px;top:8px;z-index:6;display:none;flex-direction:column;gap:4px}#chart-tab.fsc-full .fsc-dtools{display:flex}.fsc-dtools button{width:34px;height:34px;flex:none;background:rgba(13,17,23,.88);border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:Poppins,sans-serif}.fsc-dtools button.on{background:rgba(56,189,248,.2);border-color:#38bdf8;color:#38bdf8}body.fsc-fullmode .ticker-wrap,body.fsc-fullmode .fixed-top,body.fsc-fullmode .menu-toggle{display:none !important}#fsc-bs-sheet{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11px;color:#e5e7eb;padding:8px 0}#fsc-bs-sheet button{flex:1}#fsc-fp-mirror{font-size:10px;color:#e5e7eb}#fsc-anasheet .fsc-b .ck{visibility:hidden}#fsc-anasheet .fsc-b.on .ck{visibility:visible}#fsc-mainrow{display:block}#fsc-chartarea{display:block}#fsc-watch{display:none}#chart-tab.fsc-full #fsc-watch{display:none}@media (min-width:769px){#chart-tab.fsc-full #fsc-watch{display:flex;flex:none;width:264px;min-width:0;border-left:1px solid #1f2937;background:#0d1117;flex-direction:column;overflow:hidden}#chart-tab.fsc-full.fsc-watch-off #fsc-watch{display:none}}#fsc-watch .fsc-watch-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid #1f2937;font-size:12px;color:#e5e7eb}#fsc-watch .fsc-watch-h button{background:none;border:none;color:#9ca3af;font-size:14px;cursor:pointer;padding:4px 8px}#fsc-watch .fsc-search{margin:8px 10px 4px;width:calc(100% - 20px)}#fsc-watch-list{flex:1;overflow-y:auto;padding:0 10px 12px;scrollbar-width:thin}#fsc-top-trade{flex:none;min-height:32px;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;border:1px solid}#fsc-top-sell{background:#3f1d1d;border-color:#ef5350;color:#fca5a5}#fsc-top-buy{background:#12351f;border-color:#22c55e;color:#86efac}#fsc-watch-toggle{background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:6px 9px;font-size:12px;flex:none;min-height:32px}.fsc-flyout{position:absolute;left:46px;z-index:7;display:none;flex-direction:column;gap:4px;background:rgba(13,17,23,.96);border:1px solid #1f2937;border-radius:10px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.5);min-width:150px}.fsc-flyout.open{display:flex}.fsc-flyout .fsc-fly-h{font-size:9px;letter-spacing:1px;color:#6b7280;padding:2px 6px}.fsc-flyout button{display:flex;align-items:center;gap:8px;background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:7px 10px;font-size:11px;cursor:pointer;text-align:left;font-family:Poppins,sans-serif}.fsc-flyout button.on{border-color:#38bdf8;background:rgba(56,189,248,.15);color:#38bdf8}#fsc-indlabels{position:absolute;left:8px;top:8px;z-index:5;display:none;flex-direction:column;gap:4px;pointer-events:none;max-width:62%}#chart-tab.fsc-full #fsc-indlabels{left:48px}.fsc-indlab{display:flex;align-items:center;gap:6px;background:rgba(13,17,23,.88);border:1px solid #1f2937;border-radius:6px;padding:2px 4px 2px 8px;font-size:10px;color:#e5e7eb;pointer-events:auto;white-space:nowrap;max-width:100%}.fsc-indlab.hid{opacity:.55}.fsc-indlab-nm{color:#f5c542;font-weight:700}.fsc-indlab-vl{color:#9ca3af}.fsc-indlab button{background:none;border:none;color:#9ca3af;font-size:11px;cursor:pointer;padding:2px 4px;line-height:1}.fsc-indlab button:hover{color:#e5e7eb}.fsc-indlab button:last-child:hover{color:#ef5350}.fsc-b.hid{opacity:.55}.fsc-replaybar{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;z-index:7;display:none;align-items:center;gap:6px;background:rgba(13,17,23,.94);border:1px solid #1f2937;border-radius:10px;padding:6px 8px;box-shadow:0 8px 24px rgba(0,0,0,.5)}.fsc-replaybar .fsc-rp-lbl{font-size:10px;color:#9ca3af;white-space:nowrap;font-family:Poppins,sans-serif}.fsc-replaybar button{background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;min-width:32px;min-height:30px;font-size:13px;cursor:pointer;font-family:Poppins,sans-serif}.fsc-replaybar button:hover{border-color:#38bdf8;color:#38bdf8}.fsc-src{font-size:9px;color:#38bdf8;border:1px solid rgba(56,189,248,.4);border-radius:4px;padding:1px 5px;white-space:nowrap;flex:none}.fsc-srow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;background:none;border:none;border-bottom:1px solid #1f2937;color:#e5e7eb;cursor:pointer;text-align:left;font-family:Poppins,sans-serif}.fsc-srow .ic{flex:none;width:34px;height:34px;border-radius:50%;background:#111827;border:1px solid #1f2937;display:flex;align-items:center;justify-content:center;font-size:16px}.fsc-srow .nm{flex:1;min-width:0}.fsc-srow .nm b{display:block;font-size:12px;color:#f5c542}.fsc-srow .nm span{font-size:10px;color:#9ca3af;display:block}.fsc-srow .pr{text-align:right;flex:none}.fsc-srow .pr b{display:block;font-size:12px}.fsc-srow .pr span{font-size:10px}';
+            st.textContent = '#fsc-bar{position:relative;background:#0d1117;border-bottom:1px solid #1f2937;padding:6px 8px;display:flex;flex-direction:column;gap:6px}#fsc-bar .row{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(to right,#000 90%,transparent 100%);mask-image:linear-gradient(to right,#000 90%,transparent 100%);padding-right:16px}#fsc-bar .row::-webkit-scrollbar{display:none}#fsc-bar .row:last-child{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}.fsc-b{background:#111827;border:1px solid #1f2937;color:#9ca3af;border-radius:8px;padding:4px 8px;font-size:11px;min-height:30px;flex:none;box-sizing:border-box;white-space:nowrap;font-family:Poppins,sans-serif;cursor:pointer}.fsc-b.on{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.6);color:#38bdf8}.fsc-b.gold.on{background:rgba(212,175,55,.18);border-color:#d4af37;color:#f5c542}.fsc-b.ico{padding:4px 7px;font-size:13px;line-height:1}#fsc-bar .sep{flex:none;width:1px;height:20px;background:#1f2937}.fsc-pop{position:fixed;top:0;left:0;z-index:95;display:none;min-width:160px;background:#111827;border:1px solid #1f2937;border-radius:10px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.5)}.fsc-pop.open{display:block}.fsc-pop .fsc-b{display:flex;width:100%;justify-content:space-between;align-items:center;margin:2px 0}.fsc-pop .fsc-b .ck{visibility:hidden;color:#38bdf8}.fsc-pop .fsc-b.on .ck{visibility:visible}.fsc-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:96;display:none}.fsc-backdrop.open{display:block}.fsc-sheet{position:fixed;left:0;right:0;bottom:0;z-index:97;background:#0d1117;border-top:1px solid #1f2937;border-radius:14px 14px 0 0;padding:8px 12px calc(14px + env(safe-area-inset-bottom,0px));max-height:72vh;overflow-y:auto;transform:translateY(105%);transition:transform .22s ease;box-shadow:0 -8px 30px rgba(0,0,0,.5);box-sizing:border-box}.fsc-sheet.open{transform:none}.fsc-sheet .grab{width:40px;height:4px;border-radius:2px;background:#1f2937;margin:2px auto 8px}.fsc-sheet h3{margin:0;font-size:13px;color:#e5e7eb;font-family:Poppins,sans-serif;display:flex;justify-content:space-between;align-items:center}.fsc-sheet h3 button{background:none;border:none;color:#9ca3af;font-size:16px;cursor:pointer;padding:4px 8px}.fsc-grp{margin-top:12px}.fsc-grp h4{margin:0 0 6px;font-size:10px;letter-spacing:1px;color:#6b7280;font-weight:600;font-family:Poppins,sans-serif}.fsc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fsc-grid .fsc-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:6px 4px;font-size:10px;line-height:1.25;text-align:center;white-space:normal}.fsc-grid .fsc-b .ti{font-size:17px;line-height:1}.fsc-grid input[type=color]{width:100%;min-height:52px;border:1px solid #1f2937;background:#111827;border-radius:8px;padding:4px;box-sizing:border-box}#fsc-status{font-size:10px}#fsc-hint{font-size:10px;color:#38bdf8}@media (max-width:768px){#fsc-bar{padding:6px 8px;gap:5px}#chart-tab.fsc-full #fsc-topbar{gap:6px;padding:8px 8px}#fsc-back-journal .fsc-back-txt{display:none}#fsc-back-journal{padding:6px 8px}#fsc-top-sym{gap:6px}#fsc-top-chg{display:none}}.fsc-icbtn{min-height:36px;font-size:14px;padding:4px 12px}#fsc-bar .icrow{overflow-x:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}.fsc-search{width:100%;box-sizing:border-box;background:#0a0e14;border:1px solid #30363d;color:#e5e7eb;border-radius:8px;padding:8px 10px;font-size:12px;margin:8px 0 4px;font-family:Poppins,sans-serif}.fsc-tabs{display:flex;gap:6px;margin:6px 0;overflow-x:auto;scrollbar-width:none}.fsc-tabs::-webkit-scrollbar{display:none}.fsc-tab{flex:none;background:#111827;border:1px solid #1f2937;color:#9ca3af;border-radius:16px;padding:5px 10px;font-size:11px;cursor:pointer;font-family:Poppins,sans-serif;white-space:nowrap}.fsc-tab.on{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.6);color:#38bdf8}.fsc-wl{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;background:none;border:none;border-bottom:1px solid #1f2937;color:#e5e7eb;cursor:pointer;text-align:left;font-family:Poppins,sans-serif}.fsc-wl .ic{flex:none;width:34px;height:34px;border-radius:50%;background:#111827;border:1px solid #1f2937;display:flex;align-items:center;justify-content:center;font-size:16px}.fsc-wl .nm{flex:1;min-width:0}.fsc-wl .nm b{display:block;font-size:12px;color:#f5c542}.fsc-wl .nm span{font-size:10px;color:#9ca3af}.fsc-wl .pr{text-align:right;flex:none}.fsc-wl .pr b{display:block;font-size:12px}.fsc-wl .pr span{font-size:10px}.fsc-wl.on .nm b{color:#38bdf8}.fsc-arow{display:flex;justify-content:space-between;align-items:center;width:100%;background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:10px 12px;font-size:12px;cursor:pointer;margin:4px 0;font-family:Poppins,sans-serif}.fsc-arow span{color:#6b7280;font-size:10px}.fsc-aint{display:flex;gap:6px;margin:4px 0}.fsc-aint .fsc-b{flex:1;justify-content:center}.fsc-note{font-size:11px;color:#9ca3af;line-height:1.5}#fsc-multi{display:none}#fsc-multi.open{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1f2937}#fsc-chartarea.fsc-l2 #fsc-multi.open,#fsc-chartarea.fsc-l4 #fsc-multi.open{display:contents}#fsc-multi .fsc-mp{background:#0d1117;min-height:0;min-width:0;display:flex;flex-direction:column}#fsc-multi .fsc-mp-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;font-size:11px;color:#e5e7eb;border-bottom:1px solid #1f2937;font-family:Poppins,sans-serif}#fsc-multi .fsc-mp-h button{background:#111827;border:1px solid #1f2937;color:#f5c542;border-radius:6px;padding:3px 8px;font-size:10px;cursor:pointer;font-family:Poppins,sans-serif}#fsc-multi .fsc-mp-c{flex:1;position:relative;min-height:0;min-width:0;overflow:hidden}#tv_v60{position:relative;overflow:hidden;box-sizing:border-box}#tv_v60 .fsc-wrap{overflow:hidden;box-sizing:border-box}#tv_v60 .fsc-chart{overflow:hidden}#fsc-topbar,#fsc-strip{display:none}.fsc-dtools{display:none}#chart-tab.fsc-full.active{position:fixed;top:0;left:0;right:0;bottom:0;z-index:60;display:flex;flex-direction:column;overflow:hidden !important;background:#050a14;padding:0;height:auto !important}@media (max-width:768px){#chart-tab.fsc-full.active{bottom:calc(70px + env(safe-area-inset-bottom,0px))}}#chart-tab.fsc-full #fsc-chart-head{display:none}#chart-tab.fsc-full #fsc-chart-widgets-wrap{display:none}#chart-tab.fsc-full .fsc-head{display:none !important}#chart-tab.fsc-full .fsc-bs{display:none !important}#chart-tab.fsc-full .fsc-fp{display:none !important}#chart-tab.fsc-full #fsc-topbar{display:flex;order:1;flex:none;align-items:center;gap:8px;padding:8px 10px;background:#0d1117;border-bottom:1px solid #1f2937;box-sizing:border-box}#fsc-topbar button{font-family:Poppins,sans-serif;cursor:pointer}#fsc-back-journal{background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;flex:none;min-height:32px}#fsc-top-sym{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;background:none;border:none;color:#e5e7eb;padding:4px 2px;font-size:12px;text-align:left;overflow:hidden}#fsc-top-sym b{color:#f5c542;font-size:13px;white-space:nowrap}#fsc-top-price{font-weight:700;font-size:14px;white-space:nowrap}#fsc-top-chg{font-size:11px;white-space:nowrap}#fsc-top-search{background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:6px 9px;font-size:12px;flex:none;min-height:32px}#chart-tab.fsc-full #fsc-strip{display:block;order:2;flex:none;background:#0d1117;border-bottom:1px solid #1f2937;box-sizing:border-box}#fsc-strip-list{display:flex;gap:6px;overflow-x:auto;padding:6px 8px;scrollbar-width:none}#fsc-strip-list::-webkit-scrollbar{display:none}.fsc-chip{flex:none;display:flex;align-items:center;gap:6px;background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:16px;padding:5px 10px;font-size:11px;font-family:Poppins,sans-serif;cursor:pointer;white-space:nowrap}.fsc-chip b{color:#f5c542;font-size:11px}.fsc-chip.on{border-color:#38bdf8;background:rgba(56,189,248,.15)}.fsc-chip.on b{color:#38bdf8}#chart-tab.fsc-full #fsc-mainrow{order:3;flex:1 1 auto;min-height:0;display:flex;flex-direction:row}#chart-tab.fsc-full #fsc-chartarea{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden}#chart-tab.fsc-full #tv_v60{flex:1 1 auto;min-height:0;min-width:0;height:auto !important}#chart-tab.fsc-full #fsc-chartarea.fsc-l2{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr}#chart-tab.fsc-full #fsc-chartarea.fsc-l4{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}#fsc-chartarea.fsc-l2 #tv_v60,#fsc-chartarea.fsc-l4 #tv_v60{height:100% !important;min-height:0;min-width:0}@media (max-width:768px){#chart-tab.fsc-full #fsc-chartarea.fsc-l2{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}#chart-tab.fsc-full #fsc-bar{order:4;flex:none}#fsc-bar .statusrow{display:none;position:absolute;left:8px;right:8px;bottom:calc(100% + 6px);background:#111827;border:1px solid #1f2937;border-radius:8px;padding:6px 10px;z-index:5;box-sizing:border-box}.fsc-dtools{position:absolute;left:6px;top:8px;z-index:6;display:none;flex-direction:column;gap:4px}#chart-tab.fsc-full .fsc-dtools{display:flex}.fsc-dtools button{width:34px;height:34px;flex:none;background:rgba(13,17,23,.88);border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:Poppins,sans-serif}.fsc-dtools button.on{background:rgba(56,189,248,.2);border-color:#38bdf8;color:#38bdf8}body.fsc-fullmode .ticker-wrap,body.fsc-fullmode .fixed-top,body.fsc-fullmode .menu-toggle{display:none !important}#fsc-bs-sheet{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11px;color:#e5e7eb;padding:8px 0}#fsc-bs-sheet button{flex:1}#fsc-fp-mirror{font-size:10px;color:#e5e7eb}#fsc-anasheet .fsc-b .ck{visibility:hidden}#fsc-anasheet .fsc-b.on .ck{visibility:visible}#fsc-mainrow{display:block}#fsc-chartarea{display:block}#fsc-watch{display:none}#chart-tab.fsc-full #fsc-watch{display:none}@media (min-width:769px){#chart-tab.fsc-full #fsc-watch{display:flex;flex:none;width:264px;min-width:0;border-left:1px solid #1f2937;background:#0d1117;flex-direction:column;overflow:hidden}#chart-tab.fsc-full.fsc-watch-off #fsc-watch{display:none}}#fsc-watch .fsc-watch-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid #1f2937;font-size:12px;color:#e5e7eb}#fsc-watch .fsc-watch-h button{background:none;border:none;color:#9ca3af;font-size:14px;cursor:pointer;padding:4px 8px}#fsc-watch .fsc-search{margin:8px 10px 4px;width:calc(100% - 20px)}#fsc-watch-list{flex:1;overflow-y:auto;padding:0 10px 12px;scrollbar-width:thin}#fsc-top-trade{flex:none;min-height:32px;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;border:1px solid}#fsc-top-sell{background:#3f1d1d;border-color:#ef5350;color:#fca5a5}#fsc-top-buy{background:#12351f;border-color:#22c55e;color:#86efac}#fsc-watch-toggle{background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:6px 9px;font-size:12px;flex:none;min-height:32px}.fsc-flyout{position:absolute;left:46px;z-index:7;display:none;flex-direction:column;gap:4px;background:rgba(13,17,23,.96);border:1px solid #1f2937;border-radius:10px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.5);min-width:150px}.fsc-flyout.open{display:flex}.fsc-flyout .fsc-fly-h{font-size:9px;letter-spacing:1px;color:#6b7280;padding:2px 6px}.fsc-flyout button{display:flex;align-items:center;gap:8px;background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;padding:7px 10px;font-size:11px;cursor:pointer;text-align:left;font-family:Poppins,sans-serif}.fsc-flyout button.on{border-color:#38bdf8;background:rgba(56,189,248,.15);color:#38bdf8}#fsc-indlabels{position:absolute;left:8px;top:8px;z-index:5;display:none;flex-direction:column;gap:4px;pointer-events:none;max-width:62%}#chart-tab.fsc-full #fsc-indlabels{left:48px}.fsc-indlab{display:flex;align-items:center;gap:6px;background:rgba(13,17,23,.88);border:1px solid #1f2937;border-radius:6px;padding:2px 4px 2px 8px;font-size:10px;color:#e5e7eb;pointer-events:auto;white-space:nowrap;max-width:100%}.fsc-indlab.hid{opacity:.55}.fsc-indlab-nm{color:#f5c542;font-weight:700}.fsc-indlab-vl{color:#9ca3af}.fsc-indlab button{background:none;border:none;color:#9ca3af;font-size:11px;cursor:pointer;padding:2px 4px;line-height:1}.fsc-indlab button:hover{color:#e5e7eb}.fsc-indlab button:last-child:hover{color:#ef5350}.fsc-b.hid{opacity:.55}.fsc-replaybar{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;z-index:7;display:none;align-items:center;gap:6px;background:rgba(13,17,23,.94);border:1px solid #1f2937;border-radius:10px;padding:6px 8px;box-shadow:0 8px 24px rgba(0,0,0,.5)}.fsc-replaybar .fsc-rp-lbl{font-size:10px;color:#9ca3af;white-space:nowrap;font-family:Poppins,sans-serif}.fsc-replaybar button{background:#111827;border:1px solid #1f2937;color:#e5e7eb;border-radius:8px;min-width:32px;min-height:30px;font-size:13px;cursor:pointer;font-family:Poppins,sans-serif}.fsc-replaybar button:hover{border-color:#38bdf8;color:#38bdf8}.fsc-src{font-size:9px;color:#38bdf8;border:1px solid rgba(56,189,248,.4);border-radius:4px;padding:1px 5px;white-space:nowrap;flex:none}.fsc-srow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;background:none;border:none;border-bottom:1px solid #1f2937;color:#e5e7eb;cursor:pointer;text-align:left;font-family:Poppins,sans-serif}.fsc-srow .ic{flex:none;width:34px;height:34px;border-radius:50%;background:#111827;border:1px solid #1f2937;display:flex;align-items:center;justify-content:center;font-size:16px}.fsc-srow .nm{flex:1;min-width:0}.fsc-srow .nm b{display:block;font-size:12px;color:#f5c542}.fsc-srow .nm span{font-size:10px;color:#9ca3af;display:block}.fsc-srow .pr{text-align:right;flex:none}.fsc-srow .pr b{display:block;font-size:12px}.fsc-srow .pr span{font-size:10px}.fsc-en-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fsc-en-lbl{display:block;font-size:10px;color:#9ca3af;margin-bottom:3px;font-family:Poppins,sans-serif}.fsc-en-in{width:100%;box-sizing:border-box;min-height:40px;background:#0a0e14;border:1px solid #30363d;color:#e5e7eb;border-radius:8px;padding:8px 10px;font-size:13px;font-family:Poppins,sans-serif}.fsc-en-in[readonly]{color:#f5c542;font-weight:700}#fsc-anasheet .fsc-en-btn{min-height:40px}.fsc-entry-card{position:absolute;top:8px;right:68px;z-index:6;display:flex;flex-direction:column;gap:3px;background:rgba(13,17,23,.94);border:1px solid #1f2937;border-radius:10px;padding:8px 10px;font-size:11px;color:#e5e7eb;max-width:250px;box-shadow:0 8px 24px rgba(0,0,0,.5);box-sizing:border-box}.fsc-entry-card b{color:#f5c542;font-size:12px}.fsc-entry-card .fsc-en-pnl{font-weight:700;font-size:14px}.fsc-entry-card .fsc-en-px{color:#9ca3af}.fsc-entry-card button{background:#3f1d1d;border:1px solid #ef5350;color:#fca5a5;border-radius:8px;min-height:40px;font-size:12px;font-weight:700;cursor:pointer;font-family:Poppins,sans-serif}.fsc-entry-card .fsc-en-note{font-size:9px;color:#6b7280;line-height:1.4}.history-card{box-sizing:border-box;max-width:100%}.history-card .h-detail{overflow-wrap:break-word;word-break:break-word}@media (max-width:768px){.fsc-en-grid{grid-template-columns:1fr}.fsc-entry-card{top:auto;bottom:52px;right:64px;left:48px;max-width:none;font-size:12px}.history-card{padding:12px}.history-card .h-detail{font-size:11px}}';
             document.head.appendChild(st);
             const bar = document.createElement('div'); bar.id = 'fsc-bar';
             bar.innerHTML = '<div class="row tfrow">' + TF.map(t => '<button class="fsc-b" data-tf="' + t[0] + '">' + t[2] + '</button>').join('') + '<span class="sep"></span><button class="fsc-b" id="fsc-morebtn" type="button" title="Semua fitur">⋯</button></div>' +
@@ -6146,6 +6429,16 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 '<div class="fsc-grp"><h4>INDIKATOR</h4><button type="button" class="fsc-arow" id="fsc-ana-ind">Indikator <span>tanpa batas ›</span></button><div id="fsc-ana-active" style="margin-top:6px"></div></div>' +
                 '<div class="fsc-grp"><h4>MULTI-CHART</h4><div class="fsc-aint"><button class="fsc-b" data-layout="1">1 panel</button><button class="fsc-b" data-layout="2">2 panel</button><button class="fsc-b" data-layout="4">4 panel</button></div></div>' +
                 '<div class="fsc-grp"><h4>JUAL / BELI — INFO HARGA</h4><div id="fsc-bs-sheet"><span>Bid <b class="fsc-bs-bid" style="color:#ef5350">—</b></span><span>Ask <b class="fsc-bs-ask" style="color:#26a69a">—</b></span><span>Spread <b class="fsc-bs-spr">—</b></span><span style="color:#6b7280;font-size:9px">info harga, bukan eksekusi</span><button type="button" class="fsc-b" data-act="sell" style="background:#3f1d1d;border-color:#ef5350;color:#fca5a5;font-weight:700">Jual</button><button type="button" class="fsc-b" data-act="buy" style="background:#12351f;border-color:#22c55e;color:#86efac;font-weight:700">Beli</button></div></div>' +
+                '<div class="fsc-grp"><h4>🎯 PASANG ENTRY — SIMULASI</h4>' +
+                '<div class="fsc-note" style="margin-bottom:6px">Simulasi pencatatan, bukan order MT5 — harga dari chart (TD/Binance/Exness). Entry tercatat ke Tab Monitor. Entry hanya dipantau saat chart pair-nya terbuka.</div>' +
+                '<div class="fsc-aint"><button type="button" class="fsc-b fsc-en-btn" data-act="entry-buy" style="background:#12351f;border-color:#22c55e;color:#86efac;font-weight:700">📈 Pasang Entry BUY</button><button type="button" class="fsc-b fsc-en-btn" data-act="entry-sell" style="background:#3f1d1d;border-color:#ef5350;color:#fca5a5;font-weight:700">📉 Pasang Entry SELL</button></div>' +
+                '<div id="fsc-en-form" style="display:none;margin-top:8px"><div class="fsc-en-grid">' +
+                '<div><label class="fsc-en-lbl">Harga entry</label><input id="fsc-en-price" class="fsc-en-in" readonly></div>' +
+                '<div><label class="fsc-en-lbl">Lot</label><input id="fsc-en-lot" class="fsc-en-in" type="number" step="0.01" min="0.01" value="0.01"></div>' +
+                '<div><label class="fsc-en-lbl">SL (harga, boleh kosong)</label><input id="fsc-en-sl" class="fsc-en-in" type="number" step="any" placeholder="—"></div>' +
+                '<div><label class="fsc-en-lbl">TP (harga, boleh kosong)</label><input id="fsc-en-tp" class="fsc-en-in" type="number" step="any" placeholder="—"></div>' +
+                '<div style="grid-column:1/-1"><label class="fsc-en-lbl">Catatan (opsional)</label><input id="fsc-en-note" class="fsc-en-in" type="text" placeholder="Alasan entry…" maxlength="120"></div>' +
+                '</div><div class="fsc-aint" style="margin-top:8px"><button type="button" class="fsc-b fsc-en-btn" id="fsc-en-confirm" data-act="entry-confirm" style="background:#12351f;border-color:#22c55e;color:#86efac;font-weight:700">✓ Konfirmasi BUY</button><button type="button" class="fsc-b fsc-en-btn" data-act="entry-cancel">Batal</button></div></div></div>' +
                 '<div class="fsc-grp"><h4>FOOTPRINT / DELTA</h4><button type="button" class="fsc-b gold" data-ind="fp" style="width:100%">Footprint (crypto) <span class="ck">✓</span></button><div id="fsc-fp-mirror" style="margin-top:6px"></div></div>' +
                 '<div class="fsc-grp"><h4>ALAT</h4><div class="fsc-aint"><button class="fsc-b" data-act="replay" title="Bar Replay">▶ Replay</button><button class="fsc-b" data-act="theme" title="Tema gelap/terang">🌙</button><button class="fsc-b" data-act="shot" title="Screenshot PNG">📷</button><button class="fsc-b" data-act="alert" title="Alert harga">🔔</button></div></div>' +
                 '<div class="fsc-grp"><h4>DETAIL SIMBOL</h4><div id="fsc-ana-detail"></div></div>';
@@ -6282,7 +6575,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         }
         function setMode(m) { prefs.mode = 'mine'; savePrefs({}); sync(); updateChart(true); }
 
-        window.FSChart = { prefs: () => prefs, savePrefs, open, close, setMode, setSrc, enterFull, exitFull, renderStrip, fitChart, tvInterval: k => tfOf(k)[0], tvSymbol, openWatchlist, openInterval: openIntervalSheet, openAnalysis: openAnalysisSheet, openSymbolSearch, renderWatch, renderIndLabels, toggleIndHidden, replayState: () => S.replay ? { on: S.replay.on, playing: S.replay.playing, idx: S.replay.idx, total: S.replay.total, speed: S.replay.speed, startIdx: S.replay.startIdx } : null, replayAt, replayPlay, replayPause, replayStep, drawCount: () => S.dr.length, indHidden: () => Object.assign({}, prefs.indHidden || {}), lastCandles: n => S.D.slice(-(n || 1)), multiLast: () => (S.multi || []).map(mp => ({ pair: mp.pair, last: mp.D && mp.D.length ? mp.D[mp.D.length - 1] : null })), pollMulti: () => multiPollTick(), mergeQuote };
+        window.FSChart = { prefs: () => prefs, savePrefs, open, close, setMode, setSrc, enterFull, exitFull, renderStrip, fitChart, tvInterval: k => tfOf(k)[0], tvSymbol, openWatchlist, openInterval: openIntervalSheet, openAnalysis: openAnalysisSheet, openSymbolSearch, renderWatch, renderIndLabels, toggleIndHidden, replayState: () => S.replay ? { on: S.replay.on, playing: S.replay.playing, idx: S.replay.idx, total: S.replay.total, speed: S.replay.speed, startIdx: S.replay.startIdx } : null, replayAt, replayPlay, replayPause, replayStep, drawCount: () => S.dr.length, indHidden: () => Object.assign({}, prefs.indHidden || {}), lastCandles: n => S.D.slice(-(n || 1)), multiLast: () => (S.multi || []).map(mp => ({ pair: mp.pair, last: mp.D && mp.D.length ? mp.D[mp.D.length - 1] : null })), pollMulti: () => multiPollTick(), mergeQuote, entryState, entries, closeEntryManual, entryTick };
 
         function init() {
             loadAlerts(); buildBar();
