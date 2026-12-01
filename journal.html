@@ -214,12 +214,6 @@
         .auth-perks span { font-size:.75rem; color:#94a3b8; line-height:1.4; }
         .auth-card { background: #0b1220; padding: 36px 28px; border-radius: 20px; border: 1px solid #1e293b; box-shadow: 0 8px 24px rgba(0,0,0,0.35); width: 100%; max-width: 350px; box-sizing: border-box; text-align: center; position: relative; z-index: 999999; pointer-events: auto !important; }
         .btn-google { width: 100%; background: white; color: #444; border: none; padding: 14px; border-radius: 10px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 20px; position: relative; z-index: 999999; pointer-events: auto !important; touch-action: manipulation; }
-        /* P0-02 (v51): Mode tamu baca-saja */
-        .btn-guest { width: 100%; background: transparent; color: #38bdf8; border: 1px solid rgba(56,189,248,.5); padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; margin-top: 10px; font-family: 'Poppins', sans-serif; font-size: .8rem; }
-        .btn-guest:hover { background: rgba(56,189,248,.1); }
-        #fs-guest-bar { display: none; margin-top: 8px; background: rgba(56,189,248,.1); border: 1px solid rgba(56,189,248,.35); border-radius: 10px; padding: 7px 10px; font-size: .75rem; color: #bae6fd; align-items: center; justify-content: space-between; gap: 8px; text-align: left; line-height: 1.5; }
-        #fs-guest-bar.show { display: flex; }
-        #fs-guest-bar button { flex: none; background: #38bdf8; color: #000; border: none; border-radius: 8px; padding: 6px 12px; font-weight: 900; font-family: 'Orbitron'; font-size: .75rem; cursor: pointer; }
         .fixed-top { flex-shrink: 0; padding: 15px 10px 10px 10px; background: var(--bg); z-index: 100; text-align: center; border-bottom: 1px solid #1e293b; }
         .logo { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; letter-spacing: 2px; text-shadow: 0 0 10px var(--blue); margin: 0; }
         
@@ -1193,9 +1187,6 @@
            di kanan sidebar juga masih bisa disentuh. Saat sidebar terbuka: sembunyikan
            bottom nav, gelapkan konten di belakang, dan besarkan area sentuh. */
         body.sb-open .fs-bottomnav, body.sb-open .fsx-bnav { display: none !important; }
-        /* v48: saat chart penuh, kedua nav bawah disembunyikan (kontekstual,
-           bukan hapus permanen) — chart mendapat seluruh tinggi layar. */
-        body.fsc-fullmode .fs-bottomnav, body.fsc-fullmode .fsx-bnav { display: none !important; }
         #sb-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(2,6,14,0.65); display: none; }
         body.sb-open #sb-overlay { display: block; }
         .sidebar .closebtn { width: 48px !important; height: 48px !important; display: flex !important; align-items: center; justify-content: center; top: 8px !important; right: 8px !important; font-size: 28px !important; border-radius: 12px !important; }
@@ -1225,11 +1216,8 @@
     .sidebar .sb-scroll { padding-bottom: 10px; }
     .sidebar .sb-footer { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
     .sidebar .sb-footer a { min-height: 48px; }
-    #fsc-bar .row { flex-wrap: nowrap; }
-    #tv_v60 { max-width: 100%; }
     @media (max-width: 768px) {
         .inner-padding { padding: 14px 12px 200px !important; }
-        #tv_v60 { height: 500px !important; }
         .fsx-card, .widget-box { padding-left: 10px; padding-right: 10px; }
     }
     </style>
@@ -1334,20 +1322,6 @@
   body.fsb-sb-collapsed #mySidebar .closebtn{right:8px}
 }
 
-/* --- Chart FS TradeView: SENTUHAN VISUAL AMAN SAJA (radius/warna tombol & panel).
-       Posisi/ukuran/fungsi tidak diubah. Bar interval, topbar, watchlist, sheet
-       dan bottom tab bar strukturnya utuh. --- */
-#chart-tab #fsc-topbar button{border-radius:12px !important}
-#chart-tab #fsc-topbar #fsc-top-sym b{font-weight:800;font-variant-numeric:tabular-nums}
-#chart-tab #fsc-topbar #fsc-top-price{font-weight:800;font-variant-numeric:tabular-nums}
-#chart-tab #fsc-chartarea{border-radius:20px;overflow:hidden}
-#chart-tab #tv_v60{border-radius:20px}
-#chart-tab #fsc-watch{border-radius:20px}
-#chart-tab #fsc-watch .fsc-search{border-radius:999px !important}
-#chart-tab #fsc-bar .fsc-b{border-radius:10px !important}
-#chart-tab #fsc-indlabels .fsc-indlab{border-radius:999px !important}
-#chart-tab #fsc-anasheet{border-radius:24px 24px 0 0 !important}
-#chart-tab #fsc-strip-list .fsc-chip{border-radius:999px !important}
 
 /* --- Heatmap Saham FS: ubin per sektor, ukuran ikut kap --- */
 .sh-meta{font-size:11px;color:#94a3b8;margin-bottom:10px;line-height:1.6}
@@ -1506,12 +1480,6 @@
             <a href="#" class="nav-link" onclick="openTab('meme-tab', this); if(window.toggleNav)toggleNav()"><span class="nav-ico">🐸</span><span class="nav-txt">Meme Terminal</span></a>
             </div></div>
         </div>
-        <div class="nav-group" data-group="pasar-live">
-            <button type="button" class="nav-group-head" onclick="sbToggleGroup(this.parentNode)" aria-expanded="false"><span class="ngh-ico">🌍</span><span class="ngh-title">Pasar Live</span><span class="ngh-count">1</span><span class="ngh-chev">›</span></button>
-            <div class="nav-group-body"><div class="nav-group-inner">
-            <a href="#" class="nav-link" onclick="openTab('markets-tab', this); if(window.toggleNav)toggleNav()"><span class="nav-ico">🌍</span><span class="nav-txt">Pasar Live</span></a>
-            </div></div>
-        </div>
         <div class="nav-group" data-group="portofolio">
             <button type="button" class="nav-group-head" onclick="sbToggleGroup(this.parentNode)" aria-expanded="false"><span class="ngh-ico">📊</span><span class="ngh-title">Portofolio</span><span class="ngh-count">4</span><span class="ngh-chev">›</span></button>
             <div class="nav-group-body"><div class="nav-group-inner">
@@ -1583,9 +1551,7 @@
             <p style="font-size:0.75rem;letter-spacing:3px;color:#E8A90C;font-weight:800;text-transform:uppercase;margin:0 0 10px;">Jurnal trading anggota</p>
             <h1 style="font-family:'Orbitron'; color:white; font-size:1.1rem;">FREEDOM SYNDICATE</h1>
             <button class="btn-google" id="googleBtn" onclick="login()"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18"> LOGIN WITH GOOGLE</button>
-            <button class="btn-guest" id="guestBtn" type="button" onclick="enterGuestMode()">👀 Lihat dulu sebagai tamu — baca-saja, tanpa login</button>
             <p style="font-size:0.75rem;color:#94a3b8;margin:16px 0 0;line-height:1.6;">Login dengan Google untuk membuka Journal trading.</p>
-            <p style="font-size:0.75rem;color:#9ca3af;margin:8px 0 0;line-height:1.5;">Mode tamu hanya untuk melihat Chart, Sesi &amp; Broker. Menyimpan butuh login Google.</p>
             <div class="auth-perks"><span>📡 Sinyal ICT &amp; analisa harian 👑 khusus VIP</span><span>📓 Journal &amp; Signal khusus VIP 👑</span><span>🤖 Chat Ai gratis, tanpa kunci</span></div>
         </div>
         <div class="auth-feats"><span>📡 Sinyal ICT 👑 VIP</span><span>📓 Jurnal Trading 👑 VIP</span><span>🤖 Chat Ai</span></div>
@@ -1596,7 +1562,6 @@
         <h2 class="logo" onclick="openTab('home-tab')" title="Kembali ke Beranda" style="cursor:pointer">FREEDOM SYNDICATE</h2>
         <div class="anim-journal">( JOURNAL )</div>
         <div id="display-user" style="font-size: 11px; color: #9ca3af; margin-top: 5px;"></div>
-        <div id="fs-guest-bar"><span>👤 Mode tamu · baca-saja — Chart, Sesi &amp; Broker bisa dilihat, menyimpan butuh login.</span><button type="button" onclick="exitGuestMode()">LOGIN</button></div>
         <a class="fs-top-ai" href="index.html#chatai">🤖 <span class="tb-lbl">Chat Ai</span></a>
     </div>
 
@@ -1694,28 +1659,15 @@
         </div></div>
 
         <div id="chart-tab" class="tab-content" style="background:#050a14; overflow-y:auto;">
-            <div id="fsc-chart-head" style="padding:8px 10px 6px;background:#050a14;border-bottom:1px solid #1e293b;">
-                <div style="display:flex;align-items:center;gap:6px;">
-                    <div style="flex:1;min-width:0;font-family:Orbitron,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;color:#f5c542;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">&#128200; FS TradeView</div>
-                    <button type="button" onclick="window.FSChart && window.FSChart.openWatchlist()" style="background:#111827;border:1px solid #1e293b;color:#e5e7eb;padding:5px 7px;border-radius:8px;font-size:12px;flex:none;cursor:pointer;white-space:nowrap;">☰ Pantau</button>
-                    <input type="text" id="chart-pair" style="background:#0a0e14; border:1px solid #30363d; color:var(--blue); padding:5px 6px; border-radius:8px; width:60px; flex:none; font-size:12px;" value="XAUUSD">
-                    <button onclick="updateChart(true)" style="background:var(--blue); border:none; padding:5px 8px; border-radius:8px; font-size:12px; font-weight:bold; color:black; cursor:pointer; flex:none;">SWITCH</button>
+            <div class="inner-padding">
+                <div class="fsx-es">
+                    <div class="ic"><span style="font-size:28px">📈</span></div>
+                    <b>FS TradeView — Chart</b>
+                    <p>Chart kini dibuka di halaman sendiri (chart.html): layar penuh, toolbar gambar di kiri, daftar pantau, tanpa tab lain. Gambar &amp; garis tersimpan di akunmu tetap terbawa.</p>
+                    <button class="fsx-btn pri" onclick="location.href='chart.html'">📈 Buka FS TradeView</button>
                 </div>
-                <div id="fsc-srcnote" style="font-size:12px;color:#d4af37;line-height:1.4;margin-top:4px;">&#9888;&#65038; XAUUSD via PAXG (proxy emas Binance), bukan harga spot broker, bisa beda beberapa dolar. Data crypto live dari Binance.</div>
+                <p style="font-size:12px;color:#9ca3af;line-height:1.6;margin-top:10px">Butuh login Google — sama seperti Journal. Pair &amp; timeframe terakhir tersimpan otomatis.</p>
             </div>
-            <div id="fsc-topbar">
-                <button type="button" id="fsc-back-journal">&larr; <span class="fsc-back-txt">Journal</span></button>
-                <button type="button" id="fsc-top-sym"><b id="fsc-top-pair">XAUUSD</b><span id="fsc-top-price">&mdash;</span><span id="fsc-top-chg"></span></button>
-                <span class="fs-feedpill" data-feed-pill="chart">&#9679; Feed: memuat&hellip;</span>
-                <button type="button" id="fsc-top-sell" class="fsc-top-trade sell" title="Jual — pasang entry simulasi (bukan order MT5)">SELL</button>
-                <button type="button" id="fsc-top-buy" class="fsc-top-trade buy" title="Beli — pasang entry simulasi (bukan order MT5)">BUY</button>
-                <button type="button" id="fsc-watch-toggle" title="Daftar Pantau">&#9776;</button>
-                <button type="button" id="fsc-top-search" title="Cari simbol">&#128269;</button>
-                <span id="fsc-top-ohlc"></span>
-            </div>
-            <div id="fsc-strip"><div id="fsc-strip-list"></div></div>
-            <div id="fsc-mainrow"><div id="fsc-chartarea"><div id="tv_v60" style="height:500px; width:100%;"></div></div><aside id="fsc-watch" aria-label="Daftar Pantau"><div class="fsc-watch-h"><b>&#9776; Daftar Pantau</b><button type="button" id="fsc-watch-close" title="Sembunyikan panel">&#10005;</button></div><input class="fsc-search" id="fsc-watch-search" placeholder="Cari pair&hellip;" autocomplete="off"><div id="fsc-watch-list"></div></aside></div>
-            
             <div class="inner-padding" id="fsc-chart-widgets-wrap" style="padding-top:0;">
                 <!-- Widget dari Terminal (Clock, Sentiment, Backtest, Heat Map) -->
                 <div class="tm-grid" id="chart-widgets" style="margin-top:15px;"></div>
@@ -2674,70 +2626,6 @@
         </div></div>
 
         <!-- VIDEO EDUKASI -->
-<!-- ===== MODUL ORDER FLOW / PASAR LIVE / WEIZE ===== -->
-<style>
-.xm{padding:10px;font-size:12px}.xm h2{font-family:Orbitron;font-size:20px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:#fff;margin:4px 0 8px}
-.xm .bx{background:var(--card);border:1px solid #1e293b;border-radius:14px;padding:10px;margin-top:10px}
-.xm .bt{font-family:Orbitron;font-size:12px;letter-spacing:1px;color:#9ca3af;margin-bottom:6px}
-.xm .row{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:12px}
-.xm .g{color:var(--green)}.xm .r{color:var(--red)}.xm .y{color:var(--be)}.xm .b{color:var(--blue)}.xm .m{color:#9ca3af}
-.xm .chips{display:flex;flex-wrap:wrap;gap:5px}.xm .chip,.xm button.sb{background:#0a0e14;border:1px solid #30363d;color:#cbd5e1;border-radius:8px;padding:6px 9px;font-size:12px;cursor:pointer;font-family:inherit}
-.xm .chip.on,.xm button.sb.on{background:var(--blue);color:#000;border-color:var(--blue);font-weight:600}
-.xm input{background:#0a0e14;border:1px solid #30363d;color:var(--blue);padding:7px;border-radius:8px;font-size:12px;min-width:0}
-.xm .gr2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.xm .big{font-family:Orbitron;font-size:20px}
-.xm canvas{width:100%;display:block;touch-action:pan-y}.xm table{width:100%;border-collapse:collapse;font-size:12px}
-.xm td,.xm th{padding:5px 3px;text-align:right}.xm td:first-child,.xm th:first-child{text-align:left}.xm tr{border-bottom:1px solid #111827}
-.xm .bar{height:6px;border-radius:4px;background:#1e293b;overflow:hidden;margin:6px 0}.xm .bar i{display:block;height:100%;background:#38BDF8}
-.xm .tag{display:inline-block;border:1px solid #eab30855;background:#eab30815;color:var(--be);border-radius:8px;padding:2px 8px;font-size:11px}
-.xm .ft{font-size:12px;color:#9ca3af;margin-top:6px;line-height:1.5}.xm .fp td{padding:1px 3px;font-size:12px}
-</style>
-
-<div id="markets-tab" class="tab-content"><div class="xm">
-<h2>🌍 PASAR LIVE <span class="m" style="font-family:Poppins;font-size:12px">Crypto · Forex · Emas · Saham</span></h2>
-<div class="chips" id="mk-cats"></div>
-<div style="display:flex;gap:6px;margin-top:8px"><input id="mk-q" placeholder="Cari / tambah simbol (mis. EURUSD=X, BBCA.JK, AAPL)" style="flex:1" oninput="MK.draw()"><button class="sb" onclick="MK.add()">+ Tambah</button></div>
-<div class="bx"><table id="mk-t"></table></div>
-<div class="ft" id="mk-st">Crypto &amp; PAXG (emas) &amp; EUR/GBP/AUD: WebSocket Binance (tick live). Forex, saham US, saham IDX (.JK), emas berjangka (GC=F): Yahoo Finance via proxy, refresh tiap 10 detik.</div>
-</div></div>
-
-
-<script>
-(function(){
-const $=id=>document.getElementById(id);
-const act=id=>{const e=$(id);return e&&e.classList.contains('active')};
-const fP=p=>p>=1000?p.toLocaleString('en',{maximumFractionDigits:2}):p>=1?p.toFixed(3):p.toPrecision(4);
-const fM=n=>{n=Math.abs(n);return '$'+(n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':n.toFixed(0))};
-const sg=n=>(n>=0?'+':'−')+fM(n).slice(0);
-/* ================= PASAR LIVE ================= */
-const CATS={crypto:'🪙 Crypto',forex:'💱 Forex',emas:'🥇 Emas',saham:'📈 Saham'};
-const DEF={forex:['EURUSD=X','GBPUSD=X','USDJPY=X','USDCHF=X','AUDUSD=X','USDCAD=X','NZDUSD=X','EURGBP=X','EURJPY=X','GBPJPY=X','AUDJPY=X','USDIDR=X','USDSGD=X','USDCNH=X','EURCHF=X'],emas:['GC=F','SI=F','XAUUSD=X','XAGUSD=X','PL=F','HG=F'],
- saham:['AAPL','MSFT','NVDA','TSLA','AMZN','GOOGL','META','AMD','AVGO','TSM','BBCA.JK','BBRI.JK','BMRI.JK','BBNI.JK','TLKM.JK','ASII.JK','GOTO.JK','BREN.JK','AMMN.JK','ADRO.JK','ANTM.JK','UNVR.JK']};
-let M={cat:'crypto',B:{},Y:{},ws:null,iv:0,ud:{}};
-try{M.ud=JSON.parse(localStorage.getItem('fs_mk')||'{}')}catch(e){}
-const list=c=>(DEF[c]||[]).concat(M.ud[c]||[]);
-const PX=['https://api.allorigins.win/raw?url=','https://corsproxy.io/?'];
-async function yq(s){const u=encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${s}?interval=1m&range=1d`);
-  for(const p of PX){try{const m=(await (await fetch(p+u)).json()).chart.result[0].meta;M.Y[s]={p:m.regularMarketPrice,pc:m.chartPreviousClose||m.previousClose};return}catch(e){}}}
-async function poll(){if(!act('markets-tab')||M.cat==='crypto')return;await Promise.all(list(M.cat).map(yq));MK.draw()}
-function bws(){if(M.ws&&M.ws.readyState<2)return;const w=M.ws=new WebSocket('wss://stream.binance.com:9443/ws/!miniTicker@arr');
-  w.onmessage=m=>{JSON.parse(m.data).forEach(t=>M.B[t.s]={p:+t.c,pc:+t.o,q:+t.q})};w.onclose=()=>{if(act('markets-tab'))setTimeout(bws,2000)}}
-window.MK={draw(){
-  const q=($('mk-q').value||'').toUpperCase(),t=$('mk-t');let rows=[];
-  const live={emas:['PAXGUSDT'],forex:['EURUSDT','GBPUSDT','AUDUSDT']};
-  if(M.cat==='crypto')rows=Object.entries(M.B).filter(([s,v])=>s.endsWith('USDT')&&s.includes(q)).sort((a,b)=>b[1].q-a[1].q).slice(0,80).map(([s,v])=>[s,v.p,v.pc,'⚡']);
-  else{(live[M.cat]||[]).forEach(s=>{const v=M.B[s];if(v&&s.includes(q))rows.push([s+' (Binance)',v.p,v.pc,'⚡'])});list(M.cat).forEach(s=>{const v=M.Y[s];if(s.includes(q))rows.push([s,v?v.p:null,v?v.pc:null,''])})}
-  t.innerHTML='<tr class="m"><th>Simbol</th><th>Harga</th><th>24h</th></tr>'+rows.map(r=>{const ch=r[1]&&r[2]?(r[1]/r[2]-1)*100:null;return `<tr><td>${r[0]} <span class="y">${r[3]}</span></td><td>${r[1]?fP(r[1]):'…'}</td><td class="${ch>=0?'g':'r'}">${ch===null?',':(ch>=0?'+':'')+ch.toFixed(2)+'%'}</td></tr>`}).join('')},
- add(){const s=($('mk-q').value||'').toUpperCase().trim();if(!s||M.cat==='crypto')return;(M.ud[M.cat]=M.ud[M.cat]||[]).push(s);try{localStorage.setItem('fs_mk',JSON.stringify(M.ud))}catch(e){}yq(s).then(MK.draw)},
- cat(c,b){M.cat=c;document.querySelectorAll('#mk-cats .sb').forEach(e=>e.classList.toggle('on',e===b));MK.draw();poll()},
- start(){bws();poll();if(!M.iv){M.iv=setInterval(()=>{if(!act('markets-tab')){clearInterval(M.iv);clearInterval(M.pv);M.iv=0;if(M.ws){M.ws.onclose=null;M.ws.close()}return}MK.draw()},1000);M.pv=setInterval(poll,10000)}}};
-function mkInit(){$('mk-cats').innerHTML=Object.entries(CATS).map(([k,v],i)=>`<button class="sb ${i?'':'on'}" onclick="MK.cat('${k}',this)">${v}</button>`).join('')}
-
-/* ===== init & hook openTab ===== */
-mkInit();
-const _o=window.openTab;
-window.openTab=function(id,el){if(_o)_o.apply(this,arguments);setTimeout(()=>{if(act('markets-tab'))MK.start()},300);};
-})();
-</script>
 
         <div id="video-tab" class="tab-content"><div class="inner-padding">
             <div class="fsx-sub"><button class="fsx-back" onclick="FSX.go('home-tab')">‹</button><h2>▶️ VIDEO EDUKASI</h2></div>
@@ -2813,7 +2701,6 @@ window.openTab=function(id,el){if(_o)_o.apply(this,arguments);setTimeout(()=>{if
             function writeQueue(q) { try { localStorage.setItem(Q_KEY, JSON.stringify(q)); } catch (e) {} }
             function queue(rec) { const q = readQueue(); q.push(rec); writeQueue(q); }
             function pushTrade(rec) {
-                if (window.__fsGuest) return Promise.resolve({ guest: true });
                 if (curUser) {
                     return rtdb.ref('users/' + curUser.uid + '/trades').push(rec)
                         .then(r => ({ pushed: true, key: r && r.key }))
@@ -2823,7 +2710,6 @@ window.openTab=function(id,el){if(_o)_o.apply(this,arguments);setTimeout(()=>{if
                 return Promise.resolve({ queued: true });
             }
             function flushQueue() {
-                if (window.__fsGuest) return;
                 if (!curUser) return;
                 const q = readQueue(); if (!q.length) return;
                 const rest = [];
@@ -2864,41 +2750,6 @@ window.openTab=function(id,el){if(_o)_o.apply(this,arguments);setTimeout(()=>{if
         document.querySelectorAll('#mySidebar .nav-group-inner a, #mySidebar .sb-footer a').forEach(function(a) {
             a.addEventListener('click', function() { if (sidebarOpen) toggleNav(); });
         });
-
-        // ---- P0-02 (v51): Mode tamu baca-saja ----
-        // Tamu = belum login (curUser null) tapi login wall disembunyikan.
-        // Tamu hanya boleh MEMBUKA tab FREE_TABS; tab VIP tetap kena gate
-        // openTab (showVipPopup). Semua tulis ke Firebase diblokir di
-        // save() / sendMsg() / showEntryForm() / placeEntry() /
-        // persist() / FSEntry.pushTrade() — tamu tidak pernah mengantre
-        // trade ke localStorage untuk dikirim saat login nanti.
-        window.__fsGuest = false;
-        function isGuest() { return !!window.__fsGuest; }
-        function guestHint() { alert('🔒 Login dengan Google untuk menyimpan.\nMode tamu hanya baca-saja.'); }
-        function enterGuestMode() {
-            window.__fsGuest = true;
-            var a = document.getElementById('auth-screen'); if (a) a.style.display = 'none';
-            var b = document.getElementById('fs-guest-bar'); if (b) b.classList.add('show');
-            var d = document.getElementById('display-user'); if (d) d.innerText = '👤 MODE TAMU · BACA-SAJA';
-            applyGuestLocks();
-            try { if (typeof openTab === 'function') openTab('home-tab', document.querySelector('.nav-link')); } catch (e) {}
-        }
-        function exitGuestMode() {
-            window.__fsGuest = false;
-            var b = document.getElementById('fs-guest-bar'); if (b) b.classList.remove('show');
-            var d = document.getElementById('display-user'); if (d) d.innerText = '';
-            var a = document.getElementById('auth-screen'); if (a) a.style.display = 'flex';
-            applyGuestLocks();
-        }
-        function applyGuestLocks() {
-            var g = isGuest();
-            var ci = document.getElementById('chat-input');
-            if (ci) { ci.disabled = g; ci.placeholder = g ? 'Login dengan Google untuk mengirim chat…' : 'Ketik pesan...'; }
-            var sb = document.querySelector('button[onclick="sendMsg()"]');
-            if (sb) { sb.disabled = g; sb.style.opacity = g ? '.55' : ''; }
-            var sv = document.querySelector('.btn-save[onclick="save()"]');
-            if (sv) { sv.disabled = g; sv.style.opacity = g ? '.55' : ''; }
-        }
 
         async function login() {
             const p = new firebase.auth.GoogleAuthProvider();
@@ -2968,9 +2819,6 @@ window.openTab=function(id,el){if(_o)_o.apply(this,arguments);setTimeout(()=>{if
 
         auth.onAuthStateChanged(u => { 
             if(u){ 
-                // Login penuh: mode tamu berakhir, bar tamu disembunyikan.
-                window.__fsGuest = false;
-                var __gb = document.getElementById('fs-guest-bar'); if (__gb) __gb.classList.remove('show');
                 curUser = u; 
                 try { if (window.FSEntry) window.FSEntry.flushQueue(); } catch (e) {} // v4.1: kirim antrean trade yang tercatat saat belum login
                 document.getElementById('auth-screen').style.display='none'; 
@@ -2998,7 +2846,7 @@ window.openTab=function(id,el){if(_o)_o.apply(this,arguments);setTimeout(()=>{if
                     watchVipLive(u);
                 });
             } 
-            else { if (!window.__fsGuest) document.getElementById('auth-screen').style.display='flex'; }
+            else { document.getElementById('auth-screen').style.display='flex'; }
         });
 
         /* Pantau vip_index secara live: begitu owner REVOKE, VIP member langsung hilang tanpa reload */
@@ -3550,7 +3398,6 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         };
         function sendMsg() {
             const input = document.getElementById('chat-input'), txt = input.value.trim();
-            if (window.__fsGuest) { guestHint(); return; }
             if (!txt || !curUser) return;
             input.disabled = true;
             rtdb.ref('chat').push({ uid: curUser.uid, name: (curUser.email||'user').split('@')[0], msg: txt.slice(0, 500), ts: firebase.database.ServerValue.TIMESTAMP })
@@ -3960,7 +3807,6 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         function procImg(i, id) { const f = i.files[0]; if(!f) return; const r = new FileReader(); r.onload = e => { const b = e.target.result; document.getElementById(id).src = b; document.getElementById(id).style.display = 'block'; if(id==='pb') bB = b; else bA = b; }; r.readAsDataURL(f); }
         
         function save() { 
-            if (window.__fsGuest) { guestHint(); return; }
             if(!sRes || !curUser) return alert("❌ Pilih Result (TP/SL/BE) Dulu Doms!");
             const mUsed = parseFloat(document.getElementById('res-margin').innerText.replace('$ ','')) || 0;
             const dataToSave = { date: document.getElementById('date').value || new Date().toLocaleDateString('en-CA', {timeZone:'Asia/Jakarta'}), time: document.getElementById('time').value || new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit', timeZone:'Asia/Jakarta'}), pair: document.getElementById('pair').value, session: sSession || 'N/A', poi: Array.from(document.querySelectorAll('.poi-check:checked')).map(cb => cb.value), entry_style: sStyle || 'N/A', reason: document.getElementById('reason').value || '-', rr: document.getElementById('rr').value, pnl: parseFloat(document.getElementById('pnl').value) || 0, res: sRes, margin: mUsed, bef: bB, aft: bA };
@@ -4022,20 +3868,11 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         }
         function del(id) { if(confirm("Hapus trade ini?")) rtdb.ref('users/' + curUser.uid + '/trades/' + id).remove(); }
         
-        function updateChart(force) {
-            const inp = document.getElementById('chart-pair');
-            const p = (inp.value || 'XAUUSD').toUpperCase().trim();
-            const FC = window.FSChart;
-            const prefs = FC ? FC.prefs() : { tf: '15' };
-            const key = 'mine|' + p + '|' + prefs.tf;
-            const box = document.getElementById('tv_v60');
-            // Jangan bangun ulang chart setiap kali tab dibuka (kecuali SWITCH / ganti TF / ganti pair)
-            if (!force && window.__chartKey === key && box.firstChild) return;
-            window.__chartKey = key;
-            if (FC) FC.savePrefs({ pair: p });
-            // FS ViewChart total di tab Chart.
-            if (FC) FC.open(box, p, prefs.tf);
-        }
+        // v52-C: chart pindah ke chart.html — tab Chart di journal ini hanya
+        // pintu masuk. Fungsi dipertahankan sebagai no-op aman supaya openTab
+        // ('chart-tab') dan alur login lama tidak error; chart hidup di
+        // chart.html + fschart.js.
+        function updateChart(force) { return; }
 
         function openZoom(s) { document.getElementById('zoom-target').src = s; document.getElementById('modal-zoom').style.display = 'flex'; }
 
@@ -4339,30 +4176,62 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             };
         })();
 
+        // ---- v52-EX: quote Exness via Worker /ex/* (aturan San 2 Des 2026) ----
+        // Chart + jalur harga journal memakai data Exness untuk SEMUA pair
+        // yang ada di Exness (allowlist Worker 121 simbol, suffix 'c' akun
+        // Cent; indeks/energi tanpa suffix). TIDAK ADA panggilan Twelve Data
+        // untuk pair Exness; fallback (Binance/Yahoo) hanya untuk pair di
+        // luar set Exness. Cache 30 dtk + dedup in-flight (cermin exQuote
+        // fschart.js) supaya poll 8 dtk tidak membanjiri limit 30/menit/IP
+        // Worker. Catatan: Worker 121-simbol LIVE sejak 2 Des 2026 00:35 WIB
+        // (XAUUSDc, USOIL, EURGBP c terverifikasi); indeks (US30 dkk) 404 di
+        // akun demo = keterbatasan akun, bukan salah tempel. Pemanggil tetap
+        // fallback ke Yahoo (yget) bila exQuoteJ gagal (lihat prices()).
+        const FS_AI = 'https://fs-ai.sanlana1903.workers.dev';
+        const EX_SYM_J = { 'XAUUSD':'XAUUSDc', 'XAGUSD':'XAGUSDc', 'XPTUSD':'XPTUSDc', 'XPDUSD':'XPDUSDc', 'EURUSD':'EURUSDc', 'GBPUSD':'GBPUSDc', 'USDJPY':'USDJPYc', 'AUDUSD':'AUDUSDc', 'USDCAD':'USDCADc', 'USDCHF':'USDCHFc', 'NZDUSD':'NZDUSDc', 'EURJPY':'EURJPYc', 'GBPJPY':'GBPJPYc', 'EURGBP':'EURGBPc', 'EURAUD':'EURAUDc', 'EURCHF':'EURCHFc', 'EURCAD':'EURCADc', 'EURNZD':'EURNZDc', 'GBPCHF':'GBPCHFc', 'GBPAUD':'GBPAUDc', 'GBPCAD':'GBPCADc', 'GBPNZD':'GBPNZDc', 'AUDJPY':'AUDJPYc', 'AUDCHF':'AUDCHFc', 'AUDCAD':'AUDCADc', 'AUDNZD':'AUDNZDc', 'CADJPY':'CADJPYc', 'CHFJPY':'CHFJPYc', 'NZDJPY':'NZDJPYc', 'NZDCAD':'NZDCADc', 'NZDCHF':'NZDCHFc', 'USDSGD':'USDSGDc', 'USDHKD':'USDHKDc', 'USDMXN':'USDMXNc', 'USDZAR':'USDZARc', 'USDTRY':'USDTRYc', 'USDPLN':'USDPLNc', 'USDCNH':'USDCNHc', 'BTCUSD':'BTCUSDc', 'ETHUSD':'ETHUSDc', 'SOLUSD':'SOLUSDc', 'XRPUSD':'XRPUSDc', 'LTCUSD':'LTCUSDc', 'DOGEUSD':'DOGEUSDc', 'BNBUSD':'BNBUSDc', 'ADAUSD':'ADAUSDc', 'LINKUSD':'LINKUSDc', 'AVAXUSD':'AVAXUSDc', 'DOTUSD':'DOTUSDc', 'MATICUSD':'MATICUSDc', 'TRXUSD':'TRXUSDc', 'ATOMUSD':'ATOMUSDc', 'NEARUSD':'NEARUSDc', 'UNIUSD':'UNIUSDc', 'US30':'US30', 'US100':'US100', 'US500':'US500', 'DE40':'DE40', 'UK100':'UK100', 'JP225':'JP225', 'AU200':'AU200', 'FR40':'FR40', 'EUSTX50':'EUSTX50', 'HK50':'HK50', 'USOIL':'USOIL', 'UKOIL':'UKOIL', 'NGAS':'NGAS' };
+        const exSymJ = k => { let s = String(k || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (s.endsWith('USDT')) s = s.slice(0, -4); return EX_SYM_J[s] || EX_SYM_J[s.replace(/USD$/, '')] || null; };
+        const _exQJ = {};
+        async function exQuoteJ(sym) {
+            const ex = exSymJ(sym); if (!ex) throw new Error('bukan pair Exness: ' + sym);
+            const now = Date.now(), c = _exQJ[ex];
+            if (c && c.q && c.at + 30000 > now) return c.q;
+            if (c && c.p) return c.p;
+            const p = (async () => { const r = await fetch(FS_AI + '/ex/quote?symbol=' + encodeURIComponent(ex)); const j = await r.json().catch(() => null); if (!r.ok) throw new Error((j && j.error) || ('Exness HTTP ' + r.status)); if (!j || j.price == null) throw new Error('Exness: quote kosong'); return { p: +j.price, pc: j.previous_close != null ? +j.previous_close : null, bid: j.bid != null ? +j.bid : null, ask: j.ask != null ? +j.ask : null }; })();
+            _exQJ[ex] = { p, at: now };
+            try { const q = await p; _exQJ[ex] = { q, at: now }; return q; } catch (e) { delete _exQJ[ex]; throw e; }
+        }
+        // Close harian terakhir yang sudah tutup (untuk % harian ticker) —
+        // /ex/quote tidak mengirim previous_close. Di-cache per hari di
+        // localStorage (sekali sehari per simbol, bukan tiap refresh).
+        async function exPrevCloseJ(sym) {
+            const ex = exSymJ(sym); if (!ex) return null;
+            const dk = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), k = 'fs_ex_pc_' + ex + '_' + dk;
+            try { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && v > 0) return v; } catch (e) {}
+            try { const r = await fetch(FS_AI + '/ex/candles?symbol=' + encodeURIComponent(ex) + '&interval=1d&count=2'); const j = await r.json().catch(() => null); const a = j && j.candles; if (!r.ok || !Array.isArray(a) || !a.length) return null; const prev = a.length >= 2 ? +a[a.length - 2].close : +a[0].close; if (prev > 0) { try { localStorage.setItem(k, JSON.stringify(prev)); } catch (e) {} return prev; } } catch (e) {}
+            return null;
+        }
+
         // ===== TICKER HARGA FS (buatan sendiri, tanpa widget luar) =====
         // v47: widget pihak ketiga dihapus — strip 46px dulu memotong angka di
-        // bawah + lencana logo "TV" menumpuk di atas strip (f42). Harga dari
-        // sumber yang SUDAH dipakai Journal: Twelve Data via Worker fs-ai
-        // (/td/quote, dipakai chart) + Binance (/api/v3/ticker/24hr, dipakai
-        // chart/crypto). Tanpa API baru, tanpa branding situs lain.
-        // Indeks (Nasdaq/Dow/S&P) tidak ikut: /td Worker allowlist-nya tidak
-        // mencakup indeks, jadi tidak ditampilkan daripada menampilkan "—".
+        // bawah + lencana logo "TV" menumpuk di atas strip (f42).
+        // v52-EX: SEMUA 10 item strip adalah pair Exness — harga dari Worker
+        // /ex/quote (Exness), % harian dari close harian Exness (lihat
+        // exPrevCloseJ). TIDAK ADA lagi panggilan Twelve Data / Binance di
+        // strip ini. Tanpa API baru, tanpa branding situs lain.
         (function(){
             const wrap = document.getElementById('ticker-wrap');
             if(!wrap) return;
-            const FS_AI_T = 'https://fs-ai.sanlana1903.workers.dev';
-            const BIN = 'https://api.binance.com';
             const ITEMS = [
-                { sym:'XAUUSD', label:'Gold', src:'td', dp:2 },
-                { sym:'XAGUSD', label:'Silver', src:'td', dp:2 },
-                { sym:'EURUSD', label:'EUR/USD', src:'td', dp:5 },
-                { sym:'GBPUSD', label:'GBP/USD', src:'td', dp:5 },
-                { sym:'USDJPY', label:'USD/JPY', src:'td', dp:3 },
-                { sym:'AUDUSD', label:'AUD/USD', src:'td', dp:5 },
-                { sym:'USDCAD', label:'USD/CAD', src:'td', dp:5 },
-                { sym:'USDCHF', label:'USD/CHF', src:'td', dp:5 },
-                { sym:'BTCUSDT', label:'Bitcoin', src:'bin', dp:2 },
-                { sym:'ETHUSDT', label:'Ethereum', src:'bin', dp:2 }
+                { sym:'XAUUSD', label:'Gold', dp:2 },
+                { sym:'XAGUSD', label:'Silver', dp:2 },
+                { sym:'EURUSD', label:'EUR/USD', dp:5 },
+                { sym:'GBPUSD', label:'GBP/USD', dp:5 },
+                { sym:'USDJPY', label:'USD/JPY', dp:3 },
+                { sym:'AUDUSD', label:'AUD/USD', dp:5 },
+                { sym:'USDCAD', label:'USD/CAD', dp:5 },
+                { sym:'USDCHF', label:'USD/CHF', dp:5 },
+                { sym:'BTCUSD', label:'Bitcoin', dp:2 },
+                { sym:'ETHUSD', label:'Ethereum', dp:2 }
             ];
             const fmt = (v, dp) => Number(v).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
             const state = {};
@@ -4382,25 +4251,16 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 const half = ITEMS.map(itemHtml).join('');
                 wrap.innerHTML = '<div class="fs-ticker" role="marquee" aria-label="Harga live"><div class="fs-ticker-track">' + half + half + '</div></div>' + FSFeed.pillHtml('ticker');
             }
-            // v51-A P0-01: Worker /td/quote hanya menerima simbol format
-            // "XAU/USD" (allowlist) — simbol mentah "XAUUSD" dijawab 400.
-            // Petakan seperti TD_FX di fschart.js SEBELUM fetch; semua item
-            // ticker src:'td' lewat tdQ ini, jadi satu pemetaan menutup semua jalur.
-            const TD_SYM = { 'XAUUSD':'XAU/USD', 'XAGUSD':'XAG/USD', 'EURUSD':'EUR/USD', 'GBPUSD':'GBP/USD', 'USDJPY':'USD/JPY', 'AUDUSD':'AUD/USD', 'USDCAD':'USD/CAD', 'USDCHF':'USD/CHF', 'NZDUSD':'NZD/USD', 'EURJPY':'EUR/JPY', 'GBPJPY':'GBP/JPY' };
-            async function tdQ(sym) {
-                const ts = TD_SYM[String(sym).toUpperCase()] || sym;
-                try { const r = await fetch(FS_AI_T + '/td/quote?symbol=' + encodeURIComponent(ts)); if(!r.ok) return null; const j = await r.json(); if(!j || j.close == null) return null; return { p:+j.close, pc:+j.previous_close || +j.close }; } catch(e){ return null; }
-            }
-            async function binQ(sym) {
-                try { const r = await fetch(BIN + '/api/v3/ticker/24hr?symbol=' + encodeURIComponent(sym)); if(!r.ok) return null; const j = await r.json(); if(!j || j.lastPrice == null) return null; return { p:+j.lastPrice, pc:+j.prevClosePrice || +j.lastPrice }; } catch(e){ return null; }
+            async function exQ(sym) {
+                try { const q = await exQuoteJ(sym); const pc = await exPrevCloseJ(sym); return { p: q.p, pc: pc || q.p }; } catch (e) { return null; }
             }
             async function refresh() {
-                const out = await Promise.all(ITEMS.map(async it => ({ sym: it.sym, src: it.src, q: it.src === 'td' ? await tdQ(it.sym) : await binQ(it.sym) })));
+                const out = await Promise.all(ITEMS.map(async it => ({ sym: it.sym, q: await exQ(it.sym) })));
                 let fresh = 0;
-                out.forEach(function (o) { if (o.q) { state[o.sym] = o.q; FSFeed.set(o.sym, o.q, o.src === 'td' ? 'Twelve Data' : 'Binance'); fresh++; } });
+                out.forEach(function (o) { if (o.q) { state[o.sym] = o.q; FSFeed.set(o.sym, o.q, 'Exness'); fresh++; } });
                 // v51 P0-01: status ticker jujur — pill diperbarui tiap refresh.
-                if (fresh === ITEMS.length) FSFeed.setStatus('ticker', 'ok', 'Twelve Data + Binance');
-                else if (fresh > 0) FSFeed.setStatus('ticker', 'fallback', 'Twelve Data', 'sebagian harga terakhir');
+                if (fresh === ITEMS.length) FSFeed.setStatus('ticker', 'ok', 'Exness');
+                else if (fresh > 0) FSFeed.setStatus('ticker', 'fallback', 'Exness', 'sebagian harga terakhir');
                 else FSFeed.setStatus('ticker', 'dead', '', '');
                 render();
             }
@@ -4723,8 +4583,44 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                             host.innerHTML = '<div class="sh-sec"><div class="sh-sec-h"><b>Crypto · Top 12</b><span>' + esc(wib()) + ' WIB</span></div><div class="sh-tiles">' + items.map(x => tile(x.sym, x.name, x.chg, x.px, x.cap, mx)).join('') + '</div></div><div class="fsx-note" style="margin-top:8px">Sumber: Binance (harga 24 jam) · Ukuran ubin ikut kap pasar perkiraan.</div>';
                         } else {
                             const syms = STOCKS.map(s => s[0]).join(',');
-                            const url = 'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://query1.finance.yahoo.com/v8/finance/spark?symbols=' + syms + '&range=1d&interval=1d');
-                            const jj = await fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+                            // v52-E: Yahoo Spark lewat 3 kaki ber-timeout (resep EDIAG §4.1,
+                            // disesuaikan PROBE 2 Des 00:25-00:29 WIB): allorigins hidup tapi
+                            // LAMBAT (13,8 dtk sekali, 520/24,4 dtk di lain waktu) — itulah
+                            // penyebab "signal is aborted" di HP San. Timeout kaki allorigins
+                            // 25 dtk (>=20 dtk, karena 13,8 dtk terbukti masih hidup);
+                            // /yh/spark 10 dtk (Worker sehat, <1 dtk bila sudah ditempel).
+                            // /yh/spark BELUM ADA di Worker live (v52.1, ditempel San) — 404
+                            // atau body generik Worker (tanpa kunci simbol) jatuh ke allorigins.
+                            const WK = 'https://fs-ai.sanlana1903.workers.dev';
+                            const fetchJSON = (u, ms) => {
+                                const c = new AbortController();
+                                const tm = setTimeout(() => c.abort(), ms || 10000);
+                                return fetch(u, { signal: c.signal }).then(r => {
+                                    clearTimeout(tm);
+                                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                                    return r.json();
+                                }).catch(e => { clearTimeout(tm); throw e; });
+                            };
+                            const sparkURL = 'https://query1.finance.yahoo.com/v8/finance/spark?symbols='
+                                + syms + '&range=1d&interval=1d';
+                            let jj = null, lastErr = null, lastMs = 0;
+                            const tries = [
+                                { u: WK + '/yh/spark?symbols=' + encodeURIComponent(syms), ms: 10000 },
+                                { u: 'https://api.allorigins.win/raw?url=' + encodeURIComponent(sparkURL), ms: 25000 },
+                                { u: 'https://api.allorigins.win/get?url=' + encodeURIComponent(sparkURL), ms: 25000 }
+                            ];
+                            for (const t of tries) {
+                                try {
+                                    const d = await fetchJSON(t.u, t.ms);
+                                    const cand = d && d.contents ? JSON.parse(d.contents) : d;
+                                    if (cand && STOCKS.some(x => cand[x[0]])) { jj = cand; break; }
+                                    lastErr = new Error('respons tanpa data saham');
+                                } catch (e) { lastErr = e; lastMs = t.ms; jj = null; }
+                            }
+                            if (!jj) throw new Error('Yahoo Spark gagal ('
+                                + (lastErr && lastErr.name === 'AbortError' ? 'timeout ' + Math.round(lastMs / 1000) + ' dtk / koneksi terputus'
+                                    : (lastErr && lastErr.message) || 'tidak ada respons')
+                                + ') — coba lagi nanti');
                             if (my !== seq || !body.isConnected) return;
                             const items = STOCKS.map(s => {
                                 const e = jj && jj[s[0]]; if (!e) return null;
@@ -4799,7 +4695,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
            gpt-oss:20b, sama seperti tab Chat Ai. Login member tetap wajib. */
         const fsOn = () => true;
 
-        /* ---------- AI CONTEXT: data pasar live + statistik jurnal ---------- */
+        /* ---------- AI CONTEXT: data market + statistik jurnal ---------- */
         const AI_HTF = { '15m': '1h', '1h': '4h', '4h': '1d', '1d': '1w' };
         const fx = x => (x >= 100 ? x.toFixed(2) : x >= 1 ? x.toFixed(4) : x.toFixed(6));
         const emaArr = (a, p) => { const k = 2 / (p + 1); let e = a[0]; return a.map((v, i) => i ? (e = v * k + e * (1 - k)) : e); };
@@ -5115,7 +5011,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                     q('.s-log').innerHTML = S.closed.slice(-8).reverse().map(t => `<div style="display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.04)"><span>${t.dir > 0 ? 'BUY' : 'SELL'} ${t.lots} · ${t.why}${t.tag || ''}</span><b class="${t.pnl >= 0 ? 'g' : 'r'}">${money(t.pnl)}</b></div>`).join('');
                     info();
                 }
-                function closePos(price, why) { const p = S.pos; if (!p) return; const pnl = (price - p.entry) * p.dir * p.lots * BT[S.sym].mult; S.bal += pnl; const it = { dir: p.dir, lots: p.lots, pnl, why }; S.closed.push(it); S.pos = null; try { const FE = window.FSEntry; if (FE && S.data[S.cur]) { const c = S.data[S.cur], dt = FE.candleDT(c.time); const rec = { date: dt.date, time: dt.time, pair: FE.pairOf(S.sym), session: FE.sessionOf(dt.date, dt.time), poi: [], entry_style: 'Backtest', reason: 'Backtest ' + (p.dir > 0 ? 'BUY' : 'SELL') + ' ' + p.lots + ' lot', rr: ((p.tpPips || 0) + '/' + (p.slPips || 0)), pnl: Math.round(pnl * 100) / 100, res: FE.resOf(why, pnl), margin: 0, bef: '', aft: '' }; FE.pushTrade(rec).then(r => { it.tag = (r && r.guest) ? ' \u1f512tamu' : (r && r.queued) ? ' \u23f3antre' : ' \u2713Monitor'; paint(); }).catch(() => { it.tag = ' \u23f3antre'; paint(); }); } } catch (e) {} }
+                function closePos(price, why) { const p = S.pos; if (!p) return; const pnl = (price - p.entry) * p.dir * p.lots * BT[S.sym].mult; S.bal += pnl; const it = { dir: p.dir, lots: p.lots, pnl, why }; S.closed.push(it); S.pos = null; try { const FE = window.FSEntry; if (FE && S.data[S.cur]) { const c = S.data[S.cur], dt = FE.candleDT(c.time); const rec = { date: dt.date, time: dt.time, pair: FE.pairOf(S.sym), session: FE.sessionOf(dt.date, dt.time), poi: [], entry_style: 'Backtest', reason: 'Backtest ' + (p.dir > 0 ? 'BUY' : 'SELL') + ' ' + p.lots + ' lot', rr: ((p.tpPips || 0) + '/' + (p.slPips || 0)), pnl: Math.round(pnl * 100) / 100, res: FE.resOf(why, pnl), margin: 0, bef: '', aft: '' }; FE.pushTrade(rec).then(r => { it.tag = (r && r.queued) ? ' \u23f3antre' : ' \u2713Monitor'; paint(); }).catch(() => { it.tag = ' \u23f3antre'; paint(); }); } } catch (e) {} }
                 function checkExit(c) {
                     const p = S.pos; if (!p) return;
                     if (p.dir > 0) { if (p.sl && c.low <= p.sl) return closePos(p.sl, 'SL'); if (p.tp && c.high >= p.tp) return closePos(p.tp, 'TP'); }
@@ -5581,7 +5477,6 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
     })();
     </script>
 
-    <script src="fschart.js"></script>
 
     <script src="fsx.js"></script>
 
@@ -5693,7 +5588,7 @@ function step(s,p){if(!p)return;const d=s.dir==='BUY'?1:-1,now=Date.now(),P=PAIR
   if(d*(p-s.tp[2])>=0)close(s,'TP3',(tp1p+tp3p)/2);
   else if(d*(p-s.sl)<=0)close(s,s.h2?'TP2':s.h1?'BE':'SL',s.h2?tp1p:s.h1?tp1p/2:-Math.abs(s.sl0-s.e)/P.pip);
   else if(now-s.ft>s.life)close(s,'EARLY',s.h1?tp1p/2+cur/2:cur)}}
-async function prices(){try{const syms=[...new Set(BK.map(k=>PAIRS[k].b))],j=await bget('/api/v3/ticker/price?symbols='+encodeURIComponent(JSON.stringify(syms))),m={};j.forEach(x=>m[x.symbol]=+x.price);BK.forEach(k=>PX[k]=m[PAIRS[k].b]);YK.forEach(k=>{if((k===SEL||SIG.some(s=>s.pair===k&&(s.st==='active'||s.st==='pending')))&&Date.now()-(YT[k]||0)>25e3){YT[k]=Date.now();yget(PAIRS[k].y,'1m','1d').then(r=>{if(r.meta&&r.meta.regularMarketPrice)PX[k]=r.meta.regularMarketPrice}).catch(()=>{})}});
+async function prices(){try{const need=k=>(k===SEL||SIG.some(s=>s.pair===k&&(s.st==='active'||s.st==='pending')));const bkOther=BK.filter(k=>!exSymJ(k));if(bkOther.length){const syms=[...new Set(bkOther.map(k=>PAIRS[k].b))],j=await bget('/api/v3/ticker/price?symbols='+encodeURIComponent(JSON.stringify(syms))),m={};j.forEach(x=>m[x.symbol]=+x.price);bkOther.forEach(k=>PX[k]=m[PAIRS[k].b]);}BK.forEach(k=>{if(!exSymJ(k)||!need(k)||Date.now()-(YT[k]||0)<=25e3)return;YT[k]=Date.now();exQuoteJ(k).then(q=>{PX[k]=q.p}).catch(()=>{})});YK.forEach(k=>{if(!need(k)||Date.now()-(YT[k]||0)<=25e3)return;YT[k]=Date.now();if(exSymJ(k)){exQuoteJ(k).then(q=>{PX[k]=q.p}).catch(()=>{yget(PAIRS[k].y,'1m','1d').then(r=>{if(r.meta&&r.meta.regularMarketPrice)PX[k]=r.meta.regularMarketPrice}).catch(()=>{})})}else{yget(PAIRS[k].y,'1m','1d').then(r=>{if(r.meta&&r.meta.regularMarketPrice)PX[k]=r.meta.regularMarketPrice}).catch(()=>{})}});
  SIG.forEach(s=>{if(s.st==='pending'||s.st==='active')step(s,PX[s.pair])});lsw('fs_ls_v1',SIG.slice(0,400));rollover();render()}catch(e){}}
 async function scanAll(){if(busy||document.hidden)return;busy=true;const pick=(a,n,i)=>Array.from({length:Math.min(n,a.length)},(_,j)=>a[(i+j)%a.length]),L=[...pick(BK,6,rrB),...pick(YK,3,rrY)];rrB=(rrB+6)%BK.length;rrY=(rrY+3)%YK.length;
  await Promise.all(L.map(async k=>{try{CX[k]=await ctx(k);PX[k]=CX[k].p;FAIL[k]=0;scan(CX[k]);updRadar(k);SIG.forEach(s=>{if(s.pair===k&&(s.st==='pending'||s.st==='active'))step(s,PX[k])})}catch(e){FAIL[k]=1}}));busy=false;SIG=SIG.slice(0,400);lsw('fs_ls_v1',SIG);render()}
@@ -5748,7 +5643,7 @@ function render(){if(!isAct('signal-tab'))return;if(!$('#ls-live'))return;const 
 }
 function clk(){const e=$('#ls-clk');if(!e)return;const n=new Date(),w=new Date(n.getTime()+WIB),left=864e5-((w.getUTCHours()*60+w.getUTCMinutes())*60+w.getUTCSeconds())*1e3;e.textContent=w.toISOString().slice(11,19)+' WIB · reset harian 00:00 (−'+Math.floor(left/36e5)+'j '+Math.floor(left%36e5/6e4)+'m)';rollover()}
 let RT=0;const tr=()=>{const n=Date.now();if(n-RT>900){RT=n;render()}};
-function liveWS(){try{const w=new WebSocket('wss://stream.binance.com:9443/stream?streams='+[...new Set(BK.map(k=>PAIRS[k].b.toLowerCase()))].map(x=>x+'@miniTicker').join('/'));w.onmessage=e=>{try{const d=JSON.parse(e.data).data,pr=+d.c;let ch=0;BK.forEach(k=>{if(PAIRS[k].b===d.s){PX[k]=pr;SIG.forEach(s=>{if(s.pair===k&&(s.st==='pending'||s.st==='active')){const o=s.st+(s.h1||0)+(s.h2||0);step(s,pr);if(s.st+(s.h1||0)+(s.h2||0)!==o)ch=1}})}});if(ch)lsw('fs_ls_v1',SIG);tr()}catch(x){}};w.onclose=()=>setTimeout(liveWS,3000)}catch(e){}}
+function liveWS(){try{const streams=[...new Set(BK.filter(k=>!exSymJ(k)).map(k=>PAIRS[k].b.toLowerCase()))];if(!streams.length)return;const w=new WebSocket('wss://stream.binance.com:9443/stream?streams='+streams.map(x=>x+'@miniTicker').join('/'));w.onmessage=e=>{try{const d=JSON.parse(e.data).data,pr=+d.c;let ch=0;BK.forEach(k=>{if(PAIRS[k].b===d.s){PX[k]=pr;SIG.forEach(s=>{if(s.pair===k&&(s.st==='pending'||s.st==='active')){const o=s.st+(s.h1||0)+(s.h2||0);step(s,pr);if(s.st+(s.h1||0)+(s.h2||0)!==o)ch=1}})}});if(ch)lsw('fs_ls_v1',SIG);tr()}catch(x){}};w.onclose=()=>setTimeout(liveWS,3000)}catch(e){}}
 function initSig(){const root=$('#ls-live');if(!root||root.dataset.i)return;root.dataset.i=1;
  const dp=()=>pills('#ls-pairs',SEL,k=>{SEL=k;lsw('fs_ls_pair',k);render()},CK());dp();$$('#ls-cat button').forEach(b=>b.classList.toggle('on',b.dataset.c===CAT));
  $('#ls-cat').onclick=e=>{const b=e.target.closest('button');if(!b)return;CAT=b.dataset.c;lsw('fs_ls_cat',CAT);SEL=CK().includes(SEL)?SEL:CK()[0];lsw('fs_ls_pair',SEL);$$('#ls-cat button').forEach(x=>x.classList.toggle('on',x===b));dp();render()};
