@@ -27,21 +27,6 @@ body {
 button { font-family: 'Poppins', sans-serif; }
 input { font-family: 'Poppins', sans-serif; }
 
-/* ---------- Login wall (salinan journal — login Google wajib) ---------- */
-#auth-screen { position: fixed; inset: 0; background: #050a14; z-index: 999999; pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px 20px; }
-.auth-brand { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.auth-brand-mark { width: 56px; height: 56px; border-radius: 16px; background: rgba(56,189,248,.12); border: 1px solid rgba(56,189,248,.35); color: #38bdf8; font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.25rem; display: flex; align-items: center; justify-content: center; }
-.auth-brand-sub { font-size: .75rem; letter-spacing: 3px; color: #94a3b8; font-weight: 800; }
-.auth-feats { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.auth-feats span { font-size: .75rem; color: #cbd5e1; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: 999px; padding: 7px 12px; white-space: nowrap; }
-.auth-foot { font-size: .75rem; color: #9ca3af; margin: 0; letter-spacing: 1px; text-align: center; }
-.auth-perks { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.08); display: flex; flex-direction: column; gap: 7px; text-align: left; }
-.auth-perks span { font-size: .75rem; color: #94a3b8; line-height: 1.4; }
-.auth-card { background: #0b1220; padding: 36px 28px; border-radius: 20px; border: 1px solid #1e293b; box-shadow: 0 8px 24px rgba(0,0,0,0.35); width: 100%; max-width: 350px; box-sizing: border-box; text-align: center; position: relative; z-index: 999999; pointer-events: auto !important; overflow: hidden; border-top: 3px solid #E8A90C !important; }
-.auth-card::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: conic-gradient(transparent, rgba(56,189,248,0.05), transparent 30%); animation: authRotate 6s linear infinite; pointer-events: none; }
-@keyframes authRotate { to { transform: rotate(360deg); } }
-.btn-google { width: 100%; background: white; color: #444; border: none; padding: 14px; border-radius: 10px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 20px; position: relative; z-index: 999999; pointer-events: auto !important; touch-action: manipulation; }
-
 /* ---------- Bar atas (2 baris) ---------- */
 #fsc-topbar {
     display: flex !important; flex-wrap: wrap; align-items: center; gap: 6px;
@@ -203,18 +188,6 @@ input { font-family: 'Poppins', sans-serif; }
 </style>
 </head>
 <body>
-    <!-- ===== Layar muat (tanpa login di sini — login cukup sekali di Journal) ===== -->
-    <div id="auth-screen">
-        <div class="auth-brand"><div class="auth-brand-mark">FS</div><span class="auth-brand-sub">FREEDOM SYNDICATE</span></div>
-        <div class="auth-card">
-            <p style="font-size:0.75rem;letter-spacing:3px;color:#E8A90C;font-weight:800;text-transform:uppercase;margin:0 0 10px;">FS TradeView · Chart live</p>
-            <h1 style="font-family:'Orbitron'; color:white; font-size:1.1rem;">FREEDOM SYNDICATE</h1>
-            <p style="font-size:1rem;color:#e2e8f0;margin:18px 0 0;">⏳ Memuat chart…</p>
-            <p style="font-size:0.75rem;color:#94a3b8;margin:12px 0 0;line-height:1.6;">Login cukup sekali di Journal — kalau kamu belum login, kamu diarahkan ke sana.</p>
-            <p style="font-size:0.8rem;margin:18px 0 0;"><a href="journal.html" style="color:#E8A90C;">← Kembali ke Journal</a></p>
-        </div>
-    </div>
-
     <div id="toast-stack" aria-live="polite"></div>
 
     <!-- ===== Bar atas (2 baris): ← · simbol+harga · pill · SELL · BUY / OHLC ===== -->
@@ -1260,12 +1233,10 @@ input { font-family: 'Poppins', sans-serif; }
         // detik tetap tidak ada user, barulah redirect ke Journal.
         var _authTimer = null;
         auth.onAuthStateChanged(function (u) {
-            var wall = document.getElementById('auth-screen');
             if (u) {
                 if (_authTimer) { clearTimeout(_authTimer); _authTimer = null; }
                 curUser = u;
                 try { if (window.FSEntry) window.FSEntry.flushQueue(); } catch (e) {}
-                if (wall) wall.style.display = 'none';
                 var lo = document.getElementById('fsc-logout');
                 if (lo) lo.textContent = 'Keluar (' + (u.email || '') + ')';
                 waitPrefs().then(openChartOnce);
