@@ -1248,24 +1248,37 @@ input { font-family: 'Poppins', sans-serif; }
             mt5Check();
             if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { try { window.FSChart.fitChart(); } catch (e) {} }).catch(function () {});
         }
+        // Login chart: JANGAN putuskan dari null pertama — sesi Firebase di HP
+        // kadang baru pulih 1-3 detik setelah halaman dimuat (terbukti di video
+        // San 08:58 WIB: Journal sempat tampil BELUM LOGIN lalu balik login
+        // sendiri). Kalau langsung redirect saat null pertama, user yang SUDAH
+        // login malah dilempar ke Journal dan melihat dinding login. Jadi: null
+        // pertama hanya memulai timer 3 detik; kalau sesi pulih sebelum timer
+        // habis, chart dibuka normal; kalau setelah 3 detik tetap tidak ada
+        // user, barulah redirect ke Journal (tempat login yang benar).
+        var _authTimer = null;
         auth.onAuthStateChanged(function (u) {
             var wall = document.getElementById('auth-screen');
-            if (!u) {
-                // Belum login: JANGAN tampilkan login di sini — login cukup sekali
-                // di Journal. Arahkan ke sana (sesi Firebase sama, jadi setelah
-                // login di Journal, chart terbuka langsung tanpa login lagi).
-                curUser = null;
-                try { window.FSChart.close(); } catch (e) {}
-                _booted = false;
-                location.replace('journal.html');
+            if (u) {
+                if (_authTimer) { clearTimeout(_authTimer); _authTimer = null; }
+                curUser = u;
+                try { if (window.FSEntry) window.FSEntry.flushQueue(); } catch (e) {}
+                if (wall) wall.style.display = 'none';
+                var lo = document.getElementById('fsc-logout');
+                if (lo) lo.textContent = 'Keluar (' + (u.email || '') + ')';
+                waitPrefs().then(openChartOnce);
                 return;
             }
-            curUser = u;
-            try { if (window.FSEntry) window.FSEntry.flushQueue(); } catch (e) {}
-            if (wall) wall.style.display = 'none';
-            var lo = document.getElementById('fsc-logout');
-            if (lo) lo.textContent = 'Keluar (' + (u.email || '') + ')';
-            waitPrefs().then(openChartOnce);
+            // Belum ada user — bisa jadi sesi masih dipulihkan: tunggu dulu.
+            curUser = null;
+            try { window.FSChart.close(); } catch (e) {}
+            _booted = false;
+            if (!_authTimer) {
+                _authTimer = setTimeout(function () {
+                    _authTimer = null;
+                    if (!auth.currentUser) location.replace('journal.html');
+                }, 3000);
+            }
         });
     </script>
 </body>
