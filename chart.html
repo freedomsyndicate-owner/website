@@ -763,9 +763,10 @@ input { font-family: 'Poppins', sans-serif; }
                 try { var lc = window.FSChart.lastCandles(1); if (lc && lc.length) { MT5.dlgPrice = lc[0].close; document.getElementById('fsc-mt5-price').textContent = fmtPxC(lc[0].close, pair) + ' (close candle)'; refreshMt5DialogRisk(); } } catch (e) {}
             });
             mt5Check().then(function () {
-                if (MT5.state === 'connected') { send.disabled = false; }
+                if (MT5.state === 'connected' && curUser) { send.disabled = false; }
                 updateMt5StatusUI();
                 refreshMt5DialogRisk();
+                if (!curUser) { var ds = document.getElementById('fsc-mt5dlg-status'); if (ds) { ds.textContent = 'Login Google dulu di Journal untuk kirim order MT5.'; ds.className = 'fsc-mt5-status bad'; } }
             });
         }
         function closeMt5Dialog() {
@@ -795,6 +796,9 @@ input { font-family: 'Poppins', sans-serif; }
         }
         async function sendMt5Order() {
             if (MT5.sending) return;
+            // v53.7: chart bisa terbuka tanpa login — tapi order REAL hanya
+            // untuk akun yang login. Tanpa user, tolak sebelum POST apa pun.
+            if (!curUser) { mt5DlgError('Login Google dulu di Journal — order MT5 hanya untuk akun yang login.'); return; }
             var send = document.getElementById('fsc-mt5-send');
             var pair = document.getElementById('fsc-mt5-pair').textContent;
             var side = MT5.dlgSide;
@@ -1221,31 +1225,15 @@ input { font-family: 'Poppins', sans-serif; }
             mt5Check();
             if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { try { window.FSChart.fitChart(); } catch (e) {} }).catch(function () {});
         }
-        // Login chart: JANGAN putuskan dari null pertama — sesi Firebase di HP
-        // San baru pulih LAMBAT (video 09:07 WIB: timer 3 detik HABIS sebelum
-        // sesi pulih, chart me-redirect padahal dia sudah login; di video yang
-        // sama Journal memulihkan sesi ~1-2 detik setelah dimuat). Dua penyebab:
-        // (1) fschart.js 275KB dimuat synchronous dan memblokir parse tepat
-        // saat SDK butuh thread utama untuk memulihkan sesi — kini defer,
-        // jadi observer terdaftar lebih awal; (2) timer menebak-nebak.
-        // v53.5 (perbaikan betul-betul): timer JANGAN menebak — Journal
-        // menulis flag 'fs_login_flag' di localStorage saat login (dihapus
-        // saat logout). Kalau flag ADA, user ini SUDAH login: chart tidak
-        // boleh menyerah karena timing, tunggu sampai 60 detik (pengaman
-        // kalau sesi ternyata sudah dicabut). Kalau flag TIDAK ADA, pakai
-        // 10 detik seperti biasa, lalu redirect ke Journal.
-        var _knownLoggedIn = false;
-        try { _knownLoggedIn = localStorage.getItem('fs_login_flag') === '1'; } catch (e) {}
-        var _authTimer = null;
-        // v53.6: sekali chart TERBUKA (user pernah tiba), JANGAN PERNAH
-        // redirect otomatis lagi. Sesi bisa mati belakangan (token
-        // kedaluwarsa + refresh gagal) — itu bukan alasan melempar San
-        // kembali ke Journal; chart tetap tampil (data publik), fitur
-        // per-user dijeda + toast sekali.
-        var _chartOpened = false, _sessionToastShown = false;
+        // v53.7 (solusi terakhir): chart TIDAK PERNAH redirect ke mana pun.
+        // Login hanya mengatur fitur per-user (gambar tersimpan di akun,
+        // order MT5). Tanpa login pun chart terbuka dengan data publik —
+        // tidak ada lagi timer, tidak ada lagi "belum login" yang melempar.
+        // (v53.2–v53.6 membuktikan menebak dari timing selalu kalah dari
+        // HP San: sesi pulih lambat, token bisa mati belakangan.)
+        var _chartOpened = false, _sessionToastShown = false, _loginToastShown = false;
         auth.onAuthStateChanged(function (u) {
             if (u) {
-                if (_authTimer) { clearTimeout(_authTimer); _authTimer = null; }
                 curUser = u;
                 _chartOpened = true;
                 try { if (window.FSEntry) window.FSEntry.flushQueue(); } catch (e) {}
@@ -1254,7 +1242,6 @@ input { font-family: 'Poppins', sans-serif; }
                 waitPrefs().then(openChartOnce);
                 return;
             }
-            // Belum ada user — bisa jadi sesi masih dipulihkan: tunggu dulu.
             curUser = null;
             if (_chartOpened) {
                 if (!_sessionToastShown) {
@@ -1263,15 +1250,33 @@ input { font-family: 'Poppins', sans-serif; }
                 }
                 return;
             }
-            try { window.FSChart.close(); } catch (e) {}
-            _booted = false;
-            if (!_authTimer) {
-                _authTimer = setTimeout(function () {
-                    _authTimer = null;
-                    if (!auth.currentUser) location.replace('journal.html');
-                }, _knownLoggedIn ? 60000 : 10000);
+            // Belum pernah terbuka & belum login: buka chart publik, beri tahu sekali.
+            if (!_loginToastShown) {
+                _loginToastShown = true;
+                try { if (window.showToast) window.showToast('Belum login', 'Chart terbuka tanpa login — gambar tersimpan & order MT5 butuh login Google di Journal.', 'warn'); } catch (e) {}
             }
+            waitPrefs().then(openChartOnce);
         });
+        // v53.7: cek versi — tab chart lama harus memperbarui diri sendiri.
+        // version.json diambil tanpa cache; kalau live lebih baru, pindah ke
+        // URL versi baru (jaminan fetch segar) — sekali saja per 10 menit.
+        var FS_CHART_VERSION = '53.7';
+        function checkChartVersion() {
+            try {
+                var last = 0;
+                try { last = parseInt(sessionStorage.getItem('fs_chart_ver_reload') || '0', 10) || 0; } catch (e) {}
+                if (Date.now() - last < 600000) return;
+                fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+                    if (j && j.chart && String(j.chart) !== FS_CHART_VERSION) {
+                        try { sessionStorage.setItem('fs_chart_ver_reload', String(Date.now())); } catch (e) {}
+                        try { if (window.showToast) window.showToast('Versi baru', 'Ada versi chart baru — memuat ulang…', 'warn'); } catch (e) {}
+                        setTimeout(function () { location.href = 'chart.html?v=' + encodeURIComponent(String(j.chart)); }, 1200);
+                    }
+                }).catch(function () {});
+            } catch (e) {}
+        }
+        checkChartVersion();
+        setInterval(checkChartVersion, 300000);
     </script>
 </body>
 </html>
