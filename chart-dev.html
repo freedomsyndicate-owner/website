@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FS TradeView — Chart Dev</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" integrity="sha384-ViccRjS0k/lvYsrtaKXk+ES61/4PAZlFI/mPHmLC1YWzK0AIbXbI5ZXDzcm3F8gH" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js" integrity="sha384-+/4lqMnmLqwbdHXshvGDmBTeWlNoPRdjXi4ZsiBj10EhQXaTBe3RF5JZktdSjug6" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js" integrity="sha384-f6/UpzjTjIXASlp20cArQsaRh1EvHVJd5kegy/gYR9W2D0a32TnEqUEiW4Zm/5O0" crossorigin="anonymous"></script>
+<style>
+/* ============ FS TradeView — chart-dev.html standalone (v53.8-dev) ============
+   Layout 100dvh: bar atas (2 baris) -> strip pantau -> chart flex:1 ->
+   bar interval bawah. Tanpa bottom nav / tab / sidebar journal.
+   Aturan !important di bawah MENIMPA style yang disuntik fschart.js
+   lewat buildBar() (style itu ditempel ke <head> saat DOMContentLoaded,
+   SETELAH <style> ini — jadi tanpa !important / spesifisitas lebih
+   tinggi, aturan suntikan yang menang). */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+    margin: 0; background: #050a14; color: #e5e7eb;
+    font-family: 'Poppins', system-ui, sans-serif; font-size: 12px;
+    display: flex; flex-direction: column;
+    height: 100vh; height: 100dvh; overflow: hidden;
+}
+button { font-family: 'Poppins', sans-serif; }
+input { font-family: 'Poppins', sans-serif; }
+
+/* ---------- Bar atas (2 baris) ---------- */
+#fsc-topbar {
+    display: flex !important; flex-wrap: wrap; align-items: center; gap: 6px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
+    background: #0b1220; border-bottom: 1px solid #1e293b;
+    flex: none; box-sizing: border-box;
+}
+#fsc-topbar button { cursor: pointer; }
+#fsc-back-journal { background: #111827; border: 1px solid #1e293b; color: #e5e7eb; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; flex: none; min-height: 40px; }
+#fsc-top-sym { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; background: none; border: none; color: #e5e7eb; padding: 4px 2px; font-size: 12px; text-align: left; overflow: hidden; }
+#fsc-top-sym b { color: #f5c542; font-size: 13px; white-space: nowrap; flex: none; font-family: 'Orbitron', sans-serif; }
+#fsc-top-price { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#fsc-top-chg { font-size: 12px; white-space: nowrap; flex: none; }
+.fs-feedpill { font-size: 11px; color: #9ca3af; border: 1px solid #1e293b; border-radius: 999px; padding: 3px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 84px; flex: none; background: #111827; }
+.fs-feedpill.ok { color: #4ade80; border-color: rgba(74,222,128,.45); }
+.fs-feedpill.warn { color: #facc15; border-color: rgba(250,204,21,.45); }
+.fs-feedpill.bad { color: #f87171; border-color: rgba(248,113,113,.45); }
+#fsc-watch-toggle { background: #111827; border: 1px solid #1e293b; color: #e5e7eb; border-radius: 8px; padding: 6px 10px; font-size: 12px; flex: none; min-height: 40px; display: none; }
+.fsc-top-trade { flex: none; min-height: 44px; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; border: 1px solid; }
+#fsc-top-sell { background: #3f1d1d; border-color: #ef5350; color: #fca5a5; }
+#fsc-top-buy { background: #12351f; border-color: #22c55e; color: #86efac; }
+#fsc-top-ohlc { flex-basis: 100%; font-size: 12px; color: #9ca3af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Strip pantau (390px) / sidebar (desktop) ---------- */
+#fsc-strip { display: block !important; flex: none; background: #0b1220; border-bottom: 1px solid #1e293b; box-sizing: border-box; }
+#fsc-strip-list { display: flex; gap: 6px; overflow-x: auto; padding: 6px 8px; scrollbar-width: none; }
+#fsc-strip-list::-webkit-scrollbar { display: none; }
+#fsc-mainrow { display: flex !important; flex: 1 1 auto; min-height: 0; flex-direction: row; }
+/* v52-FIXER-C2 (F3, P0 — Verifier-3 ronde 3): #fsc-chartarea WAJIB
+   display:flex !important. Tanpa !important, <style> yang disuntik
+   fschart.js buildBar() (:2497-2498, di-append ke head SETELAH <style>
+   ini) berisi `#fsc-chartarea{display:block}` — spesifisitas sama (1 id),
+   urutan menang, chartarea terhitung block, #tv_v60 (flex:1 1 auto,
+   height:auto, dan open() fschart.js:1246 sengaja mengosongkan inline
+   height untuk tv_v60) jatuh ke tinggi 0, canvas LWC 300x150 kosong,
+   rail .fsc-dtools terpotong overflow:hidden dan tidak hit-testable.
+   #fsc-mainrow selamat karena sudah !important; samakan di sini. */
+#fsc-chartarea { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex !important; flex-direction: column; position: relative; overflow: hidden; }
+#tv_v60 { position: relative; overflow: hidden; box-sizing: border-box; flex: 1 1 auto !important; min-height: 0 !important; min-width: 0 !important; height: auto !important; }
+#tv_v60 > div { height: 100% !important; }
+/* .fsc-head/.fsc-bs di dalam box disembunyikan (bukan dihapus): bar atas
+   chart.html sudah punya SELL/BUY + OHLC; updateHeader/refreshBS tetap
+   menulis ke elemen tersembunyi ini tanpa crash. */
+#tv_v60 .fsc-head, #tv_v60 .fsc-bs { display: none !important; }
+#fsc-watch { display: none; }
+#fsc-watch .fsc-watch-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #1e293b; font-size: 12px; color: #e5e7eb; }
+#fsc-watch .fsc-watch-h button { background: none; border: none; color: #9ca3af; font-size: 14px; cursor: pointer; padding: 4px 8px; min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+#fsc-watch .fsc-search { margin: 8px 10px 4px; width: calc(100% - 20px); }
+#fsc-watch-list { flex: 1; overflow-y: auto; padding: 0 10px 12px; scrollbar-width: thin; }
+#fsc-watch-refresh { margin: 0 10px 8px; width: calc(100% - 20px); }
+.fsc-watch-f { border-top: 1px solid #1e293b; padding: 10px 12px; }
+.fsc-watch-f button { background: none; border: none; color: #9ca3af; font-size: 12px; cursor: pointer; padding: 6px 0; text-align: left; width: 100%; }
+
+/* ---------- Override CSS suntikan fschart.js (buildBar) ---------- */
+/* Toolbar gambar: horizontal di atas chart -> vertikal kiri, overlay. */
+#tv_v60 .fsc-dtools {
+    position: absolute !important; left: 8px !important; top: 8px !important; z-index: 6 !important;
+    flex-direction: column !important; gap: 6px !important; padding: 0 !important;
+    overflow-y: auto !important; overflow-x: hidden !important; background: transparent !important;
+    width: 40px !important; max-height: calc(100% - 16px) !important;
+    display: flex !important;
+}
+/* Rail tertutup: HANYA tombol toggle yang terlihat (bukan seluruh rail hilang). */
+#tv_v60 .fsc-dtools.fsc-collapsed { display: flex !important; }
+#tv_v60 .fsc-dtools.fsc-collapsed button:not(.fsc-dtoggle) { display: none !important; }
+/* Label indikator geser ke kanan saat rail terbuka. */
+#tv_v60 .fsc-dtools:not(.fsc-collapsed) ~ .fsc-wrap #fsc-indlabels { left: 56px !important; max-width: calc(100% - 130px) !important; }
+/* Flyout sejajar tombolnya di rail vertikal (tombol fib di 284px, vol di 330px
+   dari atas box; hitungan: 8px + 6 tombol x 46px). */
+#tv_v60 #fsc-fly-fib { top: 284px !important; }
+#tv_v60 #fsc-fly-vol { top: 330px !important; }
+/* Tombol tutup crosshair: kiri-bawah, 34px di atas sumbu waktu — JANGAN
+   pernah menutupi sumbu harga (72px kanan) atau pojok kanan-atas. */
+#tv_v60 #fsc-xh-close { left: 8px !important; bottom: 34px !important; right: auto !important; top: auto !important; z-index: 8 !important; }
+/* Bar interval bawah: TIDAK PERNAH scroll horizontal (itu yang memotong
+   "Tutup 49:55" di f01/f08/f16). Kata "Tutup" tampil utuh di 390px. */
+#fsc-bar { flex: none; }
+#fsc-bar .row { overflow: visible !important; overflow-x: visible !important; -webkit-mask-image: none !important; mask-image: none !important; padding-right: 0 !important; flex-wrap: nowrap !important; }
+#fsc-bar .row .fsc-b, #fsc-cd { padding-left: 8px !important; padding-right: 8px !important; }
+#fsc-cd .fsc-cd-txt { display: inline !important; }
+/* v52-FIXER-C1 (C4 marginal): baris B bar bawah (#fsc-cd + ⋯ + Reset skala +
+   ✏️ Gambar) melebihi wadah 9–15px di 390px (scrollWidth 383–389 vs
+   clientWidth 374, margin kanan 0px). Potong gap 8→4px dan padding
+   horizontal 8→6px pada baris non-TF di ≤768px: hemat ±24px gap + ±16px
+   padding -> total baris ≈340–350px, di bawah budget 362px di 390px.
+   "Tutup 05:41" dan "✏️ Gambar" tetap tampil penuh (teks tidak disembunyikan,
+   font tetap 12px, tinggi tombol tetap ≥40px). */
+@media (max-width: 768px) {
+  #fsc-bar .row:not(.tfrow) { gap: 4px !important; }
+  #fsc-bar .row:not(.tfrow) .fsc-b, #fsc-bar .row:not(.tfrow) #fsc-cd { padding-left: 6px !important; padding-right: 6px !important; }
+  #fsc-bar .row:not(.tfrow) #fsc-cd { gap: 3px !important; }
+}
+/* Sheet "⋯" ramping: maks 45vh (bukan 50vh). */
+#fsc-anasheet { max-height: 45vh !important; }
+/* Grup "Lanjutan" di sheet ⋯ (Multi-chart + apa pun yang dipindah ke sana). */
+#fsc-ana-more { margin-top: 12px; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; }
+#fsc-ana-more summary { font-size: 11px; letter-spacing: 1px; color: #9ca3af; font-weight: 600; cursor: pointer; min-height: 40px; display: flex; align-items: center; }
+/* Toast: BAWAH (di atas bar interval), maks 1, hilang 2 dtk — tidak pernah
+   menutupi bar atas (bug f01/f08). */
+#toast-stack { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + 12px + env(safe-area-inset-bottom, 0px)); top: auto; z-index: 90; width: min(92vw, 360px); pointer-events: none; }
+.fs-toast { pointer-events: auto; background: #111827; border: 1px solid #1e293b; border-left: 3px solid #38bdf8; border-radius: 10px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.5); cursor: pointer; opacity: 1; transition: opacity .25s ease; }
+.fs-toast.err { border-left-color: #ef4444; }
+.fs-toast.ok { border-left-color: #22c55e; }
+.fs-toast.fade-out { opacity: 0; }
+.fs-toast-title { font-weight: 700; font-size: 12px; color: #e5e7eb; }
+.fs-toast-body { font-size: 12px; color: #9ca3af; margin-top: 2px; line-height: 1.5; }
+.fs-toast-undo { margin-top: 8px; background: #111827; border: 1px solid #38bdf8; color: #38bdf8; border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; min-height: 40px; }
+
+/* ---------- Dialog order MT5 REAL ---------- */
+#fsc-mt5dlg-bg { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 97; }
+#fsc-mt5dlg { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 98; width: min(92vw, 380px); background: #0b1220; border: 1px solid #1e293b; border-radius: 14px; padding: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.6); box-sizing: border-box; }
+#fsc-mt5dlg h3 { margin: 0 0 8px; font-size: 16px; font-weight: 900; color: #fff; font-family: 'Orbitron', sans-serif; letter-spacing: .5px; }
+.fsc-mt5-status { font-size: 12px; color: #facc15; background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; line-height: 1.5; }
+.fsc-mt5-status.ok { color: #4ade80; }
+.fsc-mt5-status.bad { color: #f87171; }
+.fsc-mt5-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.fsc-mt5-rows > div, .fsc-mt5-rows > label { background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #9ca3af; display: block; }
+.fsc-mt5-rows b { display: block; color: #f5c542; font-size: 14px; margin-top: 2px; }
+.fsc-mt5-rows input { width: 100%; box-sizing: border-box; min-height: 40px; background: #0a0e14; border: 1px solid #30363d; color: #e5e7eb; border-radius: 8px; padding: 8px 10px; font-size: 13px; margin-top: 4px; }
+.fsc-note { font-size: 12px; color: #9ca3af; line-height: 1.5; }
+.fsc-mt5-err { font-size: 12px; color: #f87171; background: rgba(239,68,68,.08); border: 1px solid rgba(239,68,68,.4); border-radius: 8px; padding: 8px 10px; margin: 8px 0; line-height: 1.5; }
+.fsc-mt5-acc { font-size: 12px; color: #e5e7eb; background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; margin: 8px 0; line-height: 1.6; }
+.fsc-mt5-acc b { color: #f5c542; }
+.fsc-warn { font-size: 12px; line-height: 1.5; border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+.fsc-warn.red { color: #fca5a5; background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.5); font-weight: 700; }
+.fsc-warn.amber { color: #fcd34d; background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.4); }
+.fsc-mt5-actions { display: flex; gap: 8px; margin-top: 10px; }
+.fsc-mt5-actions button { flex: 1; min-height: 44px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid #1e293b; background: #111827; color: #e5e7eb; }
+#fsc-mt5-send { background: #12351f; border-color: #22c55e; color: #86efac; }
+#fsc-mt5-send:disabled { opacity: .45; cursor: not-allowed; }
+#fsc-mt5-send.sell { background: #3f1d1d; border-color: #ef5350; color: #fca5a5; }
+/* ---------- Sheet Posisi Terbuka ---------- */
+#fsc-mt5pos .fsc-mt5-acct { font-size: 12px; color: #e5e7eb; background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; margin: 8px 0; line-height: 1.6; }
+.fsc-mt5-row { border: 1px solid #1e293b; border-radius: 10px; padding: 10px; margin: 8px 0; background: #111827; }
+.fsc-mt5-row .r1 { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+.fsc-mt5-row .r1 b { color: #f5c542; }
+.fsc-mt5-row .r2 { font-size: 12px; color: #9ca3af; margin-top: 4px; line-height: 1.6; }
+.fsc-mt5-row .pnl { font-weight: 700; font-size: 14px; }
+.fsc-mt5-row .pnl.up { color: #22c55e; }
+.fsc-mt5-row .pnl.dn { color: #ef4444; }
+.fsc-mt5-row .fsc-mt5-close { width: 100%; margin-top: 8px; min-height: 44px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; background: #3f1d1d; border: 1px solid #ef5350; color: #fca5a5; }
+.fsc-mt5-row .fsc-mt5-close.armed { background: #7f1d1d; border-color: #f87171; color: #fff; }
+.fsc-mt5-row .fsc-mt5-close:disabled { opacity: .45; cursor: not-allowed; }
+.fsc-aint { display: flex; gap: 6px; margin: 4px 0; }
+.fsc-aint .fsc-b { flex: 1; justify-content: center; }
+
+@media (min-width: 769px) {
+    #fsc-strip { display: none !important; }
+    #fsc-watch-toggle { display: block; }
+    .fs-feedpill { max-width: none; }
+    #fsc-watch { display: flex; flex: none; width: 264px; min-width: 0; border-left: 1px solid #1e293b; background: #0b1220; flex-direction: column; overflow: hidden; }
+    body.fsc-watch-off #fsc-watch { display: none !important; }
+    #fsc-top-chg { display: inline; }
+}
+@media (max-width: 768px) {
+    #fsc-top-chg { display: none; }
+    #fsc-back-journal .fsc-back-txt { display: none; }
+}
+</style>
+</head>
+<body>
+    <div id="toast-stack" aria-live="polite"></div>
+
+    <!-- ===== Bar atas (2 baris): ← · simbol+harga · pill · SELL · BUY / OHLC ===== -->
+    <header id="fsc-topbar">
+        <button type="button" id="fsc-back-journal" title="Kembali ke Journal">← <span class="fsc-back-txt">Journal</span></button>
+        <button type="button" id="fsc-top-sym" title="Cari simbol"><b id="fsc-top-pair">XAUUSD</b><span id="fsc-top-price">—</span><span id="fsc-top-chg"></span></button>
+        <span class="fs-feedpill" data-feed-pill="chart">● Feed: memuat…</span>
+        <button type="button" id="fsc-watch-toggle" title="Tampilkan / sembunyikan Daftar Pantau">☰</button>
+        <button type="button" id="fsc-top-sell" class="fsc-top-trade">SELL</button>
+        <button type="button" id="fsc-top-buy" class="fsc-top-trade">BUY</button>
+        <div id="fsc-top-ohlc"></div>
+    </header>
+
+    <!-- ===== Strip pantau (390px) ===== -->
+    <div id="fsc-strip"><div id="fsc-strip-list"></div></div>
+
+    <!-- ===== Chart + sidebar pantau (desktop) ===== -->
+    <div id="fsc-mainrow">
+        <div id="fsc-chartarea"><div id="tv_v60"></div></div>
+        <aside id="fsc-watch">
+            <div class="fsc-watch-h"><span>☰ Daftar Pantau</span><button type="button" id="fsc-watch-close" aria-label="Tutup Daftar Pantau">✕</button></div>
+            <input id="fsc-watch-search" class="fsc-search" placeholder="Cari pair…" autocomplete="off">
+            <div id="fsc-watch-list"></div>
+            <button type="button" id="fsc-watch-refresh" class="fsc-b">↻ Segarkan harga</button>
+            <div class="fsc-watch-f"><button type="button" id="fsc-logout">Keluar</button></div>
+        </aside>
+    </div>
+
+    <!-- ===== Dialog order MT5 REAL ===== -->
+    <div id="fsc-mt5dlg-bg" hidden></div>
+    <div id="fsc-mt5dlg" hidden role="dialog" aria-modal="true" aria-label="Konfirmasi order MT5">
+        <h3 id="fsc-mt5dlg-t">Order MT5 REAL</h3>
+        <div class="fsc-mt5-status" id="fsc-mt5dlg-status">Memeriksa MT5…</div>
+        <div class="fsc-mt5-rows">
+            <div>Pair<b id="fsc-mt5-pair">—</b></div>
+            <div>Harga<b id="fsc-mt5-price">—</b></div>
+            <div>Arah<b id="fsc-mt5-side">—</b></div>
+            <label>Lot (0.01–1.00)<input id="fsc-mt5-lot" type="number" min="0.01" max="1.00" step="0.01" value="0.01"></label>
+            <label>SL (harga, boleh kosong)<input id="fsc-mt5-sl" type="number" step="any" placeholder="—"></label>
+            <label>TP (harga, boleh kosong)<input id="fsc-mt5-tp" type="number" step="any" placeholder="—"></label>
+        </div>
+        <div class="fsc-mt5-acc" id="fsc-mt5-acc">Memeriksa akun…</div>
+        <div class="fsc-mt5-acc" id="fsc-mt5-risk">Margin &amp; risiko dihitung saat harga dimuat…</div>
+        <div id="fsc-mt5-warn"></div>
+        <div class="fsc-note">Margin &amp; komisi dikonfirmasi server saat order terkirim. Order REAL di akun 452018804 (MT5 Standard Cent) — uang asli.</div>
+        <div class="fsc-mt5-err" id="fsc-mt5-err" hidden></div>
+        <div class="fsc-mt5-actions">
+            <button type="button" id="fsc-mt5-cancel">Batal</button>
+            <button type="button" id="fsc-mt5-send">Kirim Order REAL</button>
+        </div>
+    </div>
+
+    <!-- ===== Sheet Posisi Terbuka ===== -->
+    <div id="fsc-mt5pos" class="fsc-sheet">
+        <div class="grab"></div>
+        <h3>📊 Posisi Terbuka <button type="button" id="fsc-mt5pos-close" aria-label="Tutup">✕</button></h3>
+        <div id="fsc-mt5-acct" class="fsc-note">Memuat posisi…</div>
+        <div id="fsc-mt5-list"></div>
+        <div class="fsc-aint"><button type="button" class="fsc-b" id="fsc-mt5-refresh">↻ Segarkan</button></div>
+    </div>
+
+    <script>
+        // ===== Firebase (config SAMA PERSIS dengan journal.html — disalin verbatim) =====
+        const firebaseConfig = { apiKey: "<redacted>", authDomain: "freedomsyndicatecloud.firebaseapp.com", databaseURL: "https://freedomsyndicatecloud-default-rtdb.firebaseio.com", projectId: "freedomsyndicatecloud", storageBucket: "freedomsyndicatecloud.firebasestorage.app", messagingSenderId: "915558934014", appId: "1:915558934014:web:08442d20712f2010f58caf" };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth(), rtdb = firebase.database();
+        let curUser = null;
+
+        // ---- FSEntry v4.1: jembatan Entry (chart/backtest) -> Tab Monitor ----
+        // Satu-satunya penghubung ke users/<uid>/trades. Entry yang ditutup
+        // (live/replay/backtest) dicatat dengan skema trade yang sama dengan
+        // form Monitor, supaya WR / NET P&L / equity / streaks ikut bergerak.
+        // (Disalin verbatim dari journal.html — tanpa baris akses tanpa-login.)
+        window.FSEntry = (function () {
+            const Q_KEY = 'fs_trades_queue', OPEN_KEY = 'fs_open_entries';
+            const MULT = { XAUUSD: 100, BTCUSD: 1, ETHUSD: 1, SOLUSD: 1, BNBUSD: 1 };
+            function pairOf(sym) {
+                let s = String(sym || '').toUpperCase().replace(/\s+/g, '');
+                if (s === 'IHSG' || s === 'JKSE' || s === '^JKSE') return 'IHSG';
+                s = s.replace(/\//g, '');
+                if (s === 'XAUUSD' || s === 'PAXGUSDT' || s === 'PAXG' || s === 'XAU') return 'XAUUSD';
+                if (s.endsWith('USDT')) return s.slice(0, -4) + 'USD';
+                return s;
+            }
+            function multOf(sym) { const m = MULT[pairOf(sym)]; return m == null ? null : m; }
+            function pipInfo(sym) {
+                const s = String(sym || '').toUpperCase();
+                if (s.indexOf('JPY') >= 0) return { pip: 0.01, unit: 'pips' };
+                if (pairOf(sym) === 'IHSG') return { pip: 1, unit: 'poin' };
+                return { pip: 0.0001, unit: 'pips' };
+            }
+            function sessionOf(dateStr, timeStr) {
+                const p = String(timeStr || '00:00').split(':');
+                const mins = (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
+                if (mins >= 7 * 60 && mins < 14 * 60) return 'ASIA';
+                if (mins >= 14 * 60 && mins < 20 * 60) return 'LONDON';
+                if (mins >= 20 * 60 || mins < 60) return 'NY';
+                return 'SYDNEY';
+            }
+            function candleDT(timeSec) {
+                const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+                const parts = {};
+                fmt.formatToParts(new Date((timeSec || 0) * 1000)).forEach(x => { parts[x.type] = x.value; });
+                return { date: parts.year + '-' + parts.month + '-' + parts.day, time: parts.hour + ':' + parts.minute };
+            }
+            function readQueue() { try { const v = JSON.parse(localStorage.getItem(Q_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+            function writeQueue(q) { try { localStorage.setItem(Q_KEY, JSON.stringify(q)); } catch (e) {} }
+            function queue(rec) { const q = readQueue(); q.push(rec); writeQueue(q); }
+            function pushTrade(rec) {
+                if (curUser) {
+                    return rtdb.ref('users/' + curUser.uid + '/trades').push(rec)
+                        .then(r => ({ pushed: true, key: r && r.key }))
+                        .catch(() => { queue(rec); return { queued: true }; });
+                }
+                queue(rec);
+                return Promise.resolve({ queued: true });
+            }
+            function flushQueue() {
+                if (!curUser) return;
+                const q = readQueue(); if (!q.length) return;
+                const rest = [];
+                const step = () => {
+                    const rec = q.shift();
+                    if (!rec) { writeQueue(rest); return; }
+                    rtdb.ref('users/' + curUser.uid + '/trades').push(rec)
+                        .then(() => step())
+                        .catch(() => { rest.push(rec); step(); });
+                };
+                step();
+            }
+            function saveOpenEntries(map) {
+                try { localStorage.setItem(OPEN_KEY, JSON.stringify(map || {})); } catch (e) {}
+                if (curUser) { try { rtdb.ref('users/' + curUser.uid + '/openEntries').set(map || {}).catch(() => {}); } catch (e) {} }
+            }
+            function loadOpenEntries() { try { const v = JSON.parse(localStorage.getItem(OPEN_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+            function resOf(why, pnl) {
+                if (why === 'TP') return 'TP';
+                if (why === 'SL') return 'SL';
+                return pnl > 0 ? 'TP' : (pnl < 0 ? 'SL' : 'BE');
+            }
+            return { pairOf, multOf, pipInfo, sessionOf, candleDT, pushTrade, flushQueue, saveOpenEntries, loadOpenEntries, resOf };
+        })();
+
+        // ---- FSFeed (disalin verbatim dari journal.html) ----
+        // fschart.js membaca modul ini sebagai global bebas (pill feed,
+        // cache harga terakhir). Tanpa ini: me()/loadDrawings/entryToast gagal.
+        window.FSFeed = window.FSFeed || (function () {
+            var LS_KEY = 'fs_feed_last_v1';
+            var mem = {};
+            try { var _v = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); if (_v && typeof _v === 'object') mem = _v; } catch (e) {}
+            function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(mem)); } catch (e) {} }
+            function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+            function wib(ts) { try { return new Date(ts).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Jakarta' }); } catch (e) { var d = new Date(ts); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); } }
+            function ago(ts) { var s = Math.max(0, Math.round((Date.now() - ts) / 1000)); if (s < 60) return s + ' dtk lalu'; var m = Math.floor(s / 60); if (m < 60) return m + ' mnt lalu'; return Math.floor(m / 60) + ' jam lalu'; }
+            var st = { chart: { mode: 'loading', label: '', detail: '', sym: '' }, ticker: { mode: 'loading', label: '', detail: '', sym: '' } };
+            function newestAt(sym) {
+                if (sym) { var c = mem[String(sym).toUpperCase()]; if (c && c.at) return c.at; }
+                var n = 0; Object.keys(mem).forEach(function (k) { if (mem[k] && mem[k].at > n) n = mem[k].at; }); return n;
+            }
+            function pillText(kind) {
+                var s = st[kind] || st.chart;
+                if (s.mode === 'ok') return '● Feed: ' + s.label + ' — OK';
+                if (s.mode === 'fallback') return '● Feed ' + s.label + ' habis — ' + s.detail;
+                if (s.mode === 'dead') { var n = newestAt(s.sym); return n ? '● Feed mati — harga terakhir ' + wib(n) + ' WIB' : '● Feed mati — belum ada harga tersimpan'; }
+                return '● Feed: memuat…';
+            }
+            function pillClass(kind) { var m = (st[kind] || st.chart).mode; return m === 'ok' ? 'ok' : m === 'fallback' ? 'warn' : m === 'dead' ? 'bad' : ''; }
+            function renderPills(kind) {
+                document.querySelectorAll('[data-feed-pill="' + kind + '"]').forEach(function (el) {
+                    el.textContent = pillText(kind);
+                    el.className = 'fs-feedpill' + (pillClass(kind) ? ' ' + pillClass(kind) : '');
+                });
+            }
+            return {
+                set: function (sym, q, src) { if (!sym || !q || !(q.p > 0)) return; mem[String(sym).toUpperCase()] = { p: +q.p, pc: q.pc != null ? +q.pc : null, src: src || '', at: Date.now() }; save(); },
+                get: function (sym) { var c = mem[String(sym || '').toUpperCase()]; return (c && c.p > 0) ? c : null; },
+                wib: wib, ago: ago, esc: esc,
+                setStatus: function (kind, mode, label, detail, sym) { if (!st[kind]) return; st[kind] = { mode: mode, label: label || '', detail: detail || '', sym: sym || '' }; renderPills(kind); },
+                pillHtml: function (kind) { return '<span class="fs-feedpill' + (pillClass(kind) ? ' ' + pillClass(kind) : '') + '" data-feed-pill="' + kind + '">' + esc(pillText(kind)) + '</span>'; },
+                renderPills: renderPills
+            };
+        })();
+
+        // ---- showToast BARU chart.html (C2): bawah, maks 1, hilang 2000 ms ----
+        // Menggantikan showToast journal (3000 ms, top:14px — menutupi bar atas).
+        // Signature sama seperti journal: (title, body, cls, opts{onUndo, undoLabel})
+        // karena entryToast() fschart.js memanggil window.showToast bila ada.
+        window.showToast = (function () {
+            var timer = null, fadeTimer = null;
+            return function (title, body, cls, opts) {
+                var stack = document.getElementById('toast-stack');
+                if (!stack) return;
+                if (timer) { clearTimeout(timer); timer = null; }
+                if (fadeTimer) { clearTimeout(fadeTimer); fadeTimer = null; }
+                stack.innerHTML = '';
+                var el = document.createElement('div');
+                el.className = 'fs-toast ' + (cls || '');
+                var t = document.createElement('div'); t.className = 'fs-toast-title'; t.textContent = title || '';
+                var b = document.createElement('div'); b.className = 'fs-toast-body'; b.textContent = body || '';
+                el.appendChild(t); el.appendChild(b);
+                if (opts && typeof opts.onUndo === 'function') {
+                    var ub = document.createElement('button');
+                    ub.type = 'button'; ub.className = 'fs-toast-undo'; ub.textContent = opts.undoLabel || 'Urungkan';
+                    ub.onclick = function (ev) { ev.stopPropagation(); try { opts.onUndo(); } catch (e) {} el.remove(); };
+                    el.appendChild(ub);
+                }
+                el.onclick = function () { el.remove(); };
+                stack.appendChild(el);
+                timer = setTimeout(function () {
+                    el.classList.add('fade-out');
+                    fadeTimer = setTimeout(function () { el.remove(); }, 250);
+                }, 2000);
+            };
+        })();
+
+        // ---- window.updateChart shim (R1): tombol "Coba lagi" di fail() fschart.js
+        // memanggil updateChart(true) inline — di chart.html tidak ada global
+        // journal itu, jadi sediakan shim tipis ke FSChart.open.
+        window.updateChart = function (force) {
+            try {
+                var p = window.FSChart ? window.FSChart.prefs() : { pair: 'XAUUSD', tf: '15' };
+                window.FSChart.open(document.getElementById('tv_v60'), p.pair, p.tf);
+            } catch (e) {}
+        };
+    </script>
+    <script src="fschart.js" defer></script>
+
+    <script>
+        // ================= Boot chart.html (v52) =================
+        // TIDAK ADA login di chart.html — login cukup sekali di Journal.
+        // Kalau sesi tidak ada, onAuthStateChanged di bawah mengarahkan ke journal.html.
+        // getRedirectResult dipertahankan sebagai jaring pengaman bila ada hasil
+        // redirect login yang mendarat di halaman ini.
+        auth.getRedirectResult()
+            .then(function () {})
+            .catch(function (e) {
+                if (!e || e.code === 'auth/popup-closed-by-user') return;
+                if (e.code === 'auth/unauthorized-domain') { alert('Login gagal: alamat situs ini belum didaftarkan di Firebase. Beri tahu owner untuk mendaftarkannya di Firebase Console (Authentication, Settings, Authorized domains).'); return; }
+                alert('Login gagal: ' + (e.message || e));
+            });
+        function logout() { if (confirm('Yakin ingin keluar?')) { try { localStorage.removeItem('fs_login_flag'); } catch (e) {} auth.signOut().then(function () { location.reload(); }).catch(function (e) { alert('Logout gagal: ' + e.message); }); } }
+
+        // ================= MT5 REAL (C+) — kontrak Worker-W v52.1 =================
+        // Endpoint: POST /ex/order, GET /ex/positions, POST /ex/close,
+        // GET /ex/operation. Tanpa kunci tulis -> 403 mt5_not_connected.
+        // TIDAK PERNAH sukses palsu; order gagal = gagal, jujur di UI.
+        // ACK (202) != terisi — UI wajib tampil "menunggu konfirmasi".
+        var FS_AI_C = 'https://fs-ai.sanlana1903.workers.dev';
+        var EX_SYM_C = { 'XAUUSD':'XAUUSDc', 'XAGUSD':'XAGUSDc', 'XPTUSD':'XPTUSDc', 'XPDUSD':'XPDUSDc', 'EURUSD':'EURUSDc', 'GBPUSD':'GBPUSDc', 'USDJPY':'USDJPYc', 'AUDUSD':'AUDUSDc', 'USDCAD':'USDCADc', 'USDCHF':'USDCHFc', 'NZDUSD':'NZDUSDc', 'EURJPY':'EURJPYc', 'GBPJPY':'GBPJPYc', 'EURGBP':'EURGBPc', 'EURAUD':'EURAUDc', 'EURCHF':'EURCHFc', 'EURCAD':'EURCADc', 'EURNZD':'EURNZDc', 'GBPCHF':'GBPCHFc', 'GBPAUD':'GBPAUDc', 'GBPCAD':'GBPCADc', 'GBPNZD':'GBPNZDc', 'AUDJPY':'AUDJPYc', 'AUDCHF':'AUDCHFc', 'AUDCAD':'AUDCADc', 'AUDNZD':'AUDNZDc', 'CADJPY':'CADJPYc', 'CHFJPY':'CHFJPYc', 'NZDJPY':'NZDJPYc', 'NZDCAD':'NZDCADc', 'NZDCHF':'NZDCHFc', 'USDSGD':'USDSGDc', 'USDHKD':'USDHKDc', 'USDMXN':'USDMXNc', 'USDZAR':'USDZARc', 'USDTRY':'USDTRYc', 'USDPLN':'USDPLNc', 'USDCNH':'USDCNHc', 'BTCUSD':'BTCUSDc', 'ETHUSD':'ETHUSDc', 'SOLUSD':'SOLUSDc', 'XRPUSD':'XRPUSDc', 'LTCUSD':'LTCUSDc', 'DOGEUSD':'DOGEUSDc', 'BNBUSD':'BNBUSDc', 'ADAUSD':'ADAUSDc', 'LINKUSD':'LINKUSDc', 'AVAXUSD':'AVAXUSDc', 'DOTUSD':'DOTUSDc', 'MATICUSD':'MATICUSDc', 'TRXUSD':'TRXUSDc', 'ATOMUSD':'ATOMUSDc', 'NEARUSD':'NEARUSDc', 'UNIUSD':'UNIUSDc', 'US30':'US30', 'US100':'US100', 'US500':'US500', 'DE40':'DE40', 'UK100':'UK100', 'JP225':'JP225', 'AU200':'AU200', 'FR40':'FR40', 'EUSTX50':'EUSTX50', 'HK50':'HK50', 'USOIL':'USOIL', 'UKOIL':'UKOIL', 'NGAS':'NGAS' };
+        var INDEX_SET = { 'US30': 1, 'US100': 1, 'US500': 1, 'DE40': 1, 'UK100': 1, 'JP225': 1, 'AU200': 1, 'FR40': 1, 'EUSTX50': 1, 'HK50': 1 };
+        function exSymC(k) { var s = String(k || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (s.endsWith('USDT')) s = s.slice(0, -4); return EX_SYM_C[s] || EX_SYM_C[s.replace(/USD$/, '')] || null; }
+        // Quote Exness (cache 30 dtk + dedup in-flight — cermin exQuoteJ journal).
+        var _exQC = {};
+        async function exQuoteC(sym) {
+            var ex = exSymC(sym); if (!ex) throw new Error('bukan pair Exness: ' + sym);
+            var now = Date.now(), c = _exQC[ex];
+            if (c && c.q && c.at + 30000 > now) return c.q;
+            if (c && c.p) return c.p;
+            var p = (async function () { var r = await fetch(FS_AI_C + '/ex/quote?symbol=' + encodeURIComponent(ex)); var j = await r.json().catch(function () { return null; }); if (!r.ok) throw new Error((j && j.error) || ('Exness HTTP ' + r.status)); if (!j || j.price == null) throw new Error('Exness: quote kosong'); return { p: +j.price, pc: j.previous_close != null ? +j.previous_close : null, bid: j.bid != null ? +j.bid : null, ask: j.ask != null ? +j.ask : null }; })();
+            _exQC[ex] = { p: p, at: now };
+            try { var q = await p; _exQC[ex] = { q: q, at: now }; return q; } catch (e) { delete _exQC[ex]; throw e; }
+        }
+        function fmtPxC(p, key) {
+            if (p == null || !isFinite(p)) return '—';
+            var k = String(key || '').toUpperCase();
+            var dp = 2;
+            if (k.indexOf('JPY') >= 0) dp = 3;
+            else if (k === 'XRPUSD' || k === 'LTCUSD' || k === 'DOGEUSD') dp = 4;
+            else if (k === 'EURUSD' || k === 'GBPUSD' || k === 'AUDUSD' || k === 'USDCAD' || k === 'USDCHF' || k === 'NZDUSD' || k === 'EURJPY' || k === 'GBPJPY' || k.indexOf('EUR') === 0 || k.indexOf('GBP') === 0 || k.indexOf('AUD') === 0 || k.indexOf('NZD') === 0 || k.indexOf('CAD') === 0 || k.indexOf('CHF') === 0) dp = 5;
+            return Number(p).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+        }
+        function escC(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+        var MT5 = { state: 'unknown', account: null, positions: [], prevPos: {}, lastCheck: 0, checking: null, posTimer: null, bgTimer: null, dlgSide: 'buy', dlgPrice: null, dlgExSym: null, sending: false };
+        // ---- Batas risiko akun San (2 Des 00:50 WIB): modal ~25 ribu (satuan akun),
+        // target profit 100/hari, rugi harian MAKS = target harian (1:1) = 100.
+        // Akun MT5 Standard Cent: saldo/equity/margin dari server dalam SEN akun
+        // (1 USD = 100 sen) — asumsi ini ditampilkan di dialog, bukan disembunyikan.
+        var MT5_DAILY_LIMIT = 100;
+        var MT5_CENT_PER_USD = 100;
+        function fmtAcct(v) {
+            if (v == null || !isFinite(v)) return '—';
+            return Number(v).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+        }
+        function fmtMoney(v, ccy) {
+            if (v == null || !isFinite(v)) return '—';
+            var n = Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            var sym = { USD: '$', JPY: '¥', GBP: '£', EUR: '€', CHF: 'CHF ', CAD: 'CAD ', AUD: 'A$ ', NZD: 'NZ$ ' }[ccy] || ((ccy || '') + ' ');
+            return sym + n;
+        }
+        // Ukuran kontrak STANDAR per simbol (PERKIRAAN — bukan angka server;
+        // server tidak mengembalikan contract size / leverage sebelum order).
+        // Dipakai HANYA untuk perkiraan rugi maks dari SL + nilai nominal.
+        // null = tidak diketahui -> estimasi tidak ditampilkan, hanya peringatan.
+        function mt5ContractSize(sym) {
+            var s = String(sym || '').toUpperCase();
+            if (s === 'XAUUSD') return { size: 100, unit: 'oz' };
+            if (s === 'XAGUSD') return { size: 5000, unit: 'oz' };
+            if (s === 'XPTUSD' || s === 'XPDUSD') return { size: 100, unit: 'oz' };
+            if (s === 'USOIL' || s === 'UKOIL') return { size: 1000, unit: 'barel' };
+            if (s === 'XNGUSD') return { size: 10000, unit: 'mmBtu' };
+            if (/^(BTC|ETH|SOL|XRP|LTC|DOGE|ADA|LINK|AVAX|TRX)USD$/.test(s)) return { size: 1, unit: 'koin' };
+            if (/^[A-Z]{6}$/.test(s)) return { size: 100000, unit: 'unit' };
+            return null;
+        }
+        function mt5QuoteCcy(sym) {
+            var s = String(sym || '').toUpperCase();
+            if (s === 'USOIL' || s === 'UKOIL' || s === 'XNGUSD') return 'USD';
+            if (/^[A-Z]{6}$/.test(s)) return s.slice(3);
+            return null;
+        }
+        // Kurs mata uang quote -> USD dari quote Exness live (cache 30 dtk via
+        // exQuoteC). null = tidak bisa dikonversi -> estimasi tetap tampil
+        // dalam mata uang quote, perbandingan batas harian dilewati jujur.
+        async function mt5QuoteToUsd(ccy) {
+            if (!ccy || ccy === 'USD') return 1;
+            var pair = null, invert = false;
+            if (ccy === 'JPY') { pair = 'USDJPY'; invert = true; }
+            else if (ccy === 'GBP') pair = 'GBPUSD';
+            else if (ccy === 'EUR') pair = 'EURUSD';
+            else if (ccy === 'CHF') { pair = 'USDCHF'; invert = true; }
+            else if (ccy === 'CAD') { pair = 'USDCAD'; invert = true; }
+            else if (ccy === 'AUD') pair = 'AUDUSD';
+            else if (ccy === 'NZD') pair = 'NZDUSD';
+            else return null;
+            try {
+                var q = await exQuoteC(pair);
+                var mid = (q.bid != null && q.ask != null) ? (q.bid + q.ask) / 2 : q.p;
+                if (!mid || !isFinite(mid) || mid <= 0) return null;
+                return invert ? 1 / mid : mid;
+            } catch (e) { return null; }
+        }
+        // ---- Risiko dialog: akun/margin (angka SERVER) + perkiraan rugi maks ----
+        // Margin order TIDAK bisa dihitung client (leverage tidak tersedia
+        // sebelum order) -> tampil "dikonfirmasi server" + margin terpakai /
+        // bebas dari /ex/positions. Rugi maks dari SL = jarak SL x lot x
+        // ukuran kontrak standar (PERKIRAAN, dilabeli) -> sen akun Cent.
+        var _mt5RiskSeq = 0;
+        async function refreshMt5DialogRisk() {
+            var seq = ++_mt5RiskSeq;
+            var pair = (document.getElementById('fsc-mt5-pair').textContent || '').toUpperCase();
+            var side = MT5.dlgSide;
+            var price = MT5.dlgPrice;
+            var lot = Math.round(parseFloat(document.getElementById('fsc-mt5-lot').value) * 100) / 100;
+            var sl = parseFloat(document.getElementById('fsc-mt5-sl').value);
+            sl = (isFinite(sl) && sl > 0) ? sl : 0;
+            var acc = document.getElementById('fsc-mt5-acc');
+            var risk = document.getElementById('fsc-mt5-risk');
+            var warn = document.getElementById('fsc-mt5-warn');
+            if (!acc || !risk || !warn) return;
+            var warns = [];
+            // --- Akun (angka server; bila MT5 belum terhubung -> tampil apa adanya)
+            var a = MT5.account, connected = (MT5.state === 'connected' && a);
+            if (connected) {
+                var bal = (a.balance != null) ? Number(a.balance) : null;
+                var eq = (a.equity != null) ? Number(a.equity) : null;
+                var used = (a.used_margin != null) ? Number(a.used_margin) : null;
+                var free = (eq != null && used != null) ? eq - used : null;
+                acc.innerHTML = 'Saldo <b>' + fmtAcct(bal) + '</b> · Equity <b>' + fmtAcct(eq) + '</b><br>'
+                    + 'Margin terpakai <b>' + fmtAcct(used) + '</b> · Margin bebas <b>' + fmtAcct(free) + '</b> (server, sen akun)';
+                if (eq != null && eq > 0 && used != null) {
+                    var pct = used / eq * 100;
+                    if (pct >= 80) warns.push({ lvl: 'red', text: 'Margin terpakai sudah ' + Math.round(pct) + '% dari equity — hampir tidak ada ruang. Order baru sangat berisiko MC.' });
+                    else if (pct >= 50) warns.push({ lvl: 'amber', text: 'Margin terpakai sudah ' + Math.round(pct) + '% dari equity — order baru menambah risiko MC.' });
+                }
+                if (free != null && free <= 0) warns.push({ lvl: 'red', text: 'Margin bebas habis (≤ 0) — order baru hampir pasti ditolak server / berisiko MC.' });
+            } else {
+                acc.innerHTML = 'Saldo/equity/margin tidak tersedia — ' + (MT5.state === 'no-key' ? 'MT5 belum terhubung.' : MT5.state === 'no-endpoint' ? 'endpoint MT5 belum tersedia (Worker v52.1 belum ditempel).' : 'status MT5 belum diketahui.');
+                warns.push({ lvl: 'amber', text: 'Data saldo/margin tidak tersedia — cek margin tidak bisa dilakukan. Hubungkan MT5 dulu bila memungkinkan.' });
+            }
+            // --- Margin order + nilai nominal (perkiraan) ---
+            var cs = mt5ContractSize(pair);
+            var qccy = mt5QuoteCcy(pair);
+            var lines = [];
+            lines.push('Margin order ini: <b>dikonfirmasi server saat terkirim</b> (leverage tidak diketahui client — bukan angka karangan).');
+            if (!price) {
+                lines.push('Nilai nominal: menunggu harga live…');
+            } else if (!isFinite(lot) || lot <= 0) {
+                lines.push('Nilai nominal: lot tidak valid.');
+            } else if (INDEX_SET[pair]) {
+                lines.push('Indeks ditolak server — tidak ada estimasi.');
+            } else if (cs) {
+                var notional = lot * cs.size * price;
+                lines.push('Nilai nominal (perkiraan): <b>' + fmtMoney(notional, qccy) + '</b> = ' + lot + ' lot × ' + cs.size + ' ' + cs.unit + ' × ' + fmtPxC(price, pair) + '.');
+            } else {
+                lines.push('Nilai nominal tidak dapat dihitung (ukuran kontrak ' + pair + ' tidak diketahui).');
+            }
+            // --- Rugi maks dari SL (perkiraan) ---
+            if (!price) {
+                lines.push('Rugi maks dari SL: menunggu harga live…');
+            } else if (!sl) {
+                warns.push({ lvl: 'red', text: 'TANPA SL: rugi tidak terbatas bila harga berlawanan arah — prioritas #1 jangan MC. Isi SL sebelum kirim.' });
+                lines.push('Rugi maks dari SL: <b>tidak terbatas (SL kosong)</b>.');
+            } else if (!((side === 'buy' && sl < price) || (side === 'sell' && sl > price))) {
+                lines.push('Rugi maks dari SL: — (SL tidak valid untuk arah ini).');
+            } else if (!cs) {
+                warns.push({ lvl: 'amber', text: 'Rugi maks tidak dapat dihitung untuk ' + pair + ' (ukuran kontrak tidak diketahui) — pastikan lot kecil dan SL dekat.' });
+                lines.push('Rugi maks dari SL: tidak dapat dihitung (ukuran kontrak tidak diketahui).');
+            } else {
+                var maxLossQuote = Math.abs(price - sl) * lot * cs.size;
+                lines.push('Perkiraan rugi maks dari SL: <b>' + fmtMoney(maxLossQuote, qccy) + '</b> (jarak SL ' + fmtPxC(Math.abs(price - sl), pair) + ' × ' + lot + ' lot × ' + cs.size + ' ' + cs.unit + ').');
+                var rate = await mt5QuoteToUsd(qccy);
+                if (seq !== _mt5RiskSeq) return;
+                if (document.getElementById('fsc-mt5dlg').hidden) return;
+                if (rate != null) {
+                    // Bulatkan DULU (sen bulat) supaya ambang batas 1.0x/0.5x tidak
+                    // lolos karena galat float (mis. 99.9999 sen padahal tepat 100).
+                    var maxLossAcct = Math.round(maxLossQuote * rate * MT5_CENT_PER_USD);
+                    lines[lines.length - 1] += ' ≈ <b>' + fmtAcct(maxLossAcct) + ' sen akun</b> (1 USD = 100 sen, akun Cent).';
+                    var ratio = maxLossAcct / MT5_DAILY_LIMIT;
+                    if (ratio >= 1) warns.push({ lvl: 'red', text: 'Rugi maks dari SL (≈ ' + fmtAcct(maxLossAcct) + ') MELEWATI batas rugi harian ' + MT5_DAILY_LIMIT + ' (' + ratio.toFixed(1) + '×). Turunkan lot (min 0.01) atau dekatkan SL — atau batalkan order.' });
+                    else if (ratio >= 0.5) warns.push({ lvl: 'amber', text: 'Rugi maks dari SL (≈ ' + fmtAcct(maxLossAcct) + ') sudah ' + Math.round(ratio * 100) + '% dari batas rugi harian ' + MT5_DAILY_LIMIT + ' (rugi harian max = target harian, 1:1).' });
+                } else {
+                    warns.push({ lvl: 'amber', text: 'Rugi maks tidak bisa dibandingkan dengan batas harian (kurs ' + qccy + '→USD gagal dimuat) — bandingkan manual: batas rugi harian ' + MT5_DAILY_LIMIT + ' sen akun.' });
+                }
+            }
+            risk.innerHTML = lines.join('<br>');
+            warn.innerHTML = warns.map(function (w) {
+                return '<div class="fsc-warn ' + w.lvl + '">' + escC(w.text) + '</div>';
+            }).join('');
+        }
+        // ---- Arsip order MT5 (audit trail + tiket): local + RTDB users/<uid>/mt5Orders ----
+        var MT5_ORDERS_KEY = 'fs_mt5_orders_v1';
+        function loadMt5Orders() { try { var v = JSON.parse(localStorage.getItem(MT5_ORDERS_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+        function saveMt5Orders(arr) { try { localStorage.setItem(MT5_ORDERS_KEY, JSON.stringify(arr.slice(-50))); } catch (e) {} }
+        function upsertMt5Order(rec) {
+            var arr = loadMt5Orders();
+            var i = -1; for (var k = 0; k < arr.length; k++) { if (arr[k].operation_id === rec.operation_id) { i = k; break; } }
+            if (i >= 0) arr[i] = Object.assign(arr[i], rec); else arr.push(rec);
+            saveMt5Orders(arr);
+            if (curUser) { try { rtdb.ref('users/' + curUser.uid + '/mt5Orders/' + String(rec.operation_id)).set(rec).catch(function () {}); } catch (e) {} }
+        }
+        // ---- GET /ex/positions: klasifikasi jujur (connected / no-key / no-endpoint / error) ----
+        async function mt5Check() {
+            if (MT5.checking) return MT5.checking;
+            MT5.checking = (async function () {
+                var j = null, http = 0;
+                try {
+                    var r = await fetch(FS_AI_C + '/ex/positions', { cache: 'no-store' });
+                    http = r.status;
+                    j = await r.json().catch(function () { return null; });
+                } catch (e) {
+                    MT5.state = 'error'; MT5.lastCheck = Date.now();
+                    updateMt5StatusUI();
+                    return { state: 'error', message: 'Tidak bisa menghubungi Worker — cek koneksi.' };
+                }
+                MT5.lastCheck = Date.now();
+                if (http === 403 || (j && j.error === 'mt5_not_connected')) {
+                    MT5.state = 'no-key'; MT5.account = null; MT5.positions = [];
+                } else if (http === 200 && j && j.account) {
+                    MT5.state = 'connected'; MT5.account = j.account; MT5.positions = Array.isArray(j.positions) ? j.positions : [];
+                    detectClosedPositions();
+                } else if (http === 200 && j && j.service === 'fs-ai') {
+                    MT5.state = 'no-endpoint';
+                } else if (http === 429) {
+                    MT5.state = 'error';
+                    return finishCheck({ state: 'error', message: 'Terlalu banyak permintaan posisi (429) — coba lagi sebentar.' });
+                } else {
+                    MT5.state = 'error';
+                    return finishCheck({ state: 'error', message: 'Posisi gagal dimuat (' + (http || '?') + (j && j.error ? ': ' + j.error : '') + ').' });
+                }
+                return finishCheck({ state: MT5.state });
+                function finishCheck(out) { updateMt5StatusUI(); return out; }
+            })();
+            try { return await MT5.checking; } finally { MT5.checking = null; }
+        }
+        function mt5StatusText() {
+            if (MT5.state === 'connected') {
+                var a = MT5.account || {};
+                var eq = (a.equity != null) ? ' · Equity $' + Number(a.equity).toLocaleString('en-US', { maximumFractionDigits: 2 }) : '';
+                return { cls: 'ok', text: 'MT5 terhubung — akun 452018804 (Standard Cent, Exness-MT5Real48)' + eq + ' · ' + MT5.positions.length + ' posisi terbuka.' };
+            }
+            if (MT5.state === 'no-key') return { cls: 'bad', text: 'MT5 belum terhubung — kunci tulis "FS TradeView Trading" belum terpasang. Order tidak akan terkirim.' };
+            if (MT5.state === 'no-endpoint') return { cls: '', text: 'Endpoint MT5 belum tersedia — Worker v52.1 belum ditempel San. Order belum bisa dikirim.' };
+            if (MT5.state === 'error') return { cls: 'bad', text: 'Status MT5 tidak bisa diperiksa sekarang — coba lagi sebentar.' };
+            return { cls: '', text: 'Memeriksa MT5…' };
+        }
+        function updateMt5StatusUI() {
+            var s = mt5StatusText();
+            var g = document.getElementById('fsc-mt5-grp-status');
+            if (g) { g.textContent = s.text; g.style.color = s.cls === 'ok' ? '#4ade80' : s.cls === 'bad' ? '#f87171' : '#facc15'; }
+            var c = document.getElementById('fsc-mt5-grp-count');
+            if (c) c.textContent = MT5.state === 'connected' && MT5.positions.length ? '(' + MT5.positions.length + ')' : '';
+            var d = document.getElementById('fsc-mt5dlg-status');
+            if (d && !MT5.dlgBusy) { d.textContent = s.text; d.className = 'fsc-mt5-status' + (s.cls ? ' ' + s.cls : ''); }
+        }
+        // ---- Posisi yang hilang dari /ex/positions tanpa lewat tombol Tutup
+        // (kena SL/TP di broker) -> catat trade-nya dari snapshot P&L terakhir.
+        function detectClosedPositions() {
+            var now = {};
+            MT5.positions.forEach(function (p) { now[String(p.position_id)] = p; });
+            var prev = MT5.prevPos || {};
+            Object.keys(prev).forEach(function (pid) {
+                if (now[pid]) return;
+                var orders = loadMt5Orders();
+                var ord = null;
+                for (var i = 0; i < orders.length; i++) { if (String(orders[i].ticket) === pid && orders[i].status === 'confirmed') { ord = orders[i]; break; } }
+                if (!ord) return;
+                var snap = prev[pid];
+                upsertMt5Order({ operation_id: ord.operation_id, status: 'closed', closePnl: (snap && snap.pnl != null) ? snap.pnl : null });
+                recordTradeOnClose(snap, 'tutup di server (SL/TP)').then(function (r) {
+                    if (r && r.key) upsertMt5Order({ operation_id: ord.operation_id, tradeKey: r.key });
+                }).catch(function () {});
+            });
+            MT5.prevPos = now;
+        }
+        // ---- Trade rec (skema SAMA seperti pencatatan entry journal) ----
+        // Ditulis saat posisi TERTUTUP (bukan saat dibuka — rec 0-pnl saat buka
+        // akan mengotori WR/NET Monitor). entry_style 'MT5 Real', reason
+        // membawa 'MT5 REAL' + tiket; P&L dari snapshot /ex/positions terakhir.
+        function recordTradeOnClose(pos, howClosed) {
+            if (!pos || !window.FSEntry || !curUser) return Promise.resolve(null);
+            var FE = window.FSEntry;
+            var dt = FE.candleDT(Math.floor(Date.now() / 1000));
+            var pnlKnown = (pos.pnl != null && isFinite(pos.pnl));
+            var pnl = pnlKnown ? Math.round(pos.pnl * 100) / 100 : 0;
+            var dir = (String(pos.direction || '').toLowerCase() === 'sell') ? -1 : 1;
+            var pair = FE.pairOf(pos.instrument);
+            var rr = '-';
+            try {
+                var pip = FE.pipInfo(pair).pip;
+                var e = +pos.open_price || 0, sl = +pos.stop_loss_price || 0, tp = +pos.take_profit_price || 0;
+                if (e > 0 && sl > 0 && tp > 0) rr = Math.round(Math.abs(tp - e) / pip) + '/' + Math.round(Math.abs(sl - e) / pip);
+            } catch (e) {}
+            var rec = { date: dt.date, time: dt.time, pair: pair, session: FE.sessionOf(dt.date, dt.time), poi: [], entry_style: 'MT5 Real', reason: 'MT5 REAL ' + (dir > 0 ? 'BUY' : 'SELL') + ' ' + (pos.volume || '') + ' lot · tiket ' + pos.position_id + (howClosed ? ' · ' + howClosed : '') + (pnlKnown ? '' : ' · P&L server tidak tersedia'), rr: rr, pnl: pnl, res: FE.resOf('Manual', pnl), margin: 0, bef: '', aft: '', src: 'mt5-live' };
+            if (pos.pnl_currency && String(pos.pnl_currency).toUpperCase() !== 'USD') rec.pnlUnit = String(pos.pnl_currency).toUpperCase();
+            return FE.pushTrade(rec);
+        }
+        // ---- Dialog konfirmasi order ----
+        function openMt5Dialog(side) {
+            MT5.dlgSide = side;
+            var p = { pair: 'XAUUSD', tf: '15' };
+            try { p = window.FSChart.prefs(); } catch (e) {}
+            var pair = (p.pair || 'XAUUSD').toUpperCase();
+            var exSym = exSymC(pair);
+            var dlg = document.getElementById('fsc-mt5dlg'), bg = document.getElementById('fsc-mt5dlg-bg');
+            var err = document.getElementById('fsc-mt5-err');
+            if (err) { err.hidden = true; err.textContent = ''; }
+            document.getElementById('fsc-mt5dlg-t').textContent = 'Order MT5 REAL — ' + (side === 'buy' ? 'BUY' : 'SELL') + ' ' + pair;
+            document.getElementById('fsc-mt5-pair').textContent = pair;
+            document.getElementById('fsc-mt5-side').textContent = side === 'buy' ? 'BUY' : 'SELL';
+            document.getElementById('fsc-mt5-price').textContent = '—';
+            document.getElementById('fsc-mt5-lot').value = '0.01';
+            document.getElementById('fsc-mt5-sl').value = '';
+            document.getElementById('fsc-mt5-tp').value = '';
+            document.getElementById('fsc-mt5-acc').textContent = 'Memeriksa akun…';
+            document.getElementById('fsc-mt5-risk').textContent = 'Margin & risiko dihitung saat harga dimuat…';
+            document.getElementById('fsc-mt5-warn').innerHTML = '';
+            var send = document.getElementById('fsc-mt5-send');
+            send.textContent = 'Kirim Order REAL'; send.disabled = true;
+            send.classList.toggle('sell', side === 'sell');
+            MT5.dlgExSym = exSym; MT5.dlgPrice = null; MT5.dlgBusy = false;
+            dlg.hidden = false; bg.hidden = false;
+            var st = document.getElementById('fsc-mt5dlg-status');
+            if (!exSym) {
+                st.textContent = 'Pair ' + pair + ' bukan pair Exness — tidak bisa di-order dari sini.';
+                st.className = 'fsc-mt5-status bad';
+                document.getElementById('fsc-mt5-risk').textContent = 'Pair bukan Exness — tidak ada estimasi margin/risiko.';
+                return;
+            }
+            if (INDEX_SET[pair]) {
+                st.textContent = 'Indeks ' + pair + ' ditolak server (Trading API Exness tidak mencakup indeks/saham) — tidak bisa di-order.';
+                st.className = 'fsc-mt5-status bad';
+                document.getElementById('fsc-mt5-risk').textContent = 'Indeks ditolak server — tidak ada estimasi margin/risiko.';
+                return;
+            }
+            // Harga live (ask utk BUY, bid utk SELL); fallback close candle terakhir.
+            exQuoteC(pair).then(function (q) {
+                MT5.dlgPrice = side === 'buy' ? (q.ask != null ? q.ask : q.p) : (q.bid != null ? q.bid : q.p);
+                document.getElementById('fsc-mt5-price').textContent = fmtPxC(MT5.dlgPrice, pair) + (side === 'buy' ? ' (ask)' : ' (bid)');
+                refreshMt5DialogRisk();
+            }).catch(function () {
+                try { var lc = window.FSChart.lastCandles(1); if (lc && lc.length) { MT5.dlgPrice = lc[0].close; document.getElementById('fsc-mt5-price').textContent = fmtPxC(lc[0].close, pair) + ' (close candle)'; refreshMt5DialogRisk(); } } catch (e) {}
+            });
+            mt5Check().then(function () {
+                if (MT5.state === 'connected' && curUser) { send.disabled = false; }
+                updateMt5StatusUI();
+                refreshMt5DialogRisk();
+                if (!curUser) { var ds = document.getElementById('fsc-mt5dlg-status'); if (ds) { ds.textContent = 'Login Google dulu di Journal untuk kirim order MT5.'; ds.className = 'fsc-mt5-status bad'; } }
+            });
+        }
+        function closeMt5Dialog() {
+            document.getElementById('fsc-mt5dlg').hidden = true;
+            document.getElementById('fsc-mt5dlg-bg').hidden = true;
+            MT5.dlgBusy = false;
+        }
+        function mt5DlgError(msg) {
+            var err = document.getElementById('fsc-mt5-err');
+            if (err) { err.hidden = false; err.textContent = msg; }
+        }
+        function mt5DlgStatus(msg, cls) {
+            var st = document.getElementById('fsc-mt5dlg-status');
+            if (st) { st.textContent = msg; st.className = 'fsc-mt5-status' + (cls ? ' ' + cls : ''); }
+        }
+        async function pollOperation(operationId, triesLeft) {
+            for (var i = 0; i < triesLeft; i++) {
+                await new Promise(function (r) { setTimeout(r, 3000); });
+                try {
+                    var r = await fetch(FS_AI_C + '/ex/operation?operation_id=' + encodeURIComponent(operationId));
+                    var j = await r.json().catch(function () { return null; });
+                    if (j && j.status === 'confirmed') return { ok: true, status: 'confirmed', j: j };
+                    if (j && (j.status === 'rejected' || j.status === 'failed')) return { ok: false, status: j.status, j: j };
+                } catch (e) {}
+            }
+            return { ok: false, status: 'unknown' };
+        }
+        async function sendMt5Order() {
+            if (MT5.sending) return;
+            // v53.7: chart bisa terbuka tanpa login — tapi order REAL hanya
+            // untuk akun yang login. Tanpa user, tolak sebelum POST apa pun.
+            if (!curUser) { mt5DlgError('Login Google dulu di Journal — order MT5 hanya untuk akun yang login.'); return; }
+            var send = document.getElementById('fsc-mt5-send');
+            var pair = document.getElementById('fsc-mt5-pair').textContent;
+            var side = MT5.dlgSide;
+            var lotEl = document.getElementById('fsc-mt5-lot');
+            var lot = Math.round(parseFloat(lotEl.value) * 100) / 100;
+            if (!isFinite(lot) || lot < 0.01 || lot > 1.00 || Math.abs(lot * 100 - Math.round(lot * 100)) > 1e-9) { mt5DlgError('Lot harus 0.01–1.00 kelipatan 0.01.'); return; }
+            var price = MT5.dlgPrice;
+            var sl = parseFloat(document.getElementById('fsc-mt5-sl').value);
+            var tp = parseFloat(document.getElementById('fsc-mt5-tp').value);
+            sl = (isFinite(sl) && sl > 0) ? sl : 0; tp = (isFinite(tp) && tp > 0) ? tp : 0;
+            if (price) {
+                if (side === 'buy') {
+                    if (sl && sl >= price) { mt5DlgError('SL tidak valid — untuk BUY, SL harus di bawah harga ' + fmtPxC(price, pair) + '.'); return; }
+                    if (tp && tp <= price) { mt5DlgError('TP tidak valid — untuk BUY, TP harus di atas harga ' + fmtPxC(price, pair) + '.'); return; }
+                } else {
+                    if (sl && sl <= price) { mt5DlgError('SL tidak valid — untuk SELL, SL harus di atas harga ' + fmtPxC(price, pair) + '.'); return; }
+                    if (tp && tp >= price) { mt5DlgError('TP tidak valid — untuk SELL, TP harus di bawah harga ' + fmtPxC(price, pair) + '.'); return; }
+                }
+            }
+            var idem = 'fstv-' + (curUser ? String(curUser.uid).slice(0, 8) : 'nouser') + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+            var body = { symbol: MT5.dlgExSym, side: side, volume: lot, comment: 'FS TradeView', idempotency_key: idem };
+            if (sl) body.stop_loss = sl;
+            if (tp) body.take_profit = tp;
+            MT5.sending = true; send.disabled = true; send.textContent = 'Mengirim…';
+            mt5DlgError('');
+            document.getElementById('fsc-mt5-err').hidden = true;
+            mt5DlgStatus('Mengirim order ke Exness…');
+            var http = 0, j = null;
+            try {
+                var r = await fetch(FS_AI_C + '/ex/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+                http = r.status;
+                j = await r.json().catch(function () { return null; });
+            } catch (e) {
+                MT5.sending = false; send.disabled = false; send.textContent = 'Kirim Order REAL';
+                mt5DlgError('Tidak bisa menghubungi Worker — cek koneksi lalu coba lagi.');
+                return;
+            }
+            // Klasifikasi jujur — tidak pernah sukses palsu.
+            if (j && j.service === 'fs-ai') {
+                MT5.sending = false; send.disabled = false; send.textContent = 'Kirim Order REAL';
+                mt5DlgError('Endpoint order belum tersedia — Worker v52.1 belum ditempel San. Order tidak terkirim.');
+                return;
+            }
+            if (http === 403 || (j && j.error === 'mt5_not_connected')) {
+                MT5.state = 'no-key'; updateMt5StatusUI();
+                MT5.sending = false; send.disabled = false; send.textContent = 'Kirim Order REAL';
+                mt5DlgError('MT5 belum terhubung — kunci tulis "FS TradeView Trading" belum terpasang. Order tidak terkirim.');
+                return;
+            }
+            if (j && j.ok && j.status === 'confirmed') {
+                return finishOrderFilled(j, side, pair, lot, sl, tp, idem);
+            }
+            if (j && j.ok && (j.accepted || j.status === 'accepted' || j.status === 'pending')) {
+                // ACK != terisi — tampilkan "menunggu konfirmasi", JANGAN "order sukses".
+                MT5.dlgBusy = true;
+                mt5DlgStatus('Order diterima server (ACK) — menunggu konfirmasi Exness, jangan kirim ulang…');
+                send.textContent = 'Menunggu konfirmasi…';
+                var opId = j.operation_id;
+                var res = await pollOperation(opId, 20);
+                MT5.dlgBusy = false;
+                if (res.ok) return finishOrderFilled(j, side, pair, lot, sl, tp, idem);
+                if (res.status === 'rejected' || res.status === 'failed') {
+                    MT5.sending = false; send.disabled = false; send.textContent = 'Kirim Order REAL';
+                    mt5DlgError('Order ditolak Exness (' + res.status + (res.j && res.j.error_message ? ': ' + res.j.error_message : '') + '). Tidak ada posisi dibuka.');
+                    return;
+                }
+                MT5.sending = false; send.disabled = false; send.textContent = 'Kirim Order REAL';
+                mt5DlgError('Status order belum diketahui setelah 60 detik — cek panel Posisi Terbuka sebelum kirim ulang.');
+                mt5Check(); closeMt5Dialog();
+                window.showToast('Status order belum diketahui', 'Cek panel Posisi Terbuka sebelum kirim ulang.', 'err');
+                return;
+            }
+            MT5.sending = false; send.disabled = false; send.textContent = 'Kirim Order REAL';
+            var msg = (j && (j.error_message || j.message || j.error)) || ('Order gagal (HTTP ' + http + ')');
+            mt5DlgError('Order ditolak: ' + msg + ' — tidak ada posisi dibuka.');
+        }
+        function finishOrderFilled(j, side, pair, lot, sl, tp, idem) {
+            MT5.sending = false;
+            var opId = j.operation_id || null;
+            upsertMt5Order({ operation_id: opId, client_request_id: j.client_request_id || null, pair: pair, symbol: MT5.dlgExSym, side: side, volume: lot, sl: sl || null, tp: tp || null, status: 'confirmed', ticket: null, open_price: MT5.dlgPrice, openedAt: new Date().toISOString() });
+            closeMt5Dialog();
+            window.showToast('Order REAL terisi', (side === 'buy' ? 'BUY ' : 'SELL ') + pair + ' ' + lot + ' lot @ ' + (MT5.dlgPrice ? fmtPxC(MT5.dlgPrice, pair) : '—') + ' · akun 452018804.', 'ok');
+            // Tiket posisi didapat dari /ex/positions (respons order tidak membawa tiket).
+            mt5Check().then(function () {
+                if (MT5.state !== 'connected' || !opId) return;
+                var cand = null;
+                MT5.positions.forEach(function (p) {
+                    if (String(p.instrument).toUpperCase() === String(MT5.dlgExSym || pair).toUpperCase() || window.FSEntry.pairOf(p.instrument) === pair) {
+                        if (String(p.direction).toLowerCase() === side && Math.abs(+p.volume - lot) < 1e-9) {
+                            if (!cand || (p.create_time || '') > (cand.create_time || '')) cand = p;
+                        }
+                    }
+                });
+                if (cand) upsertMt5Order({ operation_id: opId, ticket: String(cand.position_id), open_price: cand.open_price });
+            });
+        }
+    </script>
+
+    <script>
+        // ================= Posisi Terbuka (GET /ex/positions + POST /ex/close) =================
+        function fmtNumC(v) { return (v == null || !isFinite(v)) ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+        function openMt5Pos() {
+            var an = document.getElementById('fsc-anasheet'); if (an) an.classList.remove('open');
+            var bd = document.getElementById('fsc-backdrop'); if (bd) bd.classList.add('open');
+            document.getElementById('fsc-mt5pos').classList.add('open');
+            renderMt5Pos();
+            if (MT5.posTimer) clearInterval(MT5.posTimer);
+            MT5.posTimer = setInterval(function () {
+                if (document.getElementById('fsc-mt5pos').classList.contains('open')) renderMt5Pos(true);
+                else { clearInterval(MT5.posTimer); MT5.posTimer = null; }
+            }, 10000);
+        }
+        function closeMt5Pos() {
+            document.getElementById('fsc-mt5pos').classList.remove('open');
+            var bd = document.getElementById('fsc-backdrop'); if (bd) bd.classList.remove('open');
+            if (MT5.posTimer) { clearInterval(MT5.posTimer); MT5.posTimer = null; }
+        }
+        async function renderMt5Pos(quiet) {
+            var acct = document.getElementById('fsc-mt5-acct');
+            var list = document.getElementById('fsc-mt5-list');
+            if (!quiet) { acct.textContent = 'Memuat posisi…'; list.innerHTML = ''; }
+            await mt5Check();
+            if (MT5.state === 'connected') {
+                var a = MT5.account || {};
+                acct.textContent = 'Akun 452018804 · Balance $' + fmtNumC(a.balance) + ' · Equity $' + fmtNumC(a.equity) + ' · Margin terpakai $' + fmtNumC(a.used_margin) + (MT5.positions.length ? ' · ' + MT5.positions.length + ' posisi terbuka' : ' · tidak ada posisi terbuka');
+                if (!MT5.positions.length) { list.innerHTML = '<div class="fsc-note" style="padding:8px 0">Belum ada posisi terbuka di akun ini.</div>'; return; }
+                list.innerHTML = MT5.positions.map(function (p) {
+                    var dir = String(p.direction || '').toLowerCase() === 'sell' ? -1 : 1;
+                    var cur = dir > 0 ? p.current_bid : p.current_ask;
+                    var pnlHtml = (p.pnl == null) ? 'P&L —' : ((p.pnl >= 0 ? '+' : '') + Number(p.pnl).toFixed(2) + ' ' + escC(p.pnl_currency || ''));
+                    var pnlCls = (p.pnl == null) ? '' : (p.pnl >= 0 ? 'up' : 'dn');
+                    return '<div class="fsc-mt5-row"><div class="r1"><b>' + escC(p.instrument) + ' ' + escC(String(p.direction).toUpperCase()) + ' ' + escC(p.volume) + ' lot</b><span class="pnl ' + pnlCls + '">' + pnlHtml + '</span></div>'
+                        + '<div class="r2">Buka ' + fmtPxC(p.open_price, p.instrument) + ' · kini ' + fmtPxC(cur, p.instrument) + ' · SL ' + (p.stop_loss_price != null ? fmtPxC(p.stop_loss_price, p.instrument) : '—') + ' · TP ' + (p.take_profit_price != null ? fmtPxC(p.take_profit_price, p.instrument) : '—')
+                        + '<br>Tiket ' + escC(p.position_id) + (p.create_time ? ' · ' + escC(p.create_time) : '') + (p.pnl_note ? '<br>' + escC(p.pnl_note) : '') + '</div>'
+                        + '<button type="button" class="fsc-mt5-close" data-pid="' + escC(p.position_id) + '">Tutup posisi</button></div>';
+                }).join('');
+            } else {
+                acct.textContent = mt5StatusText().text;
+                list.innerHTML = '';
+            }
+        }
+        document.getElementById('fsc-mt5-list').addEventListener('click', function (e) {
+            var b = e.target.closest('.fsc-mt5-close'); if (!b) return;
+            var pid = b.getAttribute('data-pid');
+            if (!b.classList.contains('armed')) {
+                b.classList.add('armed'); b.textContent = 'Ketuk lagi untuk tutup';
+                setTimeout(function () { if (b.isConnected) { b.classList.remove('armed'); b.textContent = 'Tutup posisi'; } }, 4000);
+                return;
+            }
+            b.disabled = true; b.textContent = 'Menutup…';
+            closeMt5Position(pid, b);
+        });
+        async function closeMt5Position(pid, btn) {
+            var snap = (MT5.prevPos && MT5.prevPos[String(pid)]) || null;
+            var http = 0, j = null;
+            try {
+                var r = await fetch(FS_AI_C + '/ex/close', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ position_id: pid }) });
+                http = r.status; j = await r.json().catch(function () { return null; });
+            } catch (e) {
+                if (btn) { btn.disabled = false; btn.textContent = 'Tutup posisi'; btn.classList.remove('armed'); }
+                window.showToast('Gagal menutup', 'Tidak bisa menghubungi Worker — cek koneksi.', 'err');
+                return;
+            }
+            if (j && j.service === 'fs-ai') {
+                if (btn) { btn.disabled = false; btn.textContent = 'Tutup posisi'; btn.classList.remove('armed'); }
+                window.showToast('Endpoint belum tersedia', 'Worker v52.1 belum ditempel San.', 'err');
+                return;
+            }
+            if (http === 404 || (j && j.error === 'position_not_found')) {
+                window.showToast('Posisi sudah tidak ada', 'Mungkin sudah tertutup (SL/TP).', 'err');
+                mt5Check().then(function () { renderMt5Pos(true); });
+                return;
+            }
+            if (http === 403 || (j && j.error === 'mt5_not_connected')) {
+                if (btn) { btn.disabled = false; btn.textContent = 'Tutup posisi'; btn.classList.remove('armed'); }
+                window.showToast('MT5 belum terhubung', 'Kunci tulis belum terpasang.', 'err');
+                return;
+            }
+            if (j && j.ok && j.status === 'confirmed') { afterCloseConfirmed(pid, snap); return; }
+            if (j && j.ok && (j.accepted || j.status === 'accepted' || j.status === 'pending')) {
+                if (btn) btn.textContent = 'Menunggu konfirmasi…';
+                var res = await pollOperation(j.operation_id, 20);
+                if (res.ok) { afterCloseConfirmed(pid, snap); return; }
+                if (btn) { btn.disabled = false; btn.textContent = 'Tutup posisi'; btn.classList.remove('armed'); }
+                window.showToast('Status tutup belum diketahui', 'Cek panel Posisi sebelum coba lagi.', 'err');
+                renderMt5Pos(true);
+                return;
+            }
+            if (btn) { btn.disabled = false; btn.textContent = 'Tutup posisi'; btn.classList.remove('armed'); }
+            window.showToast('Tutup posisi ditolak', (j && (j.error_message || j.message || j.error)) || ('HTTP ' + http), 'err');
+        }
+        function afterCloseConfirmed(pid, snap) {
+            var ord = null, orders = loadMt5Orders();
+            for (var i = 0; i < orders.length; i++) { if (String(orders[i].ticket) === String(pid) && orders[i].status === 'confirmed') { ord = orders[i]; break; } }
+            if (ord) upsertMt5Order({ operation_id: ord.operation_id, status: 'closed', closePnl: (snap && snap.pnl != null) ? snap.pnl : null });
+            if (snap) {
+                recordTradeOnClose(snap, 'tutup manual dari chart').then(function (rr) {
+                    window.showToast('Posisi ditutup', 'Tiket ' + pid + ' · ' + ((rr && rr.queued) ? 'Antre — akan dikirim ke Monitor saat login.' : 'Tercatat di Tab Monitor.'), 'ok');
+                    if (rr && rr.key && ord) upsertMt5Order({ operation_id: ord.operation_id, tradeKey: rr.key });
+                }).catch(function () { window.showToast('Posisi ditutup', 'Tiket ' + pid + ' — gagal mencatat ke Monitor, coba lagi nanti.', 'err'); });
+            } else {
+                window.showToast('Posisi ditutup', 'Tiket ' + pid + ' — P&L terakhir tidak tersedia, trade tidak dicatat otomatis.', 'ok');
+            }
+            mt5Check().then(function () { renderMt5Pos(true); });
+        }
+        document.getElementById('fsc-mt5pos-close').addEventListener('click', closeMt5Pos);
+        document.getElementById('fsc-mt5-refresh').addEventListener('click', function () { renderMt5Pos(); });
+        document.getElementById('fsc-mt5-cancel').addEventListener('click', closeMt5Dialog);
+        document.getElementById('fsc-mt5dlg-bg').addEventListener('click', closeMt5Dialog);
+        document.getElementById('fsc-mt5-send').addEventListener('click', sendMt5Order);
+        ['fsc-mt5-lot', 'fsc-mt5-sl', 'fsc-mt5-tp'].forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener('input', function () { refreshMt5DialogRisk(); }); });
+        document.getElementById('fsc-logout').addEventListener('click', logout);
+        document.getElementById('fsc-watch-refresh').addEventListener('click', function () { try { window.FSChart.renderWatch(); } catch (e) {} });
+
+        // ================= Intersepsi tombol fschart.js (capture — sebelum tradeInfo) =================
+        // Top SELL/BUY fschart.js langsung memasang entry jurnal otomatis (tradeInfo).
+        // Di chart.html v52 entry selalu order REAL: tangkap kliknya di fase
+        // capture + stopPropagation supaya tradeInfo tidak pernah jalan.
+        document.addEventListener('click', function (e) {
+            var t = e.target;
+            if (!t || !t.closest) return;
+            if (t.closest('#fsc-top-sell')) { e.stopPropagation(); e.preventDefault(); openMt5Dialog('sell'); return; }
+            if (t.closest('#fsc-top-buy')) { e.stopPropagation(); e.preventDefault(); openMt5Dialog('buy'); return; }
+            if (t.closest('#fsc-back-journal')) { e.stopPropagation(); e.preventDefault(); location.href = 'journal.html'; return; }
+            if (t.closest('#fsc-watch-toggle')) { e.stopPropagation(); e.preventDefault(); document.body.classList.toggle('fsc-watch-off'); try { window.FSChart.fitChart(); } catch (err) {} return; }
+            if (t.closest('#fsc-watch-close')) { e.stopPropagation(); e.preventDefault(); document.body.classList.add('fsc-watch-off'); try { window.FSChart.fitChart(); } catch (err) {} return; }
+        }, true);
+
+        // ================= Rail gambar: tambah rc / sd / dm =================
+        // Live fschart.js hanya merender 11 tombol (tanpa Kotak, Supply, Demand).
+        // Tombol tambahan didaftarkan lewat delegasi document-level fschart.js
+        // (data-tool -> handleCtl -> setTool), jadi cukup sisipkan nodenya.
+        function ensureRailButtons() {
+            var rail = document.querySelector('#tv_v60 .fsc-dtools');
+            if (!rail) return;
+            if (!rail.querySelector('[data-tool="rc"]')) {
+                var fib = rail.querySelector('[data-fly="fib"]');
+                var b = document.createElement('button');
+                b.type = 'button'; b.setAttribute('data-tool', 'rc'); b.title = 'Kotak'; b.textContent = '▭';
+                if (fib) rail.insertBefore(b, fib); else rail.appendChild(b);
+            }
+            if (!rail.querySelector('[data-tool="sd"]')) {
+                var er = rail.querySelector('[data-tool="erase"]');
+                var sd = document.createElement('button');
+                sd.type = 'button'; sd.setAttribute('data-tool', 'sd'); sd.title = 'Supply'; sd.textContent = '🟥';
+                var dm = document.createElement('button');
+                dm.type = 'button'; dm.setAttribute('data-tool', 'dm'); dm.title = 'Demand'; dm.textContent = '🟦';
+                if (er) { rail.insertBefore(sd, er); rail.insertBefore(dm, er); } else { rail.appendChild(sd); rail.appendChild(dm); }
+            }
+        }
+
+        // ================= Strip pantau: 17 simbol — DITANGANI NATIVE fschart.js =================
+        // v52-FIXER-C1 (2 Des 2026): shim applyStrip17 + fillStripPrices + observer
+        // strip DIHAPUS TOTAL dari chart.html. fschart.js baru (Worker-F, md5
+        // 41bd4dc9) sudah me-render 17 chip secara native di renderStrip()
+        // (BTCUSD/ETHUSD/SOLUSD/XRPUSD, dst.) beserta pengisian harga via
+        // wlPrice — shim ini redundan dan menjadi sumber bug P0: kunci shim
+        // (BTC/ETH/SOL/XRP) tidak pernah cocok dengan kunci native sehingga
+        // sig tidak pernah sama, appendChild tanpa syarat memicu observer
+        // childList berulang -> MutationObserver infinite loop -> main thread
+        // macet -> chart membeku total ("detached Frame", Verifikasi v52 R1 F1).
+        // Tidak ada fallback key-normalized: penghapusan penuh adalah perbaikan
+        // yang disarankan verifier, dan harga strip tetap terisi jalur native.
+        // (Dihapus: STRIP17, STRIP_WANT, normPairC, applyStrip17,
+        //  fillStripPrices, _stripFillAt, observer mo2 pada #fsc-strip-list,
+        //  dan pemanggilan fillStripPrices() di stripTimer 15 dtk.)
+
+        // ================= Watchlist desktop: hanya 17 simbol =================
+        var WATCH_DROP = { 'IHSG': 1, 'BNB': 1, 'ADA': 1, 'LINK': 1, 'AVAX': 1, 'PAXG': 1, 'TRX': 1 };
+        function applyWatchFilter() {
+            var list = document.getElementById('fsc-watch-list'); if (!list) return;
+            Array.from(list.querySelectorAll('.fsc-wl')).forEach(function (b) {
+                var k = String(b.dataset.pair || '');
+                if (WATCH_DROP[k] || k.indexOf('.CB') >= 0 || k.indexOf('.KR') >= 0) b.remove();
+            });
+            Array.from(list.querySelectorAll('.fsc-grp')).forEach(function (g) {
+                if (!g.querySelector('.fsc-wl')) g.remove();
+            });
+        }
+
+        // ================= Sheet "⋯": ramping (5 grup) + grup MT5 REAL =================
+        function slimAnasheet() {
+            var an = document.getElementById('fsc-anasheet');
+            if (!an || an._slimmed) return;
+            an._slimmed = true;
+            var groups = Array.from(an.querySelectorAll(':scope > .fsc-grp'));
+            function grpByText(t) {
+                for (var i = 0; i < groups.length; i++) {
+                    var h = groups[i].querySelector('h4');
+                    if (h && h.textContent.indexOf(t) >= 0) return groups[i];
+                }
+                return null;
+            }
+            var src = grpByText('SUMBER DATA');
+            if (src) src.querySelectorAll('[data-src="cb"], [data-src="kr"]').forEach(function (b) { b.remove(); });
+            var bs = grpByText('JUAL / BELI');
+            if (bs) bs.remove();
+            var en = grpByText('PASANG ENTRY');
+            if (en) {
+                var m = document.createElement('div');
+                m.className = 'fsc-grp'; m.id = 'fsc-mt5-grp';
+                m.innerHTML = '<h4>🎯 MT5 — ORDER REAL</h4>'
+                    + '<div class="fsc-note" id="fsc-mt5-grp-status">Memeriksa MT5…</div>'
+                    + '<div class="fsc-aint"><button type="button" class="fsc-b fsc-en-btn" id="fsc-mt5-grp-buy" style="background:#12351f;border-color:#22c55e;color:#86efac;font-weight:700">📈 Order BUY</button>'
+                    + '<button type="button" class="fsc-b fsc-en-btn" id="fsc-mt5-grp-sell" style="background:#3f1d1d;border-color:#ef5350;color:#fca5a5;font-weight:700">📉 Order SELL</button></div>'
+                    + '<div class="fsc-aint" style="margin-top:6px"><button type="button" class="fsc-b" id="fsc-mt5-grp-pos" style="width:100%">📊 Posisi Terbuka <span id="fsc-mt5-grp-count"></span></button></div>'
+                    + '<div class="fsc-note">Order MT5 benar-an di akun real 452018804. Batas rugi harian: 100 sen (1:1 target harian). Tanpa kunci tulis, order ditolak dengan pesan jujur.</div>';
+                en.replaceWith(m);
+                var b1 = document.getElementById('fsc-mt5-grp-buy'); if (b1) b1.addEventListener('click', function () { openMt5Dialog('buy'); });
+                var b2 = document.getElementById('fsc-mt5-grp-sell'); if (b2) b2.addEventListener('click', function () { openMt5Dialog('sell'); });
+                var b3 = document.getElementById('fsc-mt5-grp-pos'); if (b3) b3.addEventListener('click', function () { openMt5Pos(); });
+            }
+            var fp = grpByText('FOOTPRINT'), ind = grpByText('INDIKATOR');
+            if (fp && ind) {
+                var fbtn = fp.querySelector('[data-ind="fp"]');
+                var fmir = fp.querySelector('#fsc-fp-mirror');
+                var act = ind.querySelector('#fsc-ana-active');
+                if (fbtn) ind.insertBefore(fbtn, act ? act.nextSibling : null);
+                if (fmir) ind.appendChild(fmir);
+                fp.remove();
+            }
+            var det = grpByText('DETAIL SIMBOL');
+            if (det) det.remove();
+            var mc = grpByText('MULTI-CHART');
+            if (mc) {
+                var d = document.createElement('details');
+                d.id = 'fsc-ana-more';
+                d.innerHTML = '<summary>LANJUTAN</summary>';
+                d.appendChild(mc);
+                an.appendChild(d);
+            }
+            updateMt5StatusUI();
+        }
+
+        // ================= Observers (rail / watchlist) =================
+        // v52: observer strip dihapus (sumber loop P0) — strip native fschart.js.
+        function setupObservers() {
+            if (!window.MutationObserver) { ensureRailButtons(); applyWatchFilter(); return; }
+            var tv = document.getElementById('tv_v60');
+            if (tv) {
+                var mo1 = new MutationObserver(function () { ensureRailButtons(); });
+                mo1.observe(tv, { childList: true, subtree: true });
+                ensureRailButtons();
+            }
+            // v52-FIXER-C1: observer strip (mo2) DIHAPUS — sumber infinite loop
+            // (lihat catatan strip di atas). Strip di-render native fschart.js.
+            var wl = document.getElementById('fsc-watch-list');
+            if (wl) {
+                var mo3 = new MutationObserver(function () { applyWatchFilter(); });
+                mo3.observe(wl, { childList: true, subtree: true });
+                applyWatchFilter();
+            }
+        }
+        setupObservers();
+        function onReady(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
+        onReady(function () { slimAnasheet(); setTimeout(slimAnasheet, 1000); var bd = document.getElementById('fsc-backdrop'); if (bd) bd.addEventListener('click', function () { closeMt5Pos(); }); });
+
+        // ================= Cek kejujuran candle (C1.3): tertinggal = status jujur =================
+        // Perbaikan from=now ada di Worker v52.1 (belum ditempel saat build ini).
+        // Sebelum itu /ex/candles bisa basi ~10 jam (terverifikasi 2 Des 00:37 WIB:
+        // candle 1h terakhir 07:00 UTC, kini 17:37 UTC). Toast sekali per pair/TF.
+        var _staleWarned = '';
+        function checkStale() {
+            try {
+                var p = window.FSChart.prefs();
+                var last = window.FSChart.lastCandles(1);
+                if (!last || !last.length || !last[0].time) return;
+                // v52-FIXER-C3 (F4): tvInterval() mengembalikan KUNCI TF ('15'),
+                // bukan detik — ambang basi jadi 30 dtk, bukan 1800 dtk.
+                // Petakan kunci TF -> detik (sama dengan tabel TF fschart.js:12).
+                var TF_SEC = { '1': 60, '3': 180, '5': 300, '15': 900, '30': 1800, '60': 3600, '240': 14400, 'D': 86400 };
+                var tfSec = TF_SEC[p.tf] || 900;
+                var age = Date.now() / 1000 - last[0].time;
+                var key = p.pair + '|' + p.tf;
+                if (age > 2 * tfSec) {
+                    if (_staleWarned !== key) {
+                        _staleWarned = key;
+                        window.showToast('Data candle tertinggal', 'Candle Exness terakhir ' + Math.round(age / 60) + ' mnt lalu — perbaikan Worker v52.1 belum ditempel. Harga live tetap jalan lewat quote.', 'err');
+                    }
+                } else if (_staleWarned === key) { _staleWarned = ''; }
+            } catch (e) {}
+        }
+
+        // ================= Boot: auth -> prefs -> open =================
+        var _booted = false, _stripTimer = null, _tickN = 0;
+        function waitPrefs() {
+            return new Promise(function (res) {
+                var before = null;
+                try { before = localStorage.getItem('fs_chart_prefs_v1'); } catch (e) {}
+                var t0 = Date.now();
+                var iv = setInterval(function () {
+                    var now = null;
+                    try { now = localStorage.getItem('fs_chart_prefs_v1'); } catch (e) {}
+                    if (now !== before || Date.now() - t0 > 1500) { clearInterval(iv); res(); }
+                }, 100);
+            });
+        }
+        function whenReady() {
+            return document.readyState === 'loading'
+                ? new Promise(function (r) { document.addEventListener('DOMContentLoaded', r, { once: true }); })
+                : Promise.resolve();
+        }
+        async function openChartOnce() {
+            if (_booted) return; _booted = true;
+            await whenReady();
+            var p = window.FSChart.prefs();
+            if (p.pair === 'IHSG' || p.pair === 'JKSE') {
+                try { window.FSChart.savePrefs({ pair: 'XAUUSD' }); } catch (e) {}
+                p = window.FSChart.prefs();
+            }
+            // Gerbang startCd() di open() fschart.js:1381 — tanpa class ini
+            // countdown tidak pernah jalan di standalone (tidak ada enterFull).
+            document.body.classList.add('fsc-fullmode');
+            try { window.FSChart.open(document.getElementById('tv_v60'), p.pair, p.tf); } catch (e) {}
+            try { window.FSChart.renderStrip(); } catch (e) {}
+            try { window.FSChart.renderWatch(); } catch (e) {}
+            setTimeout(checkStale, 6000);
+            if (!_stripTimer) _stripTimer = setInterval(function () {
+                try { window.FSChart.renderStrip(); } catch (e) {}
+                checkStale();
+                _tickN++;
+                if (_tickN % 4 === 0 && !document.hidden) mt5Check(); // latar: deteksi posisi tutup SL/TP
+            }, 15000);
+            mt5Check();
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { try { window.FSChart.fitChart(); } catch (e) {} }).catch(function () {});
+        }
+        // v53.7 (solusi terakhir): chart TIDAK PERNAH redirect ke mana pun.
+        // Login hanya mengatur fitur per-user (gambar tersimpan di akun,
+        // order MT5). Tanpa login pun chart terbuka dengan data publik —
+        // tidak ada lagi timer, tidak ada lagi "belum login" yang melempar.
+        // (v53.2–v53.6 membuktikan menebak dari timing selalu kalah dari
+        // HP San: sesi pulih lambat, token bisa mati belakangan.)
+        var _chartOpened = false, _sessionToastShown = false, _loginToastShown = false;
+        auth.onAuthStateChanged(function (u) {
+            if (u) {
+                curUser = u;
+                _chartOpened = true;
+                try { if (window.FSEntry) window.FSEntry.flushQueue(); } catch (e) {}
+                var lo = document.getElementById('fsc-logout');
+                if (lo) lo.textContent = 'Keluar (' + (u.email || '') + ')';
+                waitPrefs().then(openChartOnce);
+                return;
+            }
+            curUser = null;
+            if (_chartOpened) {
+                if (!_sessionToastShown) {
+                    _sessionToastShown = true;
+                    try { if (window.showToast) window.showToast('Sesi berakhir', 'Login Google berakhir — gambar & order MT5 dijeda sampai login lagi di Journal.', 'warn'); } catch (e) {}
+                }
+                return;
+            }
+            // Belum pernah terbuka & belum login: buka chart publik, beri tahu sekali.
+            if (!_loginToastShown) {
+                _loginToastShown = true;
+                try { if (window.showToast) window.showToast('Belum login', 'Chart terbuka tanpa login — gambar tersimpan & order MT5 butuh login Google di Journal.', 'warn'); } catch (e) {}
+            }
+            waitPrefs().then(openChartOnce);
+        });
+        // v53.8-dev: cek versi — tab chart lama harus memperbarui diri sendiri.
+        // version.json diambil tanpa cache; kunci "chartDev" (bukan "chart" —
+        // itu milik chart.html v53.7). Kalau live lebih baru, pindah ke
+        // URL versi baru (jaminan fetch segar) — sekali saja per 10 menit.
+        var FS_CHART_VERSION = '53.8';
+        function checkChartVersion() {
+            try {
+                var last = 0;
+                try { last = parseInt(sessionStorage.getItem('fs_chartdev_ver_reload') || '0', 10) || 0; } catch (e) {}
+                if (Date.now() - last < 600000) return;
+                fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+                    if (j && j.chartDev && String(j.chartDev) !== FS_CHART_VERSION) {
+                        try { sessionStorage.setItem('fs_chartdev_ver_reload', String(Date.now())); } catch (e) {}
+                        try { if (window.showToast) window.showToast('Versi baru', 'Ada versi chart baru — memuat ulang…', 'warn'); } catch (e) {}
+                        setTimeout(function () { location.href = 'chart-dev.html?v=' + encodeURIComponent(String(j.chartDev)); }, 1200);
+                    }
+                }).catch(function () {});
+            } catch (e) {}
+        }
+        checkChartVersion();
+        setInterval(checkChartVersion, 300000);
+    </script>
+</body>
+</html>
