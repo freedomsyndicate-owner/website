@@ -428,7 +428,7 @@ input { font-family: 'Poppins', sans-serif; }
                 if (e.code === 'auth/unauthorized-domain') { alert('Login gagal: alamat situs ini belum didaftarkan di Firebase. Beri tahu owner untuk mendaftarkannya di Firebase Console (Authentication, Settings, Authorized domains).'); return; }
                 alert('Login gagal: ' + (e.message || e));
             });
-        function logout() { if (confirm('Yakin ingin keluar?')) { auth.signOut().then(function () { location.reload(); }).catch(function (e) { alert('Logout gagal: ' + e.message); }); } }
+        function logout() { if (confirm('Yakin ingin keluar?')) { try { localStorage.removeItem('fs_login_flag'); } catch (e) {} auth.signOut().then(function () { location.reload(); }).catch(function (e) { alert('Logout gagal: ' + e.message); }); } }
 
         // ================= MT5 REAL (C+) — kontrak Worker-W v52.1 =================
         // Endpoint: POST /ex/order, GET /ex/positions, POST /ex/close,
@@ -1227,10 +1227,15 @@ input { font-family: 'Poppins', sans-serif; }
         // sama Journal memulihkan sesi ~1-2 detik setelah dimuat). Dua penyebab:
         // (1) fschart.js 275KB dimuat synchronous dan memblokir parse tepat
         // saat SDK butuh thread utama untuk memulihkan sesi — kini defer,
-        // jadi observer terdaftar lebih awal; (2) timer 3 detik terlalu
-        // pendek — kini 10 detik. Null pertama hanya memulai timer; kalau sesi
-        // pulih sebelum timer habis, chart dibuka normal; kalau setelah 10
-        // detik tetap tidak ada user, barulah redirect ke Journal.
+        // jadi observer terdaftar lebih awal; (2) timer menebak-nebak.
+        // v53.5 (perbaikan betul-betul): timer JANGAN menebak — Journal
+        // menulis flag 'fs_login_flag' di localStorage saat login (dihapus
+        // saat logout). Kalau flag ADA, user ini SUDAH login: chart tidak
+        // boleh menyerah karena timing, tunggu sampai 60 detik (pengaman
+        // kalau sesi ternyata sudah dicabut). Kalau flag TIDAK ADA, pakai
+        // 10 detik seperti biasa, lalu redirect ke Journal.
+        var _knownLoggedIn = false;
+        try { _knownLoggedIn = localStorage.getItem('fs_login_flag') === '1'; } catch (e) {}
         var _authTimer = null;
         auth.onAuthStateChanged(function (u) {
             if (u) {
@@ -1250,7 +1255,7 @@ input { font-family: 'Poppins', sans-serif; }
                 _authTimer = setTimeout(function () {
                     _authTimer = null;
                     if (!auth.currentUser) location.replace('journal.html');
-                }, 10000);
+                }, _knownLoggedIn ? 60000 : 10000);
             }
         });
     </script>

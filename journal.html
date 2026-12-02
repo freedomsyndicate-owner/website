@@ -2876,7 +2876,7 @@
                 if (e.code === 'auth/unauthorized-domain') { alert('Login gagal: alamat situs ini belum didaftarkan di Firebase. Beri tahu owner untuk mendaftarkannya di Firebase Console (Authentication, Settings, Authorized domains).'); return; }
                 alert('Login gagal: ' + (e.message || e));
             });
-        function logout() { if(confirm("Yakin ingin keluar?")) { auth.signOut().then(() => { location.reload(); }).catch(e => alert("Logout Gagal: " + e.message)); } }
+        function logout() { if(confirm("Yakin ingin keluar?")) { try { localStorage.removeItem('fs_login_flag'); } catch (e) {} auth.signOut().then(() => { location.reload(); }).catch(e => alert("Logout Gagal: " + e.message)); } }
 
         const OWNER_EMAIL = 'sanlana1903@gmail.com';
         // Protect isVip from easy console manipulation
@@ -2895,6 +2895,7 @@
         auth.onAuthStateChanged(u => { 
             if(u){ 
                 curUser = u; 
+                try { localStorage.setItem('fs_login_flag', '1'); } catch (e) {} // v53.5: tandai sudah login — chart tidak perlu menebak dari timing
                 try { if (window.FSEntry) window.FSEntry.flushQueue(); } catch (e) {} // v4.1: kirim antrean trade yang tercatat saat belum login
                 document.getElementById('auth-screen').style.display='none'; 
                 document.getElementById('display-user').innerText="ACTIVE: "+u.email;
