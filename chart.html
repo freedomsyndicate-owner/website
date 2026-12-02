@@ -1237,10 +1237,17 @@ input { font-family: 'Poppins', sans-serif; }
         var _knownLoggedIn = false;
         try { _knownLoggedIn = localStorage.getItem('fs_login_flag') === '1'; } catch (e) {}
         var _authTimer = null;
+        // v53.6: sekali chart TERBUKA (user pernah tiba), JANGAN PERNAH
+        // redirect otomatis lagi. Sesi bisa mati belakangan (token
+        // kedaluwarsa + refresh gagal) — itu bukan alasan melempar San
+        // kembali ke Journal; chart tetap tampil (data publik), fitur
+        // per-user dijeda + toast sekali.
+        var _chartOpened = false, _sessionToastShown = false;
         auth.onAuthStateChanged(function (u) {
             if (u) {
                 if (_authTimer) { clearTimeout(_authTimer); _authTimer = null; }
                 curUser = u;
+                _chartOpened = true;
                 try { if (window.FSEntry) window.FSEntry.flushQueue(); } catch (e) {}
                 var lo = document.getElementById('fsc-logout');
                 if (lo) lo.textContent = 'Keluar (' + (u.email || '') + ')';
@@ -1249,6 +1256,13 @@ input { font-family: 'Poppins', sans-serif; }
             }
             // Belum ada user — bisa jadi sesi masih dipulihkan: tunggu dulu.
             curUser = null;
+            if (_chartOpened) {
+                if (!_sessionToastShown) {
+                    _sessionToastShown = true;
+                    try { if (window.showToast) window.showToast('Sesi berakhir', 'Login Google berakhir — gambar & order MT5 dijeda sampai login lagi di Journal.', 'warn'); } catch (e) {}
+                }
+                return;
+            }
             try { window.FSChart.close(); } catch (e) {}
             _booted = false;
             if (!_authTimer) {
