@@ -203,18 +203,16 @@ input { font-family: 'Poppins', sans-serif; }
 </style>
 </head>
 <body>
-    <!-- ===== Login wall (login Google wajib) ===== -->
+    <!-- ===== Layar muat (tanpa login di sini — login cukup sekali di Journal) ===== -->
     <div id="auth-screen">
         <div class="auth-brand"><div class="auth-brand-mark">FS</div><span class="auth-brand-sub">FREEDOM SYNDICATE</span></div>
         <div class="auth-card">
             <p style="font-size:0.75rem;letter-spacing:3px;color:#E8A90C;font-weight:800;text-transform:uppercase;margin:0 0 10px;">FS TradeView · Chart live</p>
             <h1 style="font-family:'Orbitron'; color:white; font-size:1.1rem;">FREEDOM SYNDICATE</h1>
-            <button class="btn-google" id="googleBtn" onclick="login()"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18"> LOGIN WITH GOOGLE</button>
-            <p style="font-size:0.75rem;color:#94a3b8;margin:16px 0 0;line-height:1.6;">Login dengan Google untuk membuka chart FS TradeView.</p>
-            <div class="auth-perks"><span>📈 Chart live Exness — emas, forex &amp; crypto</span><span>✏️ Gambar &amp; garis tersimpan di akunmu</span><span>🎯 Order MT5 real langsung dari chart</span></div>
+            <p style="font-size:1rem;color:#e2e8f0;margin:18px 0 0;">⏳ Memuat chart…</p>
+            <p style="font-size:0.75rem;color:#94a3b8;margin:12px 0 0;line-height:1.6;">Login cukup sekali di Journal — kalau kamu belum login, kamu diarahkan ke sana.</p>
+            <p style="font-size:0.8rem;margin:18px 0 0;"><a href="journal.html" style="color:#E8A90C;">← Kembali ke Journal</a></p>
         </div>
-        <div class="auth-feats"><span>📈 FS TradeView</span><span>✏️ Gambar tersimpan</span><span>🎯 Order MT5 Real</span></div>
-        <p class="auth-foot">GRATIS UNTUK ANGGOTA &nbsp;·&nbsp; BEYOND THE LIMITS • 2026</p>
     </div>
 
     <div id="toast-stack" aria-live="polite"></div>
@@ -446,37 +444,10 @@ input { font-family: 'Poppins', sans-serif; }
 
     <script>
         // ================= Boot chart.html (v52) =================
-        // login() — salinan journal.html (popup Google + fallback redirect,
-        // termasuk cabang Capacitor + pesan error yang sama).
-        async function login() {
-            const p = new firebase.auth.GoogleAuthProvider();
-            p.addScope('email');
-            p.addScope('profile');
-            p.setCustomParameters({ prompt: 'select_account' });
-            const inApp = !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication);
-            if (inApp) {
-                try {
-                    const r = await window.Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle();
-                    if (r && r.credential && r.credential.idToken) {
-                        const cred = firebase.auth.GoogleAuthProvider.credential(r.credential.idToken);
-                        await auth.signInWithCredential(cred);
-                        return;
-                    }
-                    alert('Login native gagal (tidak ada credential). Coba lagi atau login lewat browser.');
-                } catch (e) { alert('Login native gagal: ' + (e && e.message ? e.message : e) + '. Dialihkan ke halaman Google.'); }
-                auth.signInWithRedirect(p);
-                return;
-            }
-            try {
-                await auth.signInWithPopup(p);
-            } catch (e) {
-                if (!e || e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
-                if (e.code === 'auth/popup-blocked') { alert('Popup login diblokir browser. Izinkan popup untuk situs ini, lalu tekan LOGIN WITH GOOGLE lagi.'); return; }
-                if (e.code === 'auth/unauthorized-domain') { alert('Login gagal: alamat situs ini belum didaftarkan di Firebase. Beri tahu owner untuk mendaftarkannya di Firebase Console (Authentication, Settings, Authorized domains).'); return; }
-                if (e.code === 'auth/operation-not-allowed') { alert('Login Google belum diaktifkan di Firebase. Beri tahu owner untuk mengaktifkannya di Firebase Console (Authentication, Sign-in method, Google).'); return; }
-                alert('Login gagal: ' + (e.message || e));
-            }
-        }
+        // TIDAK ADA login di chart.html — login cukup sekali di Journal.
+        // Kalau sesi tidak ada, onAuthStateChanged di bawah mengarahkan ke journal.html.
+        // getRedirectResult dipertahankan sebagai jaring pengaman bila ada hasil
+        // redirect login yang mendarat di halaman ini.
         auth.getRedirectResult()
             .then(function () {})
             .catch(function (e) {
@@ -1280,10 +1251,13 @@ input { font-family: 'Poppins', sans-serif; }
         auth.onAuthStateChanged(function (u) {
             var wall = document.getElementById('auth-screen');
             if (!u) {
+                // Belum login: JANGAN tampilkan login di sini — login cukup sekali
+                // di Journal. Arahkan ke sana (sesi Firebase sama, jadi setelah
+                // login di Journal, chart terbuka langsung tanpa login lagi).
                 curUser = null;
                 try { window.FSChart.close(); } catch (e) {}
                 _booted = false;
-                if (wall) wall.style.display = 'flex';
+                location.replace('journal.html');
                 return;
             }
             curUser = u;

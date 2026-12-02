@@ -1459,12 +1459,13 @@
         <div class="sb-brand"><span class="sb-brand-mark">◆</span><span>MENU NAVIGASI</span></div>
         <div class="sb-scroll">
         <div class="nav-group" data-group="analisis">
-            <button type="button" class="nav-group-head" onclick="sbToggleGroup(this.parentNode)" aria-expanded="false"><span class="ngh-ico">🎯</span><span class="ngh-title">Analisis & Sinyal</span><span class="ngh-count">4</span><span class="ngh-chev">›</span></button>
+            <button type="button" class="nav-group-head" onclick="sbToggleGroup(this.parentNode)" aria-expanded="false"><span class="ngh-ico">🎯</span><span class="ngh-title">Analisis & Sinyal</span><span class="ngh-count">5</span><span class="ngh-chev">›</span></button>
             <div class="nav-group-body"><div class="nav-group-inner">
             <a href="#" class="nav-link" onclick="openTab('signal-tab', this); toggleNav()"><span class="nav-ico">📡</span><span class="nav-txt">Signal <span id="badge-signal" class="nav-badge" style="display:none;"></span></span></a>
             <a href="#" class="nav-link" onclick="openTab('fundamental-tab', this); if(window.toggleNav)toggleNav()"><span class="nav-ico">🏦</span><span class="nav-txt">Fundamental</span></a>
             <a href="#" class="nav-link" onclick="openTab('chart-tab', this); toggleNav()"><span class="nav-ico">📈</span><span class="nav-txt">Chart</span></a>
             <a href="#" class="nav-link" onclick="openTab('indikator-tab', this); if(window.toggleNav)toggleNav()"><span class="nav-ico">📈</span><span class="nav-txt">Indikator</span></a>
+            <a href="#" class="nav-link" onclick="openTab('musiman-tab', this); if(window.toggleNav)toggleNav()"><span class="nav-ico">🗓️</span><span class="nav-txt">Statistik Musiman</span></a>
             </div></div>
         </div>
         <div class="nav-group" data-group="pasar">
@@ -2625,6 +2626,80 @@
                 <button class="fsx-btn gold" style="width:100%;margin-top:10px" onclick="FSX.content.add('indicators',{title:'ind-t',desc:'ind-d',code:'ind-c'})">SIMPAN</button></div>
         </div></div>
 
+        <!-- STATISTIK MUSIMAN (v53) -->
+        <style id="ms-v53">
+        #musiman-tab .fsx-in{font-size:13px;min-height:44px}
+        .ms-hm{display:grid;grid-template-columns:38px repeat(12,minmax(0,1fr));gap:2px;min-width:0}
+        .ms-hm-h{font-size:11px;color:#94a3b8;text-align:center;padding:2px 0;font-weight:700}
+        .ms-yr{font-size:11px;color:#cbd5e1;font-weight:700;display:flex;align-items:center;justify-content:flex-end;padding-right:4px}
+        .ms-cell{min-height:40px;border:0;border-radius:6px;padding:0;cursor:pointer;font-size:11px;font-weight:700;color:#fff;font-family:'Poppins',sans-serif;line-height:1.1}
+        .ms-cell b{display:none;font-weight:700}
+        @media(min-width:640px){.ms-cell b{display:block}}
+        .ms-cell.empty{background:transparent;border:1px dashed #263449;cursor:default}
+        .ms-cell.na{background:#1e293b}
+        .ms-cell.sel{outline:2px solid #38bdf8;outline-offset:-2px}
+        .ms-detail{margin-top:10px;font-size:12px;line-height:1.7;background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.25);border-radius:12px;padding:10px 12px;color:#e2e8f0;min-height:40px}
+        .ms-detail b{color:#fff}
+        .ms-leg{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:#94a3b8;margin-top:10px;align-items:center}
+        .ms-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+        .ms-yr-sel{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+        .ms-yr-sel label{font-size:12px;color:#9ca3af;white-space:nowrap}
+        .ms-yr-sel select{flex:1}
+        #ms-arch .fx-table td,#ms-arch .fx-table th{font-size:11px;padding:6px 4px}
+        #ms-intra .fx-table td,#ms-intra .fx-table th{font-size:11px;padding:6px 4px}
+        #musiman-tab .fx-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+        </style>
+        <div id="musiman-tab" class="tab-content"><div class="inner-padding">
+            <div class="fsx-sub"><button class="fsx-back" onclick="FSX.go('home-tab')">‹</button><h2>🗓️ STATISTIK MUSIMAN</h2><button class="fsx-btn" onclick="FSX.musiman.reload()" title="Muat ulang">↻</button></div>
+            <div class="fsx-card">
+                <label class="fsx-lbl" for="ms-pair">Pair</label>
+                <select class="fsx-in" id="ms-pair" onchange="FSX.musiman.setPair(this.value)">
+                    <option value="EURUSD">EURUSD — Euro / Dolar</option>
+                    <option value="GBPUSD">GBPUSD — Pound / Dolar</option>
+                    <option value="USDJPY">USDJPY — Dolar / Yen</option>
+                    <option value="AUDUSD">AUDUSD — Dolar Aus / Dolar</option>
+                    <option value="USDCAD">USDCAD — Dolar / Dolar Can</option>
+                    <option value="USDCHF">USDCHF — Dolar / Franc</option>
+                    <option value="NZDUSD">NZDUSD — Dolar NZ / Dolar</option>
+                    <option value="EURJPY">EURJPY — Euro / Yen</option>
+                    <option value="GBPJPY">GBPJPY — Pound / Yen</option>
+                    <option value="EURGBP">EURGBP — Euro / Pound</option>
+                    <option value="AUDJPY">AUDJPY — Dolar Aus / Yen</option>
+                    <option value="AUDCHF">AUDCHF — Dolar Aus / Franc</option>
+                    <option value="AUDCAD">AUDCAD — Dolar Aus / Dolar Can</option>
+                    <option value="AUDNZD">AUDNZD — Dolar Aus / Dolar NZ</option>
+                    <option value="CADJPY">CADJPY — Dolar Can / Yen</option>
+                    <option value="CHFJPY">CHFJPY — Franc / Yen</option>
+                    <option value="NZDJPY">NZDJPY — Dolar NZ / Yen</option>
+                    <option value="NZDCAD">NZDCAD — Dolar NZ / Dolar Can</option>
+                    <option value="NZDCHF">NZDCHF — Dolar NZ / Franc</option>
+                    <option value="XAUUSD" selected>XAUUSD — Emas</option>
+                    <option value="XAGUSD">XAGUSD — Perak</option>
+                </select>
+                <div class="fsx-note" id="ms-pairnote" style="margin-top:8px">Emas — data futures (GC=F).</div>
+            </div>
+            <div class="fsx-card"><h3>HEATMAP BULANAN · <span id="ms-hm-pair">XAUUSD</span></h3>
+                <div class="ms-hm" id="ms-hm"><div class="fsx-empty">Memuat data bulanan…</div></div>
+                <div class="ms-detail" id="ms-detail">Ketuk sel berwarna untuk melihat detail bulan (return + OHLC).</div>
+                <div class="ms-leg"><span><i style="background:#16a34a"></i>Naik</span><span><i style="background:#dc2626"></i>Turun</span><span><i style="background:#1e293b"></i>±0,5% / tanpa return</span><span><i style="background:transparent;border:1px dashed #263449"></i>Bulan tidak tersedia</span></div>
+                <div class="fsx-note">Return bulanan = close bulan ini ÷ close bulan lalu − 1 (close-to-close). Sel kosong = bulan tidak tersedia di data — tidak diisi/diinterpolasi. Des 2026 masih berjalan.</div>
+            </div>
+            <div class="fsx-card"><h3>ARSIP BULANAN</h3>
+                <div class="ms-yr-sel"><label for="ms-year">Tahun</label><select class="fsx-in" id="ms-year" onchange="FSX.musiman.setYear(+this.value)"></select></div>
+                <div id="ms-arch"><div class="fsx-empty">Memuat…</div></div>
+                <div class="fsx-note">“—” pada kolom Return = return tidak dihitung karena close bulan sebelumnya tidak tersedia di data.</div>
+            </div>
+            <div class="fsx-card"><h3>PETA INTRADAY 24 JAM (WIB)</h3>
+                <div id="ms-intra"><div class="fsx-empty">Memuat…</div></div>
+                <div class="fsx-note">500 candle H1 terakhir dari Exness, dikelompokkan per jam WIB. Rata-rata = rerata return (close−open)/open tiap candle dalam jam itu. Label kecenderungan bersifat deskriptif dari data yang sama — bukan sinyal.</div>
+            </div>
+            <div class="fsx-card"><h3>RETURN TAHUNAN</h3>
+                <div id="ms-ann"><div class="fsx-empty">Memuat…</div></div>
+                <div class="fsx-note">Return tahunan = close Des tahun itu ÷ close Des tahun lalu − 1. Bila close Des tidak tersedia, dipakai close terakhir yang tersedia di tahun itu (lihat keterangan). 2026 parsial — Des 2026 masih berjalan dan tidak dipakai sebagai tahun final.</div>
+            </div>
+            <div class="fsx-note">Data bulanan: Yahoo Finance. Intraday: Exness. Statistik deskriptif dari data historis — bukan saran investasi.</div>
+        </div></div>
+
         <!-- VIDEO EDUKASI -->
 
         <div id="video-tab" class="tab-content"><div class="inner-padding">
@@ -2959,7 +3034,7 @@ function loadVipMembers(){
         <button onclick="extendVipKey('${d.email}',0)" class="vip-action-btn" style="background:rgba(168,85,247,.15);color:#c084fc;border:1px solid rgba(168,85,247,.4)">♾️</button>
         <button onclick="revokeVipKey('${d.k}','${d.email}')" class="vip-action-btn btn-revoke" style="margin-left:auto">REVOKE</button></div></div>`});
     list.innerHTML=html})}
-const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab','chart-tab','economic-tab','sesi-tab','video-tab','materi-tab','broker-tab'];
+const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab','chart-tab','economic-tab','sesi-tab','video-tab','materi-tab','broker-tab','musiman-tab'];
 
         /* ===== DIALOG KUSTOM (pengganti confirm/prompt/alert yang bisa diblokir browser) ===== */
         function fsModal(html) {
@@ -6034,5 +6109,326 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ 
     })();
     </script>
     <script src="fs-bento.js" defer></script>
+<script>
+/* =====================================================================
+   v53 — STATISTIK MUSIMAN (FSX.musiman)
+   Tab gratis (FREE_TABS). Data bulanan statis musiman-data.json
+   (Yahoo Finance); intraday H1 dari Worker /ex/candles (Exness).
+   Return bulanan & tahunan CLOSE-TO-CLOSE (bukan open):
+   bulanan = close[M]/close[M-1]-1, M-1 = bulan kalender sebelumnya;
+   bila bulan sebelumnya tidak ada di data, return tidak dihitung
+   (sel tetap tampil netral, arsip "—"). Tahunan = close Des[Y] /
+   close Des[Y-1]-1; bila Des hilang dipakai close terakhir tersedia
+   di tahun itu + keterangan jujur. Des-2026 parsial: tampil di
+   heatmap/arsip berlabel "berjalan", TIDAK dipakai untuk return
+   tahunan 2026 (dipakai close terakhir s.d. Nov 2026). Bulan hilang
+   = sel kosong, tanpa interpolasi. OHLC yang sedikit di luar
+   [low, high] (artefak pembulatan Yahoo) di-clamp hanya saat tampil,
+   dataset tidak diubah. Intraday di-fetch sekali per pair per sesi,
+   cache di memori; bila gagal tampilkan empty state jujur.
+   Init lewat MutationObserver pada #musiman-tab (INIT di fsx.js
+   tidak diubah — file itu milik koordinator/verifier).
+   ===================================================================== */
+(function () {
+    'use strict';
+    var FSX = window.FSX = window.FSX || {};
+    var PAIRS = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'EURJPY', 'GBPJPY', 'EURGBP', 'AUDJPY', 'AUDCHF', 'AUDCAD', 'AUDNZD', 'CADJPY', 'CHFJPY', 'NZDJPY', 'NZDCAD', 'NZDCHF', 'XAUUSD', 'XAGUSD'];
+    var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    var WK = 'https://fs-ai.sanlana1903.workers.dev';
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var $ = function (id) { return document.getElementById(id); };
+    var pad2 = function (n) { return String(n).padStart(2, '0'); };
+    var isJpy = function (p) { return p.indexOf('JPY') >= 0; };
+    var decOf = function (p) { return (p === 'XAUUSD' || p === 'XAGUSD') ? 2 : isJpy(p) ? 3 : 4; };
+    var fmtP = function (v, p) { return (v == null || !isFinite(v)) ? '—' : (+v).toFixed(decOf(p)); };
+    var fmtR = function (r) { return (r == null || !isFinite(r)) ? '—' : (r >= 0 ? '+' : '') + (r * 100).toFixed(2) + '%'; };
+    var fmtR1 = function (r) { return (r == null || !isFinite(r)) ? '' : (r >= 0 ? '+' : '') + (r * 100).toFixed(1) + '%'; };
+    var prevKey = function (ym) { var y = +ym.slice(0, 4), m = +ym.slice(5, 7); return (m === 1) ? (y - 1) + '-12' : y + '-' + pad2(m - 1); };
+    var keyY = function (ym) { return +ym.slice(0, 4); };
+    var keyM = function (ym) { return +ym.slice(5, 7); };
+    function jget(url, ms) {
+        var c = new AbortController(); var t = setTimeout(function () { c.abort(); }, ms || 12000);
+        return fetch(url, { signal: c.signal }).then(function (r) { clearTimeout(t); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function (e) { clearTimeout(t); throw e; });
+    }
+    function msColor(r) {
+        if (r == null || !isFinite(r)) return '#1e293b';
+        var a = Math.abs(r);
+        if (a < 0.005) return '#1e293b';
+        if (r > 0) return a < 0.01 ? '#14532d' : a < 0.02 ? '#166534' : a < 0.04 ? '#15803d' : a < 0.07 ? '#16a34a' : a < 0.12 ? '#22c55e' : '#4ade80';
+        return a < 0.01 ? '#7f1d1d' : a < 0.02 ? '#991b1b' : a < 0.04 ? '#b91c1c' : a < 0.07 ? '#dc2626' : a < 0.12 ? '#ef4444' : '#f87171';
+    }
+    var wibHour = null, wibDT = null;
+    try { wibHour = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', hourCycle: 'h23' }); } catch (e) {}
+    try { wibDT = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+    function hourWib(tsMs) {
+        if (wibHour) { var h = +wibHour.format(new Date(tsMs)); if (isFinite(h)) return h; }
+        var d = new Date(tsMs); return (d.getUTCHours() + 7) % 24;
+    }
+    function dtWib(tsMs) {
+        if (wibDT) return wibDT.format(new Date(tsMs));
+        return new Date(tsMs).toISOString().slice(0, 16).replace('T', ' ');
+    }
+    /* Return bulanan close-to-close; null bila bulan ini / bulan
+       kalender sebelumnya tidak ada di data. */
+    function monRet(map, ym) {
+        var cur = map[ym]; if (!cur) return null;
+        var prev = map[prevKey(ym)]; if (!prev || !prev.c || !cur.c) return null;
+        return cur.c / prev.c - 1;
+    }
+    function lastCloseInYear(map, y, maxMonth) {
+        for (var m = maxMonth; m >= 1; m--) {
+            var k = y + '-' + pad2(m);
+            if (map[k] && map[k].c) return { key: k, c: map[k].c };
+        }
+        return null;
+    }
+    function annualRet(map, y) {
+        var end = lastCloseInYear(map, y, y === 2026 ? 11 : 12); // Des-2026 berjalan: jangan dipakai
+        var start = lastCloseInYear(map, y - 1, 12);
+        if (!end || !start) return null;
+        var notes = [];
+        if (y === 2026) notes.push('Parsial, s.d. ' + MON[keyM(end.key) - 1] + ' 2026 — Des 2026 berjalan');
+        else if (keyM(end.key) !== 12) notes.push('s.d. ' + MON[keyM(end.key) - 1] + ' ' + y + ' (Des ' + y + ' tidak tersedia)');
+        if (keyM(start.key) !== 12) notes.push('Basis ' + MON[keyM(start.key) - 1] + ' ' + (y - 1) + ' (Des ' + (y - 1) + ' tidak tersedia)');
+        if (!notes.length) notes.push('Penuh');
+        return { y: y, ret: end.c / start.c - 1, note: notes.join(' · ') };
+    }
+
+    FSX.musiman = {
+        pair: 'XAUUSD',
+        data: null, loaded: false, loading: false, err: '',
+        year: 2026, selYm: null,
+        intra: {}, intraBusy: {},
+        map: function () { return (this.data && this.data[this.pair]) || null; },
+        yearsOf: function (map) {
+            var ys = {}, k; for (k in map) ys[keyY(k)] = 1;
+            return Object.keys(ys).map(Number).sort(function (a, b) { return a - b; });
+        },
+        open: function () {
+            if (!this.data && !this.loading) this.load();
+            else this.renderAll();
+        },
+        load: function (force) {
+            var self = this;
+            if (this.loading && !force) return;
+            this.loading = true;
+            jget('musiman-data.json?v=53' + (force ? '&t=' + Date.now() : ''), 15000).then(function (j) {
+                var out = {}, ok = false, p, i, r;
+                for (p in j) {
+                    if (!Array.isArray(j[p])) continue;
+                    var m = {};
+                    for (i = 0; i < j[p].length; i++) {
+                        r = j[p][i];
+                        if (r && r[0] && isFinite(r[4])) m[r[0]] = { o: +r[1], h: +r[2], l: +r[3], c: +r[4] };
+                    }
+                    if (Object.keys(m).length) { out[p] = m; ok = true; }
+                }
+                if (!ok) throw new Error('musiman-data.json kosong');
+                self.data = out; self.loaded = true; self.err = '';
+                self.loading = false; self.renderAll();
+            }).catch(function (e) {
+                self.loading = false; self.err = e && e.message ? e.message : 'gagal memuat';
+                var h = $('ms-hm'); if (h) h.innerHTML = '<div class="fsx-empty">Data bulanan tidak tersedia.<br>' + esc(self.err) + '<br><button class="fsx-btn pri" style="margin-top:10px" onclick="FSX.musiman.load(true)">🔄 Coba lagi</button></div>';
+                var a = $('ms-arch'); if (a) a.innerHTML = '<div class="fsx-empty">Data bulanan tidak tersedia.</div>';
+                var n = $('ms-ann'); if (n) n.innerHTML = '<div class="fsx-empty">Data bulanan tidak tersedia.</div>';
+            });
+        },
+        reload: function () { this.intra = {}; this.intraBusy = {}; this.load(true); this.renderIntraday(true); },
+        setPair: function (v) {
+            if (PAIRS.indexOf(v) < 0) return;
+            this.pair = v; this.selYm = null;
+            var map = this.map();
+            this.year = map ? Math.max.apply(null, this.yearsOf(map)) : 2026;
+            this.renderAll();
+        },
+        setYear: function (y) { this.year = y; this.renderArchive(); },
+        renderAll: function () {
+            if (!this.data) return;
+            this.renderPairNote(); this.renderHeatmap(); this.renderYearSel(); this.renderArchive(); this.renderAnnual(); this.renderIntraday();
+        },
+        renderPairNote: function () {
+            var n = $('ms-pairnote'); if (!n) return;
+            if (this.pair === 'XAUUSD') n.textContent = 'Emas — data futures (GC=F).';
+            else if (this.pair === 'XAGUSD') n.textContent = 'Perak — data futures (SI=F).';
+            else n.textContent = 'Data bulanan 2003–sekarang dari Yahoo Finance.';
+            var hp = $('ms-hm-pair'); if (hp) hp.textContent = this.pair;
+        },
+        renderHeatmap: function () {
+            var host = $('ms-hm'); if (!host) return;
+            var map = this.map(); if (!map) { host.innerHTML = '<div class="fsx-empty">Memuat data bulanan…</div>'; return; }
+            var ys = this.yearsOf(map).filter(function (y) { return y >= 2003; });
+            if (!ys.length) { host.innerHTML = '<div class="fsx-empty">Tidak ada data 2003–sekarang untuk ' + esc(this.pair) + '.</div>'; return; }
+            var h = '<div></div>' + MON.map(function (m) { return '<div class="ms-hm-h">' + m + '</div>'; }).join('');
+            var self = this;
+            ys.forEach(function (y) {
+                h += '<div class="ms-yr">' + y + '</div>';
+                for (var m = 1; m <= 12; m++) {
+                    var ym = y + '-' + pad2(m), r = map[ym];
+                    if (!r) { h += '<button type="button" class="ms-cell empty" disabled aria-label="' + MON[m - 1] + ' ' + y + ': tidak tersedia"></button>'; continue; }
+                    var ret = monRet(map, ym);
+                    var col = msColor(ret);
+                    var txt = ret == null ? '—' : fmtR(ret);
+                    var dark = (ret != null && Math.abs(ret) >= 0.12);
+                    var run = (ym === '2026-12') ? ' · berjalan' : '';
+                    h += '<button type="button" class="ms-cell' + (ret == null ? ' na' : '') + (self.selYm === ym ? ' sel' : '') + '" data-ym="' + ym + '" style="background:' + col + ';color:' + (dark ? '#052e16' : '#fff') + '" title="' + esc(self.pair + ' · ' + MON[m - 1] + ' ' + y + ': ' + txt + run) + '" aria-label="' + esc(self.pair + ' ' + MON[m - 1] + ' ' + y + ': ' + txt + run) + '"><b>' + esc(fmtR1(ret)) + '</b></button>';
+                }
+            });
+            host.innerHTML = h;
+        },
+        showDetail: function (ym) {
+            var map = this.map(); if (!map) return;
+            var r = map[ym]; if (!r) return;
+            var host = $('ms-detail'); if (!host) return;
+            this.selYm = ym;
+            var cells = document.querySelectorAll('#ms-hm .ms-cell[data-ym]');
+            cells.forEach(function (c) { c.classList.toggle('sel', c.dataset.ym === ym); });
+            var ret = monRet(map, ym);
+            var dh = Math.max(r.h, r.o, r.c), dl = Math.min(r.l, r.o, r.c); // clamp artefak pembulatan, tampil saja
+            var col = (ret == null) ? '#cbd5e1' : (ret >= 0 ? '#4ade80' : '#f87171');
+            var retTxt, why = '';
+            if (ret == null) {
+                retTxt = '—';
+                var pk = prevKey(ym);
+                var first = Object.keys(map).sort()[0];
+                why = (ym === first) ? ' (bulan pertama data)' : ' — close ' + MON[keyM(pk) - 1] + ' ' + keyY(pk) + ' tidak tersedia di data';
+            } else retTxt = fmtR(ret);
+            host.innerHTML = '<b>' + esc(this.pair) + ' · ' + MON[keyM(ym) - 1] + ' ' + keyY(ym) + '</b><br>' +
+                'Return: <b style="color:' + col + '">' + esc(retTxt) + '</b>' + (ret != null ? ' (close-to-close)' : '') + esc(why) + '<br>' +
+                'Open ' + esc(fmtP(r.o, this.pair)) + ' · High ' + esc(fmtP(dh, this.pair)) + ' · Low ' + esc(fmtP(dl, this.pair)) + ' · Close ' + esc(fmtP(r.c, this.pair)) +
+                (ym === '2026-12' ? '<br>Des 2026 masih berjalan — angka bulan ini belum final.' : '');
+        },
+        renderYearSel: function () {
+            var sel = $('ms-year'); if (!sel) return;
+            var map = this.map(); if (!map) return;
+            var ys = this.yearsOf(map).filter(function (y) { return y >= 2003; }).sort(function (a, b) { return b - a; });
+            if (ys.indexOf(this.year) < 0) this.year = ys[0] || 2026;
+            sel.innerHTML = ys.map(function (y) { return '<option value="' + y + '"' + (y === FSX.musiman.year ? ' selected' : '') + '>' + y + '</option>'; }).join('');
+        },
+        renderArchive: function () {
+            var host = $('ms-arch'); if (!host) return;
+            var map = this.map(); if (!map) { host.innerHTML = '<div class="fsx-empty">Memuat…</div>'; return; }
+            var y = this.year, p = this.pair, rows = '';
+            for (var m = 1; m <= 12; m++) {
+                var ym = y + '-' + pad2(m), r = map[ym];
+                if (!r) continue;
+                var ret = monRet(map, ym);
+                var dh = Math.max(r.h, r.o, r.c), dl = Math.min(r.l, r.o, r.c);
+                rows += '<tr><td><b>' + MON[m - 1] + ' ' + y + '</b>' + (ym === '2026-12' ? ' <span style="color:#fbbf24">· berjalan</span>' : '') + '</td>' +
+                    '<td class="num">' + esc(fmtP(r.o, p)) + '</td><td class="num">' + esc(fmtP(dh, p)) + '</td><td class="num">' + esc(fmtP(dl, p)) + '</td><td class="num">' + esc(fmtP(r.c, p)) + '</td>' +
+                    '<td class="num" style="color:' + (ret == null ? '#94a3b8' : ret >= 0 ? '#4ade80' : '#f87171') + '"><b>' + esc(fmtR(ret)) + '</b></td></tr>';
+            }
+            host.innerHTML = rows
+                ? '<table class="fx-table"><tr><th>Bulan</th><th style="text-align:right">Open</th><th style="text-align:right">High</th><th style="text-align:right">Low</th><th style="text-align:right">Close</th><th style="text-align:right">Return</th></tr>' + rows + '</table>'
+                : '<div class="fsx-empty">Tidak ada data bulan ' + y + ' untuk ' + esc(p) + '.</div>';
+        },
+        renderAnnual: function () {
+            var host = $('ms-ann'); if (!host) return;
+            var map = this.map(); if (!map) { host.innerHTML = '<div class="fsx-empty">Memuat…</div>'; return; }
+            var ys = this.yearsOf(map).filter(function (y) { return y >= 2003; });
+            var rows = '';
+            ys.forEach(function (y) {
+                var a = annualRet(map, y);
+                if (!a) return;
+                rows += '<tr><td><b>' + y + '</b>' + (y === 2026 ? ' <span style="color:#fbbf24">· parsial</span>' : '') + '</td>' +
+                    '<td class="num" style="color:' + (a.ret >= 0 ? '#4ade80' : '#f87171') + '"><b>' + esc(fmtR(a.ret)) + '</b></td>' +
+                    '<td style="font-size:11px;color:#94a3b8">' + esc(a.note) + '</td></tr>';
+            });
+            host.innerHTML = rows
+                ? '<table class="fx-table"><tr><th>Tahun</th><th style="text-align:right">Return</th><th>Keterangan</th></tr>' + rows + '</table>'
+                : '<div class="fsx-empty">Belum ada return tahunan untuk ' + esc(this.pair) + '.</div>';
+        },
+        renderIntraday: function (forceReload) {
+            var host = $('ms-intra'); if (!host) return;
+            var p = this.pair;
+            var cached = this.intra[p];
+            if (cached && cached.err) {
+                host.innerHTML = '<div class="fsx-empty">📡 Intraday tidak tersedia.<br>' + esc(cached.err) + '<br><button class="fsx-btn pri" style="margin-top:10px" onclick="FSX.musiman.retryIntra()">🔄 Coba lagi</button></div>';
+                return;
+            }
+            if (cached && cached.rows) { this.drawIntraday(cached); return; }
+            if (this.intraBusy[p]) { host.innerHTML = '<div class="fsx-empty">Memuat peta intraday ' + esc(p) + '…</div>'; return; }
+            host.innerHTML = '<div class="fsx-empty">Memuat peta intraday ' + esc(p) + '…</div>';
+            this.fetchIntraday(p);
+        },
+        retryIntra: function () { delete this.intra[this.pair]; delete this.intraBusy[this.pair]; this.renderIntraday(true); },
+        fetchIntraday: function (pair) {
+            var self = this;
+            this.intraBusy[pair] = true;
+            var exSym = pair + 'c'; // pola EX_SYM di fschart.js: semua pair ini + 'c'
+            jget(WK + '/ex/candles?symbol=' + encodeURIComponent(exSym) + '&interval=1h&count=500', 15000).then(function (j) {
+                delete self.intraBusy[pair];
+                if (!j || j.error) {
+                    var det = (j && j.detail) ? String(j.detail) : '';
+                    var msg = /429|RATE_LIMIT/i.test(det) ? 'Exness membatasi permintaan (rate limit) — coba lagi nanti.' : 'Exness tidak merespons — coba lagi nanti.';
+                    self.intra[pair] = { err: msg };
+                } else if (!Array.isArray(j.candles) || !j.candles.length) {
+                    self.intra[pair] = { err: 'Exness mengembalikan candle kosong — coba lagi nanti.' };
+                } else {
+                    var byH = [], h, i, c;
+                    for (h = 0; h < 24; h++) byH.push({ n: 0, sum: 0, up: 0, down: 0 });
+                    var lastTs = 0;
+                    for (i = 0; i < j.candles.length; i++) {
+                        c = j.candles[i];
+                        if (!c || !isFinite(c.time) || !isFinite(c.open) || !isFinite(c.close) || !c.open) continue;
+                        var hh = hourWib(c.time * 1000);
+                        var rt = (c.close / c.open - 1);
+                        byH[hh].n++; byH[hh].sum += rt;
+                        if (c.close > c.open) byH[hh].up++; else if (c.close < c.open) byH[hh].down++;
+                        if (c.time * 1000 > lastTs) lastTs = c.time * 1000;
+                    }
+                    self.intra[pair] = { rows: byH, lastTs: lastTs, n: j.candles.length };
+                }
+                if (self.pair === pair) self.renderIntraday();
+            }).catch(function (e) {
+                delete self.intraBusy[pair];
+                self.intra[pair] = { err: (e && e.name === 'AbortError') ? 'Timeout — koneksi ke Exness lambat, coba lagi.' : 'Exness tidak merespons — coba lagi nanti.' };
+                if (self.pair === pair) self.renderIntraday();
+            });
+        },
+        drawIntraday: function (cached) {
+            var host = $('ms-intra'); if (!host) return;
+            var rows = '';
+            for (var h = 0; h < 24; h++) {
+                var x = cached.rows[h];
+                var avg = x.n ? x.sum / x.n : null;
+                var up = x.n ? (x.up / x.n * 100) : null;
+                var down = x.n ? (x.down / x.n * 100) : null;
+                var lbl, lc;
+                if (!x.n) { lbl = '—'; lc = '#94a3b8'; }
+                else if (x.n < 5) { lbl = 'Data sedikit'; lc = '#fbbf24'; }
+                else if (up >= 65 && avg > 0) { lbl = 'Cenderung naik'; lc = '#4ade80'; }
+                else if (up <= 35 && avg < 0) { lbl = 'Cenderung turun'; lc = '#f87171'; }
+                else { lbl = 'Sideways'; lc = '#cbd5e1'; }
+                rows += '<tr><td><b>' + pad2(h) + '–' + pad2((h + 1) % 24) + '</b></td>' +
+                    '<td class="num" style="color:' + (avg == null ? '#94a3b8' : avg >= 0 ? '#4ade80' : '#f87171') + '"><b>' + (avg == null ? '—' : fmtR(avg)) + '</b></td>' +
+                    '<td class="num">' + (up == null ? '—' : up.toFixed(0) + '%') + '</td>' +
+                    '<td class="num">' + (down == null ? '—' : down.toFixed(0) + '%') + '</td>' +
+                    '<td class="num">' + (x.n || '—') + '</td>' +
+                    '<td style="color:' + lc + '"><b>' + lbl + '</b></td></tr>';
+            }
+            var meta = 'N total ' + cached.n + ' candle H1 · Candle terakhir ' + esc(dtWib(cached.lastTs)) + ' WIB.';
+            if (cached.lastTs && Date.now() - cached.lastTs > 48 * 3600 * 1000) meta += ' ⚠️ Candle terakhir sudah lebih dari 48 jam lalu — data mungkin basi.';
+            host.innerHTML = '<table class="fx-table"><tr><th>Jam WIB</th><th style="text-align:right">Rata-rata</th><th style="text-align:right">Naik</th><th style="text-align:right">Turun</th><th style="text-align:right">N</th><th>Kecenderungan</th></tr>' + rows + '</table>' +
+                '<div class="fsx-note" style="margin-top:8px">' + esc(meta) + '</div>';
+        }
+    };
+
+    /* Init saat tab dibuka (tanpa mengubah INIT di fsx.js). */
+    function boot() {
+        var tab = $('musiman-tab'); if (!tab) return;
+        try {
+            var mo = new MutationObserver(function () { if (tab.classList.contains('active')) FSX.musiman.open(); });
+            mo.observe(tab, { attributes: true, attributeFilter: ['class'] });
+        } catch (e) {}
+        if (tab.classList.contains('active')) FSX.musiman.open();
+        var hm = $('ms-hm');
+        if (hm) hm.addEventListener('click', function (e) {
+            var b = e.target.closest ? e.target.closest('.ms-cell[data-ym]') : null;
+            if (b) FSX.musiman.showDetail(b.dataset.ym);
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
 </body>
 </html>
