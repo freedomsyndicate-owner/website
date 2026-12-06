@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#020617">
+    <title>Game | FREEDOM SYNDICATE</title>
+    <meta name="description" content="Game gratis Freedom Syndicate: FS Racing, FS Starfighter, FS Football Manager, dan mini-game klasik — main langsung di browser.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="fs-bento.css">
+    <style>
+        .game-wrap { width: 100%; max-width: 860px; margin: 0 auto; padding: 76px 14px 24px; }
+        .game-hub-head { text-align: center; margin-bottom: 18px; }
+        .game-hub-head h1 { font-size: 2rem; margin: 6px 0 4px; letter-spacing: 1px; }
+        .game-hub-head p { color: var(--muted, #94A3B8); margin: 0; font-size: .9rem; }
+        .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+        .game-card { display: block; background: var(--card, #0B1220); border: 1px solid var(--line, #1E293B); border-radius: 16px; padding: 18px; color: inherit; text-decoration: none; cursor: pointer; transition: transform .15s ease, border-color .15s ease; }
+        .game-card:hover { transform: translateY(-2px); border-color: var(--gold, #E8A90C); }
+        .game-card .gc-ico { font-size: 2.4rem; line-height: 1; display: block; }
+        .game-card h2 { font-size: 1.05rem; margin: 10px 0 4px; }
+        .game-card p { margin: 0; color: var(--muted, #94A3B8); font-size: .85rem; }
+        .gc-chip { display: inline-block; margin-top: 10px; font-size: .72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+        .gc-chip--soon { background: rgba(232,169,12,.15); color: var(--gold, #E8A90C); border: 1px solid rgba(232,169,12,.4); }
+        .gc-chip--play { background: rgba(56,189,248,.15); color: #38BDF8; border: 1px solid rgba(56,189,248,.4); }
+        .gc-chip--new { background: rgba(34,197,94,.15); color: #4ADE80; border: 1px solid rgba(34,197,94,.4); }
+        .game-section { display: none; }
+        .game-section.active { display: block; }
+        .game-back { display: inline-block; margin-bottom: 14px; background: var(--card-2, #111827); border: 1px solid var(--line, #1E293B); color: var(--text, #F1F5F9); padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: .9rem; }
+        .game-back:hover { border-color: var(--gold, #E8A90C); }
+        .game-panel { background: var(--card, #0B1220); border: 1px solid var(--line, #1E293B); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+        .game-panel h2 { margin: 0 0 4px; font-size: 1.25rem; }
+        .game-panel .gp-sub { color: var(--muted, #94A3B8); font-size: .85rem; margin: 0 0 12px; }
+        .game-canvas-wrap { text-align: center; }
+        canvas.game-canvas { background: #020617; border: 1px solid var(--line, #1E293B); border-radius: 12px; max-width: 100%; touch-action: none; }
+        .game-hud { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0; font-size: .85rem; }
+        .game-hud span { background: var(--card-2, #111827); border: 1px solid var(--line, #1E293B); border-radius: 999px; padding: 4px 12px; }
+        .game-hud b { color: var(--gold, #E8A90C); }
+        .game-controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+        .game-btn { background: var(--gold, #E8A90C); color: #020617; border: none; border-radius: 10px; padding: 10px 18px; font-weight: 800; cursor: pointer; font-size: .95rem; }
+        .game-btn--ghost { background: var(--card-2, #111827); color: var(--text, #F1F5F9); border: 1px solid var(--line, #1E293B); }
+        .touch-row { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+        .touch-btn { width: 64px; height: 56px; font-size: 1.4rem; background: var(--card-2, #111827); color: var(--text, #F1F5F9); border: 1px solid var(--line, #1E293B); border-radius: 12px; cursor: pointer; }
+        .touch-btn:active { background: var(--gold, #E8A90C); color: #020617; }
+        .game-note { font-size: .78rem; color: var(--muted, #94A3B8); margin-top: 12px; line-height: 1.6; }
+        .game-note a { color: #38BDF8; }
+        .ship-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+        .ship-opt { background: var(--card-2, #111827); border: 2px solid var(--line, #1E293B); border-radius: 12px; padding: 12px; cursor: pointer; text-align: center; }
+        .ship-opt.sel { border-color: var(--gold, #E8A90C); }
+        .ship-opt .so-ico { font-size: 2rem; }
+        .ship-opt h3 { margin: 6px 0 2px; font-size: .95rem; }
+        .ship-opt p { margin: 0; font-size: .75rem; color: var(--muted, #94A3B8); }
+        .fm-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+        .fm-tab { background: var(--card-2, #111827); border: 1px solid var(--line, #1E293B); color: var(--text, #F1F5F9); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: .85rem; }
+        .fm-tab.sel { background: var(--gold, #E8A90C); color: #020617; border-color: var(--gold, #E8A90C); font-weight: 800; }
+        .fm-pane { display: none; }
+        .fm-pane.active { display: block; }
+        .fm-player { display: flex; align-items: center; gap: 10px; background: var(--card-2, #111827); border: 1px solid var(--line, #1E293B); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
+        .fm-player.in-xi { border-color: var(--gold, #E8A90C); background: rgba(232,169,12,.08); }
+        .fm-player .fp-pos { font-weight: 900; font-size: .75rem; background: #1E293B; border-radius: 6px; padding: 4px 7px; min-width: 34px; text-align: center; }
+        .fm-player .fp-info { flex: 1; min-width: 0; }
+        .fm-player .fp-name { font-weight: 700; font-size: .92rem; }
+        .fm-player .fp-meta { font-size: .75rem; color: var(--muted, #94A3B8); }
+        .fm-player .fp-rate { font-weight: 900; font-size: 1.1rem; color: var(--gold, #E8A90C); }
+        .fm-live { background: #020617; border: 1px solid var(--line, #1E293B); border-radius: 12px; padding: 12px; max-height: 220px; overflow-y: auto; font-size: .85rem; }
+        .fm-live div { padding: 4px 0; border-bottom: 1px dashed rgba(255,255,255,.06); }
+        .fm-live div:last-child { border-bottom: none; }
+        .fm-live .live-dot { color: #EF4444; font-weight: 900; }
+        table.fm-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+        table.fm-table th, table.fm-table td { padding: 7px 6px; border-bottom: 1px solid rgba(255,255,255,.07); text-align: left; }
+        table.fm-table th { color: var(--muted, #94A3B8); font-size: .75rem; text-transform: uppercase; letter-spacing: 1px; }
+        .fm-feed { background: #020617; border: 1px solid var(--line, #1E293B); border-radius: 12px; padding: 12px; max-height: 260px; overflow-y: auto; font-size: .88rem; }
+        .fm-feed div { padding: 4px 0; border-bottom: 1px dashed rgba(255,255,255,.06); }
+        .fm-score { text-align: center; font-size: 1.6rem; font-weight: 900; margin: 8px 0; }
+        .fm-score small { display: block; font-size: .8rem; color: var(--muted, #94A3B8); font-weight: 400; }
+    </style>
+</head>
+<body>
+    <header class="topbar"><button class="menu-toggle" onclick="location.href='index.html'" aria-label="Kembali ke Beranda">&larr;</button><span class="topbar-title">FREEDOM <b>SYNDICATE</b></span><button class="topbar-ai" onclick="location.href='hiburan.html'">🎮 <span class="tb-lbl">Hiburan</span></button></header>
+
+    <div class="main-wrapper game-wrap">
+
+        <!-- ============ HUB ============ -->
+        <section id="hub">
+            <div class="game-hub-head">
+                <span style="font-size:2.6rem;">🎮</span>
+                <h1>GAME</h1>
+                <p>Main gratis, langsung di browser — tanpa unduh, tanpa login.</p>
+            </div>
+            <div class="game-grid">
+                <a class="game-card" href="games/g2048/index.html"><span class="gc-ico">🔢</span><h2>2048</h2><p>Gabungkan angka hingga 2048.</p><span class="gc-chip gc-chip--soon">⏳ Akan Hadir</span></a>
+                <a class="game-card" href="games/dino/index.html"><span class="gc-ico">🦖</span><h2>Dino Run</h2><p>Lompat hindari kaktus sejauh mungkin.</p><span class="gc-chip gc-chip--soon">⏳ Akan Hadir</span></a>
+                <a class="game-card" href="games/tetris/index.html"><span class="gc-ico">🧱</span><h2>Tetris</h2><p>Susun balok, hapus baris sebanyak mungkin.</p><span class="gc-chip gc-chip--soon">⏳ Akan Hadir</span></a>
+                <a class="game-card" href="games/mines/index.html"><span class="gc-ico">💣</span><h2>Minesweeper</h2><p>Buka kotak, hindari ranjau tersembunyi.</p><span class="gc-chip gc-chip--soon">⏳ Akan Hadir</span></a>
+                <a class="game-card" href="games/breakout/index.html"><span class="gc-ico">🧱</span><h2>Breakout</h2><p>Pantulkan bola, hancurkan semua bata.</p><span class="gc-chip gc-chip--soon">⏳ Akan Hadir</span></a>
+                <a class="game-card" href="games/flappy/index.html"><span class="gc-ico">🐤</span><h2>Flappy</h2><p>Terbang lewati pipa sebanyak mungkin.</p><span class="gc-chip gc-chip--soon">⏳ Akan Hadir</span></a>
+                <div class="game-card" onclick="showGame('racing')" role="button" tabindex="0"><span class="gc-ico">🏎️</span><h2>FS Racing</h2><p>Balap mobil, hindari lalu lintas, kejar jarak terjauh.</p><span class="gc-chip gc-chip--play">▶ Main Sekarang</span> <span class="gc-chip gc-chip--new">✦ Baru</span></div>
+                <div class="game-card" onclick="showGame('starfighter')" role="button" tabindex="0"><span class="gc-ico">🚀</span><h2>FS Starfighter</h2><p>Tembak musuh di 10 sektor, kalahkan boss terakhir.</p><span class="gc-chip gc-chip--play">▶ Main Sekarang</span> <span class="gc-chip gc-chip--new">✦ Baru</span></div>
+                <div class="game-card" onclick="showGame('fm')" role="button" tabindex="0"><span class="gc-ico">⚽</span><h2>FS Football Manager</h2><p>Latih Freedom Syndicate FC, susun XI, menangkan liga.</p><span class="gc-chip gc-chip--play">▶ Main Sekarang</span> <span class="gc-chip gc-chip--new">✦ Baru</span></div>
+            </div>
+        </section>
+
+        <!-- ============ FS RACING ============ -->
+        <section id="game-racing" class="game-section">
+            <button class="game-back" onclick="showHub()">&larr; Kembali ke Daftar Game</button>
+            <div class="game-panel">
+                <h2>🏎️ FS Racing</h2>
+                <p class="gp-sub">Hindari mobil lain, kumpulkan koin, dan tempuh jarak sejauh mungkin. Tabrakan = game over.</p>
+                <div class="game-canvas-wrap"><canvas id="racingCanvas" class="game-canvas" width="360" height="520"></canvas></div>
+                <div class="game-hud">
+                    <span>Jarak: <b id="rcDist">0 m</b></span>
+                    <span>Kecepatan: <b id="rcSpeed">0 km/j</b></span>
+                    <span>Koin: <b id="rcCoins">0</b></span>
+                    <span>Rekor: <b id="rcBest">0 m</b></span>
+                </div>
+                <div class="game-controls">
+                    <button class="game-btn" id="rcStartBtn" onclick="racingStart()">▶ Mulai Balapan</button>
+                    <button class="game-btn game-btn--ghost" onclick="racingReset()">↺ Ulang</button>
+                </div>
+                <div class="touch-row">
+                    <button class="touch-btn" aria-label="Kiri" onpointerdown="racingSteer(-1)" onpointerup="racingSteer(0)">◀</button>
+                    <button class="touch-btn" aria-label="Gas" onpointerdown="racingBoost(true)" onpointerup="racingBoost(false)">▲</button>
+                    <button class="touch-btn" aria-label="Rem" onpointerdown="racingBrake(true)" onpointerup="racingBrake(false)">▼</button>
+                    <button class="touch-btn" aria-label="Kanan" onpointerdown="racingSteer(1)" onpointerup="racingSteer(0)">▶</button>
+                </div>
+                <p class="game-note">Kendali: ← → atau A / D untuk pindah jalur, ↑ / W untuk ngebut, ↓ / S untuk rem. Di HP pakai tombol di atas.<br>Terinspirasi LibreCorsa — simulator balap browser open source (AGPL-3.0), <a href="https://github.com/librecorsa/librecorsa" target="_blank" rel="noopener">github.com/librecorsa/librecorsa</a>. Kode game ini ditulis sendiri oleh FS, bukan salinan.</p>
+            </div>
+        </section>
+
+        <!-- ============ FS STARFIGHTER ============ -->
+        <section id="game-starfighter" class="game-section">
+            <button class="game-back" onclick="showHub()">&larr; Kembali ke Daftar Game</button>
+            <div class="game-panel">
+                <h2>🚀 FS Starfighter</h2>
+                <p class="gp-sub">Pilih pesawatmu, hadapi 10 sektor musuh, dan kalahkan boss di sektor 10.</p>
+                <div class="ship-pick" id="shipPick"></div>
+                <div class="game-canvas-wrap"><canvas id="sfCanvas" class="game-canvas" width="360" height="520"></canvas></div>
+                <div class="game-hud">
+                    <span>Sektor: <b id="sfSector">1 / 10</b></span>
+                    <span>Skor: <b id="sfScore">0</b></span>
+                    <span>Nyawa: <b id="sfLives">3</b></span>
+                    <span>Rekor: <b id="sfBest">0</b></span>
+                </div>
+                <div class="game-controls">
+                    <button class="game-btn" id="sfStartBtn" onclick="sfStart()">▶ Mulai Misi</button>
+                    <button class="game-btn game-btn--ghost" onclick="sfReset()">↺ Ulang</button>
+                </div>
+                <div class="touch-row">
+                    <button class="touch-btn" aria-label="Kiri" onpointerdown="sfMove(-1,0)" onpointerup="sfMove(0,0)">◀</button>
+                    <button class="touch-btn" aria-label="Atas" onpointerdown="sfMove(0,-1)" onpointerup="sfMove(0,0)">▲</button>
+                    <button class="touch-btn" aria-label="Bawah" onpointerdown="sfMove(0,1)" onpointerup="sfMove(0,0)">▼</button>
+                    <button class="touch-btn" aria-label="Kanan" onpointerdown="sfMove(1,0)" onpointerup="sfMove(0,0)">▶</button>
+                </div>
+                <p class="game-note">Kendali: panah / WASD untuk bergerak, tembakan otomatis. Di HP bisa seret pesawat di layar atau pakai tombol di atas.<br>Terinspirasi Aegis Starfighter (<a href="https://github.com/cikinodapz/aegis-starfighter" target="_blank" rel="noopener">github.com/cikinodapz/aegis-starfighter</a>) — ditulis ulang dari nol oleh FS, tanpa menyalin kode.</p>
+            </div>
+        </section>
+
+        <!-- ============ FS FOOTBALL MANAGER ============ -->
+        <section id="game-fm" class="game-section">
+            <button class="game-back" onclick="showHub()">&larr; Kembali ke Daftar Game</button>
+            <div class="game-panel">
+                <h2>⚽ FS Football Manager</h2>
+                <p class="gp-sub">Manajer Freedom Syndicate FC. Susun starting XI (4-4-2), mainkan laga, dan menangkan liga mini.</p>
+                <div class="game-hud">
+                    <span>Budget: <b id="fmBudget">500</b> koin</span>
+                    <span>Poin Liga: <b id="fmPoints">0</b></span>
+                    <span>Pekan: <b id="fmWeek">1</b></span>
+                    <span>XI: <b id="fmXiCount">0/11</b></span>
+                </div>
+                <div class="fm-tabs">
+                    <button class="fm-tab sel" onclick="fmTab('squad',this)">👥 Skuad</button>
+                    <button class="fm-tab" onclick="fmTab('match',this)">⚽ Pertandingan</button>
+                    <button class="fm-tab" onclick="fmTab('league',this)">🏆 Klasemen</button>
+                    <button class="fm-tab" onclick="fmTab('transfer',this)">💰 Transfer</button>
+                </div>
+
+                <div id="fm-pane-squad" class="fm-pane active">
+                    <p class="game-note" style="margin-top:0;">Ketuk pemain untuk masuk/keluar starting XI. Formasi 4-4-2: 1 GK, 4 DF, 4 MF, 2 FW. Kondisi &amp; form pemain berubah live tiap beberapa detik.</p>
+                    <div id="fmSquadList"></div>
+                    <h3 style="margin:14px 0 8px;font-size:.95rem;">🔴 Live — Aktivitas Skuad</h3>
+                    <div class="fm-live" id="fmLive"><div><span class="live-dot">● LIVE</span> — Skuad siap. Pantau kondisi pemain di sini.</div></div>
+                </div>
+
+                <div id="fm-pane-match" class="fm-pane">
+                    <p class="game-note" style="margin-top:0;">Pilih lawan lalu tekan "Mainkan Laga". Simulasi berjalan menit demi menit dengan feed event live.</p>
+                    <div class="game-controls" style="justify-content:flex-start;margin:0 0 10px;">
+                        <select id="fmOpponent" style="background:#111827;color:#F1F5F9;border:1px solid #1E293B;border-radius:10px;padding:10px;"></select>
+                        <button class="game-btn" id="fmPlayBtn" onclick="fmPlayMatch()">▶ Mainkan Laga</button>
+                    </div>
+                    <div class="fm-score" id="fmScore">Freedom Syndicate FC 0 — 0 <span id="fmOppName">Lawan</span><small id="fmMinute">Belum dimulai</small></div>
+                    <div class="fm-feed" id="fmFeed"><div>Klik "Mainkan Laga" untuk memulai pertandingan.</div></div>
+                </div>
+
+                <div id="fm-pane-league" class="fm-pane">
+                    <table class="fm-table"><thead><tr><th>#</th><th>Klub</th><th>M</th><th>Mng</th><th>S</th><th>K</th><th>GM</th><th>GK</th><th>Poin</th></tr></thead><tbody id="fmTableBody"></tbody></table>
+                    <p class="game-note">Liga mini 4 klub: Freedom Syndicate FC vs 3 klub AI. Setiap laga yang kamu mainkan juga mensimulasikan laga klub AI di pekan yang sama.</p>
+                </div>
+
+                <div id="fm-pane-transfer" class="fm-pane">
+                    <p class="game-note" style="margin-top:0;">Beli pemain dari bursa (budget terbatas) atau jual pemain skuadmu. Nilai jual = rating × 4 koin.</p>
+                    <h3 style="margin:0 0 8px;font-size:.95rem;">🛒 Bursa Transfer</h3>
+                    <div id="fmMarket"></div>
+                    <h3 style="margin:14px 0 8px;font-size:.95rem;">💸 Jual Pemain</h3>
+                    <div id="fmSellList"></div>
+                </div>
+                <div class="game-controls" style="margin-top:14px;">
+                    <button class="game-btn game-btn--ghost" onclick="fmResetSave()">↺ Reset Karier</button>
+                </div>
+                <p class="game-note">Progres karier (skuad, budget, klasemen, pekan) tersimpan otomatis di perangkat ini (localStorage).</p>
+            </div>
+        </section>
+
+        <footer style="margin-top:32px;border-top:1px solid rgba(255,255,255,.08);padding:24px 16px 28px;text-align:center;color:#94a3b8;font-size:.8rem;line-height:1.8;"><div style="color:#fff;font-weight:800;letter-spacing:2px;">FREEDOM SYNDICATE</div><div>Hub komunitas: trading, garapan gratis, musik, game, Live TV, komik, Chat Ai, dan Al-Qur'an — di satu tempat.</div><div><a href="index.html" style="color:#94a3b8;">Beranda</a> &middot; <a href="journal.html" style="color:#94a3b8;">Journal</a> &middot; <a href="hiburan.html" style="color:#94a3b8;">Hiburan</a> &middot; <a href="privasi.html" style="color:#94a3b8;">Kebijakan Privasi</a> &middot; <a href="syarat.html" style="color:#94a3b8;">Syarat Layanan</a></div><div>Kontak: <a href="https://t.me/freedom_syndicate_Bot" style="color:#94a3b8;">Telegram</a> &middot; <a href="https://discord.com/invite/hUf7D4jaNJ" style="color:#94a3b8;">Discord</a> &middot; <a href="https://www.instagram.com/freedom__syndicate" style="color:#94a3b8;">Instagram</a> &middot; <a href="https://www.tiktok.com/@freedom_syndicate" style="color:#94a3b8;">TikTok</a></div><div>© 2026 Freedom Syndicate &bull; BEYOND THE LIMITS</div></footer>
+    </div>
+
+    <script src="fs-bento.js" defer></script>
+    <script>
+    'use strict';
+    /* ================= NAVIGASI HUB ================= */
+    function showGame(id) {
+        document.getElementById('hub').style.display = 'none';
+        document.querySelectorAll('.game-section').forEach(function (s) { s.classList.remove('active'); });
+        document.getElementById('game-' + id).classList.add('active');
+        window.scrollTo(0, 0);
+        if (id === 'racing') racingDrawIdle();
+        if (id === 'starfighter') sfDrawIdle();
+        if (id === 'fm') fmRenderAll();
+    }
+    function showHub() {
+        document.querySelectorAll('.game-section').forEach(function (s) { s.classList.remove('active'); });
+        document.getElementById('hub').style.display = '';
+        racingStop(); sfStop();
+        window.scrollTo(0, 0);
+    }
+    function storeGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+    function storeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+    /* ================= FS RACING ================= */
+    var rc = { run: false, raf: 0, lane: 1, x: 180, speed: 0, dist: 0, coins: 0, best: storeGet('fsRacingBest', 0), obs: [], coinObjs: [], steer: 0, boost: false, brake: false, road: 0, over: false };
+    var RC_LANES = [70, 180, 290];
+    var rcCv = document.getElementById('racingCanvas'), rcCtx = rcCv.getContext('2d');
+    document.getElementById('rcBest').textContent = rc.best + ' m';
+    function racingDrawIdle() {
+        rcCtx.fillStyle = '#020617'; rcCtx.fillRect(0, 0, 360, 520);
+        rcCtx.fillStyle = '#94A3B8'; rcCtx.font = 'bold 20px sans-serif'; rcCtx.textAlign = 'center';
+        rcCtx.fillText('FS RACING', 180, 240);
+        rcCtx.font = '14px sans-serif'; rcCtx.fillStyle = '#64748B';
+        rcCtx.fillText('Tekan "Mulai Balapan" untuk bermain', 180, 268);
+    }
+    function racingReset() { racingStop(); rc.dist = 0; rc.coins = 0; rc.obs = []; rc.coinObjs = []; rc.lane = 1; rc.x = 180; rc.speed = 0; rc.over = false; updateRcHud(); racingDrawIdle(); }
+    function racingStop() { rc.run = false; if (rc.raf) cancelAnimationFrame(rc.raf); rc.raf = 0; }
+    function racingStart() {
+        if (rc.run) return;
+        racingReset(); rc.run = true;
+        document.getElementById('rcStartBtn').textContent = '🏁 Balapan Berjalan…';
+        var last = performance.now();
+        function loop(t) {
+            if (!rc.run) return;
+            var dt = Math.min(0.05, (t - last) / 1000); last = t;
+            racingStep(dt); racingDraw();
+            rc.raf = requestAnimationFrame(loop);
+        }
+        rc.raf = requestAnimationFrame(loop);
+    }
+    function racingStep(dt) {
+        var target = 90 + rc.dist * 0.02;
+        if (rc.boost) target += 70;
+        if (rc.brake) target = 45;
+        rc.speed += (Math.min(target, 240) - rc.speed) * dt * 1.2;
+        rc.dist += rc.speed * dt * 0.28;
+        rc.road += rc.speed * dt * 2;
+        rc.x += (RC_LANES[rc.lane] - rc.x) * Math.min(1, dt * 10);
+        if (rc.steer !== 0) { /* tombol sentuh: geser halus */ rc.x += rc.steer * 260 * dt; rc.x = Math.max(45, Math.min(315, rc.x)); }
+        if (Math.random() < dt * (0.9 + rc.dist / 4000)) {
+            var lane = Math.floor(Math.random() * 3);
+            if (!rc.obs.some(function (o) { return o.y < 80 && o.lane === lane; }))
+                rc.obs.push({ lane: lane, y: -60, w: 44, h: 70, color: ['#EF4444', '#F59E0B', '#8B5CF6', '#EC4899'][Math.floor(Math.random() * 4)] });
+        }
+        if (Math.random() < dt * 0.5) rc.coinObjs.push({ lane: Math.floor(Math.random() * 3), y: -20 });
+        rc.obs.forEach(function (o) { o.y += rc.speed * dt * 2.2; });
+        rc.coinObjs.forEach(function (c) { c.y += rc.speed * dt * 2.2; });
+        rc.obs = rc.obs.filter(function (o) { return o.y < 560; });
+        rc.coinObjs = rc.coinObjs.filter(function (c) { return c.y < 560; });
+        var px = rc.x, py = 440;
+        rc.obs.forEach(function (o) {
+            var ox = RC_LANES[o.lane];
+            if (Math.abs(ox - px) < 42 && Math.abs(o.y - py) < 62) racingGameOver();
+        });
+        rc.coinObjs = rc.coinObjs.filter(function (c) {
+            var cx = RC_LANES[c.lane];
+            if (Math.abs(cx - px) < 34 && Math.abs(c.y - py) < 46) { rc.coins++; return false; }
+            return true;
+        });
+        updateRcHud();
+    }
+    function updateRcHud() {
+        document.getElementById('rcDist').textContent = Math.floor(rc.dist) + ' m';
+        document.getElementById('rcSpeed').textContent = Math.floor(rc.speed) + ' km/j';
+        document.getElementById('rcCoins').textContent = rc.coins;
+        document.getElementById('rcBest').textContent = rc.best + ' m';
+    }
+    function racingGameOver() {
+        rc.run = false; rc.over = true;
+        if (Math.floor(rc.dist) > rc.best) { rc.best = Math.floor(rc.dist); storeSet('fsRacingBest', rc.best); }
+        document.getElementById('rcStartBtn').textContent = '▶ Mulai Balapan';
+        rcCtx.fillStyle = 'rgba(2,6,23,.85)'; rcCtx.fillRect(0, 180, 360, 140);
+        rcCtx.fillStyle = '#F87171'; rcCtx.font = 'bold 26px sans-serif'; rcCtx.textAlign = 'center';
+        rcCtx.fillText('TABRAKAN!', 180, 225);
+        rcCtx.fillStyle = '#F1F5F9'; rcCtx.font = '15px sans-serif';
+        rcCtx.fillText('Jarak: ' + Math.floor(rc.dist) + ' m  •  Koin: ' + rc.coins, 180, 258);
+        rcCtx.fillStyle = '#E8A90C';
+        rcCtx.fillText('Rekor: ' + rc.best + ' m', 180, 288);
+        updateRcHud();
+    }
+    function racingDraw() {
+        var c = rcCtx; c.fillStyle = '#0F172A'; c.fillRect(0, 0, 360, 520);
+        c.fillStyle = '#1E293B'; c.fillRect(28, 0, 304, 520); /* jalan */
+        c.fillStyle = '#E8A90C'; c.fillRect(28, 0, 5, 520); c.fillRect(327, 0, 5, 520);
+        c.strokeStyle = '#F1F5F9'; c.lineWidth = 4; c.setLineDash([26, 22]); c.lineDashOffset = -(rc.road % 48);
+        c.beginPath(); c.moveTo(125, 0); c.lineTo(125, 520); c.moveTo(235, 0); c.lineTo(235, 520); c.stroke(); c.setLineDash([]);
+        /* koin */
+        c.fillStyle = '#E8A90C';
+        rc.coinObjs.forEach(function (co) { c.beginPath(); c.arc(RC_LANES[co.lane], co.y, 11, 0, Math.PI * 2); c.fill(); c.fillStyle = '#020617'; c.font = 'bold 12px sans-serif'; c.textAlign = 'center'; c.fillText('F', RC_LANES[co.lane], co.y + 4); c.fillStyle = '#E8A90C'; });
+        /* rintangan */
+        rc.obs.forEach(function (o) {
+            var ox = RC_LANES[o.lane];
+            c.fillStyle = o.color; c.fillRect(ox - 22, o.y - 35, 44, 70);
+            c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(ox - 16, o.y - 25, 32, 14);
+        });
+        /* mobil pemain */
+        c.fillStyle = '#38BDF8'; c.fillRect(rc.x - 22, 405, 44, 70);
+        c.fillStyle = '#0EA5E9'; c.fillRect(rc.x - 16, 415, 32, 16);
+        c.fillStyle = '#F1F5F9'; c.fillRect(rc.x - 18, 435, 36, 12);
+        c.fillStyle = '#FDE68A'; c.fillRect(rc.x - 18, 405, 10, 6); c.fillRect(rc.x + 8, 405, 10, 6);
+    }
+    function racingSteer(d) { rc.steer = d; if (d !== 0) { rc.lane = Math.max(0, Math.min(2, rc.lane + d)); rc.steer = 0; } }
+    function racingBoost(b) { rc.boost = b; }
+    function racingBrake(b) { rc.brake = b; }
+    document.addEventListener('keydown', function (e) {
+        if (!document.getElementById('game-racing').classList.contains('active')) return;
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { rc.lane = Math.max(0, rc.lane - 1); e.preventDefault(); }
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { rc.lane = Math.min(2, rc.lane + 1); e.preventDefault(); }
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { rc.boost = true; e.preventDefault(); }
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { rc.brake = true; e.preventDefault(); }
+    });
+    document.addEventListener('keyup', function (e) {
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') rc.boost = false;
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') rc.brake = false;
+    });
+
+    /* ================= FS STARFIGHTER ================= */
+    var SF_SHIPS = [
+        { id: 0, name: 'Falcon', ico: '🛸', color: '#38BDF8', speed: 260, fire: 0.22, dmg: 1, desc: 'Seimbang — pilihan aman.' },
+        { id: 1, name: 'Interceptor', ico: '🚀', color: '#4ADE80', speed: 380, fire: 0.16, dmg: 1, desc: 'Sangat cepat, tembakan ringan.' },
+        { id: 2, name: 'Titan', ico: '🛰️', color: '#F59E0B', speed: 180, fire: 0.38, dmg: 3, desc: 'Lambat tapi tembakan berat.' },
+        { id: 3, name: 'Phantom', ico: '👾', color: '#C084FC', speed: 300, fire: 0.13, dmg: 1, desc: 'Tembakan super cepat, lincah.' }
+    ];
+    var sf = { run: false, raf: 0, ship: 0, x: 180, y: 440, vx: 0, vy: 0, score: 0, lives: 3, sector: 1, best: storeGet('fsSfBest', 0), bullets: [], enemies: [], ebullets: [], powers: [], stars: [], fireT: 0, spawnT: 0, sectorKills: 0, sectorGoal: 12, boss: null, shield: 0, double: 0, over: false };
+    var sfCv = document.getElementById('sfCanvas'), sfCtx = sfCv.getContext('2d');
+    document.getElementById('sfBest').textContent = sf.best;
+    (function buildShipPick() {
+        var wrap = document.getElementById('shipPick');
+        SF_SHIPS.forEach(function (s, i) {
+            var d = document.createElement('div');
+            d.className = 'ship-opt' + (i === 0 ? ' sel' : '');
+            d.innerHTML = '<div class="so-ico">' + s.ico + '</div><h3>' + s.name + '</h3><p>' + s.desc + '</p>';
+            d.onclick = function () {
+                sf.ship = i;
+                wrap.querySelectorAll('.ship-opt').forEach(function (el) { el.classList.remove('sel'); });
+                d.classList.add('sel');
+            };
+            wrap.appendChild(d);
+        });
+    })();
+    for (var si = 0; si < 60; si++) sf.stars.push({ x: Math.random() * 360, y: Math.random() * 520, s: Math.random() * 2 + 0.5 });
+    function sfDrawIdle() {
+        sfCtx.fillStyle = '#020617'; sfCtx.fillRect(0, 0, 360, 520);
+        sf.stars.forEach(function (st) { sfCtx.fillStyle = '#64748B'; sfCtx.fillRect(st.x, st.y, st.s, st.s); });
+        sfCtx.fillStyle = '#94A3B8'; sfCtx.font = 'bold 20px sans-serif'; sfCtx.textAlign = 'center';
+        sfCtx.fillText('FS STARFIGHTER', 180, 240);
+        sfCtx.font = '14px sans-serif'; sfCtx.fillStyle = '#64748B';
+        sfCtx.fillText('Pilih pesawat, tekan "Mulai Misi"', 180, 268);
+    }
+    function sfStop() { sf.run = false; if (sf.raf) cancelAnimationFrame(sf.raf); sf.raf = 0; }
+    function sfReset() {
+        sfStop(); sf.score = 0; sf.lives = 3; sf.sector = 1; sf.bullets = []; sf.enemies = []; sf.ebullets = []; sf.powers = []; sf.boss = null; sf.sectorKills = 0; sf.shield = 0; sf.double = 0; sf.x = 180; sf.y = 440; sf.over = false;
+        updateSfHud(); sfDrawIdle();
+    }
+    function sfStart() {
+        if (sf.run) return;
+        sfReset(); sf.run = true;
+        document.getElementById('sfStartBtn').textContent = '🚀 Misi Berjalan…';
+        var last = performance.now();
+        function loop(t) {
+            if (!sf.run) return;
+            var dt = Math.min(0.05, (t - last) / 1000); last = t;
+            sfStep(dt); sfDraw();
+            sf.raf = requestAnimationFrame(loop);
+        }
+        sf.raf = requestAnimationFrame(loop);
+    }
+    function sfSpawnEnemy() {
+        var sec = sf.sector;
+        var hp = 1 + Math.floor(sec / 3);
+        sf.enemies.push({ x: 30 + Math.random() * 300, y: -20, hp: hp, maxHp: hp, speed: 40 + sec * 6 + Math.random() * 30, shootT: 1 + Math.random() * 2, kind: Math.random() < 0.25 ? 'fast' : 'normal' });
+    }
+    function sfSpawnBoss() {
+        sf.boss = { x: 180, y: 80, hp: 120, maxHp: 120, dir: 1, shootT: 1 };
+    }
+    function sfStep(dt) {
+        var ship = SF_SHIPS[sf.ship];
+        sf.x += sf.vx * ship.speed * dt; sf.y += sf.vy * ship.speed * dt;
+        sf.x = Math.max(16, Math.min(344, sf.x)); sf.y = Math.max(200, Math.min(500, sf.y));
+        sf.fireT -= dt;
+        if (sf.fireT <= 0) {
+            sf.fireT = ship.fire;
+            sf.bullets.push({ x: sf.x, y: sf.y - 18, dmg: ship.dmg });
+            if (sf.double > 0) { sf.bullets.push({ x: sf.x - 12, y: sf.y - 10, dmg: ship.dmg }); sf.bullets.push({ x: sf.x + 12, y: sf.y - 10, dmg: ship.dmg }); }
+        }
+        if (sf.double > 0) sf.double -= dt;
+        if (sf.shield > 0) sf.shield -= dt;
+        sf.spawnT -= dt;
+        if (!sf.boss && sf.spawnT <= 0) { sf.spawnT = Math.max(0.35, 1.1 - sf.sector * 0.06); sfSpawnEnemy(); }
+        sf.stars.forEach(function (st) { st.y += 30 * dt; if (st.y > 520) { st.y = 0; st.x = Math.random() * 360; } });
+        sf.bullets.forEach(function (b) { b.y -= 520 * dt; });
+        sf.bullets = sf.bullets.filter(function (b) { return b.y > -10; });
+        sf.enemies.forEach(function (e) {
+            e.y += e.speed * dt;
+            e.shootT -= dt;
+            if (e.shootT <= 0 && e.y > 0 && e.y < 400) { e.shootT = 2.2; sf.ebullets.push({ x: e.x, y: e.y + 14, vy: 160 }); }
+        });
+        sf.ebullets.forEach(function (b) { b.y += b.vy * dt; });
+        sf.ebullets = sf.ebullets.filter(function (b) { return b.y < 530; });
+        if (sf.boss) {
+            var b = sf.boss;
+            b.x += b.dir * 70 * dt; if (b.x < 50 || b.x > 310) b.dir *= -1;
+            b.shootT -= dt;
+            if (b.shootT <= 0) { b.shootT = 0.9; [-30, 0, 30].forEach(function (dx) { sf.ebullets.push({ x: b.x + dx, y: b.y + 24, vy: 200 }); }); }
+        }
+        /* tabrakan: peluru pemain vs musuh */
+        sf.bullets = sf.bullets.filter(function (bl) {
+            var hit = false;
+            sf.enemies = sf.enemies.filter(function (e) {
+                if (!hit && Math.abs(e.x - bl.x) < 20 && Math.abs(e.y - bl.y) < 18) {
+                    e.hp -= bl.dmg; hit = true;
+                    if (e.hp <= 0) { sf.score += 50; sf.sectorKills++; if (Math.random() < 0.12) sf.powers.push({ x: e.x, y: e.y, kind: ['shield', 'double', 'heal'][Math.floor(Math.random() * 3)] }); return false; }
+                }
+                return true;
+            });
+            if (!hit && sf.boss && Math.abs(sf.boss.x - bl.x) < 46 && Math.abs(sf.boss.y - bl.y) < 26) {
+                sf.boss.hp -= bl.dmg; hit = true;
+                if (sf.boss.hp <= 0) { sf.score += 1000; sf.boss = null; sfWin(); }
+            }
+            return !hit;
+        });
+        /* musuh lepas / tabrak pemain */
+        sf.enemies = sf.enemies.filter(function (e) {
+            if (e.y > 540) return false;
+            if (Math.abs(e.x - sf.x) < 24 && Math.abs(e.y - sf.y) < 24) { sfHitPlayer(); return false; }
+            return true;
+        });
+        sf.ebullets = sf.ebullets.filter(function (b) {
+            if (Math.abs(b.x - sf.x) < 16 && Math.abs(b.y - sf.y) < 16) { sfHitPlayer(); return false; }
+            return true;
+        });
+        sf.powers.forEach(function (p) { p.y += 70 * dt; });
+        sf.powers = sf.powers.filter(function (p) {
+            if (Math.abs(p.x - sf.x) < 22 && Math.abs(p.y - sf.y) < 22) {
+                if (p.kind === 'shield') sf.shield = 6;
+                if (p.kind === 'double') sf.double = 8;
+                if (p.kind === 'heal' && sf.lives < 5) sf.lives++;
+                sf.score += 25; return false;
+            }
+            return p.y < 530;
+        });
+        if (!sf.boss && sf.sectorKills >= sf.sectorGoal) {
+            sf.sectorKills = 0;
+            if (sf.sector >= 10) { /* tidak terjadi: boss menutup sektor 10 */ }
+            else {
+                sf.sector++;
+                sf.sectorGoal = 12 + sf.sector * 2;
+                if (sf.sector === 10) sfSpawnBoss();
+            }
+        }
+        updateSfHud();
+    }
+    function sfHitPlayer() {
+        if (sf.shield > 0) return;
+        sf.lives--;
+        sf.shield = 2;
+        if (sf.lives <= 0) sfGameOver();
+    }
+    function sfGameOver() {
+        sf.run = false;
+        if (sf.score > sf.best) { sf.best = sf.score; storeSet('fsSfBest', sf.best); }
+        document.getElementById('sfStartBtn').textContent = '▶ Mulai Misi';
+        sfCtx.fillStyle = 'rgba(2,6,23,.85)'; sfCtx.fillRect(0, 180, 360, 140);
+        sfCtx.fillStyle = '#F87171'; sfCtx.font = 'bold 24px sans-serif'; sfCtx.textAlign = 'center';
+        sfCtx.fillText('PESAWAT HANCUR', 180, 225);
+        sfCtx.fillStyle = '#F1F5F9'; sfCtx.font = '15px sans-serif';
+        sfCtx.fillText('Skor: ' + sf.score + '  •  Sektor: ' + sf.sector, 180, 258);
+        sfCtx.fillStyle = '#E8A90C'; sfCtx.fillText('Rekor: ' + sf.best, 180, 288);
+        updateSfHud();
+    }
+    function sfWin() {
+        sf.run = false;
+        if (sf.score > sf.best) { sf.best = sf.score; storeSet('fsSfBest', sf.best); }
+        document.getElementById('sfStartBtn').textContent = '▶ Mulai Misi';
+        sfCtx.fillStyle = 'rgba(2,6,23,.85)'; sfCtx.fillRect(0, 180, 360, 140);
+        sfCtx.fillStyle = '#4ADE80'; sfCtx.font = 'bold 24px sans-serif'; sfCtx.textAlign = 'center';
+        sfCtx.fillText('🏆 BOSS KALAH!', 180, 225);
+        sfCtx.fillStyle = '#F1F5F9'; sfCtx.font = '15px sans-serif';
+        sfCtx.fillText('10 sektor ditaklukkan. Skor: ' + sf.score, 180, 258);
+        sfCtx.fillStyle = '#E8A90C'; sfCtx.fillText('Rekor: ' + sf.best, 180, 288);
+        updateSfHud();
+    }
+    function updateSfHud() {
+        document.getElementById('sfSector').textContent = sf.sector + ' / 10' + (sf.boss ? ' — BOSS' : '');
+        document.getElementById('sfScore').textContent = sf.score;
+        document.getElementById('sfLives').textContent = sf.lives + (sf.shield > 0 ? ' 🛡️' : '');
+        document.getElementById('sfBest').textContent = sf.best;
+    }
+    function sfDraw() {
+        var c = sfCtx; c.fillStyle = '#020617'; c.fillRect(0, 0, 360, 520);
+        sf.stars.forEach(function (st) { c.fillStyle = '#94A3B8'; c.fillRect(st.x, st.y, st.s, st.s); });
+        var ship = SF_SHIPS[sf.ship];
+        c.fillStyle = '#E8A90C';
+        sf.bullets.forEach(function (b) { c.fillRect(b.x - 2, b.y - 8, 4, 14); });
+        c.fillStyle = '#F87171';
+        sf.ebullets.forEach(function (b) { c.beginPath(); c.arc(b.x, b.y, 4, 0, Math.PI * 2); c.fill(); });
+        sf.enemies.forEach(function (e) {
+            c.fillStyle = e.kind === 'fast' ? '#F59E0B' : '#EF4444';
+            c.beginPath(); c.moveTo(e.x, e.y + 14); c.lineTo(e.x - 14, e.y - 10); c.lineTo(e.x + 14, e.y - 10); c.closePath(); c.fill();
+            if (e.maxHp > 1) { c.fillStyle = '#334155'; c.fillRect(e.x - 14, e.y - 18, 28, 4); c.fillStyle = '#EF4444'; c.fillRect(e.x - 14, e.y - 18, 28 * e.hp / e.maxHp, 4); }
+        });
+        if (sf.boss) {
+            var b = sf.boss;
+            c.fillStyle = '#7C3AED'; c.beginPath(); c.moveTo(b.x, b.y + 26); c.lineTo(b.x - 44, b.y - 16); c.lineTo(b.x + 44, b.y - 16); c.closePath(); c.fill();
+            c.fillStyle = '#334155'; c.fillRect(40, 14, 280, 8); c.fillStyle = '#EF4444'; c.fillRect(40, 14, 280 * Math.max(0, b.hp) / b.maxHp, 8);
+            c.fillStyle = '#F1F5F9'; c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.fillText('👑 BOSS SEKTOR 10', 180, 36);
+        }
+        sf.powers.forEach(function (p) {
+            c.fillStyle = p.kind === 'heal' ? '#4ADE80' : p.kind === 'shield' ? '#38BDF8' : '#E8A90C';
+            c.beginPath(); c.arc(p.x, p.y, 11, 0, Math.PI * 2); c.fill();
+            c.fillStyle = '#020617'; c.font = 'bold 11px sans-serif'; c.textAlign = 'center';
+            c.fillText(p.kind === 'heal' ? '+' : p.kind === 'shield' ? 'S' : 'D', p.x, p.y + 4);
+        });
+        /* pesawat pemain */
+        c.fillStyle = ship.color;
+        c.beginPath(); c.moveTo(sf.x, sf.y - 18); c.lineTo(sf.x - 15, sf.y + 12); c.lineTo(sf.x, sf.y + 4); c.lineTo(sf.x + 15, sf.y + 12); c.closePath(); c.fill();
+        if (sf.shield > 0) { c.strokeStyle = '#38BDF8'; c.lineWidth = 2; c.beginPath(); c.arc(sf.x, sf.y, 28, 0, Math.PI * 2); c.stroke(); }
+    }
+    function sfMove(dx, dy) { sf.vx = dx; sf.vy = dy; }
+    document.addEventListener('keydown', function (e) {
+        if (!document.getElementById('game-starfighter').classList.contains('active')) return;
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { sf.vx = -1; e.preventDefault(); }
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { sf.vx = 1; e.preventDefault(); }
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { sf.vy = -1; e.preventDefault(); }
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { sf.vy = 1; e.preventDefault(); }
+    });
+    document.addEventListener('keyup', function (e) {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'a' || e.key === 'A' || e.key === 'd' || e.key === 'D') sf.vx = 0;
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'w' || e.key === 'W' || e.key === 's' || e.key === 'S') sf.vy = 0;
+    });
+    sfCv.addEventListener('pointermove', function (e) {
+        if (!sf.run) return;
+        var r = sfCv.getBoundingClientRect();
+        sf.x = (e.clientX - r.left) * (360 / r.width);
+        sf.y = (e.clientY - r.top) * (520 / r.height);
+    });
+
+    /* ================= FS FOOTBALL MANAGER ================= */
+    var FM_POS_LIMIT = { GK: 1, DF: 4, MF: 4, FW: 2 };
+    var FM_OPPONENTS = [
+        { name: 'Garuda Muda FC', rating: 72 },
+        { name: 'Naga Emas FC', rating: 68 },
+        { name: 'Bintang Timur FC', rating: 65 }
+    ];
+    function fmDefaultSquad() {
+        var mk = function (id, name, pos, rating) { return { id: id, name: name, pos: pos, rating: rating, cond: 82 + Math.floor(Math.random() * 16), form: 5 + Math.floor(Math.random() * 5), mins: 0 }; };
+        return [
+            mk(1, 'Rizky Pratama', 'GK', 78), mk(2, 'Dimas Anggara', 'GK', 70),
+            mk(3, 'Bagas Wijaya', 'DF', 76), mk(4, 'Fajar Nugroho', 'DF', 74), mk(5, 'Andi Saputra', 'DF', 73),
+            mk(6, 'Yoga Prasetyo', 'DF', 71), mk(7, 'Rian Hidayat', 'DF', 69), mk(8, 'Gilang Ramadhan', 'DF', 66),
+            mk(9, 'Bima Sakti', 'MF', 80), mk(10, 'Ardiansyah Putra', 'MF', 77), mk(11, 'Dedi Kurniawan', 'MF', 75),
+            mk(12, 'Rizal Fauzi', 'MF', 72), mk(13, 'Eko Purnomo', 'MF', 70), mk(14, 'Fikri Maulana', 'MF', 67),
+            mk(15, 'Aditya Nugraha', 'FW', 82), mk(16, 'Sandi Firmansyah', 'FW', 79), mk(17, 'Hendra Gunawan', 'FW', 74), mk(18, 'Putra Mahesa', 'FW', 68)
+        ];
+    }
+    function fmDefaultState() {
+        return {
+            squad: fmDefaultSquad(), budget: 500, week: 1, xi: [1, 3, 4, 5, 6, 9, 10, 11, 12, 15, 16],
+            table: [
+                { name: 'Freedom Syndicate FC', p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 },
+                { name: 'Garuda Muda FC', p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 },
+                { name: 'Naga Emas FC', p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 },
+                { name: 'Bintang Timur FC', p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }
+            ],
+            market: fmGenMarket()
+        };
+    }
+    var FM_NAMES = ['Tegar Laksana', 'Ilham Saputra', 'Yuda Kurnia', 'Rangga Widi', 'Sigit Purnama', 'Agung Prasetyo', 'Doni Setiawan', 'Fajar Ramadhan', 'Budi Santoso', 'Asep Hidayat'];
+    function fmGenMarket() {
+        var used = FM_NAMES.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 5);
+        var poss = ['GK', 'DF', 'MF', 'FW', 'MF'];
+        return used.map(function (n, i) {
+            var r = 64 + Math.floor(Math.random() * 18);
+            return { name: n, pos: poss[i], rating: r, price: r * 5 };
+        });
+    }
+    var fm = storeGet('fsFmSave', null) || fmDefaultState();
+    function fmSave() { storeSet('fsFmSave', fm); }
+    function fmTab(name, btn) {
+        document.querySelectorAll('.fm-tab').forEach(function (t) { t.classList.remove('sel'); });
+        if (btn) btn.classList.add('sel');
+        document.querySelectorAll('.fm-pane').forEach(function (p) { p.classList.remove('active'); });
+        document.getElementById('fm-pane-' + name).classList.add('active');
+    }
+    function fmXiCountByPos() {
+        var c = { GK: 0, DF: 0, MF: 0, FW: 0 };
+        fm.xi.forEach(function (id) { var p = fm.squad.find(function (s) { return s.id === id; }); if (p) c[p.pos]++; });
+        return c;
+    }
+    function fmToggleXi(id) {
+        var idx = fm.xi.indexOf(id);
+        if (idx >= 0) { fm.xi.splice(idx, 1); }
+        else {
+            var p = fm.squad.find(function (s) { return s.id === id; });
+            if (!p) return;
+            if (fm.xi.length >= 11) { alert('Starting XI sudah 11 pemain. Keluarkan dulu satu pemain.'); return; }
+            var c = fmXiCountByPos();
+            if (c[p.pos] >= FM_POS_LIMIT[p.pos]) { alert('Formasi 4-4-2: maksimal ' + FM_POS_LIMIT[p.pos] + ' pemain ' + p.pos + '.'); return; }
+            fm.xi.push(id);
+        }
+        fmSave(); fmRenderSquad(); fmRenderHud();
+    }
+    function fmRenderHud() {
+        document.getElementById('fmBudget').textContent = fm.budget;
+        var me = fm.table[0];
+        document.getElementById('fmPoints').textContent = me.pts;
+        document.getElementById('fmWeek').textContent = fm.week;
+        document.getElementById('fmXiCount').textContent = fm.xi.length + '/11';
+    }
+    function fmRenderSquad() {
+        var list = document.getElementById('fmSquadList');
+        list.innerHTML = '';
+        var order = { GK: 0, DF: 1, MF: 2, FW: 3 };
+        fm.squad.slice().sort(function (a, b) { return order[a.pos] - order[b.pos] || b.rating - a.rating; }).forEach(function (p) {
+            var inXi = fm.xi.indexOf(p.id) >= 0;
+            var d = document.createElement('div');
+            d.className = 'fm-player' + (inXi ? ' in-xi' : '');
+            d.innerHTML = '<span class="fp-pos">' + p.pos + '</span><div class="fp-info"><div class="fp-name">' + p.name + (inXi ? ' ⭐ XI' : '') + '</div><div class="fp-meta">Kondisi ' + p.cond + '% • Form ' + p.form + '/10 • ' + p.mins + ' menit</div></div><span class="fp-rate">' + p.rating + '</span>';
+            d.onclick = function () { fmToggleXi(p.id); };
+            list.appendChild(d);
+        });
+    }
+    function fmRenderTable() {
+        var tb = document.getElementById('fmTableBody');
+        tb.innerHTML = '';
+        fm.table.slice().sort(function (a, b) { return b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga); }).forEach(function (t, i) {
+            var tr = document.createElement('tr');
+            if (t.name === 'Freedom Syndicate FC') tr.style.fontWeight = '800';
+            tr.innerHTML = '<td>' + (i + 1) + '</td><td>' + t.name + '</td><td>' + t.p + '</td><td>' + t.w + '</td><td>' + t.d + '</td><td>' + t.l + '</td><td>' + t.gf + '</td><td>' + t.ga + '</td><td>' + t.pts + '</td>';
+            tb.appendChild(tr);
+        });
+    }
+    function fmRenderMarket() {
+        var m = document.getElementById('fmMarket');
+        m.innerHTML = '';
+        fm.market.forEach(function (p, i) {
+            var d = document.createElement('div');
+            d.className = 'fm-player';
+            d.innerHTML = '<span class="fp-pos">' + p.pos + '</span><div class="fp-info"><div class="fp-name">' + p.name + '</div><div class="fp-meta">Rating ' + p.rating + ' • Harga ' + p.price + ' koin</div></div><button class="game-btn" style="padding:8px 14px;">Beli</button>';
+            d.querySelector('button').onclick = function (ev) {
+                ev.stopPropagation();
+                if (fm.budget < p.price) { alert('Budget tidak cukup!'); return; }
+                if (fm.squad.length >= 22) { alert('Skuad sudah penuh (22 pemain).'); return; }
+                fm.budget -= p.price;
+                var nid = Math.max.apply(null, fm.squad.map(function (s) { return s.id; })) + 1;
+                fm.squad.push({ id: nid, name: p.name, pos: p.pos, rating: p.rating, cond: 90, form: 6, mins: 0 });
+                fm.market.splice(i, 1);
+                fmSave(); fmRenderAll();
+                fmLiveAdd('🛒 ' + p.name + ' resmi bergabung dengan Freedom Syndicate FC!');
+            };
+            m.appendChild(d);
+        });
+        if (!fm.market.length) m.innerHTML = '<p class="game-note">Bursa kosong — bursa baru dibuka pekan depan.</p>';
+        var s = document.getElementById('fmSellList');
+        s.innerHTML = '';
+        fm.squad.forEach(function (p) {
+            var val = p.rating * 4;
+            var d = document.createElement('div');
+            d.className = 'fm-player';
+            d.innerHTML = '<span class="fp-pos">' + p.pos + '</span><div class="fp-info"><div class="fp-name">' + p.name + '</div><div class="fp-meta">Rating ' + p.rating + ' • Nilai jual ' + val + ' koin</div></div><button class="game-btn game-btn--ghost" style="padding:8px 14px;">Jual</button>';
+            d.querySelector('button').onclick = function (ev) {
+                ev.stopPropagation();
+                if (fm.xi.indexOf(p.id) >= 0) { alert('Pemain ini ada di starting XI. Keluarkan dulu dari XI.'); return; }
+                fm.squad = fm.squad.filter(function (x) { return x.id !== p.id; });
+                fm.budget += val;
+                fmSave(); fmRenderAll();
+                fmLiveAdd('💸 ' + p.name + ' dijual seharga ' + val + ' koin.');
+            };
+            s.appendChild(d);
+        });
+    }
+    function fmRenderOpponent() {
+        var sel = document.getElementById('fmOpponent');
+        sel.innerHTML = '';
+        FM_OPPONENTS.forEach(function (o) {
+            var op = document.createElement('option');
+            op.value = o.name; op.textContent = o.name + ' (rating ' + o.rating + ')';
+            sel.appendChild(op);
+        });
+    }
+    function fmRenderAll() { fmRenderHud(); fmRenderSquad(); fmRenderTable(); fmRenderMarket(); fmRenderOpponent(); }
+    function fmLiveAdd(text) {
+        var live = document.getElementById('fmLive');
+        var d = document.createElement('div');
+        var now = new Date();
+        var hh = String(now.getHours()).padStart(2, '0'), mm = String(now.getMinutes()).padStart(2, '0'), ss = String(now.getSeconds()).padStart(2, '0');
+        d.innerHTML = '<span class="live-dot">● LIVE</span> ' + hh + ':' + mm + ':' + ss + ' — ' + text;
+        live.prepend(d);
+        while (live.children.length > 14) live.removeChild(live.lastChild);
+    }
+    function fmFeedAdd(min, text) {
+        var feed = document.getElementById('fmFeed');
+        var d = document.createElement('div');
+        d.textContent = min + "' — " + text;
+        feed.appendChild(d);
+        feed.scrollTop = feed.scrollHeight;
+    }
+    /* Ticker live: kondisi/form/menit pemain berubah tiap 3 detik */
+    setInterval(function () {
+        if (!document.getElementById('game-fm').classList.contains('active')) return;
+        var p = fm.squad[Math.floor(Math.random() * fm.squad.length)];
+        if (!p) return;
+        var roll = Math.random();
+        if (roll < 0.4) { p.cond = Math.max(55, Math.min(100, p.cond + (Math.random() < 0.5 ? -1 : 1))); fmLiveAdd(p.name + ' kondisi ' + p.cond + '% (' + (p.cond >= 85 ? 'bugar' : p.cond >= 70 ? 'cukup' : 'lelah') + ').'); }
+        else if (roll < 0.7) { p.form = Math.max(1, Math.min(10, p.form + (Math.random() < 0.5 ? -1 : 1))); fmLiveAdd(p.name + ' form ' + (p.form >= 8 ? '🔥 naik' : p.form <= 3 ? '📉 turun' : 'stabil') + ' (' + p.form + '/10).'); }
+        else { p.mins += 3; fmLiveAdd(p.name + ' menambah menit bermain di sesi latihan (' + p.mins + "')."); }
+        fmSave(); fmRenderSquad();
+    }, 3000);
+    /* Simulasi pertandingan */
+    var fmMatchTimer = 0;
+    function fmPlayMatch() {
+        if (fmMatchTimer) return;
+        if (fm.xi.length < 11) { alert('Starting XI belum lengkap (' + fm.xi.length + '/11). Pilih pemain di tab Skuad.'); return; }
+        var oppName = document.getElementById('fmOpponent').value;
+        var opp = FM_OPPONENTS.find(function (o) { return o.name === oppName; });
+        document.getElementById('fmOppName').textContent = oppName;
+        document.getElementById('fmPlayBtn').disabled = true;
+        var feed = document.getElementById('fmFeed');
+        feed.innerHTML = '';
+        var xi = fm.squad.filter(function (s) { return fm.xi.indexOf(s.id) >= 0; });
+        var att = avg(xi.filter(function (p) { return p.pos === 'FW' || p.pos === 'MF'; }));
+        var def = avg(xi.filter(function (p) { return p.pos === 'DF' || p.pos === 'GK'; }));
+        var scoreH = 0, scoreA = 0, min = 0;
+        function avg(arr) { return arr.length ? arr.reduce(function (a, p) { return a + p.rating; }, 0) / arr.length : 70; }
+        function updScore() { document.getElementById('fmScore').childNodes[0].textContent = 'Freedom Syndicate FC ' + scoreH + ' — ' + scoreA + ' '; }
+        document.getElementById('fmMinute').textContent = "Kick-off! Pekan " + fm.week;
+        fmFeedAdd(0, 'Kick-off! Freedom Syndicate FC vs ' + oppName + '.');
+        fmMatchTimer = setInterval(function () {
+            min++;
+            document.getElementById('fmMinute').textContent = "Menit " + min + " • Pekan " + fm.week;
+            var r = Math.random();
+            var pGoalH = 0.022 * (att / 72);
+            var pGoalA = 0.020 * (opp.rating / def);
+            if (r < pGoalH) {
+                scoreH++;
+                var scorer = xi.filter(function (p) { return p.pos === 'FW' || p.pos === 'MF'; })[Math.floor(Math.random() * 6)] || xi[0];
+                fmFeedAdd(min, '⚽ GOOOL! ' + scorer.name + ' mencetak gol untuk Freedom Syndicate FC!');
+                scorer.mins += 1;
+            } else if (r < pGoalH + pGoalA) {
+                scoreA++;
+                fmFeedAdd(min, '😖 Gol ' + oppName + '. Skor ' + scoreH + '-' + scoreA + '.');
+            } else if (r < pGoalH + pGoalA + 0.02) {
+                var pl = xi[Math.floor(Math.random() * xi.length)];
+                fmFeedAdd(min, '🟨 Kartu kuning untuk ' + pl.name + '.');
+            } else if (min === 60 || min === 75) {
+                var bench = fm.squad.filter(function (s) { return fm.xi.indexOf(s.id) < 0; });
+                var out = xi[Math.floor(Math.random() * xi.length)];
+                var inn = bench[Math.floor(Math.random() * bench.length)];
+                if (inn) fmFeedAdd(min, '🔄 Pergantian: ' + inn.name + ' masuk menggantikan ' + out.name + '.');
+            } else if (r > 0.985) {
+                fmFeedAdd(min, '💥 Peluang emas! Tembakan membentur mistar.');
+            }
+            updScore();
+            if (min >= 90) {
+                clearInterval(fmMatchTimer); fmMatchTimer = 0;
+                document.getElementById('fmPlayBtn').disabled = false;
+                fmFeedAdd(90, '⏱️ Full time! Freedom Syndicate FC ' + scoreH + ' — ' + scoreA + ' ' + oppName + '.');
+                fmApplyResult('Freedom Syndicate FC', oppName, scoreH, scoreA);
+                /* laga AI lain di pekan yang sama */
+                var others = FM_OPPONENTS.filter(function (o) { return o.name !== oppName; });
+                var g1 = Math.floor(Math.random() * 4), g2 = Math.floor(Math.random() * 4);
+                fmApplyResult(others[0].name, others[1].name, g1, g2);
+                fmLiveAdd('📋 Pekan ' + fm.week + ' selesai: FS FC ' + scoreH + '-' + scoreA + ' ' + oppName + '; ' + others[0].name + ' ' + g1 + '-' + g2 + ' ' + others[1].name + '.');
+                fm.week++;
+                fm.market = fmGenMarket();
+                fm.squad.forEach(function (p) { p.cond = Math.max(60, p.cond - 3 + Math.floor(Math.random() * 6)); });
+                fmSave(); fmRenderAll();
+            }
+        }, 700);
+    }
+    function fmApplyResult(home, away, gh, ga) {
+        function upd(name, gf, ga2, res) {
+            var t = fm.table.find(function (x) { return x.name === name; });
+            t.p++; t.gf += gf; t.ga += ga2;
+            if (res === 'w') { t.w++; t.pts += 3; } else if (res === 'd') { t.d++; t.pts += 1; } else t.l++;
+        }
+        var rh = gh > ga ? 'w' : gh === ga ? 'd' : 'l';
+        var ra = ga > gh ? 'w' : gh === ga ? 'd' : 'l';
+        upd(home, gh, ga, rh); upd(away, ga, gh, ra);
+    }
+    function fmResetSave() {
+        if (!confirm('Reset karier? Skuad, budget, dan klasemen kembali ke awal.')) return;
+        fm = fmDefaultState();
+        fmSave(); fmRenderAll();
+        document.getElementById('fmLive').innerHTML = '<div><span class="live-dot">● LIVE</span> — Karier baru dimulai. Skuad siap.</div>';
+        document.getElementById('fmFeed').innerHTML = '<div>Klik "Mainkan Laga" untuk memulai pertandingan.</div>';
+        document.getElementById('fmScore').childNodes[0].textContent = 'Freedom Syndicate FC 0 — 0 ';
+        document.getElementById('fmMinute').textContent = 'Belum dimulai';
+    }
+    fmRenderAll();
+    racingDrawIdle();
+    sfDrawIdle();
+    </script>
+</body>
+</html>
