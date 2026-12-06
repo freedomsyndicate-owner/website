@@ -73,6 +73,35 @@
         .fm-feed div { padding: 4px 0; border-bottom: 1px dashed rgba(255,255,255,.06); }
         .fm-score { text-align: center; font-size: 1.6rem; font-weight: 900; margin: 8px 0; }
         .fm-score small { display: block; font-size: .8rem; color: var(--muted, #94A3B8); font-weight: 400; }
+        /* FS-WEBSITE v53.12: visual hub + Match Day — CSS murni, tanpa aset eksternal */
+        .gc-visual { position: relative; display: flex; align-items: center; justify-content: center; height: 110px; border-radius: 12px; font-size: 3rem; margin-bottom: 12px; overflow: hidden; }
+        .gc-v-2048 { background: linear-gradient(135deg, #B45309, #F59E0B); }
+        .gc-v-dino { background: linear-gradient(135deg, #166534, #4ADE80); }
+        .gc-v-tetris { background: linear-gradient(135deg, #4C1D95, #8B5CF6); }
+        .gc-v-mines { background: linear-gradient(135deg, #334155, #64748B); }
+        .gc-v-breakout { background: linear-gradient(135deg, #9A3412, #FB923C); }
+        .gc-v-flappy { background: linear-gradient(135deg, #0C4A6E, #38BDF8); }
+        .gc-v-racing { background: linear-gradient(90deg, #166534 0 18%, #334155 18% 82%, #166534 82%); }
+        .gc-road-dash { position: absolute; left: 50%; top: 0; bottom: 0; border-left: 3px dashed rgba(255,255,255,.85); }
+        .gc-car { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); font-size: 2.2rem; }
+        .gc-v-sf { background: radial-gradient(1px 1px at 22% 28%, #fff, transparent), radial-gradient(1px 1px at 68% 18%, #fff, transparent), radial-gradient(1px 1px at 82% 62%, #fff, transparent), radial-gradient(1px 1px at 38% 72%, #fff, transparent), radial-gradient(1px 1px at 12% 68%, #fff, transparent), radial-gradient(ellipse at 70% 20%, rgba(124,58,237,.55), transparent 60%), radial-gradient(ellipse at 25% 85%, rgba(14,165,233,.45), transparent 60%), #020617; }
+        .gc-ship { font-size: 2.6rem; }
+        .gc-v-fm { background: repeating-linear-gradient(90deg, #15803D 0 34px, #166534 34px 68px); }
+        .gc-v-fm::after { content: ''; position: absolute; width: 64px; height: 64px; border: 2px solid rgba(255,255,255,.75); border-radius: 50%; left: 50%; top: 50%; transform: translate(-50%,-50%); }
+        .gc-ball { position: relative; z-index: 1; font-size: 2.6rem; }
+        /* lapangan formasi 4-4-2 */
+        .fm-pitch { position: relative; height: 300px; border-radius: 14px; overflow: hidden; background: repeating-linear-gradient(180deg, #166534 0 37px, #15803D 37px 74px); border: 1px solid var(--line, #1E293B); margin-bottom: 10px; }
+        .fm-pitch::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid rgba(255,255,255,.55); }
+        .fm-pitch::after { content: ''; position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border: 2px solid rgba(255,255,255,.55); border-radius: 50%; }
+        .fm-pitch-box { position: absolute; left: 50%; width: 56%; height: 44px; margin-left: -28%; border: 2px solid rgba(255,255,255,.55); }
+        .fm-pitch-box.top { top: 0; border-top: none; }
+        .fm-pitch-box.bottom { bottom: 0; border-bottom: none; }
+        .fm-dot { position: absolute; width: 42px; height: 42px; margin: -21px 0 0 -21px; border-radius: 50%; background: #0B1220; border: 2px solid #64748B; color: #F1F5F9; font-size: .7rem; font-weight: 800; text-align: center; line-height: 1.05; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.5); z-index: 2; }
+        .fm-dot small { font-size: .55rem; color: #94A3B8; font-weight: 700; max-width: 40px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .fm-dot.in-xi { border-color: #E8A90C; background: #E8A90C; color: #020617; }
+        .fm-dot.in-xi small { color: #451A03; }
+        .fm-dot.empty { border-style: dashed; background: rgba(2,6,23,.5); color: #94A3B8; cursor: default; }
+        canvas.fm-pitch-canvas { width: 100%; max-width: 560px; border-radius: 12px; border: 1px solid var(--line, #1E293B); display: block; margin: 0 auto 10px; }
     </style>
 </head>
 <body>
@@ -88,15 +117,15 @@
                 <p>Main gratis, langsung di browser — tanpa unduh, tanpa login.</p>
             </div>
             <div class="game-grid">
-                <a class="game-card" href="games/g2048/index.html"><span class="gc-ico">🔢</span><h2>2048</h2><p>Gabungkan angka hingga 2048.</p><span class="gc-chip gc-chip--soon">⏳ Akan Hadir</span></a>
-                <a class="game-card" href="games/dino/index.html"><span class="gc-ico">🦖</span><h2>Dino Run</h2><p>Lompat hindari kaktus sejauh mungkin.</p><span class="gc-chip gc-chip--soon">⏳ Akan Hadir</span></a>
-                <a class="game-card" href="games/tetris/index.html"><span class="gc-ico">🧱</span><h2>Tetris</h2><p>Susun balok, hapus baris sebanyak mungkin.</p><span class="gc-chip gc-chip--soon">⏳ Akan Hadir</span></a>
-                <a class="game-card" href="games/mines/index.html"><span class="gc-ico">💣</span><h2>Minesweeper</h2><p>Buka kotak, hindari ranjau tersembunyi.</p><span class="gc-chip gc-chip--soon">⏳ Akan Hadir</span></a>
-                <a class="game-card" href="games/breakout/index.html"><span class="gc-ico">🧱</span><h2>Breakout</h2><p>Pantulkan bola, hancurkan semua bata.</p><span class="gc-chip gc-chip--soon">⏳ Akan Hadir</span></a>
-                <a class="game-card" href="games/flappy/index.html"><span class="gc-ico">🐤</span><h2>Flappy</h2><p>Terbang lewati pipa sebanyak mungkin.</p><span class="gc-chip gc-chip--soon">⏳ Akan Hadir</span></a>
-                <div class="game-card" onclick="showGame('racing')" role="button" tabindex="0"><span class="gc-ico">🏎️</span><h2>FS Racing</h2><p>Balap mobil, hindari lalu lintas, kejar jarak terjauh.</p><span class="gc-chip gc-chip--play">▶ Main Sekarang</span> <span class="gc-chip gc-chip--new">✦ Baru</span></div>
-                <div class="game-card" onclick="showGame('starfighter')" role="button" tabindex="0"><span class="gc-ico">🚀</span><h2>FS Starfighter</h2><p>Tembak musuh di 10 sektor, kalahkan boss terakhir.</p><span class="gc-chip gc-chip--play">▶ Main Sekarang</span> <span class="gc-chip gc-chip--new">✦ Baru</span></div>
-                <div class="game-card" onclick="showGame('fm')" role="button" tabindex="0"><span class="gc-ico">⚽</span><h2>FS Football Manager</h2><p>Latih Freedom Syndicate FC, susun XI, menangkan liga.</p><span class="gc-chip gc-chip--play">▶ Main Sekarang</span> <span class="gc-chip gc-chip--new">✦ Baru</span></div>
+                <a class="game-card" href="games/g2048/index.html"><span class="gc-visual gc-v-2048">🔢</span><h2>2048</h2><p>Gabungkan angka hingga 2048.</p><span class="gc-chip gc-chip--soon">⏳ Akan Hadir</span></a>
+                <a class="game-card" href="games/dino/index.html"><span class="gc-visual gc-v-dino">🦖</span><h2>Dino Run</h2><p>Lompat hindari kaktus sejauh mungkin.</p><span class="gc-chip gc-chip--soon">⏳ Akan Hadir</span></a>
+                <a class="game-card" href="games/tetris/index.html"><span class="gc-visual gc-v-tetris">🧱</span><h2>Tetris</h2><p>Susun balok, hapus baris sebanyak mungkin.</p><span class="gc-chip gc-chip--soon">⏳ Akan Hadir</span></a>
+                <a class="game-card" href="games/mines/index.html"><span class="gc-visual gc-v-mines">💣</span><h2>Minesweeper</h2><p>Buka kotak, hindari ranjau tersembunyi.</p><span class="gc-chip gc-chip--soon">⏳ Akan Hadir</span></a>
+                <a class="game-card" href="games/breakout/index.html"><span class="gc-visual gc-v-breakout">🧱</span><h2>Breakout</h2><p>Pantulkan bola, hancurkan semua bata.</p><span class="gc-chip gc-chip--soon">⏳ Akan Hadir</span></a>
+                <a class="game-card" href="games/flappy/index.html"><span class="gc-visual gc-v-flappy">🐤</span><h2>Flappy</h2><p>Terbang lewati pipa sebanyak mungkin.</p><span class="gc-chip gc-chip--soon">⏳ Akan Hadir</span></a>
+                <div class="game-card" onclick="showGame('racing')" role="button" tabindex="0"><span class="gc-visual gc-v-racing"><i class="gc-road-dash"></i><span class="gc-car">🏎️</span></span><h2>FS Racing</h2><p>Balap mobil, hindari lalu lintas, kejar jarak terjauh.</p><span class="gc-chip gc-chip--play">▶ Main Sekarang</span> <span class="gc-chip gc-chip--new">✦ Baru</span></div>
+                <div class="game-card" onclick="showGame('starfighter')" role="button" tabindex="0"><span class="gc-visual gc-v-sf"><span class="gc-ship">🚀</span></span><h2>FS Starfighter</h2><p>Tembak musuh di 10 sektor, kalahkan boss terakhir.</p><span class="gc-chip gc-chip--play">▶ Main Sekarang</span> <span class="gc-chip gc-chip--new">✦ Baru</span></div>
+                <div class="game-card" onclick="showGame('fm')" role="button" tabindex="0"><span class="gc-visual gc-v-fm"><span class="gc-ball">⚽</span></span><h2>FS Football Manager</h2><p>Latih Freedom Syndicate FC, susun XI, menangkan liga.</p><span class="gc-chip gc-chip--play">▶ Main Sekarang</span> <span class="gc-chip gc-chip--new">✦ Baru</span></div>
             </div>
         </section>
 
@@ -175,7 +204,8 @@
                 </div>
 
                 <div id="fm-pane-squad" class="fm-pane active">
-                    <p class="game-note" style="margin-top:0;">Ketuk pemain untuk masuk/keluar starting XI. Formasi 4-4-2: 1 GK, 4 DF, 4 MF, 2 FW. Kondisi turun setelah main, pulih antar-pekan; menit bermain hanya bertambah dari laga resmi.</p>
+                    <p class="game-note" style="margin-top:0;">Ketuk pemain di lapangan atau di daftar untuk masuk/keluar starting XI. Formasi 4-4-2: 1 GK, 4 DF, 4 MF, 2 FW. Kondisi turun setelah main, pulih antar-pekan; menit bermain hanya bertambah dari laga resmi.</p>
+                    <div class="fm-pitch" id="fmPitch"></div>
                     <div id="fmSquadList"></div>
                     <h3 style="margin:14px 0 8px;font-size:.95rem;">🔴 Live — Aktivitas Skuad</h3>
                     <div class="fm-live" id="fmLive"><div><span class="live-dot">● LIVE</span> — Skuad siap. Pantau kondisi pemain di sini.</div></div>
@@ -188,6 +218,7 @@
                         <button class="game-btn" id="fmPlayBtn" onclick="fmPlayMatch()">▶ Mainkan Laga</button>
                     </div>
                     <div class="fm-score" id="fmScore">Freedom Syndicate FC 0 — 0 <span id="fmOppName">Lawan</span><small id="fmMinute">Belum dimulai</small></div>
+                    <div class="game-canvas-wrap"><canvas id="fmPitchCanvas" class="fm-pitch-canvas" width="360" height="200"></canvas></div>
                     <div class="fm-feed" id="fmFeed"><div>Klik "Mainkan Laga" untuk memulai pertandingan.</div></div>
                 </div>
 
@@ -235,128 +266,290 @@
     function storeGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
     function storeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
-    /* ================= FS RACING ================= */
-    var rc = { run: false, raf: 0, lane: 1, x: 180, speed: 0, dist: 0, coins: 0, best: storeGet('fsRacingBest', 0), obs: [], coinObjs: [], steer: 0, boost: false, brake: false, road: 0, over: false };
-    var RC_LANES = [70, 180, 290];
-    var rcCv = document.getElementById('racingCanvas'), rcCtx = rcCv.getContext('2d');
-    document.getElementById('rcBest').textContent = rc.best + ' m';
-    function racingDrawIdle() {
-        rcCtx.fillStyle = '#020617'; rcCtx.fillRect(0, 0, 360, 520);
-        rcCtx.fillStyle = '#94A3B8'; rcCtx.font = 'bold 20px sans-serif'; rcCtx.textAlign = 'center';
-        rcCtx.fillText('FS RACING', 180, 240);
-        rcCtx.font = '14px sans-serif'; rcCtx.fillStyle = '#64748B';
-        rcCtx.fillText('Tekan "Mulai Balapan" untuk bermain', 180, 268);
+    /* ================= FS RACING (pseudo-3D) ================= */
+var rc = { run: false, raf: 0, lane: 1, px: 0, speed: 0, dist: 0, coins: 0, best: storeGet('fsRacingBest', 0), obs: [], coinObjs: [], trees: [], steer: 0, boost: false, brake: false, road: 0, over: false, time: 0 };
+var RC_LANES = [-0.62, 0, 0.62];
+var RC_HORIZON = 170, RC_W = 360, RC_H = 520, RC_ROWS = 26;
+var rcCv = document.getElementById('racingCanvas'), rcCtx = rcCv.getContext('2d');
+document.getElementById('rcBest').textContent = rc.best + ' m';
+function rcRowGeom(p) {
+    var y = RC_HORIZON + (RC_H - RC_HORIZON) * Math.pow(p, 2.1);
+    var halfW = 16 + (148 - 16) * Math.pow(p, 1.7);
+    var curve = Math.sin(rc.dist * 0.0011) * 0.9 + Math.sin(rc.dist * 0.00043 + 1.7) * 0.5;
+    var cx = 180 + curve * Math.pow(p, 2) * 120 - rc.px * 26 * p;
+    return { y: y, halfW: halfW, cx: cx };
+}
+function rcRR(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+}
+function rcDrawCar(c, x, y, w, h, color, isPlayer, t) {
+    /* bayangan */
+    c.fillStyle = 'rgba(0,0,0,.35)';
+    c.beginPath(); c.ellipse(x, y + h / 2, w * 0.62, h * 0.08, 0, 0, Math.PI * 2); c.fill();
+    /* roda */
+    c.fillStyle = '#0F172A';
+    c.fillRect(x - w / 2 - 2, y - h * 0.18, w * 0.14, h * 0.5);
+    c.fillRect(x + w / 2 - w * 0.14 + 2, y - h * 0.18, w * 0.14, h * 0.5);
+    /* bodi */
+    var g = c.createLinearGradient(x, y - h / 2, x, y + h / 2);
+    g.addColorStop(0, color); g.addColorStop(1, '#0F172A');
+    c.fillStyle = g;
+    rcRR(c, x - w / 2, y - h * 0.32, w, h * 0.82, w * 0.14); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.22)';
+    rcRR(c, x - w / 2 + 2, y - h * 0.32, w - 4, h * 0.2, w * 0.1); c.fill();
+    /* kaca belakang */
+    c.fillStyle = '#0B1220';
+    rcRR(c, x - w * 0.32, y - h * 0.28, w * 0.64, h * 0.22, w * 0.06); c.fill();
+    c.fillStyle = 'rgba(148,163,184,.5)';
+    c.fillRect(x - w * 0.32, y - h * 0.28, w * 0.64, h * 0.05);
+    /* spoiler */
+    c.fillStyle = '#0F172A';
+    c.fillRect(x - w * 0.52, y - h * 0.42, w * 1.04, h * 0.07);
+    /* lampu belakang */
+    c.fillStyle = '#EF4444';
+    c.fillRect(x - w * 0.46, y + h * 0.32, w * 0.3, h * 0.08);
+    c.fillRect(x + w * 0.16, y + h * 0.32, w * 0.3, h * 0.08);
+    /* knalpot + api saat ngebut */
+    if (isPlayer && rc.boost) {
+        var fl = 8 + Math.random() * 8;
+        var fg = c.createRadialGradient(x, y + h / 2 + fl / 2, 1, x, y + h / 2 + fl / 2, fl);
+        fg.addColorStop(0, 'rgba(251,191,36,.95)'); fg.addColorStop(1, 'rgba(239,68,68,0)');
+        c.fillStyle = fg; c.beginPath(); c.arc(x, y + h / 2 + fl / 2, fl, 0, Math.PI * 2); c.fill();
     }
-    function racingReset() { racingStop(); rc.dist = 0; rc.coins = 0; rc.obs = []; rc.coinObjs = []; rc.lane = 1; rc.x = 180; rc.speed = 0; rc.over = false; updateRcHud(); racingDrawIdle(); }
-    function racingStop() { rc.run = false; if (rc.raf) cancelAnimationFrame(rc.raf); rc.raf = 0; }
-    function racingStart() {
-        if (rc.run) return;
-        racingReset(); rc.run = true;
-        document.getElementById('rcStartBtn').textContent = '🏁 Balapan Berjalan…';
-        var last = performance.now();
-        function loop(t) {
-            if (!rc.run) return;
-            var dt = Math.min(0.05, (t - last) / 1000); last = t;
-            racingStep(dt); racingDraw();
-            rc.raf = requestAnimationFrame(loop);
+    if (isPlayer) {
+        c.fillStyle = '#020617'; c.font = 'bold ' + Math.max(9, Math.floor(w * 0.22)) + 'px sans-serif'; c.textAlign = 'center';
+        c.fillText('FS', x, y + h * 0.18);
+    }
+}
+function rcDrawTree(c, x, y, s) {
+    c.fillStyle = '#7C2D12'; c.fillRect(x - s * 0.06, y - s * 0.25, s * 0.12, s * 0.25);
+    c.fillStyle = '#166534';
+    c.beginPath(); c.moveTo(x, y - s); c.lineTo(x - s * 0.42, y - s * 0.2); c.lineTo(x + s * 0.42, y - s * 0.2); c.closePath(); c.fill();
+    c.fillStyle = '#15803D';
+    c.beginPath(); c.moveTo(x, y - s * 0.72); c.lineTo(x - s * 0.3, y - s * 0.08); c.lineTo(x + s * 0.3, y - s * 0.08); c.closePath(); c.fill();
+}
+function rcDrawScene() {
+    var c = rcCtx, W = RC_W, H = RC_H;
+    /* langit senja */
+    var sky = c.createLinearGradient(0, 0, 0, RC_HORIZON);
+    sky.addColorStop(0, '#0B1E3A'); sky.addColorStop(0.65, '#1E3A5F'); sky.addColorStop(1, '#B45309');
+    c.fillStyle = sky; c.fillRect(0, 0, W, RC_HORIZON + 1);
+    var sun = c.createRadialGradient(282, 66, 4, 282, 66, 46);
+    sun.addColorStop(0, 'rgba(253,230,138,1)'); sun.addColorStop(0.4, 'rgba(245,158,11,.85)'); sun.addColorStop(1, 'rgba(245,158,11,0)');
+    c.fillStyle = sun; c.beginPath(); c.arc(282, 66, 46, 0, Math.PI * 2); c.fill();
+    /* pegunungan */
+    c.fillStyle = '#0F2740';
+    c.beginPath(); c.moveTo(0, RC_HORIZON);
+    c.lineTo(40, 128); c.lineTo(90, 156); c.lineTo(140, 120); c.lineTo(200, 158); c.lineTo(260, 132); c.lineTo(320, 158); c.lineTo(360, 140); c.lineTo(360, RC_HORIZON); c.closePath(); c.fill();
+    /* rumput */
+    var grass = c.createLinearGradient(0, RC_HORIZON, 0, H);
+    grass.addColorStop(0, '#14532D'); grass.addColorStop(1, '#052E16');
+    c.fillStyle = grass; c.fillRect(0, RC_HORIZON, W, H - RC_HORIZON);
+    /* jalan: baris jauh -> dekat */
+    var seg = Math.floor(rc.road / 26);
+    for (var i = 0; i < RC_ROWS; i++) {
+        var p0 = i / RC_ROWS, p1 = (i + 1) / RC_ROWS;
+        var g0 = rcRowGeom(p0), g1 = rcRowGeom(p1);
+        var band = (seg + i) % 2 === 0;
+        c.fillStyle = band ? '#334155' : '#2B3A4F';
+        c.beginPath();
+        c.moveTo(g0.cx - g0.halfW, g0.y); c.lineTo(g0.cx + g0.halfW, g0.y);
+        c.lineTo(g1.cx + g1.halfW, g1.y); c.lineTo(g1.cx - g1.halfW, g1.y);
+        c.closePath(); c.fill();
+        c.fillStyle = '#E8A90C';
+        var ew = Math.max(1, 3.5 * p1), rh = Math.max(1, g1.y - g0.y) + 0.5;
+        c.fillRect(g0.cx - g0.halfW, g0.y, ew, rh);
+        c.fillRect(g0.cx + g0.halfW - ew, g0.y, ew, rh);
+        if (band) {
+            c.fillStyle = 'rgba(241,245,249,.85)';
+            [-0.33, 0.33].forEach(function (l) {
+                var lx0 = g0.cx + l * 2 * g0.halfW, lx1 = g1.cx + l * 2 * g1.halfW;
+                var dw = Math.max(1, 2.5 * p1);
+                c.beginPath();
+                c.moveTo(lx0 - dw / 2, g0.y); c.lineTo(lx0 + dw / 2, g0.y);
+                c.lineTo(lx1 + dw / 2, g1.y); c.lineTo(lx1 - dw / 2, g1.y);
+                c.closePath(); c.fill();
+            });
         }
+    }
+    /* pohon pinggir jalan */
+    rc.trees.forEach(function (t) {
+        var p = 1 - t.z; if (p <= 0 || p > 1) return;
+        var g = rcRowGeom(p);
+        var s = 10 + 44 * Math.pow(p, 1.6);
+        var tx = g.cx + t.side * (g.halfW + 14 + 26 * p);
+        rcDrawTree(c, tx, g.y, s);
+    });
+    /* koin */
+    rc.coinObjs.forEach(function (co) {
+        var p = 1 - co.z; if (p <= 0) return;
+        var g = rcRowGeom(p);
+        var x = g.cx + co.lane * g.halfW;
+        var r = 4 + 9 * p;
+        c.fillStyle = '#E8A90C';
+        c.beginPath(); c.arc(x, g.y, r, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#92400E'; c.font = 'bold ' + Math.max(8, Math.floor(r)) + 'px sans-serif'; c.textAlign = 'center';
+        c.fillText('F', x, g.y + r * 0.35);
+    });
+    /* mobil lawan: jauh dulu */
+    rc.obs.slice().sort(function (a, b) { return b.z - a.z; }).forEach(function (o) {
+        var p = 1 - o.z; if (p <= 0) return;
+        var g = rcRowGeom(p);
+        var x = g.cx + o.lane * g.halfW;
+        var w = 12 + 52 * Math.pow(p, 1.5), h = w * 1.55;
+        rcDrawCar(c, x, g.y - h / 2, w, h, o.color, false, rc.time);
+    });
+    /* mobil pemain */
+    var gp = rcRowGeom(1);
+    rcDrawCar(c, gp.cx + rc.px * gp.halfW, 452, 62, 92, '#38BDF8', true, rc.time);
+}
+function racingDrawIdle() {
+    rcDrawScene();
+    rcCtx.fillStyle = 'rgba(2,6,23,.45)'; rcCtx.fillRect(0, 200, 360, 110);
+    rcCtx.fillStyle = '#F1F5F9'; rcCtx.font = 'bold 24px sans-serif'; rcCtx.textAlign = 'center';
+    rcCtx.fillText('FS RACING', 180, 242);
+    rcCtx.font = '14px sans-serif'; rcCtx.fillStyle = '#CBD5E1';
+    rcCtx.fillText('Tekan "Mulai Balapan" untuk bermain', 180, 270);
+    rcCtx.fillStyle = '#E8A90C'; rcCtx.font = 'bold 12px sans-serif';
+    rcCtx.fillText('Balapan 3D • Hindari lalu lintas • Kumpulkan koin F', 180, 292);
+}
+function racingReset() { racingStop(); rc.dist = 0; rc.coins = 0; rc.obs = []; rc.coinObjs = []; rc.trees = []; rc.lane = 1; rc.px = 0; rc.speed = 0; rc.over = false; updateRcHud(); racingDrawIdle(); }
+function racingStop() { rc.run = false; if (rc.raf) cancelAnimationFrame(rc.raf); rc.raf = 0; }
+function racingStart() {
+    if (rc.run) return;
+    racingReset(); rc.run = true;
+    document.getElementById('rcStartBtn').textContent = '🏁 Balapan Berjalan…';
+    var last = performance.now();
+    function loop(t) {
+        if (!rc.run) return;
+        var dt = Math.min(0.05, (t - last) / 1000); last = t;
+        racingStep(dt); rcDrawScene();
         rc.raf = requestAnimationFrame(loop);
     }
-    function racingStep(dt) {
-        var target = 90 + rc.dist * 0.02;
-        if (rc.boost) target += 70;
-        if (rc.brake) target = 45;
-        rc.speed += (Math.min(target, 240) - rc.speed) * dt * 1.2;
-        rc.dist += rc.speed * dt * 0.28;
-        rc.road += rc.speed * dt * 2;
-        rc.x += (RC_LANES[rc.lane] - rc.x) * Math.min(1, dt * 10);
-        if (rc.steer !== 0) { /* tombol sentuh: geser halus */ rc.x += rc.steer * 260 * dt; rc.x = Math.max(45, Math.min(315, rc.x)); }
-        if (Math.random() < dt * (0.9 + rc.dist / 4000)) {
-            var lane = Math.floor(Math.random() * 3);
-            if (!rc.obs.some(function (o) { return o.y < 80 && o.lane === lane; }))
-                rc.obs.push({ lane: lane, y: -60, w: 44, h: 70, color: ['#EF4444', '#F59E0B', '#8B5CF6', '#EC4899'][Math.floor(Math.random() * 4)] });
-        }
-        if (Math.random() < dt * 0.5) rc.coinObjs.push({ lane: Math.floor(Math.random() * 3), y: -20 });
-        rc.obs.forEach(function (o) { o.y += rc.speed * dt * 2.2; });
-        rc.coinObjs.forEach(function (c) { c.y += rc.speed * dt * 2.2; });
-        rc.obs = rc.obs.filter(function (o) { return o.y < 560; });
-        rc.coinObjs = rc.coinObjs.filter(function (c) { return c.y < 560; });
-        var px = rc.x, py = 440;
-        rc.obs.forEach(function (o) {
-            var ox = RC_LANES[o.lane];
-            if (Math.abs(ox - px) < 42 && Math.abs(o.y - py) < 62) racingGameOver();
-        });
-        rc.coinObjs = rc.coinObjs.filter(function (c) {
-            var cx = RC_LANES[c.lane];
-            if (Math.abs(cx - px) < 34 && Math.abs(c.y - py) < 46) { rc.coins++; return false; }
-            return true;
-        });
-        updateRcHud();
+    rc.raf = requestAnimationFrame(loop);
+}
+function racingStep(dt) {
+    rc.time += dt;
+    var target = 90 + rc.dist * 0.02;
+    if (rc.boost) target += 70;
+    if (rc.brake) target = 45;
+    rc.speed += (Math.min(target, 240) - rc.speed) * dt * 1.2;
+    rc.dist += rc.speed * dt * 0.28;
+    rc.road += rc.speed * dt * 2;
+    var world = rc.speed / 240;
+    rc.px += (RC_LANES[rc.lane] - rc.px) * Math.min(1, dt * 7);
+    if (rc.steer !== 0) {
+        rc.px += rc.steer * 1.5 * dt;
+        rc.px = Math.max(-0.85, Math.min(0.85, rc.px));
+        rc.lane = rc.px < -0.31 ? 0 : rc.px > 0.31 ? 2 : 1;
     }
-    function updateRcHud() {
-        document.getElementById('rcDist').textContent = Math.floor(rc.dist) + ' m';
-        document.getElementById('rcSpeed').textContent = Math.floor(rc.speed) + ' km/j';
-        document.getElementById('rcCoins').textContent = rc.coins;
-        document.getElementById('rcBest').textContent = rc.best + ' m';
+    if (Math.random() < dt * (0.9 + rc.dist / 4000)) {
+        var lane = RC_LANES[Math.floor(Math.random() * 3)];
+        if (!rc.obs.some(function (o) { return o.z > 0.85 && o.lane === lane; }))
+            rc.obs.push({ lane: lane, z: 1, color: ['#EF4444', '#F59E0B', '#8B5CF6', '#EC4899'][Math.floor(Math.random() * 4)] });
     }
-    function racingGameOver() {
-        rc.run = false; rc.over = true;
-        if (Math.floor(rc.dist) > rc.best) { rc.best = Math.floor(rc.dist); storeSet('fsRacingBest', rc.best); }
-        document.getElementById('rcStartBtn').textContent = '▶ Mulai Balapan';
-        rcCtx.fillStyle = 'rgba(2,6,23,.85)'; rcCtx.fillRect(0, 180, 360, 140);
-        rcCtx.fillStyle = '#F87171'; rcCtx.font = 'bold 26px sans-serif'; rcCtx.textAlign = 'center';
-        rcCtx.fillText('TABRAKAN!', 180, 225);
-        rcCtx.fillStyle = '#F1F5F9'; rcCtx.font = '15px sans-serif';
-        rcCtx.fillText('Jarak: ' + Math.floor(rc.dist) + ' m  •  Koin: ' + rc.coins, 180, 258);
-        rcCtx.fillStyle = '#E8A90C';
-        rcCtx.fillText('Rekor: ' + rc.best + ' m', 180, 288);
-        updateRcHud();
-    }
-    function racingDraw() {
-        var c = rcCtx; c.fillStyle = '#0F172A'; c.fillRect(0, 0, 360, 520);
-        c.fillStyle = '#1E293B'; c.fillRect(28, 0, 304, 520); /* jalan */
-        c.fillStyle = '#E8A90C'; c.fillRect(28, 0, 5, 520); c.fillRect(327, 0, 5, 520);
-        c.strokeStyle = '#F1F5F9'; c.lineWidth = 4; c.setLineDash([26, 22]); c.lineDashOffset = -(rc.road % 48);
-        c.beginPath(); c.moveTo(125, 0); c.lineTo(125, 520); c.moveTo(235, 0); c.lineTo(235, 520); c.stroke(); c.setLineDash([]);
-        /* koin */
-        c.fillStyle = '#E8A90C';
-        rc.coinObjs.forEach(function (co) { c.beginPath(); c.arc(RC_LANES[co.lane], co.y, 11, 0, Math.PI * 2); c.fill(); c.fillStyle = '#020617'; c.font = 'bold 12px sans-serif'; c.textAlign = 'center'; c.fillText('F', RC_LANES[co.lane], co.y + 4); c.fillStyle = '#E8A90C'; });
-        /* rintangan */
-        rc.obs.forEach(function (o) {
-            var ox = RC_LANES[o.lane];
-            c.fillStyle = o.color; c.fillRect(ox - 22, o.y - 35, 44, 70);
-            c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(ox - 16, o.y - 25, 32, 14);
-        });
-        /* mobil pemain */
-        c.fillStyle = '#38BDF8'; c.fillRect(rc.x - 22, 405, 44, 70);
-        c.fillStyle = '#0EA5E9'; c.fillRect(rc.x - 16, 415, 32, 16);
-        c.fillStyle = '#F1F5F9'; c.fillRect(rc.x - 18, 435, 36, 12);
-        c.fillStyle = '#FDE68A'; c.fillRect(rc.x - 18, 405, 10, 6); c.fillRect(rc.x + 8, 405, 10, 6);
-    }
-    function racingSteer(d) { rc.steer = d; if (d !== 0) { rc.lane = Math.max(0, Math.min(2, rc.lane + d)); rc.steer = 0; } }
-    function racingBoost(b) { rc.boost = b; }
-    function racingBrake(b) { rc.brake = b; }
-    document.addEventListener('keydown', function (e) {
-        if (!document.getElementById('game-racing').classList.contains('active')) return;
-        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { rc.lane = Math.max(0, rc.lane - 1); e.preventDefault(); }
-        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { rc.lane = Math.min(2, rc.lane + 1); e.preventDefault(); }
-        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { rc.boost = true; e.preventDefault(); }
-        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { rc.brake = true; e.preventDefault(); }
+    if (Math.random() < dt * 0.5) rc.coinObjs.push({ lane: RC_LANES[Math.floor(Math.random() * 3)], z: 1 });
+    if (Math.random() < dt * 2.2) rc.trees.push({ side: Math.random() < 0.5 ? -1 : 1, z: 1 });
+    rc.obs.forEach(function (o) { o.z -= world * dt * 0.5; });
+    rc.coinObjs.forEach(function (c) { c.z -= world * dt * 0.5; });
+    rc.trees.forEach(function (t) { t.z -= world * dt * 0.5; });
+    rc.obs = rc.obs.filter(function (o) { return o.z > -0.05; });
+    rc.coinObjs = rc.coinObjs.filter(function (c) { return c.z > -0.05; });
+    rc.trees = rc.trees.filter(function (t) { return t.z > -0.05; });
+    rc.obs.forEach(function (o) {
+        if (o.z <= 0.05 && Math.abs(o.lane - rc.px) < 0.42) racingGameOver();
     });
-    document.addEventListener('keyup', function (e) {
-        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') rc.boost = false;
-        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') rc.brake = false;
+    rc.coinObjs = rc.coinObjs.filter(function (c) {
+        if (c.z <= 0.05 && Math.abs(c.lane - rc.px) < 0.35) { rc.coins++; return false; }
+        return true;
     });
+    updateRcHud();
+}
+function updateRcHud() {
+    document.getElementById('rcDist').textContent = Math.floor(rc.dist) + ' m';
+    document.getElementById('rcSpeed').textContent = Math.floor(rc.speed) + ' km/j';
+    document.getElementById('rcCoins').textContent = rc.coins;
+    document.getElementById('rcBest').textContent = rc.best + ' m';
+}
+function racingGameOver() {
+    if (rc.over) return;
+    rc.run = false; rc.over = true;
+    if (Math.floor(rc.dist) > rc.best) { rc.best = Math.floor(rc.dist); storeSet('fsRacingBest', rc.best); }
+    document.getElementById('rcStartBtn').textContent = '▶ Mulai Balapan';
+    rcCtx.fillStyle = 'rgba(2,6,23,.85)'; rcCtx.fillRect(0, 180, 360, 140);
+    rcCtx.fillStyle = '#F87171'; rcCtx.font = 'bold 26px sans-serif'; rcCtx.textAlign = 'center';
+    rcCtx.fillText('TABRAKAN!', 180, 225);
+    rcCtx.fillStyle = '#F1F5F9'; rcCtx.font = '15px sans-serif';
+    rcCtx.fillText('Jarak: ' + Math.floor(rc.dist) + ' m  •  Koin: ' + rc.coins, 180, 258);
+    rcCtx.fillStyle = '#E8A90C';
+    rcCtx.fillText('Rekor: ' + rc.best + ' m', 180, 288);
+    updateRcHud();
+}
+function racingSteer(d) { rc.steer = d; }
+function racingBoost(b) { rc.boost = b; }
+function racingBrake(b) { rc.brake = b; }
+document.addEventListener('keydown', function (e) {
+    if (!document.getElementById('game-racing').classList.contains('active')) return;
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { rc.lane = Math.max(0, rc.lane - 1); e.preventDefault(); }
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { rc.lane = Math.min(2, rc.lane + 1); e.preventDefault(); }
+    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { rc.boost = true; e.preventDefault(); }
+    if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { rc.brake = true; e.preventDefault(); }
+});
+document.addEventListener('keyup', function (e) {
+    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') rc.boost = false;
+    if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') rc.brake = false;
+});
 
-    /* ================= FS STARFIGHTER ================= */
+/* ================= FS STARFIGHTER ================= */
     var SF_SHIPS = [
         { id: 0, name: 'Falcon', ico: '🛸', color: '#38BDF8', speed: 260, fire: 0.22, dmg: 1, desc: 'Seimbang — pilihan aman.' },
         { id: 1, name: 'Interceptor', ico: '🚀', color: '#4ADE80', speed: 380, fire: 0.16, dmg: 1, desc: 'Sangat cepat, tembakan ringan.' },
         { id: 2, name: 'Titan', ico: '🛰️', color: '#F59E0B', speed: 180, fire: 0.38, dmg: 3, desc: 'Lambat tapi tembakan berat.' },
         { id: 3, name: 'Phantom', ico: '👾', color: '#C084FC', speed: 300, fire: 0.13, dmg: 1, desc: 'Tembakan super cepat, lincah.' }
     ];
-    var sf = { run: false, raf: 0, ship: 0, x: 180, y: 440, vx: 0, vy: 0, score: 0, lives: 3, sector: 1, best: storeGet('fsSfBest', 0), bullets: [], enemies: [], ebullets: [], powers: [], stars: [], fireT: 0, spawnT: 0, sectorKills: 0, sectorGoal: 12, boss: null, shield: 0, double: 0, over: false };
+    var sf = { run: false, raf: 0, ship: 0, x: 180, y: 440, vx: 0, vy: 0, score: 0, lives: 3, sector: 1, best: storeGet('fsSfBest', 0), bullets: [], enemies: [], ebullets: [], powers: [], stars: [], fireT: 0, spawnT: 0, sectorKills: 0, sectorGoal: 12, boss: null, shield: 0, double: 0, over: false, parts: [], shake: 0, time: 0 };
     var sfCv = document.getElementById('sfCanvas'), sfCtx = sfCv.getContext('2d');
+    /* latar nebula (di-render sekali ke canvas offscreen) */
+    var sfBg = (function () {
+        var bg = document.createElement('canvas'); bg.width = 360; bg.height = 520;
+        var b = bg.getContext('2d');
+        b.fillStyle = '#020617'; b.fillRect(0, 0, 360, 520);
+        [[90, 120, 130, '88,28,135'], [290, 300, 150, '8,47,73'], [180, 430, 120, '19,78,74'], [300, 80, 90, '190,24,93']].forEach(function (bl) {
+            var g = b.createRadialGradient(bl[0], bl[1], 0, bl[0], bl[1], bl[2]);
+            g.addColorStop(0, 'rgba(' + bl[3] + ',.55)'); g.addColorStop(1, 'rgba(' + bl[3] + ',0)');
+            b.fillStyle = g; b.beginPath(); b.arc(bl[0], bl[1], bl[2], 0, Math.PI * 2); b.fill();
+        });
+        return bg;
+    })();
+    function sfExplode(x, y, color, n) {
+        for (var i = 0; i < n; i++) {
+            var a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 160;
+            sf.parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.5 + Math.random() * 0.5, max: 1, color: color, size: 2 + Math.random() * 4 });
+        }
+    }
+    function sfDrawShip(c, x, y, s, color, flame) {
+        c.save(); c.translate(x, y); c.scale(s, s);
+        if (flame) {
+            var fl = 12 + Math.random() * 8;
+            var fg = c.createLinearGradient(0, 10, 0, 10 + fl);
+            fg.addColorStop(0, 'rgba(251,191,36,.95)'); fg.addColorStop(1, 'rgba(239,68,68,0)');
+            c.fillStyle = fg;
+            c.beginPath(); c.moveTo(-5, 10); c.lineTo(0, 10 + fl); c.lineTo(5, 10); c.closePath(); c.fill();
+        }
+        var g = c.createLinearGradient(0, -20, 0, 14);
+        g.addColorStop(0, color); g.addColorStop(1, '#0F172A');
+        c.fillStyle = g;
+        c.beginPath(); c.moveTo(0, -20); c.lineTo(-7, -4); c.lineTo(-16, 10); c.lineTo(-8, 12); c.lineTo(-4, 6); c.lineTo(4, 6); c.lineTo(8, 12); c.lineTo(16, 10); c.lineTo(7, -4); c.closePath(); c.fill();
+        c.fillStyle = 'rgba(255,255,255,.85)';
+        c.beginPath(); c.ellipse(0, -8, 3.4, 6, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = 'rgba(255,255,255,.25)';
+        c.fillRect(-13, 2, 5, 8); c.fillRect(8, 2, 5, 8);
+        c.restore();
+    }
     document.getElementById('sfBest').textContent = sf.best;
     (function buildShipPick() {
         var wrap = document.getElementById('shipPick');
@@ -372,10 +565,11 @@
             wrap.appendChild(d);
         });
     })();
-    for (var si = 0; si < 60; si++) sf.stars.push({ x: Math.random() * 360, y: Math.random() * 520, s: Math.random() * 2 + 0.5 });
+    for (var si = 0; si < 70; si++) sf.stars.push({ x: Math.random() * 360, y: Math.random() * 520, s: 0.6 + [0.5, 1, 2][si % 3] * 0.9, z: [0.5, 1, 2][si % 3] });
     function sfDrawIdle() {
-        sfCtx.fillStyle = '#020617'; sfCtx.fillRect(0, 0, 360, 520);
-        sf.stars.forEach(function (st) { sfCtx.fillStyle = '#64748B'; sfCtx.fillRect(st.x, st.y, st.s, st.s); });
+        sfCtx.drawImage(sfBg, 0, 0);
+        sf.stars.forEach(function (st) { sfCtx.fillStyle = '#94A3B8'; sfCtx.fillRect(st.x, st.y, st.s, st.s); });
+        sfDrawShip(sfCtx, 180, 330, 1.6, SF_SHIPS[sf.ship].color, true);
         sfCtx.fillStyle = '#94A3B8'; sfCtx.font = 'bold 20px sans-serif'; sfCtx.textAlign = 'center';
         sfCtx.fillText('FS STARFIGHTER', 180, 240);
         sfCtx.font = '14px sans-serif'; sfCtx.fillStyle = '#64748B';
@@ -383,7 +577,7 @@
     }
     function sfStop() { sf.run = false; if (sf.raf) cancelAnimationFrame(sf.raf); sf.raf = 0; }
     function sfReset() {
-        sfStop(); sf.score = 0; sf.lives = 3; sf.sector = 1; sf.bullets = []; sf.enemies = []; sf.ebullets = []; sf.powers = []; sf.boss = null; sf.sectorKills = 0; sf.shield = 0; sf.double = 0; sf.x = 180; sf.y = 440; sf.over = false;
+        sfStop(); sf.score = 0; sf.lives = 3; sf.sector = 1; sf.bullets = []; sf.enemies = []; sf.ebullets = []; sf.powers = []; sf.parts = []; sf.boss = null; sf.sectorKills = 0; sf.shield = 0; sf.double = 0; sf.shake = 0; sf.x = 180; sf.y = 440; sf.over = false;
         updateSfHud(); sfDrawIdle();
     }
     function sfStart() {
@@ -401,13 +595,18 @@
     }
     function sfSpawnEnemy() {
         var sec = sf.sector;
-        var hp = 1 + Math.floor(sec / 3);
-        sf.enemies.push({ x: 30 + Math.random() * 300, y: -20, hp: hp, maxHp: hp, speed: 40 + sec * 6 + Math.random() * 30, shootT: 1 + Math.random() * 2, kind: Math.random() < 0.25 ? 'fast' : 'normal' });
+        var kind = (sec >= 4 && Math.random() < 0.15) ? 'tank' : (Math.random() < 0.25 ? 'fast' : 'normal');
+        var hp = kind === 'tank' ? 3 + Math.floor(sec / 2) : 1 + Math.floor(sec / 3);
+        sf.enemies.push({ x: 30 + Math.random() * 300, y: -20, hp: hp, maxHp: hp, speed: kind === 'tank' ? 30 + sec * 4 : 40 + sec * 6 + Math.random() * 30, shootT: 1 + Math.random() * 2, kind: kind });
     }
     function sfSpawnBoss() {
         sf.boss = { x: 180, y: 80, hp: 120, maxHp: 120, dir: 1, shootT: 1 };
     }
     function sfStep(dt) {
+        sf.time += dt;
+        if (sf.shake > 0) sf.shake = Math.max(0, sf.shake - dt * 30);
+        sf.parts.forEach(function (p) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; });
+        sf.parts = sf.parts.filter(function (p) { return p.life > 0; });
         var ship = SF_SHIPS[sf.ship];
         sf.x += sf.vx * ship.speed * dt; sf.y += sf.vy * ship.speed * dt;
         sf.x = Math.max(16, Math.min(344, sf.x)); sf.y = Math.max(200, Math.min(500, sf.y));
@@ -421,7 +620,7 @@
         if (sf.shield > 0) sf.shield -= dt;
         sf.spawnT -= dt;
         if (!sf.boss && sf.spawnT <= 0) { sf.spawnT = Math.max(0.35, 1.1 - sf.sector * 0.06); sfSpawnEnemy(); }
-        sf.stars.forEach(function (st) { st.y += 30 * dt; if (st.y > 520) { st.y = 0; st.x = Math.random() * 360; } });
+        sf.stars.forEach(function (st) { st.y += (20 + 40 * st.z) * dt; if (st.y > 520) { st.y = 0; st.x = Math.random() * 360; } });
         sf.bullets.forEach(function (b) { b.y -= 520 * dt; });
         sf.bullets = sf.bullets.filter(function (b) { return b.y > -10; });
         sf.enemies.forEach(function (e) {
@@ -443,13 +642,13 @@
             sf.enemies = sf.enemies.filter(function (e) {
                 if (!hit && Math.abs(e.x - bl.x) < 20 && Math.abs(e.y - bl.y) < 18) {
                     e.hp -= bl.dmg; hit = true;
-                    if (e.hp <= 0) { sf.score += 50; sf.sectorKills++; if (Math.random() < 0.12) sf.powers.push({ x: e.x, y: e.y, kind: ['shield', 'double', 'heal'][Math.floor(Math.random() * 3)] }); return false; }
+                    if (e.hp <= 0) { sf.score += 50; sf.sectorKills++; sfExplode(e.x, e.y, e.kind === 'tank' ? '#C084FC' : '#F87171', e.kind === 'tank' ? 22 : 14); if (Math.random() < 0.12) sf.powers.push({ x: e.x, y: e.y, kind: ['shield', 'double', 'heal'][Math.floor(Math.random() * 3)] }); return false; }
                 }
                 return true;
             });
             if (!hit && sf.boss && Math.abs(sf.boss.x - bl.x) < 46 && Math.abs(sf.boss.y - bl.y) < 26) {
                 sf.boss.hp -= bl.dmg; hit = true;
-                if (sf.boss.hp <= 0) { sf.score += 1000; sf.boss = null; sfWin(); }
+                if (sf.boss.hp <= 0) { sf.score += 1000; sfExplode(sf.boss.x, sf.boss.y, '#C084FC', 42); sf.shake = 14; sf.boss = null; sfWin(); }
             }
             return !hit;
         });
@@ -488,6 +687,8 @@
         if (sf.shield > 0) return;
         sf.lives--;
         sf.shield = 2;
+        sf.shake = 10;
+        sfExplode(sf.x, sf.y, SF_SHIPS[sf.ship].color, 22);
         if (sf.lives <= 0) sfGameOver();
     }
     function sfGameOver() {
@@ -521,34 +722,75 @@
         document.getElementById('sfBest').textContent = sf.best;
     }
     function sfDraw() {
-        var c = sfCtx; c.fillStyle = '#020617'; c.fillRect(0, 0, 360, 520);
-        sf.stars.forEach(function (st) { c.fillStyle = '#94A3B8'; c.fillRect(st.x, st.y, st.s, st.s); });
-        var ship = SF_SHIPS[sf.ship];
-        c.fillStyle = '#E8A90C';
-        sf.bullets.forEach(function (b) { c.fillRect(b.x - 2, b.y - 8, 4, 14); });
-        c.fillStyle = '#F87171';
-        sf.ebullets.forEach(function (b) { c.beginPath(); c.arc(b.x, b.y, 4, 0, Math.PI * 2); c.fill(); });
-        sf.enemies.forEach(function (e) {
-            c.fillStyle = e.kind === 'fast' ? '#F59E0B' : '#EF4444';
-            c.beginPath(); c.moveTo(e.x, e.y + 14); c.lineTo(e.x - 14, e.y - 10); c.lineTo(e.x + 14, e.y - 10); c.closePath(); c.fill();
-            if (e.maxHp > 1) { c.fillStyle = '#334155'; c.fillRect(e.x - 14, e.y - 18, 28, 4); c.fillStyle = '#EF4444'; c.fillRect(e.x - 14, e.y - 18, 28 * e.hp / e.maxHp, 4); }
+        var c = sfCtx;
+        c.save();
+        if (sf.shake > 0) c.translate((Math.random() - 0.5) * sf.shake, (Math.random() - 0.5) * sf.shake);
+        c.drawImage(sfBg, 0, 0);
+        sf.stars.forEach(function (st) {
+            c.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(sf.time * 2 + st.x));
+            c.fillStyle = '#E2E8F0'; c.fillRect(st.x, st.y, st.s, st.s * 3);
         });
+        c.globalAlpha = 1;
+        var ship = SF_SHIPS[sf.ship];
+        /* peluru pemain: bercahaya */
+        c.shadowColor = '#FBBF24'; c.shadowBlur = 10; c.fillStyle = '#FDE68A';
+        sf.bullets.forEach(function (b) { c.fillRect(b.x - 2, b.y - 8, 4, 14); });
+        c.shadowColor = '#EF4444'; c.shadowBlur = 10; c.fillStyle = '#FCA5A5';
+        sf.ebullets.forEach(function (b) { c.beginPath(); c.arc(b.x, b.y, 4, 0, Math.PI * 2); c.fill(); });
+        c.shadowBlur = 0;
+        /* musuh */
+        sf.enemies.forEach(function (e) {
+            if (e.kind === 'fast') {
+                c.fillStyle = '#F59E0B';
+                c.beginPath(); c.moveTo(e.x, e.y + 16); c.lineTo(e.x - 7, e.y - 12); c.lineTo(e.x, e.y - 5); c.lineTo(e.x + 7, e.y - 12); c.closePath(); c.fill();
+                c.fillStyle = '#FDE68A'; c.beginPath(); c.arc(e.x, e.y + 2, 3, 0, Math.PI * 2); c.fill();
+            } else if (e.kind === 'tank') {
+                c.fillStyle = '#A855F7';
+                c.beginPath();
+                c.moveTo(e.x, e.y + 20); c.lineTo(e.x - 18, e.y + 8); c.lineTo(e.x - 18, e.y - 10); c.lineTo(e.x, e.y - 18); c.lineTo(e.x + 18, e.y - 10); c.lineTo(e.x + 18, e.y + 8); c.closePath(); c.fill();
+                c.fillStyle = '#E9D5FF'; c.beginPath(); c.arc(e.x, e.y, 5, 0, Math.PI * 2); c.fill();
+                c.fillStyle = '#7C3AED'; c.fillRect(e.x - 12, e.y + 4, 24, 4);
+            } else {
+                c.fillStyle = '#EF4444';
+                c.beginPath(); c.moveTo(e.x, e.y + 14); c.lineTo(e.x - 14, e.y - 10); c.lineTo(e.x, e.y - 4); c.lineTo(e.x + 14, e.y - 10); c.closePath(); c.fill();
+                c.fillStyle = '#7F1D1D'; c.fillRect(e.x - 18, e.y - 2, 8, 4); c.fillRect(e.x + 10, e.y - 2, 8, 4);
+                c.fillStyle = '#FCA5A5'; c.beginPath(); c.arc(e.x, e.y - 2, 3, 0, Math.PI * 2); c.fill();
+            }
+            if (e.maxHp > 1) { c.fillStyle = '#334155'; c.fillRect(e.x - 14, e.y - 22, 28, 4); c.fillStyle = '#EF4444'; c.fillRect(e.x - 14, e.y - 22, 28 * e.hp / e.maxHp, 4); }
+        });
+        /* boss */
         if (sf.boss) {
             var b = sf.boss;
-            c.fillStyle = '#7C3AED'; c.beginPath(); c.moveTo(b.x, b.y + 26); c.lineTo(b.x - 44, b.y - 16); c.lineTo(b.x + 44, b.y - 16); c.closePath(); c.fill();
+            var bg2 = c.createLinearGradient(b.x, b.y - 20, b.x, b.y + 28);
+            bg2.addColorStop(0, '#A855F7'); bg2.addColorStop(1, '#4C1D95');
+            c.fillStyle = bg2;
+            c.beginPath(); c.moveTo(b.x, b.y + 26); c.lineTo(b.x - 44, b.y - 16); c.lineTo(b.x - 20, b.y - 8); c.lineTo(b.x + 20, b.y - 8); c.lineTo(b.x + 44, b.y - 16); c.closePath(); c.fill();
+            c.fillStyle = '#E9D5FF'; c.beginPath(); c.ellipse(b.x, b.y - 2, 12, 7, 0, 0, Math.PI * 2); c.fill();
+            c.fillStyle = '#F87171'; c.fillRect(b.x - 34, b.y + 8, 10, 6); c.fillRect(b.x + 24, b.y + 8, 10, 6);
             c.fillStyle = '#334155'; c.fillRect(40, 14, 280, 8); c.fillStyle = '#EF4444'; c.fillRect(40, 14, 280 * Math.max(0, b.hp) / b.maxHp, 8);
             c.fillStyle = '#F1F5F9'; c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.fillText('👑 BOSS SEKTOR 10', 180, 36);
         }
+        /* power-up */
         sf.powers.forEach(function (p) {
+            c.shadowColor = '#E8A90C'; c.shadowBlur = 8;
             c.fillStyle = p.kind === 'heal' ? '#4ADE80' : p.kind === 'shield' ? '#38BDF8' : '#E8A90C';
             c.beginPath(); c.arc(p.x, p.y, 11, 0, Math.PI * 2); c.fill();
+            c.shadowBlur = 0;
             c.fillStyle = '#020617'; c.font = 'bold 11px sans-serif'; c.textAlign = 'center';
             c.fillText(p.kind === 'heal' ? '+' : p.kind === 'shield' ? 'S' : 'D', p.x, p.y + 4);
         });
+        /* partikel ledakan */
+        c.globalCompositeOperation = 'lighter';
+        sf.parts.forEach(function (p) {
+            c.globalAlpha = Math.max(0, p.life / p.max);
+            c.fillStyle = p.color;
+            c.beginPath(); c.arc(p.x, p.y, p.size, 0, Math.PI * 2); c.fill();
+        });
+        c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
         /* pesawat pemain */
-        c.fillStyle = ship.color;
-        c.beginPath(); c.moveTo(sf.x, sf.y - 18); c.lineTo(sf.x - 15, sf.y + 12); c.lineTo(sf.x, sf.y + 4); c.lineTo(sf.x + 15, sf.y + 12); c.closePath(); c.fill();
+        sfDrawShip(c, sf.x, sf.y, 1, ship.color, true);
         if (sf.shield > 0) { c.strokeStyle = '#38BDF8'; c.lineWidth = 2; c.beginPath(); c.arc(sf.x, sf.y, 28, 0, Math.PI * 2); c.stroke(); }
+        c.restore();
     }
     function sfMove(dx, dy) { sf.vx = dx; sf.vy = dy; }
     document.addEventListener('keydown', function (e) {
@@ -635,7 +877,74 @@
             if (c[p.pos] >= FM_POS_LIMIT[p.pos]) { alert('Formasi 4-4-2: maksimal ' + FM_POS_LIMIT[p.pos] + ' pemain ' + p.pos + '.'); return; }
             fm.xi.push(id);
         }
-        fmSave(); fmRenderSquad(); fmRenderHud();
+        fmSave(); fmRenderSquad(); fmRenderPitch(); fmRenderHud();
+    }
+    /* Lapangan formasi 4-4-2: dot pemain XI, ketuk untuk keluar/masuk XI */
+    var FM_PITCH_POS = { GK: [[50, 88]], DF: [[16, 68], [38, 71], [62, 71], [84, 68]], MF: [[16, 45], [38, 48], [62, 48], [84, 45]], FW: [[34, 20], [66, 20]] };
+    function fmShortName(n) { var parts = n.split(' '); return parts.length > 1 ? parts[parts.length - 1] : n; }
+    function fmRenderPitch() {
+        var pitch = document.getElementById('fmPitch');
+        if (!pitch) return;
+        pitch.innerHTML = '<div class="fm-pitch-box top"></div><div class="fm-pitch-box bottom"></div>';
+        var byPos = { GK: [], DF: [], MF: [], FW: [] };
+        fm.squad.filter(function (s) { return fm.xi.indexOf(s.id) >= 0; }).forEach(function (p) { byPos[p.pos].push(p); });
+        ['GK', 'DF', 'MF', 'FW'].forEach(function (pos) {
+            FM_PITCH_POS[pos].forEach(function (xy, i) {
+                var p = byPos[pos][i];
+                var d = document.createElement('div');
+                if (p) {
+                    d.className = 'fm-dot in-xi';
+                    d.innerHTML = '<span>' + p.rating + '</span><small>' + fmShortName(p.name) + '</small>';
+                    d.title = p.name + ' (' + pos + ', rating ' + p.rating + ') — ketuk untuk keluarkan dari XI';
+                    d.onclick = function () { fmToggleXi(p.id); };
+                } else {
+                    d.className = 'fm-dot empty';
+                    d.innerHTML = '<span>' + pos + '</span><small>kosong</small>';
+                    d.title = 'Slot ' + pos + ' kosong — pilih pemain di daftar bawah';
+                }
+                d.style.left = xy[0] + '%'; d.style.top = xy[1] + '%';
+                pitch.appendChild(d);
+            });
+        });
+    }
+    /* Lapangan live saat laga berjalan: dot pemain bergerak + bola */
+    var FM_SPOTS = [[0.06, 0.5], [0.2, 0.15], [0.2, 0.4], [0.2, 0.6], [0.2, 0.85], [0.42, 0.25], [0.42, 0.5], [0.42, 0.75], [0.62, 0.3], [0.62, 0.7], [0.78, 0.5]];
+    var fmBall = { x: 180, y: 100, flash: '', flashT: 0 };
+    function fmDrawMatchPitch(min) {
+        var cv = document.getElementById('fmPitchCanvas'); if (!cv) return;
+        var c = cv.getContext('2d');
+        c.fillStyle = '#166534'; c.fillRect(0, 0, 360, 200);
+        c.fillStyle = '#15803D';
+        for (var i = 0; i < 5; i++) if (i % 2 === 0) c.fillRect(i * 72, 0, 72, 200);
+        c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2;
+        c.strokeRect(4, 4, 352, 192);
+        c.beginPath(); c.moveTo(180, 4); c.lineTo(180, 196); c.stroke();
+        c.beginPath(); c.arc(180, 100, 26, 0, Math.PI * 2); c.stroke();
+        c.strokeRect(4, 60, 34, 80); c.strokeRect(322, 60, 34, 80);
+        /* bola bergerak mengikuti menit laga */
+        var tx = 180 + 120 * Math.sin(min * 0.32) + (Math.random() - 0.5) * 20;
+        var ty = 100 + 55 * Math.sin(min * 0.21 + 1) + (Math.random() - 0.5) * 16;
+        fmBall.x += (tx - fmBall.x) * 0.3; fmBall.y += (ty - fmBall.y) * 0.3;
+        /* pemain: emas = FS FC (kiri), merah = lawan (kanan) */
+        FM_SPOTS.forEach(function (sp, k) {
+            var dx = Math.sin(min * 0.6 + k * 1.7) * 7, dy = Math.cos(min * 0.5 + k * 2.1) * 8;
+            var hx = 24 + sp[0] * 150 + dx, hy = 14 + sp[1] * 172 + dy;
+            var ax = 336 - sp[0] * 150 - dx, ay = 14 + sp[1] * 172 - dy;
+            c.fillStyle = '#E8A90C'; c.strokeStyle = '#020617'; c.lineWidth = 1.5;
+            c.beginPath(); c.arc(hx, hy, 6, 0, Math.PI * 2); c.fill(); c.stroke();
+            c.fillStyle = '#EF4444'; c.strokeStyle = '#F1F5F9';
+            c.beginPath(); c.arc(ax, ay, 6, 0, Math.PI * 2); c.fill(); c.stroke();
+        });
+        /* bola */
+        c.fillStyle = '#FFFFFF'; c.strokeStyle = '#020617'; c.lineWidth = 1.5;
+        c.beginPath(); c.arc(fmBall.x, fmBall.y, 5, 0, Math.PI * 2); c.fill(); c.stroke();
+        /* kilas gol / full time */
+        if (fmBall.flashT > 0) {
+            fmBall.flashT--;
+            c.fillStyle = 'rgba(2,6,23,.7)'; c.fillRect(60, 78, 240, 44);
+            c.fillStyle = '#E8A90C'; c.font = 'bold 20px sans-serif'; c.textAlign = 'center';
+            c.fillText(fmBall.flash, 180, 107);
+        }
     }
     function fmRenderHud() {
         document.getElementById('fmBudget').textContent = fm.budget;
@@ -715,7 +1024,7 @@
             sel.appendChild(op);
         });
     }
-    function fmRenderAll() { fmRenderHud(); fmRenderSquad(); fmRenderTable(); fmRenderMarket(); fmRenderOpponent(); }
+    function fmRenderAll() { fmRenderHud(); fmRenderSquad(); fmRenderPitch(); fmRenderTable(); fmRenderMarket(); fmRenderOpponent(); }
     function fmLiveAdd(text) {
         var live = document.getElementById('fmLive');
         var d = document.createElement('div');
@@ -758,6 +1067,8 @@
         function updScore() { document.getElementById('fmScore').childNodes[0].textContent = 'Freedom Syndicate FC ' + scoreH + ' — ' + scoreA + ' '; }
         document.getElementById('fmMinute').textContent = "Kick-off! Pekan " + fm.week;
         fmFeedAdd(0, 'Kick-off! Freedom Syndicate FC vs ' + oppName + '.');
+        fmBall.x = 180; fmBall.y = 100; fmBall.flash = ''; fmBall.flashT = 0;
+        fmDrawMatchPitch(0);
         fmMatchTimer = setInterval(function () {
             min++;
             document.getElementById('fmMinute').textContent = "Menit " + min + " • Pekan " + fm.week;
@@ -770,9 +1081,11 @@
                 var scorer = scorers[Math.floor(Math.random() * scorers.length)] || xi[0];
                 scorerIds[scorer.id] = true;
                 fmFeedAdd(min, '⚽ GOOOL! ' + scorer.name + ' mencetak gol untuk Freedom Syndicate FC!');
+                fmBall.flash = 'GOOOL! ' + fmShortName(scorer.name); fmBall.flashT = 4;
             } else if (r < pGoalH + pGoalA) {
                 scoreA++;
                 fmFeedAdd(min, '😖 Gol ' + oppName + '. Skor ' + scoreH + '-' + scoreA + '.');
+                fmBall.flash = 'Gol ' + oppName; fmBall.flashT = 4;
             } else if (r < pGoalH + pGoalA + 0.02) {
                 var pl = xi[Math.floor(Math.random() * xi.length)];
                 fmFeedAdd(min, '🟨 Kartu kuning untuk ' + pl.name + '.');
@@ -792,6 +1105,7 @@
                 fmFeedAdd(min, '💥 Peluang emas! Tembakan membentur mistar.');
             }
             updScore();
+            fmDrawMatchPitch(min);
             if (min >= 90) {
                 clearInterval(fmMatchTimer); fmMatchTimer = 0;
                 document.getElementById('fmPlayBtn').disabled = false;
@@ -830,6 +1144,7 @@
                 fm.week++;
                 fm.market = fmGenMarket();
                 fmSave(); fmRenderAll();
+                fmBall.flash = 'FULL TIME ' + scoreH + '-' + scoreA; fmBall.flashT = 999; fmDrawMatchPitch(90);
             }
         }, 700);
     }
@@ -847,6 +1162,7 @@
         if (!confirm('Reset karier? Skuad, budget, dan klasemen kembali ke awal.')) return;
         fm = fmDefaultState();
         fmSave(); fmRenderAll();
+        fmBall.x = 180; fmBall.y = 100; fmBall.flash = ''; fmBall.flashT = 0; fmDrawMatchPitch(0);
         document.getElementById('fmLive').innerHTML = '<div><span class="live-dot">● LIVE</span> — Karier baru dimulai. Skuad siap.</div>';
         document.getElementById('fmFeed').innerHTML = '<div>Klik "Mainkan Laga" untuk memulai pertandingan.</div>';
         document.getElementById('fmScore').childNodes[0].textContent = 'Freedom Syndicate FC 0 — 0 ';
@@ -855,6 +1171,8 @@
     fmRenderAll();
     racingDrawIdle();
     sfDrawIdle();
+    fmDrawMatchPitch(0);
+    /* FS-WEBSITE v53.12: Racing pseudo-3D, Starfighter nebula+partikel, FM lapangan formasi & lapangan live */
     </script>
 </body>
 </html>
