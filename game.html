@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="fs-bento.css">
     <style>
         .game-wrap { width: 100%; max-width: 860px; margin: 0 auto; padding: 76px 14px 24px; }
+        .topbar { background: #020617 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
         .game-hub-head { text-align: center; margin-bottom: 18px; }
         .game-hub-head h1 { font-size: 2rem; margin: 6px 0 4px; letter-spacing: 1px; }
         .game-hub-head p { color: var(--muted, #94A3B8); margin: 0; font-size: .9rem; }
@@ -114,7 +115,7 @@
                 </div>
                 <div class="game-controls">
                     <button class="game-btn" id="rcStartBtn" onclick="racingStart()">▶ Mulai Balapan</button>
-                    <button class="game-btn game-btn--ghost" onclick="racingReset()">↺ Ulang</button>
+                    <button class="game-btn game-btn--ghost" onclick="racingReset()">Ulang</button>
                 </div>
                 <div class="touch-row">
                     <button class="touch-btn" aria-label="Kiri" onpointerdown="racingSteer(-1)" onpointerup="racingSteer(0)">◀</button>
@@ -142,7 +143,7 @@
                 </div>
                 <div class="game-controls">
                     <button class="game-btn" id="sfStartBtn" onclick="sfStart()">▶ Mulai Misi</button>
-                    <button class="game-btn game-btn--ghost" onclick="sfReset()">↺ Ulang</button>
+                    <button class="game-btn game-btn--ghost" onclick="sfReset()">Ulang</button>
                 </div>
                 <div class="touch-row">
                     <button class="touch-btn" aria-label="Kiri" onpointerdown="sfMove(-1,0)" onpointerup="sfMove(0,0)">◀</button>
@@ -174,7 +175,7 @@
                 </div>
 
                 <div id="fm-pane-squad" class="fm-pane active">
-                    <p class="game-note" style="margin-top:0;">Ketuk pemain untuk masuk/keluar starting XI. Formasi 4-4-2: 1 GK, 4 DF, 4 MF, 2 FW. Kondisi pulih pelan saat istirahat; menit bermain hanya bertambah dari laga resmi.</p>
+                    <p class="game-note" style="margin-top:0;">Ketuk pemain untuk masuk/keluar starting XI. Formasi 4-4-2: 1 GK, 4 DF, 4 MF, 2 FW. Kondisi turun setelah main, pulih antar-pekan; menit bermain hanya bertambah dari laga resmi.</p>
                     <div id="fmSquadList"></div>
                     <h3 style="margin:14px 0 8px;font-size:.95rem;">🔴 Live — Aktivitas Skuad</h3>
                     <div class="fm-live" id="fmLive"><div><span class="live-dot">● LIVE</span> — Skuad siap. Pantau kondisi pemain di sini.</div></div>
@@ -203,7 +204,7 @@
                     <div id="fmSellList"></div>
                 </div>
                 <div class="game-controls" style="margin-top:14px;">
-                    <button class="game-btn game-btn--ghost" onclick="fmResetSave()">↺ Reset Karier</button>
+                    <button class="game-btn game-btn--ghost" onclick="fmResetSave()">Reset Karier</button>
                 </div>
                 <p class="game-note">Progres karier (skuad, budget, klasemen, pekan) tersimpan otomatis di perangkat ini (localStorage).</p>
             </div>
@@ -599,7 +600,7 @@
             market: fmGenMarket()
         };
     }
-    var FM_NAMES = ['Tegar Laksana', 'Ilham Saputra', 'Yuda Kurnia', 'Rangga Widi', 'Sigit Purnama', 'Agung Prasetyo', 'Doni Setiawan', 'Fajar Ramadhan', 'Budi Santoso', 'Asep Hidayat'];
+    var FM_NAMES = ['Tegar Laksana', 'Ilham Saputra', 'Yuda Kurnia', 'Rangga Widi', 'Sigit Purnama', 'Agung Prasetyo', 'Doni Setiawan', 'Eko Wijaya', 'Budi Santoso', 'Andi Kurniawan'];
     function fmGenMarket() {
         var used = FM_NAMES.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 5);
         var poss = ['GK', 'DF', 'MF', 'FW', 'MF'];
@@ -731,23 +732,11 @@
         feed.appendChild(d);
         feed.scrollTop = feed.scrollHeight;
     }
-    /* Ticker live: kondisi pulih pelan saat istirahat, form bergerak pelan.
-       Menit bermain TIDAK bertambah di sini — hanya dari laga resmi. */
-    setInterval(function () {
-        if (!document.getElementById('game-fm').classList.contains('active')) return;
-        if (fmMatchTimer) return; /* jangan ubah skuad saat laga berjalan */
-        var p = fm.squad[Math.floor(Math.random() * fm.squad.length)];
-        if (!p) return;
-        var roll = Math.random();
-        if (roll < 0.5) {
-            if (p.cond < 100) { p.cond = Math.min(100, p.cond + 1); fmLiveAdd(p.name + ' memulihkan kondisi (' + p.cond + '%).'); }
-            else { fmLiveAdd(p.name + ' berlatih taktik bersama tim.'); }
-        } else {
-            p.form = Math.max(1, Math.min(10, p.form + (Math.random() < 0.5 ? -1 : 1)));
-            fmLiveAdd(p.name + ' form ' + (p.form >= 8 ? '🔥 naik' : p.form <= 3 ? '📉 turun' : 'stabil') + ' (' + p.form + '/10).');
-        }
-        fmSave(); fmRenderSquad();
-    }, 5000);
+    /* FS-WEBSITE 2026-12-07 v53.11: TIDAK ADA ticker acak lagi (perintah FS-INTI).
+       Kondisi/form/menit pemain HANYA berubah akibat laga resmi (lihat akhir
+       fmPlayMatch): menit hanya dari laga, kondisi turun setelah main & pulih
+       antar-pekan, form naik/turun dari hasil laga. Kotak LIVE hanya mencatat
+       kejadian nyata (transfer, hasil laga, ganti pekan). */
     /* Simulasi pertandingan */
     var fmMatchTimer = 0;
     function fmPlayMatch() {
@@ -763,7 +752,7 @@
         var att = avg(xi.filter(function (p) { return p.pos === 'FW' || p.pos === 'MF'; }));
         var def = avg(xi.filter(function (p) { return p.pos === 'DF' || p.pos === 'GK'; }));
         var scoreH = 0, scoreA = 0, min = 0;
-        var playedMin = {}, subbedOff = {}, subOnMin = {};
+        var playedMin = {}, subbedOff = {}, subOnMin = {}, scorerIds = {};
         xi.forEach(function (p) { playedMin[p.id] = 0; });
         function avg(arr) { return arr.length ? arr.reduce(function (a, p) { return a + p.rating; }, 0) / arr.length : 70; }
         function updScore() { document.getElementById('fmScore').childNodes[0].textContent = 'Freedom Syndicate FC ' + scoreH + ' — ' + scoreA + ' '; }
@@ -779,6 +768,7 @@
                 scoreH++;
                 var scorers = xi.filter(function (p) { return p.pos === 'FW' || p.pos === 'MF'; });
                 var scorer = scorers[Math.floor(Math.random() * scorers.length)] || xi[0];
+                scorerIds[scorer.id] = true;
                 fmFeedAdd(min, '⚽ GOOOL! ' + scorer.name + ' mencetak gol untuk Freedom Syndicate FC!');
             } else if (r < pGoalH + pGoalA) {
                 scoreA++;
@@ -790,7 +780,7 @@
                 /* Pergantian seposisi saja, dan XI benar-benar berubah */
                 var candidates = xi.filter(function (p) { return !subbedOff[p.id]; });
                 var out = candidates[Math.floor(Math.random() * candidates.length)];
-                var samePos = fm.squad.filter(function (s) { return fm.xi.indexOf(s.id) < 0 && subOnMin[s.id] == null && s.pos === out.pos; });
+                var samePos = fm.squad.filter(function (s) { return fm.xi.indexOf(s.id) < 0 && subOnMin[s.id] == null && !subbedOff[s.id] && s.pos === out.pos; });
                 var inn = samePos[Math.floor(Math.random() * samePos.length)];
                 if (inn) {
                     subbedOff[out.id] = true; playedMin[out.id] = min; subOnMin[inn.id] = min; playedMin[inn.id] = 0;
@@ -810,7 +800,7 @@
                 Object.keys(playedMin).forEach(function (id) {
                     var pl = fm.squad.find(function (s) { return s.id === Number(id); });
                     if (!pl) return;
-                    if (subbedOff[id]) pl.mins += playedMin[id];
+                    if (subbedOff[id]) pl.mins += (subOnMin[id] != null ? playedMin[id] - subOnMin[id] : playedMin[id]);
                     else if (subOnMin[id] != null) pl.mins += 90 - subOnMin[id];
                     else pl.mins += 90;
                 });
@@ -820,9 +810,25 @@
                 var g1 = Math.floor(Math.random() * 4), g2 = Math.floor(Math.random() * 4);
                 fmApplyResult(others[0].name, others[1].name, g1, g2);
                 fmLiveAdd('📋 Pekan ' + fm.week + ' selesai: FS FC ' + scoreH + '-' + scoreA + ' ' + oppName + '; ' + others[0].name + ' ' + g1 + '-' + g2 + ' ' + others[1].name + '.');
+                /* FS-WEBSITE 2026-12-07 v53.11: kondisi & form HANYA berubah akibat laga.
+                   Yang main: kondisi turun sesuai menit (90' = -10, pengganti -5);
+                   form +1 kalau menang, -1 kalau kalah, pencetak gol +1 lagi.
+                   Yang tidak main: kondisi pulih +6 antar-pekan. Tidak ada yang acak. */
+                var resH = scoreH > scoreA ? 1 : scoreH < scoreA ? -1 : 0;
+                fm.squad.forEach(function (p) {
+                    var minsPlayed = 0;
+                    if (subbedOff[p.id]) minsPlayed = (subOnMin[p.id] != null ? playedMin[p.id] - subOnMin[p.id] : playedMin[p.id]);
+                    else if (subOnMin[p.id] != null) minsPlayed = 90 - subOnMin[p.id];
+                    else if (fm.xi.indexOf(p.id) >= 0) minsPlayed = 90;
+                    if (minsPlayed > 0) {
+                        p.cond = Math.max(55, p.cond - (minsPlayed >= 90 ? 10 : 5));
+                        p.form = Math.max(1, Math.min(10, p.form + resH + (scorerIds[p.id] ? 1 : 0)));
+                    } else {
+                        p.cond = Math.min(100, p.cond + 6);
+                    }
+                });
                 fm.week++;
                 fm.market = fmGenMarket();
-                fm.squad.forEach(function (p) { p.cond = Math.max(60, p.cond - 3 + Math.floor(Math.random() * 6)); });
                 fmSave(); fmRenderAll();
             }
         }, 700);
