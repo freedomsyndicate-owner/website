@@ -364,29 +364,23 @@
         .sig-filter-btn { flex-shrink: 0; font-family: 'Orbitron'; font-size: 12px; padding: 6px 12px; border-radius: 10px; border: 1px solid #1e293b; background: transparent; color: #9ca3af; cursor: pointer; white-space: nowrap; }
         .sig-filter-btn.active { background: var(--blue); color: black; border-color: var(--blue); }
 
-        /* ===== TICKER HARGA FS (buatan sendiri, tanpa widget luar) =====
-           v47: widget pihak ketiga dihapus total dari strip ini — isinya dulu
-           lebih tinggi dari strip 46px sehingga angka terpotong di bawah dan
-           lencana logo "TV" menumpuk di atasnya (f42). Strip baru 52px,
-           item flex terpusat vertikal, angka tidak mungkin terpotong. */
+        /* ===== TICKER HARGA FS — widget TradingView (v53.20) =====
+           v47: widget pihak ketiga dihapus total — isinya dulu lebih tinggi
+           dari strip 46px sehingga angka terpotong + lencana logo "TV"
+           menumpuk (f42). v53.20: Ticker Tape kembali — mode "adaptive"
+           (tinggi menyesuaikan isi, 46px), TANPA baris copyright terpisah
+           (itu yang dulu menumpuk); atribusi lewat pill "Data: TradingView"
+           di kanan. Strip tetap 52px, widget terpusat vertikal. */
         .ticker-wrap { width:100%; box-sizing:border-box; max-width:100vw; overflow:hidden; background:rgba(5,10,20,0.97); border-bottom:1px solid rgba(56,189,248,0.25); border-top:1px solid rgba(56,189,248,0.1); padding:0; position:relative; z-index:99; flex-shrink:0; height:52px; display:flex; align-items:center; }
-        .fs-ticker { display:flex; overflow:hidden; width:100%; height:100%; align-items:center; }
-        .fs-ticker-track { display:flex; flex-shrink:0; width:max-content; align-items:center; height:100%; animation:fsTick 48s linear infinite; }
-        @keyframes fsTick { from { transform:translateX(0); } to { transform:translateX(-50%); } }
-        .fs-tick { display:flex; align-items:center; gap:6px; padding:0 14px; white-space:nowrap; font-size:12px; line-height:1.2; color:#e5e7eb; flex-shrink:0; }
-        .fs-tick b { color:#f5c542; font-weight:700; }
-        .fs-tick-px { font-variant-numeric:tabular-nums; font-weight:600; }
-        /* v51 P0-01: pill status feed — selalu terlihat di ticker strip
-           (menempel kanan, menutupi sebagian marquee) dan di header chart
-           (.fsc-head / #fsc-topbar). Jangan pernah biarkan "…" telanjang. */
+        .ticker-wrap .tradingview-widget-container { width:100%; height:100%; display:flex; align-items:center; }
+        /* v53.20: pill di ticker strip kini atribusi statis "Data:
+           TradingView" (menempel kanan). Pill status feed JS tidak lagi
+           dirender di strip ini (widget yang menampilkan harga). */
         .fs-feedpill { flex:none; display:inline-flex; align-items:center; gap:5px; font-size:12px; line-height:1.3; padding:4px 8px; border-radius:999px; border:1px solid #1e293b; background:#111827; color:#9ca3af; white-space:nowrap; font-variant-numeric:tabular-nums; }
         .fs-feedpill.ok { color:#86efac; border-color:rgba(34,197,94,.5); }
         .fs-feedpill.warn { color:#fcd34d; border-color:rgba(234,179,8,.5); }
         .fs-feedpill.bad { color:#fca5a5; border-color:rgba(239,68,68,.5); }
         .ticker-wrap .fs-feedpill { position:absolute; right:6px; top:50%; transform:translateY(-50%); z-index:2; background:rgba(5,10,20,.94); }
-        .fs-tick .stale { color:#9ca3af; }
-        .fs-tick .up { color:#22c55e; } .fs-tick .dn { color:#ef4444; }
-        @media (prefers-reduced-motion: reduce) { .fs-ticker-track { animation:none; } }
 
         /* ===== SCAN LINE OVERLAY ===== */
         .scanlines { position:fixed; inset:0; pointer-events:none !important; z-index:10; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px); }
@@ -1569,6 +1563,33 @@
 
     <!-- LIVE TICKER TAPE -->
     <div class="ticker-wrap" id="ticker-wrap">
+        <!-- TradingView Widget BEGIN -->
+        <div class="tradingview-widget-container">
+            <div class="tradingview-widget-container__widget"></div>
+            <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+            {
+            "symbols": [
+              { "description": "Gold", "proName": "OANDA:XAUUSD" },
+              { "description": "Silver", "proName": "OANDA:XAGUSD" },
+              { "description": "EUR/USD", "proName": "FX:EURUSD" },
+              { "description": "GBP/USD", "proName": "FX:GBPUSD" },
+              { "description": "USD/JPY", "proName": "FX:USDJPY" },
+              { "description": "AUD/USD", "proName": "FX:AUDUSD" },
+              { "description": "USD/CAD", "proName": "FX:USDCAD" },
+              { "description": "USD/CHF", "proName": "FX:USDCHF" },
+              { "description": "Bitcoin", "proName": "BITSTAMP:BTCUSD" },
+              { "description": "Ethereum", "proName": "BITSTAMP:ETHUSD" }
+            ],
+            "showSymbolLogo": true,
+            "colorTheme": "dark",
+            "isTransparent": false,
+            "displayMode": "adaptive",
+            "locale": "en"
+            }
+            </script>
+        </div>
+        <!-- TradingView Widget END -->
+        <a class="fs-feedpill" href="https://www.tradingview.com/" target="_blank" rel="noopener">Data: TradingView</a>
     </div>
 
     <div class="content-container">
@@ -4287,91 +4308,14 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             return null;
         }
 
-        // ===== TICKER HARGA FS (buatan sendiri, tanpa widget luar) =====
-        // v47: widget pihak ketiga dihapus — strip 46px dulu memotong angka di
-        // bawah + lencana logo "TV" menumpuk di atas strip (f42).
-        // v52-EX: SEMUA 10 item strip adalah pair Exness — harga dari Worker
-        // /ex/quote (Exness), % harian dari close harian Exness (lihat
-        // exPrevCloseJ). TIDAK ADA lagi panggilan Twelve Data / Binance di
-        // strip ini. Tanpa API baru, tanpa branding situs lain.
-        (function(){
-            const wrap = document.getElementById('ticker-wrap');
-            if(!wrap) return;
-            const ITEMS = [
-                { sym:'XAUUSD', label:'Gold', dp:2 },
-                { sym:'XAGUSD', label:'Silver', dp:2 },
-                { sym:'EURUSD', label:'EUR/USD', dp:5 },
-                { sym:'GBPUSD', label:'GBP/USD', dp:5 },
-                { sym:'USDJPY', label:'USD/JPY', dp:3 },
-                { sym:'AUDUSD', label:'AUD/USD', dp:5 },
-                { sym:'USDCAD', label:'USD/CAD', dp:5 },
-                { sym:'USDCHF', label:'USD/CHF', dp:5 },
-                { sym:'BTCUSD', label:'Bitcoin', dp:2 },
-                { sym:'ETHUSD', label:'Ethereum', dp:2 }
-            ];
-            const fmt = (v, dp) => Number(v).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
-            const state = {};
-            function itemHtml(it) {
-                const q = state[it.sym];
-                // v51 P0-01: gagal fetch = harga terakhir dari cache + umur,
-                // bukan "…" telanjang; tanpa cache sama sekali = "— feed mati".
-                const c = q ? null : FSFeed.get(it.sym);
-                const use = q || c;
-                const chg = (use && use.pc) ? ((use.p - use.pc) / use.pc * 100) : 0;
-                const cls = chg > 0 ? 'up' : (chg < 0 ? 'dn' : '');
-                const px = use ? fmt(use.p, it.dp) : '—';
-                const pc = use ? (q ? '<span class="' + cls + '">' + (chg > 0 ? '+' : '') + chg.toFixed(2) + '%</span>' : '<span class="stale">' + FSFeed.ago(c.at) + '</span>') : '<span class="stale">feed mati</span>';
-                return '<span class="fs-tick"><b>' + it.label + '</b><span class="fs-tick-px' + (q ? '' : ' stale') + '">' + px + '</span>' + pc + '</span>';
-            }
-            function render() {
-                const half = ITEMS.map(itemHtml).join('');
-                wrap.innerHTML = '<div class="fs-ticker" role="marquee" aria-label="Harga live"><div class="fs-ticker-track">' + half + half + '</div></div>' + FSFeed.pillHtml('ticker');
-            }
-            // v53.17: Exness Worker tetap utama, tapi upstream-nya sering 502
-            // AUTH_RATE_LIMIT — terverifikasi 8 Des 2026: 4 dari 10 simbol 502
-            // dalam satu tes. Bila Exness gagal, fallback ke Binance publik
-            // (BTC/ETH/PAXG) atau Yahoo via proxy (forex + silver), TANPA API
-            // key; harga fallback di-cache FSFeed seperti harga Exness.
-            const FB_Y = { 'XAGUSD': 'SI=F', 'EURUSD': 'EURUSD=X', 'GBPUSD': 'GBPUSD=X', 'USDJPY': 'USDJPY=X', 'AUDUSD': 'AUDUSD=X', 'USDCAD': 'USDCAD=X', 'USDCHF': 'USDCHF=X' };
-            const FB_B = { 'XAUUSD': 'PAXGUSDT', 'BTCUSD': 'BTCUSDT', 'ETHUSD': 'ETHUSDT' };
-            async function fbQ(sym) {
-                try {
-                    if (FB_B[sym]) {
-                        const r = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=' + FB_B[sym]);
-                        const j = await r.json().catch(() => null);
-                        if (r.ok && j && +j.price > 0) return { p: +j.price, pc: null, fb: 'Binance' };
-                        return null;
-                    }
-                    const y = FB_Y[sym]; if (!y) return null;
-                    const u = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(y) + '?interval=1m&range=1d';
-                    const px = ['https://api.allorigins.win/raw?url=' + encodeURIComponent(u), 'https://corsproxy.io/?url=' + encodeURIComponent(u)];
-                    for (const p of px) {
-                        try {
-                            const r = await fetch(p); const j = await r.json().catch(() => null);
-                            const mp = j && j.chart && j.chart.result && j.chart.result[0] && j.chart.result[0].meta && j.chart.result[0].meta.regularMarketPrice;
-                            if (r.ok && mp > 0) return { p: +mp, pc: null, fb: 'Yahoo' };
-                        } catch (x) {}
-                    }
-                    return null;
-                } catch (e) { return null; }
-            }
-            async function exQ(sym) {
-                try { const q = await exQuoteJ(sym); const pc = await exPrevCloseJ(sym); return { p: q.p, pc: pc || q.p, fb: null }; } catch (e) { return await fbQ(sym); }
-            }
-            async function refresh() {
-                const out = await Promise.all(ITEMS.map(async it => ({ sym: it.sym, q: await exQ(it.sym) })));
-                let fresh = 0, fbN = 0;
-                out.forEach(function (o) { if (o.q) { state[o.sym] = o.q; FSFeed.set(o.sym, o.q, o.q.fb || 'Exness'); fresh++; if (o.q.fb) fbN++; } });
-                // v51 P0-01: status ticker jujur — pill diperbarui tiap refresh.
-                if (fresh === ITEMS.length && !fbN) FSFeed.setStatus('ticker', 'ok', 'Exness');
-                else if (fresh > 0) FSFeed.setStatus('ticker', 'fallback', 'Exness', fbN ? fbN + ' item via Yahoo/Binance' : 'sebagian harga terakhir');
-                else FSFeed.setStatus('ticker', 'dead', '', '');
-                render();
-            }
-            render();
-            refresh();
-            setInterval(refresh, 60000);
-        })();
+        // ===== TICKER HARGA FS — widget TradingView (v53.20) =====
+        // Strip harga kini widget Ticker Tape TradingView (lihat div
+        // #ticker-wrap di atas): 10 simbol live, tanpa API key, tanpa
+        // bergantung pada Worker Exness yang kena rate limit 429.
+        // IIFE ticker buatan sendiri (marquee + fallback Binance/Yahoo)
+        // dihapus — widget menggantikannya. FSFeed/exQuoteJ di atas
+        // tetap ada (dipakai blok chart di bawah); pill ticker tidak
+        // lagi dirender, atribusi lewat pill "Data: TradingView".
 
         // ===== MENU TOGGLE ICON ANIM =====
         const menuToggle = document.querySelector('.menu-toggle');
