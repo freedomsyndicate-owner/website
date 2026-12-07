@@ -4327,16 +4327,44 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 const half = ITEMS.map(itemHtml).join('');
                 wrap.innerHTML = '<div class="fs-ticker" role="marquee" aria-label="Harga live"><div class="fs-ticker-track">' + half + half + '</div></div>' + FSFeed.pillHtml('ticker');
             }
+            // v53.17: Exness Worker tetap utama, tapi upstream-nya sering 502
+            // AUTH_RATE_LIMIT — terverifikasi 8 Des 2026: 4 dari 10 simbol 502
+            // dalam satu tes. Bila Exness gagal, fallback ke Binance publik
+            // (BTC/ETH/PAXG) atau Yahoo via proxy (forex + silver), TANPA API
+            // key; harga fallback di-cache FSFeed seperti harga Exness.
+            const FB_Y = { 'XAGUSD': 'SI=F', 'EURUSD': 'EURUSD=X', 'GBPUSD': 'GBPUSD=X', 'USDJPY': 'USDJPY=X', 'AUDUSD': 'AUDUSD=X', 'USDCAD': 'USDCAD=X', 'USDCHF': 'USDCHF=X' };
+            const FB_B = { 'XAUUSD': 'PAXGUSDT', 'BTCUSD': 'BTCUSDT', 'ETHUSD': 'ETHUSDT' };
+            async function fbQ(sym) {
+                try {
+                    if (FB_B[sym]) {
+                        const r = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=' + FB_B[sym]);
+                        const j = await r.json().catch(() => null);
+                        if (r.ok && j && +j.price > 0) return { p: +j.price, pc: null, fb: 'Binance' };
+                        return null;
+                    }
+                    const y = FB_Y[sym]; if (!y) return null;
+                    const u = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(y) + '?interval=1m&range=1d';
+                    const px = ['https://api.allorigins.win/raw?url=' + encodeURIComponent(u), 'https://corsproxy.io/?url=' + encodeURIComponent(u)];
+                    for (const p of px) {
+                        try {
+                            const r = await fetch(p); const j = await r.json().catch(() => null);
+                            const mp = j && j.chart && j.chart.result && j.chart.result[0] && j.chart.result[0].meta && j.chart.result[0].meta.regularMarketPrice;
+                            if (r.ok && mp > 0) return { p: +mp, pc: null, fb: 'Yahoo' };
+                        } catch (x) {}
+                    }
+                    return null;
+                } catch (e) { return null; }
+            }
             async function exQ(sym) {
-                try { const q = await exQuoteJ(sym); const pc = await exPrevCloseJ(sym); return { p: q.p, pc: pc || q.p }; } catch (e) { return null; }
+                try { const q = await exQuoteJ(sym); const pc = await exPrevCloseJ(sym); return { p: q.p, pc: pc || q.p, fb: null }; } catch (e) { return await fbQ(sym); }
             }
             async function refresh() {
                 const out = await Promise.all(ITEMS.map(async it => ({ sym: it.sym, q: await exQ(it.sym) })));
-                let fresh = 0;
-                out.forEach(function (o) { if (o.q) { state[o.sym] = o.q; FSFeed.set(o.sym, o.q, 'Exness'); fresh++; } });
+                let fresh = 0, fbN = 0;
+                out.forEach(function (o) { if (o.q) { state[o.sym] = o.q; FSFeed.set(o.sym, o.q, o.q.fb || 'Exness'); fresh++; if (o.q.fb) fbN++; } });
                 // v51 P0-01: status ticker jujur — pill diperbarui tiap refresh.
-                if (fresh === ITEMS.length) FSFeed.setStatus('ticker', 'ok', 'Exness');
-                else if (fresh > 0) FSFeed.setStatus('ticker', 'fallback', 'Exness', 'sebagian harga terakhir');
+                if (fresh === ITEMS.length && !fbN) FSFeed.setStatus('ticker', 'ok', 'Exness');
+                else if (fresh > 0) FSFeed.setStatus('ticker', 'fallback', 'Exness', fbN ? fbN + ' item via Yahoo/Binance' : 'sebagian harga terakhir');
                 else FSFeed.setStatus('ticker', 'dead', '', '');
                 render();
             }
