@@ -554,9 +554,13 @@
       }
     }, 15000);
   }
+  // v53.18 (8 Des 2026, temuan audit "homepage 2 klik"): popup donasi
+  // TIDAK lagi tampil otomatis setiap kunjungan — menutupi konten 1,2 dtk
+  // setelah halaman siap. Donasi tetap bisa dibuka manual via
+  // window.fsDonasiShow() (tautan Donasi di menu) dan tab Donasi di
+  // Journal. QRIS San tidak diubah.
   function init() {
-    if (shown() || isTV()) return;
-    waitSplashThenShow();
+    return;
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
