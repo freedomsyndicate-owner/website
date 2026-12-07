@@ -158,6 +158,10 @@
        struktur DOM yang dipakai JS, atau isi blok script apa pun. */
     /* --- Bingkai kartu untuk semua player (video/iframe tidak diubah strukturnya) --- */
     .tv-iframe-wrap { border-radius: 20px !important; overflow: hidden; border: 1px solid var(--fsb-line); box-shadow: var(--fsb-shadow-sm); }
+    /* FS-WEBSITE 2026-12-07 v53.15: overlay tvOverlay default pointer-events:none (style.css) sehingga
+       tombol di dalamnya tidak bisa diklik. Class clickable mengaktifkan klik hanya saat overlay
+       menampilkan tombol (tautan keluar / refresh); :not(.hidden) menjaga overlay tersembunyi tetap tembus klik. */
+    .tv-iframe-overlay.clickable:not(.hidden) { pointer-events: auto; }
     #fsPlayerWrap { border-radius: 20px; overflow: hidden; border: 1px solid var(--fsb-line); box-shadow: var(--fsb-shadow-sm); background: #050b1a; }
     #fsPlayerFrame, #fsDirectVideo, #tv1Video, #tvLiveVideo, #fsDramaVideo, #fsClassicVideo { border-radius: 20px !important; }
     #fsGameFrame { border-radius: 20px !important; border: 1px solid var(--fsb-line) !important; }
@@ -5074,6 +5078,7 @@
 
             iframe.src = url;
             overlay.classList.add('hidden');
+            overlay.classList.remove('clickable');
             if (badge) { badge.style.display = 'block'; }
             if (badgeName) { badgeName.textContent = name; }
 
@@ -5365,6 +5370,7 @@
             const badgeName = document.getElementById('tvBadgeName');
 
             overlay.classList.add('hidden');
+            overlay.classList.remove('clickable');
             if (badge) badge.style.display = 'block';
             if (badgeName) badgeName.textContent = ch.name;
 
@@ -5404,6 +5410,7 @@
                 video.style.display = 'none';
                 iframe.style.display = 'none';
                 overlay.classList.remove('hidden');
+                overlay.classList.add('clickable'); // FS-WEBSITE v53.15: overlay harus bisa diklik (tombol Buka Streaming)
                 overlay.innerHTML = `
                     <div style="font-size:1.8rem;margin-bottom:10px;">🌐</div>
                     <div style="font-size:0.78rem;color:var(--primary);font-weight:700;margin-bottom:6px;">${ch.name}</div>
@@ -5432,6 +5439,7 @@
             if (_tvUrl.toLowerCase().includes('.m3u8') && window._hlsJsFailed) {
                 if (window._showHlsWarning) window._showHlsWarning(ch.name);
                 overlay.classList.remove('hidden');
+                overlay.classList.add('clickable'); // FS-WEBSITE v53.15: tombol Refresh di overlay harus bisa diklik
                 overlay.innerHTML = '<div style="font-size:1.5rem;margin-bottom:8px;">⚠️</div>' +
                     '<div style="font-size:0.75rem;color:#fca5a5;font-weight:700;margin-bottom:6px;">HLS.js Tidak Tersedia</div>' +
                     '<div style="font-size:0.62rem;color:#94a3b8;line-height:1.6;margin-bottom:10px;">Library streaming gagal dimuat dari CDN.<br>Coba matikan AdBlock / VPN, lalu refresh.</div>' +
