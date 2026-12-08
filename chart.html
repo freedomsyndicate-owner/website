@@ -9,7 +9,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js" integrity="sha384-+/4lqMnmLqwbdHXshvGDmBTeWlNoPRdjXi4ZsiBj10EhQXaTBe3RF5JZktdSjug6" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js" integrity="sha384-f6/UpzjTjIXASlp20cArQsaRh1EvHVJd5kegy/gYR9W2D0a32TnEqUEiW4Zm/5O0" crossorigin="anonymous"></script>
 <style>
-/* ============ FS TradeView — chart.html standalone (v52) ============
+/* ============ FS TradeView — chart.html standalone (v53.8; mode dev ?dev=1 = v53.9) ============
    Layout 100dvh: bar atas (2 baris) -> strip pantau -> chart flex:1 ->
    bar interval bawah. Tanpa bottom nav / tab / sidebar journal.
    Aturan !important di bawah MENIMPA style yang disuntik fschart.js
@@ -1257,20 +1257,29 @@ input { font-family: 'Poppins', sans-serif; }
             }
             waitPrefs().then(openChartOnce);
         });
-        // v53.7: cek versi — tab chart lama harus memperbarui diri sendiri.
+        // v53.8/v53.9: cek versi — tab chart lama harus memperbarui diri sendiri.
         // version.json diambil tanpa cache; kalau live lebih baru, pindah ke
         // URL versi baru (jaminan fetch segar) — sekali saja per 10 menit.
-        var FS_CHART_VERSION = '53.7';
+        // Mode dev (?dev=1): pakai kunci/versi dev (staging), URL muat ulang
+        // tetap membawa ?dev=1. Satu file, dua mode (Opsi A, v53.32).
+        var FS_CHART_DEV = false;
+        try { FS_CHART_DEV = new URLSearchParams(location.search).get('dev') === '1'; } catch (e) {}
+        if (FS_CHART_DEV) { try { document.title = 'FS TradeView — Chart Dev'; } catch (e) {} }
+        var FS_CHART_VERSION = FS_CHART_DEV ? '53.9' : '53.8';
+        var FS_CHART_VER_KEY = FS_CHART_DEV ? 'chartDev' : 'chart';
+        var FS_CHART_VER_STORE = FS_CHART_DEV ? 'fs_chartdev_ver_reload' : 'fs_chart_ver_reload';
         function checkChartVersion() {
             try {
                 var last = 0;
-                try { last = parseInt(sessionStorage.getItem('fs_chart_ver_reload') || '0', 10) || 0; } catch (e) {}
+                try { last = parseInt(sessionStorage.getItem(FS_CHART_VER_STORE) || '0', 10) || 0; } catch (e) {}
                 if (Date.now() - last < 600000) return;
                 fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-                    if (j && j.chart && String(j.chart) !== FS_CHART_VERSION) {
-                        try { sessionStorage.setItem('fs_chart_ver_reload', String(Date.now())); } catch (e) {}
+                    if (j && j[FS_CHART_VER_KEY] && String(j[FS_CHART_VER_KEY]) !== FS_CHART_VERSION) {
+                        try { sessionStorage.setItem(FS_CHART_VER_STORE, String(Date.now())); } catch (e) {}
                         try { if (window.showToast) window.showToast('Versi baru', 'Ada versi chart baru — memuat ulang…', 'warn'); } catch (e) {}
-                        setTimeout(function () { location.href = 'chart.html?v=' + encodeURIComponent(String(j.chart)); }, 1200);
+                        var u = 'chart.html?v=' + encodeURIComponent(String(j[FS_CHART_VER_KEY]));
+                        if (FS_CHART_DEV) u = 'chart.html?dev=1&v=' + encodeURIComponent(String(j[FS_CHART_VER_KEY]));
+                        setTimeout(function () { location.href = u; }, 1200);
                     }
                 }).catch(function () {});
             } catch (e) {}
