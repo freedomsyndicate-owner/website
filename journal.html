@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <!-- FS v53.33 (perintah San): journal pindah ke GitHub Pages — jangan pakai domain utama. -->
+    <script>
+        if (window.location.hostname === 'freedomsyndicate.my.id') {
+            window.location.replace('https://freedomsyndicate-owner.github.io/website/journal.html' + window.location.search + window.location.hash);
+        }
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#020617">
@@ -12,13 +18,13 @@
     <meta property="og:title" content="FS | Freedom Syndicate SECURE">
     <meta property="og:description" content="Jurnal trading Freedom Syndicate: analisa, jurnal, dan sinyal untuk anggota.">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://freedomsyndicate.my.id/journal.html">
+    <meta property="og:url" content="https://freedomsyndicate-owner.github.io/website/journal.html">
     <meta name="keywords" content="jurnal trading, analisa trading, sinyal trading, trading journal">
     <meta property="og:image" content="https://freedomsyndicate.my.id/icon-512.png">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="FS | Freedom Syndicate SECURE">
     <meta name="twitter:description" content="Jurnal trading Freedom Syndicate: analisa, jurnal, dan sinyal untuk anggota.">
-    <link rel="canonical" href="https://freedomsyndicate.my.id/journal.html">
+    <link rel="canonical" href="https://freedomsyndicate-owner.github.io/website/journal.html">
 
     <script>
         // === SISTEM PENGAMANAN TINGKAT TINGGI ===
@@ -202,7 +208,10 @@
            center + gap + blok penyeimbang (merek atas, fitur, kaki bawah)
            supaya tidak ada ruang mati >25% di atas/bawah. Alur login tidak
            berubah: tombol Google yang sama, id yang sama. */
-        #auth-screen { position: fixed; inset: 0; background: var(--bg); z-index: 999999; pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap:22px; padding: 24px 20px; }
+        /* FS v53.33 (perintah San): jangan paksa login di awal — auth-screen
+           tersembunyi secara default, baru tampil saat pengguna memintanya
+           (tombol LOGIN / fitur yang butuh data). */
+        #auth-screen { position: fixed; inset: 0; background: var(--bg); z-index: 999999; pointer-events: auto; display: none; flex-direction: column; align-items: center; justify-content: center; gap:22px; padding: 24px 20px; }
         .auth-brand { display:flex; flex-direction:column; align-items:center; gap:10px; }
         .auth-brand-mark { width:56px; height:56px; border-radius:16px; background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.35); color:#38bdf8; font-family:'Orbitron',sans-serif; font-weight:900; font-size:1.25rem; display:flex; align-items:center; justify-content:center; }
         .auth-brand-sub { font-size:.75rem; letter-spacing:3px; color:#94a3b8; font-weight:800; }
@@ -480,6 +489,11 @@
         .auth-card { position:relative; overflow:hidden; }
         .auth-card::before { content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%; background:conic-gradient(transparent,rgba(56,189,248,0.05),transparent 30%); animation:authRotate 6s linear infinite; pointer-events:none; }
         @keyframes authRotate { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+        /* FS v53.33: tombol login di header (tamu) + tombol "lihat dulu" di auth-screen. */
+        .fs-login-btn { background: rgba(232,169,12,0.15); border: 1px solid rgba(232,169,12,0.5); color: #eab308; border-radius: 12px; padding: 7px 14px; font-family: 'Orbitron'; font-size: 11px; font-weight: 700; letter-spacing: 1px; cursor: pointer; margin-top: 6px; }
+        .fs-login-btn:hover { background: rgba(232,169,12,0.3); }
+        .auth-later { background: transparent; border: 1px solid #374151; color: #94a3b8; border-radius: 12px; padding: 10px 14px; font-family: 'Orbitron'; font-size: 11px; letter-spacing: 1px; cursor: pointer; margin-top: 14px; }
+        .auth-later:hover { color: #e5e7eb; border-color: #64748b; }
         #auth-screen .auth-card { border-top: 3px solid #E8A90C !important; }
 
         /* ===== GLITCH TITLE EFFECT ===== */
@@ -1554,6 +1568,8 @@
             <p style="font-size:0.75rem;letter-spacing:3px;color:#E8A90C;font-weight:800;text-transform:uppercase;margin:0 0 10px;">Jurnal trading anggota</p>
             <h1 style="font-family:'Orbitron'; color:white; font-size:1.1rem;">FREEDOM SYNDICATE</h1>
             <button class="btn-google" id="googleBtn" onclick="login()"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18"> LOGIN WITH GOOGLE</button>
+            <!-- FS v53.33: tamu boleh menutup layar login dan melihat journal dulu tanpa login -->
+            <button class="auth-later" onclick="hideAuthScreen()">LIHAT DULU SEBAGAI TAMU</button>
             <p style="font-size:0.75rem;color:#94a3b8;margin:16px 0 0;line-height:1.6;">Login dengan Google untuk membuka Journal trading.</p>
             <div class="auth-perks"><span>Sinyal ICT &amp; analisa harian <span class="auth-badge">VIP</span></span><span>Journal &amp; Signal <span class="auth-badge">VIP</span></span><span>Chat Ai gratis, tanpa kunci</span></div>
         </div>
@@ -1565,6 +1581,8 @@
         <h2 class="logo" onclick="openTab('home-tab')" title="Kembali ke Beranda" style="cursor:pointer">FREEDOM SYNDICATE</h2>
         <div class="anim-journal">( JOURNAL )</div>
         <div id="display-user" style="font-size: 11px; color: var(--muted); margin-top: 5px;"></div>
+        <!-- FS v53.33: tombol login untuk tamu — login hanya kalau pengguna mau mengakses datanya -->
+        <button id="fs-login-btn" class="fs-login-btn" onclick="showAuthScreen()" style="display:none;">LOGIN GOOGLE</button>
         <a class="fs-top-ai" href="index.html#chatai"><span class="tb-lbl">Chat Ai</span></a>
     </div>
 
@@ -2399,7 +2417,18 @@
         </div></div>
 
         <!-- ===== VIP TAB ===== -->
-        <div id="vip-tab" class="tab-content"><div class="inner-padding">
+        <div id="vip-tab" class="tab-content"><div class="inner-padding" style="position:relative; min-height:400px;">
+            <!-- FS v53.33 (perintah San): tab VIP terkunci sampai login Google,
+                 baru dibuka kalau akun Google tersebut VIP (atau owner). -->
+            <div id="vip-tab-lock" class="vip-lock-overlay" style="display:none;">
+                <div class="vip-lock-card">
+                    <div class="vip-lock-icon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="#eab308" stroke="none"/></svg></div>
+                    <h2 class="vip-lock-title">VIP ONLY</h2>
+                    <p class="vip-lock-sub" id="vip-lock-sub">Tab VIP hanya dibuka setelah login Google dan akun tersebut member VIP.</p>
+                    <button id="vip-lock-action-btn" onclick="showAuthScreen()" style="width:100%;background:#E8A90C;color:#000;border:none;padding:13px;border-radius:12px;font-weight:900;font-family:'Orbitron';cursor:pointer;font-size:12px;margin-bottom:10px;">LOGIN WITH GOOGLE</button>
+                    <button onclick="openTab('home-tab', document.querySelector('.nav-link'))" style="width:100%;background:transparent;color:var(--muted);border:1px solid #374151;padding:10px;border-radius:12px;font-family:Orbitron;font-size:12px;cursor:pointer">KEMBALI KE BERANDA</button>
+                </div>
+            </div>
 
             <!-- HEADER -->
             <div class="vip-tab-header">
@@ -2851,6 +2880,15 @@
             a.addEventListener('click', function() { if (sidebarOpen) toggleNav(); });
         });
 
+        // FS v53.33 (perintah San): layar login HANYA tampil saat pengguna
+        // memintanya — tombol LOGIN di header, tombol di kunci VIP, atau
+        // fitur yang butuh data. Tidak lagi dipaksa di awal halaman.
+        function showAuthScreen() {
+            document.getElementById('auth-screen').style.display = 'flex';
+        }
+        function hideAuthScreen() {
+            document.getElementById('auth-screen').style.display = 'none';
+        }
         async function login() {
             const p = new firebase.auth.GoogleAuthProvider();
             p.addScope('email');
@@ -2924,6 +2962,8 @@
                 try { if (window.FSEntry) window.FSEntry.flushQueue(); } catch (e) {} // v4.1: kirim antrean trade yang tercatat saat belum login
                 document.getElementById('auth-screen').style.display='none'; 
                 document.getElementById('display-user').innerText="ACTIVE: "+u.email;
+                var _fsLb = document.getElementById('fs-login-btn');
+                if (_fsLb) _fsLb.style.display = 'none';
 
                 // Daftarkan UID ↔ email ke registry (owner butuh ini untuk vip_index sync)
                 rtdb.ref('uid_registry/' + u.uid).set({ email: u.email.toLowerCase() });
@@ -2947,7 +2987,18 @@
                     watchVipLive(u);
                 });
             } 
-            else { document.getElementById('auth-screen').style.display='flex'; }
+            else {
+                // FS v53.33 (perintah San): jangan paksa login di awal.
+                // Tamu tetap bisa melihat journal; login hanya kalau pengguna
+                // mau mengakses datanya (tombol LOGIN di header / fitur data).
+                curUser = null;
+                document.getElementById('auth-screen').style.display = 'none';
+                document.getElementById('display-user').innerText = 'TAMU · login untuk data Anda';
+                var _fsLb2 = document.getElementById('fs-login-btn');
+                if (_fsLb2) _fsLb2.style.display = '';
+                applyVipGates();
+                loadVipTab();
+            }
         });
 
         /* Pantau vip_index secara live: begitu owner REVOKE, VIP member langsung hilang tanpa reload */
@@ -2996,6 +3047,32 @@
                 if(signalInner)  signalInner.style.display = 'none';
                 if(monitorLock)  monitorLock.style.display  = 'flex';
                 if(monitorInner) monitorInner.style.display = 'none';
+            }
+            // FS v53.33 (perintah San): tab VIP terkunci sampai login Google
+            // dan akun itu VIP (atau owner). Trial TIDAK membuka tab VIP.
+            // Tamu -> tombol login; login tapi belum VIP -> boleh intip paket
+            // (konten VIP/owner tetap terkunci oleh loadVipTab).
+            const vipTabLock = document.getElementById('vip-tab-lock');
+            const vipLockSub = document.getElementById('vip-lock-sub');
+            const vipLockBtn = document.getElementById('vip-lock-action-btn');
+            const isOwnerNow = !!(curUser && curUser.email === OWNER_EMAIL);
+            const vipOpen = !!isVip || isOwnerNow;
+            if (vipTabLock) {
+                vipTabLock.style.display = vipOpen ? 'none' : 'flex';
+                if (!vipOpen && vipLockSub) {
+                    vipLockSub.innerHTML = curUser
+                        ? 'Akun Google ini <b>belum VIP</b>. Tab VIP hanya dibuka untuk member VIP.'
+                        : 'Tab VIP hanya dibuka setelah <b>login Google</b> dan akun tersebut member VIP.';
+                }
+                if (vipLockBtn) {
+                    if (curUser) {
+                        vipLockBtn.textContent = 'LIHAT PAKET VIP';
+                        vipLockBtn.onclick = function () { vipTabLock.style.display = 'none'; };
+                    } else {
+                        vipLockBtn.textContent = 'LOGIN WITH GOOGLE';
+                        vipLockBtn.onclick = function () { showAuthScreen(); };
+                    }
+                }
             }
         }
 
@@ -3882,7 +3959,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 if(id==='monitor-tab') { applyVipGates(); loadData(); }
                 if(id==='account-tab') loadMt5Account();
                 if(id==='community-tab' || id==='announce-tab') loadData();
-                if(id==='vip-tab') loadVipTab();
+                if(id==='vip-tab') { applyVipGates(); loadVipTab(); }
             }, 150);
         }
 
