@@ -1013,3 +1013,38 @@
    ========================================================================== */
 .content-box { border-radius: 20px; }
 .fs-track-card, .fs-game-card, .fs-manga-card, .fs-genre-tile { border-radius: 14px; }
+
+/* ================= FS POLISH TAHAP 2 (8 Des 2026, kritik San: UI masih
+   basic / masih lopp) =================
+   Sasaran: komponen beranda (kartu Trading, tombol sosial, FAQ, footer,
+   ritme vertikal) supaya terasa dikerjakan profesional, bukan template.
+   Hanya visual (CSS): tidak ada perubahan markup, id/class JS, atau logika.
+   Ritme 8pt: seksi 32px, grid 16px, padding kartu 20px, judul→sub 4px.
+   Aturan di sini ditaruh paling akhir supaya menang atas aturan dasar
+   (spesifisitas sama atau lebih tinggi, yang terakhir menang). */
+/* Ritme vertikal beranda: hero→intro 16px, intro→sosial 24px,
+   sosial→seksi 32px, antar-seksi 32px. */
+.main-wrapper.fs-home .fs-hero-title { margin-bottom: 16px; }
+.main-wrapper.fs-home .intro-box { margin-bottom: 24px; background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--primary); box-shadow: 0 10px 30px rgba(0,0,0,0.45); backdrop-filter: none; -webkit-backdrop-filter: none; padding: 20px 24px; }
+.main-wrapper.fs-home .social-grid { margin: 0 0 32px; }
+.main-wrapper.fs-home .fsb-section { margin: 32px 0 16px; }
+.main-wrapper.fs-home .fs-home-section { margin: 32px 0 8px; }
+/* Kartu unggulan (Journal): permukaan satu tingkat lebih terang + garis
+   ember lebih tegas — benar-benar menonjol, bukan border yang sama dengan
+   kartu lain. Label "Khusus VIP" berwarna ember (sinyal, bukan dekorasi). */
+.main-wrapper.fs-home .fsb-card--gold { background: var(--card-2); border-color: rgba(249,115,22,0.55); }
+.main-wrapper.fs-home .fsb-card--gold .fsb-card__label { color: var(--primary); }
+/* Tombol sosial: permukaan padat (bukan kaca), radius 14px (== kartu kecil),
+   tinggi sentuh 52px, hover naik 2px + garis ember — tanpa scale/glow.
+   Spesifisitas (0,2,0) mengunci atas .fsb-btn (0,1,0) di fs-bento.css. */
+.social-grid .social-btn { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); font-size: .85rem; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.social-grid .social-btn:hover { transform: translateY(-2px); border-color: rgba(249,115,22,0.55); box-shadow: none; }
+/* Topbar: kedua tombol jalan pintas sama tinggi (44px) dan sama padding. */
+.topbar-search, .topbar-ai { min-height: 44px; }
+.topbar-ai { padding: 8px 12px; }
+/* Footer beranda: gaya dari CSS (bukan inline). Huruf rapat normal —
+   aturan global footer letter-spacing 5px tidak berlaku di sini. */
+.fs-footer { margin-top: 32px; border-top: 1px solid var(--line); padding: 24px 16px 28px; text-align: center; color: var(--muted); font-size: .8rem; line-height: 1.8; letter-spacing: 0; font-weight: 400; }
+.fs-footer__brand { color: #fff; font-weight: 800; letter-spacing: 2px; }
+.fs-footer a { color: var(--muted); text-decoration: none; }
+.fs-footer a:hover { color: var(--primary); text-decoration: underline; }
