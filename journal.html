@@ -5046,20 +5046,52 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 <div class="tw-row" style="grid-template-columns:auto auto 1fr auto auto;align-items:center;margin-top:8px"><button class="tm-btn sm s-rst">⟲</button><button class="tm-btn sm s-step">›</button><button class="tm-btn go sm s-play">▶ Play</button><select class="tw-sel s-spd" style="width:64px"><option value="900">1x</option><option value="450">2x</option><option value="300" selected>3x</option><option value="180">5x</option><option value="80">10x</option></select><span class="s-info m" style="font-size:12px;text-align:right"></span></div>
                 <div class="tw-row c4" style="grid-template-columns:1fr 1fr 1fr;margin-top:6px"><div><label class="tw-lbl">SL (pips)</label><input type="number" class="tw-in s-sl" value="50"></div><div><label class="tw-lbl">TP (pips)</label><input type="number" class="tw-in s-tp" value="100"></div><div><label class="tw-lbl">Lots</label><input type="number" step="0.01" class="tw-in s-lot" value="0.1"></div></div>
                 <div class="tw-row c3" style="grid-template-columns:1fr 1fr 1fr"><button class="tm-btn go s-buy" style="padding:11px">BUY</button><button class="tm-btn bad s-sell" style="padding:11px">SELL</button><button class="tm-btn s-close" style="padding:11px">CLOSE</button></div>
+                <div class="s-posbox" style="margin-top:8px;border:1px dashed #1e293b;border-radius:12px;padding:10px 12px;font-size:12px;color:#9ca3af">Tidak ada posisi terbuka — klik <b>BUY</b> / <b>SELL</b> setelah Load.</div>
                 <div class="tw-kpi"><div><small>Saldo (demo)</small><b class="s-bal">$10,000</b></div><div><small>Posisi terbuka</small><b class="s-pos m">,</b></div></div>
                 <div class="s-log tw-scroll" style="max-height:120px;font-size:12px"></div>
                 <div class="tw-note" style="margin-top:8px">Replay candle dari data spot Binance (XAU memakai PAXG). Simulasi edukasi, bukan hasil trading nyata.</div></div>`;
                 const q = s => $(s, body);
-                const S = { data: [], cur: 0, bal: 10000, pos: null, closed: [], timer: null, chart: null, series: null };
+                const S = { data: [], cur: 0, bal: 10000, pos: null, closed: [], timer: null, chart: null, series: null, lines: [] };
                 const info = () => { const c = S.data[S.cur]; q('.s-info').textContent = c ? `${S.cur + 1}/${S.data.length} · ${c.close.toFixed(2)}` : ''; };
                 function floating() { const c = S.data[S.cur], p = S.pos; if (!p || !c) return 0; return (c.close - p.entry) * p.dir * p.lots * BT[S.sym].mult; }
                 function paint() {
                     q('.s-bal').textContent = money(S.bal + floating()); const p = S.pos;
                     const el = q('.s-pos'); if (p) { const f = floating(); el.className = 's-pos ' + (f >= 0 ? 'g' : 'r'); el.textContent = (p.dir > 0 ? 'BUY ' : 'SELL ') + p.lots + ' @ ' + p.entry.toFixed(2) + ' (' + money(f) + ')'; } else { el.className = 's-pos m'; el.textContent = ','; }
                     q('.s-log').innerHTML = S.closed.slice(-8).reverse().map(t => `<div style="display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.04)"><span>${t.dir > 0 ? 'BUY' : 'SELL'} ${t.lots} · ${t.why}${t.tag || ''}</span><b class="${t.pnl >= 0 ? 'g' : 'r'}">${money(t.pnl)}</b></div>`).join('');
-                    info();
+                    paintPosBox(); info();
                 }
-                function closePos(price, why) { const p = S.pos; if (!p) return; const pnl = (price - p.entry) * p.dir * p.lots * BT[S.sym].mult; S.bal += pnl; const it = { dir: p.dir, lots: p.lots, pnl, why }; S.closed.push(it); S.pos = null; try { const FE = window.FSEntry; if (FE && S.data[S.cur]) { const c = S.data[S.cur], dt = FE.candleDT(c.time); const rec = { date: dt.date, time: dt.time, pair: FE.pairOf(S.sym), session: FE.sessionOf(dt.date, dt.time), poi: [], entry_style: 'Backtest', reason: 'Backtest ' + (p.dir > 0 ? 'BUY' : 'SELL') + ' ' + p.lots + ' lot', rr: ((p.tpPips || 0) + '/' + (p.slPips || 0)), pnl: Math.round(pnl * 100) / 100, res: FE.resOf(why, pnl), margin: 0, bef: '', aft: '' }; FE.pushTrade(rec).then(r => { it.tag = (r && r.queued) ? ' \u23f3antre' : ' \u2713Monitor'; paint(); }).catch(() => { it.tag = ' \u23f3antre'; paint(); }); } } catch (e) {} }
+                // v53.21: kotak Position hijau/merah ala TradingView — arah, entry, SL, TP, harga & PnL live dari S.pos (Backtest). Tanpa posisi: tampil state kosong.
+                function paintPosBox() {
+                    const box = q('.s-posbox'); if (!box) return;
+                    const p = S.pos, c = S.data[S.cur];
+                    if (!p || !c) { box.style.border = '1px dashed #1e293b'; box.style.background = 'transparent'; box.innerHTML = '<span style="color:#9ca3af">Tidak ada posisi terbuka — klik <b>BUY</b> / <b>SELL</b> setelah Load.</span>'; return; }
+                    const isLong = p.dir > 0, f = floating();
+                    const pnlPips = (c.close - p.entry) * p.dir / BT[S.sym].pip;
+                    const rr = (p.slPips && p.tpPips) ? ('1:' + (p.tpPips / p.slPips).toFixed(1).replace(/\.0$/, '')) : '—';
+                    const col = isLong ? '#4ade80' : '#f87171';
+                    box.style.border = '1px solid ' + (isLong ? 'rgba(74,222,128,.45)' : 'rgba(248,113,113,.45)');
+                    box.style.background = isLong ? 'rgba(74,222,128,.08)' : 'rgba(248,113,113,.08)';
+                    const row = (l, v) => '<div><small style="color:#9ca3af;display:block">' + l + '</small><b style="font-family:Orbitron;font-size:13px">' + v + '</b></div>';
+                    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="color:' + col + ';font-family:Orbitron;font-size:13px">' + (isLong ? '▲ LONG' : '▼ SHORT') + ' · ' + BT[S.sym].n + '</b><span style="font-size:12px;color:#9ca3af">' + p.lots + ' lot</span></div>'
+                        + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">'
+                        + row('Entry', p.entry.toFixed(2)) + row('Harga', c.close.toFixed(2)) + row('PnL', '<span class="' + (f >= 0 ? 'g' : 'r') + '">' + money(f) + ' (' + (pnlPips >= 0 ? '+' : '') + pnlPips.toFixed(1) + ' pip)</span>')
+                        + row('SL', p.sl ? p.sl.toFixed(2) : '—') + row('TP', p.tp ? p.tp.toFixed(2) : '—') + row('R:R', rr)
+                        + '</div>';
+                }
+                // Garis Entry/SL/TP di chart (hanya LightweightCharts; miniChart fallback tidak punya createPriceLine).
+                function syncPosLines() {
+                    try {
+                        if (S.lines) S.lines.forEach(l => { try { if (S.series && S.series.removePriceLine) S.series.removePriceLine(l); } catch (e) {} });
+                        S.lines = [];
+                        const p = S.pos;
+                        if (!p || !S.series || typeof S.series.createPriceLine !== 'function') return;
+                        const mk = (price, color, title) => { try { const l = S.series.createPriceLine({ price, color, lineWidth: 1, lineStyle: 2, title, axisLabelVisible: true }); if (l) S.lines.push(l); } catch (e) {} };
+                        mk(p.entry, '#38bdf8', 'Entry');
+                        if (p.sl) mk(p.sl, '#ef4444', 'SL');
+                        if (p.tp) mk(p.tp, '#4ade80', 'TP');
+                    } catch (e) {}
+                }
+                function closePos(price, why) { const p = S.pos; if (!p) return; const pnl = (price - p.entry) * p.dir * p.lots * BT[S.sym].mult; S.bal += pnl; const it = { dir: p.dir, lots: p.lots, pnl, why }; S.closed.push(it); S.pos = null; syncPosLines(); try { const FE = window.FSEntry; if (FE && S.data[S.cur]) { const c = S.data[S.cur], dt = FE.candleDT(c.time); const rec = { date: dt.date, time: dt.time, pair: FE.pairOf(S.sym), session: FE.sessionOf(dt.date, dt.time), poi: [], entry_style: 'Backtest', reason: 'Backtest ' + (p.dir > 0 ? 'BUY' : 'SELL') + ' ' + p.lots + ' lot', rr: ((p.tpPips || 0) + '/' + (p.slPips || 0)), pnl: Math.round(pnl * 100) / 100, res: FE.resOf(why, pnl), margin: 0, bef: '', aft: '' }; FE.pushTrade(rec).then(r => { it.tag = (r && r.queued) ? ' \u23f3antre' : ' \u2713Monitor'; paint(); }).catch(() => { it.tag = ' \u23f3antre'; paint(); }); } } catch (e) {} }
                 function checkExit(c) {
                     const p = S.pos; if (!p) return;
                     if (p.dir > 0) { if (p.sl && c.low <= p.sl) return closePos(p.sl, 'SL'); if (p.tp && c.high >= p.tp) return closePos(p.tp, 'TP'); }
@@ -5077,7 +5109,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                         S.sym = q('.s-sym').value; const tf = q('.s-tf').value; const ms = new Date(q('.s-date').value + 'T00:00:00Z').getTime() || Date.now() - 20 * 864e5;
                         const [before, after] = await Promise.all([klines(S.sym, tf, `&endTime=${ms - 1}&limit=150`), klines(S.sym, tf, `&startTime=${ms}&limit=1000`)]);
                         if (!after.length) throw new Error('Tidak ada data pada tanggal itu');
-                        S.data = before.concat(after); S.cur = before.length; S.bal = 10000; S.pos = null; S.closed = [];
+                        S.data = before.concat(after); S.cur = before.length; S.bal = 10000; S.pos = null; S.closed = []; S.lines = [];
                         const host = q('.bt-chart'); host.innerHTML = '';
                         if (S.chart) { try { S.chart.remove(); } catch (e) {} }
                         const lwOk = window.LightweightCharts || await loadAny(LWC_ALT);
@@ -5095,7 +5127,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                     if (!S.data.length) return toast('Load data dulu', 'Klik Load untuk memuat candle.');
                     if (S.pos) return toast('Posisi masih terbuka', 'Tutup dulu posisi sebelumnya.');
                     const c = S.data[S.cur], pip = BT[S.sym].pip, sl = num(q('.s-sl').value), tp = num(q('.s-tp').value), lots = num(q('.s-lot').value) || 0.1;
-                    S.pos = { dir, lots, entry: c.close, sl: sl ? c.close - dir * sl * pip : 0, tp: tp ? c.close + dir * tp * pip : 0, tpPips: tp, slPips: sl }; paint();
+                    S.pos = { dir, lots, entry: c.close, sl: sl ? c.close - dir * sl * pip : 0, tp: tp ? c.close + dir * tp * pip : 0, tpPips: tp, slPips: sl }; syncPosLines(); paint();
                 }
                 q('.s-load').onclick = load; q('.s-play').onclick = play; q('.s-step').onclick = () => { if (S.data.length) step(); };
                 q('.s-rst').onclick = () => { if (!S.data.length) return; stop(); const k = S.data.length - 1; load(); };
