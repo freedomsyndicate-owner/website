@@ -1324,12 +1324,11 @@
                         exWarn = 'Exness demo tidak menyediakan ' + pair + ' — memakai harga spot Binance.';
                     } else if (exSym) {
                         try { const r = await Promise.all([exCandles(exSym, tfKey), exQuote(exSym)]); data = r[0]; tk = r[1]; setSrcNote('ex', pair); } catch (e) {
-                            const nc = !!(e && e.notConfigured);
-                            // v52-B: pair Exness TIDAK PERNAH jatuh ke TD —
-                            // gagal = pesan jujur + tombol Coba lagi.
-                            exSym = null; exFailed = true;
-                            if (nc) return fail('Feed Exness belum terpasang — butuh API key Exness.');
-                            return fail('Feed Exness gagal (' + (e.message || 'error') + ') — coba lagi sebentar.');
+                            // v53.36 (QC ronde 15): Exness gagal (mis. upstream
+                            // 429) TIDAK BOLEH bikin chart kosong — jatuh ke
+                            // Twelve Data/Binance, sumber ditulis jujur di pill.
+                            exSym = null; exFailed = true; feedFallback = 'Exness';
+                            exWarn = 'Feed Exness gagal (' + (e.message || 'error') + ') — kembali ke Twelve Data.';
                         }
                     } else { prefs.src = 'td'; savePrefs({}); sync(); exWarn = 'Exness tidak menyediakan ' + pair + ' — kembali ke Twelve Data.'; }
                 }
