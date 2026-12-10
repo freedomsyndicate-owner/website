@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FS TradeView — Freedom Syndicate</title>
+<meta name="description" content="FS TradeView — chart live, watchlist, quant, peringatan, dan portofolio dalam satu tampilan terpadu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* FS TradeView v1 — sistem desain v54 Ember (token disuling dari fs-design-system.css) */
+:root{
+  --fs-bg:#0F0D0B; --fs-bg-soft:#141110; --fs-surface:#1B1713; --fs-surface-2:#241F19;
+  --fs-line:#2E2822; --fs-text:#FAF7F2; --fs-text-2:#D6D3D1; --fs-muted:#A8A29A;
+  --fs-accent:#F97316; --fs-accent-deep:#EA580C; --fs-on-accent:#1A120B;
+  --fs-green:#22C55E; --fs-red:#EF4444;
+  --fs-font:'Poppins','Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--fs-bg);color:var(--fs-text);font-family:var(--fs-font);font-size:15px;line-height:1.6;min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--fs-accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font-family:var(--fs-font);cursor:pointer}
+
+/* ---- bar atas ---- */
+.fstv-top{display:flex;align-items:center;gap:16px;padding:12px 16px;border-bottom:1px solid var(--fs-line);background:var(--fs-bg-soft);flex-wrap:wrap}
+.fstv-back{color:var(--fs-muted);font-size:13px;white-space:nowrap}
+.fstv-back:hover{color:var(--fs-text);text-decoration:none}
+.fstv-brand{line-height:1.2}
+.fstv-brand strong{display:block;font-size:17px;letter-spacing:.2px}
+.fstv-brand span{font-size:12px;color:var(--fs-muted)}
+.fstv-top-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{font-size:12px;padding:4px 10px;border:1px solid var(--fs-line);border-radius:999px;color:var(--fs-text-2);background:var(--fs-surface);white-space:nowrap}
+.pill.ok{border-color:var(--fs-green);color:var(--fs-green)}
+.pill.bad{border-color:var(--fs-red);color:var(--fs-red)}
+.clock{font-size:13px;color:var(--fs-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ---- tab ---- */
+.fstv-tabs{display:flex;gap:4px;padding:8px 12px 0;border-bottom:1px solid var(--fs-line);overflow-x:auto;background:var(--fs-bg)}
+.fstv-tabs button{background:none;border:none;border-bottom:2px solid transparent;color:var(--fs-muted);font-size:14px;font-weight:500;padding:10px 14px;white-space:nowrap}
+.fstv-tabs button:hover{color:var(--fs-text)}
+.fstv-tabs button.active{color:var(--fs-accent);border-bottom-color:var(--fs-accent)}
+.badge{display:inline-block;min-width:18px;padding:1px 5px;border-radius:999px;background:var(--fs-accent);color:var(--fs-on-accent);font-size:11px;font-weight:600;margin-left:4px;vertical-align:1px}
+
+/* ---- panel ---- */
+main{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:16px}
+.panel{display:none}
+.panel.active{display:block}
+.panel h2{font-size:19px;margin:4px 0 8px}
+.panel-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.meta{font-size:12px;color:var(--fs-muted)}
+.note{font-size:13px;color:var(--fs-muted);margin:12px 0 0}
+.card{background:var(--fs-surface);border:1px solid var(--fs-line);border-radius:16px;padding:16px}
+.btn{display:inline-block;background:var(--fs-accent-deep);color:#FFF7ED;border:none;border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--fs-surface-2);color:var(--fs-text);border:1px solid var(--fs-line)}
+.btn.small{padding:6px 12px;font-size:13px;border-radius:10px}
+
+/* ---- chart ---- */
+.chart-frame{width:100%;height:min(72vh,760px);min-height:480px;border:1px solid var(--fs-line);border-radius:16px;overflow:hidden;background:#000}
+.chart-frame iframe{width:100%;height:100%;border:0;display:block}
+
+/* ---- watchlist ---- */
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;border-bottom:1px solid var(--fs-line);text-align:right;font-size:14px}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--fs-muted);font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.4px}
+td.sym{font-weight:600;text-align:left}
+td.sym small{display:block;color:var(--fs-muted);font-weight:400;font-size:12px}
+.up{color:var(--fs-green)} .down{color:var(--fs-red)}
+tr[data-sym]{cursor:pointer}
+tr[data-sym]:hover td{background:var(--fs-surface-2)}
+
+/* ---- quant ---- */
+.ind-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.ind{background:var(--fs-surface);border:1px solid var(--fs-line);border-radius:12px;padding:12px}
+.ind b{display:block;font-size:14px}
+.ind span{font-size:12px;color:var(--fs-muted)}
+
+/* ---- peringatan ---- */
+.alert-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.alert-form select,.alert-form input{background:var(--fs-surface-2);color:var(--fs-text);border:1px solid var(--fs-line);border-radius:10px;padding:9px 10px;font-family:var(--fs-font);font-size:14px}
+.alert-form input{width:130px}
+.alert-list{list-style:none;margin:0;padding:0}
+.alert-list li{display:flex;align-items:center;gap:10px;background:var(--fs-surface);border:1px solid var(--fs-line);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:14px;flex-wrap:wrap}
+.alert-list li.triggered{border-color:var(--fs-accent)}
+.alert-list .st{margin-left:auto;font-size:12px;color:var(--fs-muted)}
+.alert-list .st.hit{color:var(--fs-accent);font-weight:600}
+.empty{color:var(--fs-muted);font-size:14px}
+
+/* ---- menu / portofolio ---- */
+.menu-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.menu-list a{display:block;background:var(--fs-surface);border:1px solid var(--fs-line);border-radius:12px;padding:14px;color:var(--fs-text)}
+.menu-list a:hover{border-color:var(--fs-accent);text-decoration:none}
+.menu-list a b{display:block;font-size:14px}
+.menu-list a span{font-size:12px;color:var(--fs-muted)}
+
+footer{border-top:1px solid var(--fs-line);padding:14px 16px;font-size:12px;color:var(--fs-muted);text-align:center}
+@media (max-width:640px){
+  main{padding:12px}
+  .chart-frame{height:68vh;min-height:420px}
+  th:nth-child(4),td:nth-child(4){display:none}
+}
+</style>
+</head>
+<body>
+<header class="fstv-top">
+  <a class="fstv-back" href="index.html">&#8249; Beranda</a>
+  <div class="fstv-brand"><strong>FS TradeView</strong><span>Freedom Syndicate</span></div>
+  <div class="fstv-top-right">
+    <span id="feedPill" class="pill">Feed: memuat&hellip;</span>
+    <span id="clock" class="clock">--:--:-- WIB</span>
+  </div>
+</header>
+
+<nav class="fstv-tabs" role="tablist" aria-label="FS TradeView">
+  <button type="button" data-tab="watchlist" role="tab">Watchlist</button>
+  <button type="button" data-tab="chart" role="tab" class="active">Chart</button>
+  <button type="button" data-tab="quant" role="tab">Quant</button>
+  <button type="button" data-tab="peringatan" role="tab">Peringatan <span id="alertCount" class="badge">0</span></button>
+  <button type="button" data-tab="menu" role="tab">Menu</button>
+  <button type="button" data-tab="portofolio" role="tab">Portofolio</button>
+</nav>
+
+<main>
+  <!-- CHART -->
+  <section id="tab-chart" class="panel active">
+    <div class="chart-frame"><iframe src="chart.html" title="FS TradeView — Chart live" loading="eager"></iframe></div>
+    <p class="note">Chart live dari mesin chart FS TradeView &mdash; sama seperti halaman Chart. Pilih pair, timeframe, dan indikator di dalam chart.</p>
+  </section>
+
+  <!-- WATCHLIST -->
+  <section id="tab-watchlist" class="panel">
+    <div class="panel-head"><h2>Watchlist</h2><span id="wlUpdated" class="meta">Memuat harga&hellip;</span></div>
+    <div class="card" style="padding:4px 12px">
+      <table>
+        <thead><tr><th>Simbol</th><th>Harga</th><th>24 jam</th><th>Sumber</th></tr></thead>
+        <tbody id="wlBody"></tbody>
+      </table>
+    </div>
+    <p class="note">Harga live dari Worker FS-AI (Exness, jatuh ke Twelve Data bila Exness gagal). Klik baris untuk membuka tab Chart. Harga diperbarui tiap 30 detik.</p>
+  </section>
+
+  <!-- QUANT -->
+  <section id="tab-quant" class="panel">
+    <h2>Quant &mdash; Indikator</h2>
+    <p style="margin:0 0 4px">17 indikator tersedia di mesin chart FS TradeView. Pasang dan atur dari tab Chart (tombol &ldquo;Indikator&rdquo; di dalam chart).</p>
+    <div class="ind-grid" id="indGrid"></div>
+    <p style="margin-top:16px"><button type="button" class="btn" data-goto="chart">Buka Chart untuk mengatur indikator</button></p>
+  </section>
+
+  <!-- PERINGATAN -->
+  <section id="tab-peringatan" class="panel">
+    <h2>Peringatan Harga</h2>
+    <p style="margin:0">Buat peringatan harga untuk simbol di Watchlist. Dicek tiap 15 detik terhadap harga live.</p>
+    <form id="alertForm" class="alert-form">
+      <select id="alSym" aria-label="Simbol"></select>
+      <select id="alCond" aria-label="Kondisi">
+        <option value="above">Naik ke atas</option>
+        <option value="below">Turun ke bawah</option>
+      </select>
+      <input id="alPrice" type="number" step="any" min="0" placeholder="Harga target" required aria-label="Harga target">
+      <button type="submit" class="btn">Tambah peringatan</button>
+    </form>
+    <ul id="alertList" class="alert-list"></ul>
+    <p class="note">Peringatan tersimpan di perangkat ini (localStorage) &mdash; bukan notifikasi push. Peringatan yang sudah kena ditandai &ldquo;KENA&rdquo; dan bisa dihapus.</p>
+  </section>
+
+  <!-- MENU -->
+  <section id="tab-menu" class="panel">
+    <h2>Menu</h2>
+    <ul class="menu-list">
+      <li><a href="index.html"><b>Beranda</b><span>Halaman utama Freedom Syndicate</span></a></li>
+      <li><a href="trading.html"><b>Trading</b><span>Market Hub &amp; info garapan</span></a></li>
+      <li><a href="chart.html"><b>Chart</b><span>FS TradeView &mdash; Chart layar penuh</span></a></li>
+      <li><a href="journal.html"><b>Journal</b><span>Catatan trading &amp; backtest</span></a></li>
+      <li><a href="hiburan.html"><b>Hiburan</b><span>Live TV &amp; lainnya</span></a></li>
+      <li><a href="tools.html"><b>Tools</b><span>Perkakas FS</span></a></li>
+      <li><a href="garapan.html"><b>Garapan</b><span>Game &amp; garapan FS</span></a></li>
+      <li><a href="lainnya.html"><b>Lainnya</b><span>Halaman lain</span></a></li>
+    </ul>
+  </section>
+
+  <!-- PORTOFOLIO -->
+  <section id="tab-portofolio" class="panel">
+    <h2>Portofolio</h2>
+    <div class="card">
+      <p style="margin-top:0"><b>Belum terhubung ke MT5.</b></p>
+      <p>Hubungkan akun MT5 untuk melihat posisi terbuka, saldo, dan riwayat order di sini. Sampai terhubung, tidak ada angka portofolio yang ditampilkan &mdash; halaman ini tidak memakai data contoh.</p>
+      <p><a class="btn ghost" href="journal.html">Lihat posisi di Journal</a></p>
+      <p class="note" style="margin-bottom:0">Order REAL hanya berjalan setelah Worker dan kunci MT5 terpasang. Halaman ini tidak mengeksekusi trading.</p>
+    </div>
+  </section>
+</main>
+
+<footer>FS TradeView v1 &mdash; website &middot; Harga live dari Worker FS-AI &middot; Bukan saran investasi.</footer>
+
+<script>
+(function(){
+'use strict';
+var FS_AI='https://fs-ai.sanlana1903.workers.dev';
+
+/* ---- jam WIB ---- */
+function tickClock(){
+  try{
+    var d=new Date();
+    var p=function(n){return (n<10?'0':'')+n;};
+    document.getElementById('clock').textContent=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+' WIB';
+  }catch(e){}
+}
+tickClock(); setInterval(tickClock,1000);
+
+/* ---- tab ---- */
+function showTab(name){
+  var btns=document.querySelectorAll('.fstv-tabs button[data-tab]');
+  var i;
+  for(i=0;i<btns.length;i++){ btns[i].classList.toggle('active',btns[i].getAttribute('data-tab')===name); }
+  var panels=document.querySelectorAll('main .panel');
+  for(i=0;i<panels.length;i++){ panels[i].classList.toggle('active',panels[i].id==='tab-'+name); }
+}
+var tabBtns=document.querySelectorAll('.fstv-tabs button[data-tab]');
+for(var t=0;t<tabBtns.length;t++){
+  tabBtns[t].addEventListener('click',function(){ showTab(this.getAttribute('data-tab')); });
+}
+var gotoBtns=document.querySelectorAll('[data-goto]');
+for(var g=0;g<gotoBtns.length;g++){
+  gotoBtns[g].addEventListener('click',function(){ showTab(this.getAttribute('data-goto')); window.scrollTo(0,0); });
+}
+
+/* ---- watchlist live ---- */
+var WL=[
+  {sym:'XAUUSD',label:'Emas / Dollar AS',ex:'XAUUSDc',td:'XAU/USD',dec:2},
+  {sym:'XAGUSD',label:'Perak / Dollar AS',ex:'XAGUSDc',td:'XAG/USD',dec:2},
+  {sym:'EURUSD',label:'Euro / Dollar AS',ex:'EURUSDc',td:'EUR/USD',dec:5},
+  {sym:'GBPUSD',label:'Pound / Dollar AS',ex:'GBPUSDc',td:'GBP/USD',dec:5},
+  {sym:'USDJPY',label:'Dollar AS / Yen',ex:'USDJPYc',td:'USD/JPY',dec:3},
+  {sym:'BTCUSD',label:'Bitcoin / Dollar AS',ex:'BTCUSDc',td:'BTC/USD',dec:2},
+  {sym:'ETHUSD',label:'Ethereum / Dollar AS',ex:'ETHUSDc',td:'ETH/USD',dec:2},
+  {sym:'XRPUSD',label:'XRP / Dollar AS',ex:'XRPUSDc',td:'XRP/USD',dec:4}
+];
+var latest={}; /* sym -> {p, pc} */
+var wlBody=document.getElementById('wlBody');
+function fmt(n,dec){ return Number(n).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
+function renderWL(rows){
+  var html='';
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i];
+    var chg='';
+    if(r.p!=null && r.pc!=null && r.pc!==0){
+      var d=(r.p-r.pc)/r.pc*100;
+      chg='<span class="'+(d>=0?'up':'down')+'">'+(d>=0?'+':'')+d.toFixed(2)+'%</span>';
+    } else { chg='<span class="meta">&mdash;</span>'; }
+    html+='<tr data-sym="'+r.sym+'"><td class="sym">'+r.sym+'<small>'+r.label+'</small></td>'
+      +'<td>'+(r.p!=null?fmt(r.p,r.dec):'&mdash;')+'</td>'
+      +'<td>'+chg+'</td>'
+      +'<td><span class="meta">'+(r.src||'&mdash;')+'</span></td></tr>';
+  }
+  wlBody.innerHTML=html;
+  var rowsEl=wlBody.querySelectorAll('tr[data-sym]');
+  for(var j=0;j<rowsEl.length;j++){
+    rowsEl[j].addEventListener('click',function(){ showTab('chart'); window.scrollTo(0,0); });
+  }
+}
+async function fetchQuote(w){
+  try{
+    var r=await fetch(FS_AI+'/ex/quote?symbol='+encodeURIComponent(w.ex));
+    var j=await r.json().catch(function(){return null;});
+    if(r.ok && j && j.price!=null) return {p:+j.price, pc:j.previous_close!=null?+j.previous_close:+j.price, src:'Exness'};
+  }catch(e){}
+  try{
+    var r2=await fetch(FS_AI+'/td/quote?symbol='+encodeURIComponent(w.td));
+    var j2=await r2.json().catch(function(){return null;});
+    if(r2.ok && j2 && j2.close!=null) return {p:+j2.close, pc:j2.previous_close!=null?+j2.previous_close:+j2.close, src:'Twelve Data'};
+  }catch(e){}
+  return null;
+}
+async function refreshWL(){
+  var rows=[];
+  var ok=0;
+  for(var i=0;i<WL.length;i++){
+    var q=await fetchQuote(WL[i]);
+    if(q){ ok++; latest[WL[i].sym]={p:q.p,pc:q.pc}; }
+    rows.push({sym:WL[i].sym,label:WL[i].label,dec:WL[i].dec,p:q?q.p:null,pc:q?q.pc:null,src:q?q.src:null});
+  }
+  renderWL(rows);
+  var pill=document.getElementById('feedPill');
+  var now=new Date();
+  var p=function(n){return (n<10?'0':'')+n;};
+  document.getElementById('wlUpdated').textContent='Diperbarui '+p(now.getHours())+':'+p(now.getMinutes())+':'+p(now.getSeconds())+' WIB';
+  if(ok>0){ pill.textContent='Feed: live ('+ok+'/'+WL.length+' simbol)'; pill.className='pill ok'; }
+  else { pill.textContent='Feed: gagal — coba lagi sebentar'; pill.className='pill bad'; }
+  checkAlerts();
+}
+refreshWL(); setInterval(refreshWL,30000);
+
+/* ---- quant: daftar indikator (sama seperti mesin chart) ---- */
+var INDS=[
+  ['MA20','Rata-rata 20 candle'],['MA5','Rata-rata 5 candle'],['MA10','Rata-rata 10 candle'],
+  ['MA30','Rata-rata 30 candle'],['MA60','Rata-rata 60 candle'],['EMA50','EMA 50'],
+  ['EMA21','EMA 21'],['SMA100','SMA 100'],['SMA200','SMA 200'],['BB 20,2','Bollinger Bands'],
+  ['VWAP','Volume Weighted Avg Price'],['Volume','Volume candle'],['RSI 14','Relative Strength Index'],
+  ['MACD','Moving Average Convergence Divergence'],['Stoch 14,3','Stochastic Oscillator'],
+  ['Volume Profile','Distribusi volume per harga'],['Footprint','Alur order per candle']
+];
+(function(){
+  var html='';
+  for(var i=0;i<INDS.length;i++){ html+='<div class="ind"><b>'+INDS[i][0]+'</b><span>'+INDS[i][1]+'</span></div>'; }
+  document.getElementById('indGrid').innerHTML=html;
+})();
+
+/* ---- peringatan harga (localStorage) ---- */
+var LS_KEY='fs_tv_alerts';
+function loadAlerts(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)||'[]'); }catch(e){ return []; } }
+function saveAlerts(a){ try{ localStorage.setItem(LS_KEY,JSON.stringify(a)); }catch(e){} }
+var alSym=document.getElementById('alSym');
+(function(){
+  var html='';
+  for(var i=0;i<WL.length;i++){ html+='<option value="'+WL[i].sym+'">'+WL[i].sym+'</option>'; }
+  alSym.innerHTML=html;
+})();
+function renderAlerts(){
+  var a=loadAlerts();
+  document.getElementById('alertCount').textContent=String(a.length);
+  var list=document.getElementById('alertList');
+  if(!a.length){ list.innerHTML='<li class="empty">Belum ada peringatan. Tambahkan satu di atas.</li>'; return; }
+  var html='';
+  for(var i=0;i<a.length;i++){
+    var it=a[i];
+    var cur=latest[it.sym]?latest[it.sym].p:null;
+    var hit=cur!=null && ((it.cond==='above'&&cur>=it.price)||(it.cond==='below'&&cur<=it.price));
+    html+='<li class="'+(hit?'triggered':'')+'"><b>'+it.sym+'</b><span>'+(it.cond==='above'?'naik ke atas':'turun ke bawah')+' '+fmt(it.price,2)+'</span>'
+      +'<span class="st'+(hit?' hit':'')+'">'+(hit?'KENA':(cur!=null?'harga kini '+fmt(cur,2):'menunggu harga'))+'</span>'
+      +'<button type="button" class="btn ghost small" data-del="'+i+'">Hapus</button></li>';
+  }
+  list.innerHTML=html;
+  var dels=list.querySelectorAll('[data-del]');
+  for(var j=0;j<dels.length;j++){
+    dels[j].addEventListener('click',function(){
+      var arr=loadAlerts(); arr.splice(+this.getAttribute('data-del'),1); saveAlerts(arr); renderAlerts();
+    });
+  }
+}
+function checkAlerts(){ renderAlerts(); }
+document.getElementById('alertForm').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var price=parseFloat(document.getElementById('alPrice').value);
+  if(!isFinite(price)||price<=0) return;
+  var a=loadAlerts();
+  a.push({sym:alSym.value,cond:document.getElementById('alCond').value,price:price,at:Date.now()});
+  saveAlerts(a);
+  document.getElementById('alPrice').value='';
+  renderAlerts();
+});
+renderAlerts();
+setInterval(checkAlerts,15000);
+})();
+</script>
+</body>
+</html>
