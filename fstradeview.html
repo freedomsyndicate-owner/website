@@ -273,7 +273,7 @@ async function fetchQuote(w){
   try{
     var r=await fetch(FS_AI+'/ex/quote?symbol='+encodeURIComponent(w.ex));
     var j=await r.json().catch(function(){return null;});
-    if(r.ok && j && j.price!=null) return {p:+j.price, pc:j.previous_close!=null?+j.previous_close:+j.price, src:'Exness'};
+    if(r.ok && j && j.price!=null) return {p:+j.price, pc:j.previous_close!=null?+j.previous_close:null, src:'Exness'}; // Exness tidak kirim previous_close -> tampil strip, bukan +0,00% palsu
   }catch(e){}
   try{
     var r2=await fetch(FS_AI+'/td/quote?symbol='+encodeURIComponent(w.td));
