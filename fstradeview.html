@@ -140,7 +140,7 @@ footer{border-top:1px solid var(--fs-line);padding:14px 16px;font-size:12px;colo
         <tbody id="wlBody"></tbody>
       </table>
     </div>
-    <p class="note">Harga live dari Worker FS-AI (Exness, jatuh ke Twelve Data bila Exness gagal). Klik baris untuk membuka tab Chart. Harga diperbarui tiap 30 detik.</p>
+    <p class="note">Harga live dari Worker FS-AI (Exness, jatuh ke Twelve Data; kripto jatuh ke Binance). Simbol yang semua sumbernya gagal menampilkan harga terakhir yang diketahui, diberi label jamnya — bukan harga palsu. Klik baris untuk membuka tab Chart. Harga diperbarui tiap 30 detik.</p>
   </section>
 
   <!-- QUANT -->
@@ -236,9 +236,9 @@ var WL=[
   {sym:'EURUSD',label:'Euro / Dollar AS',ex:'EURUSDc',td:'EUR/USD',dec:5},
   {sym:'GBPUSD',label:'Pound / Dollar AS',ex:'GBPUSDc',td:'GBP/USD',dec:5},
   {sym:'USDJPY',label:'Dollar AS / Yen',ex:'USDJPYc',td:'USD/JPY',dec:3},
-  {sym:'BTCUSD',label:'Bitcoin / Dollar AS',ex:'BTCUSDc',td:'BTC/USD',dec:2},
-  {sym:'ETHUSD',label:'Ethereum / Dollar AS',ex:'ETHUSDc',td:'ETH/USD',dec:2},
-  {sym:'XRPUSD',label:'XRP / Dollar AS',ex:'XRPUSDc',td:'XRP/USD',dec:4}
+  {sym:'BTCUSD',label:'Bitcoin / Dollar AS',ex:'BTCUSDc',td:'BTC/USD',bn:'BTCUSDT',dec:2},
+  {sym:'ETHUSD',label:'Ethereum / Dollar AS',ex:'ETHUSDc',td:'ETH/USD',bn:'ETHUSDT',dec:2},
+  {sym:'XRPUSD',label:'XRP / Dollar AS',ex:'XRPUSDc',td:'XRP/USD',bn:'XRPUSDT',dec:4}
 ];
 var latest={}; /* sym -> {p, pc} */
 var wlBody=document.getElementById('wlBody');
@@ -252,10 +252,11 @@ function renderWL(rows){
       var d=(r.p-r.pc)/r.pc*100;
       chg='<span class="'+(d>=0?'up':'down')+'">'+(d>=0?'+':'')+d.toFixed(2)+'%</span>';
     } else { chg='<span class="meta">&mdash;</span>'; }
+    var src=r.stale?('<span class="meta">Terakhir '+r.stale+'</span>'):('<span class="meta">'+(r.src||'&mdash;')+'</span>');
     html+='<tr data-sym="'+r.sym+'"><td class="sym">'+r.sym+'<small>'+r.label+'</small></td>'
       +'<td>'+(r.p!=null?fmt(r.p,r.dec):'&mdash;')+'</td>'
       +'<td>'+chg+'</td>'
-      +'<td><span class="meta">'+(r.src||'&mdash;')+'</span></td></tr>';
+      +'<td>'+src+'</td></tr>';
   }
   wlBody.innerHTML=html;
   var rowsEl=wlBody.querySelectorAll('tr[data-sym]');
@@ -263,6 +264,11 @@ function renderWL(rows){
     rowsEl[j].addEventListener('click',function(){ showTab('chart'); window.scrollTo(0,0); });
   }
 }
+/* Harga terakhir yang diketahui, disimpan di perangkat — dipakai bila semua
+   sumber gagal pada tick ini, supaya Watchlist tetap 8/8 dan diberi label jam. */
+var LS_LAST='fs_tv_last';
+function loadLast(){ try{ return JSON.parse(localStorage.getItem(LS_LAST)||'{}'); }catch(e){ return {}; } }
+function saveLast(o){ try{ localStorage.setItem(LS_LAST,JSON.stringify(o)); }catch(e){} }
 async function fetchQuote(w){
   try{
     var r=await fetch(FS_AI+'/ex/quote?symbol='+encodeURIComponent(w.ex));
@@ -274,23 +280,57 @@ async function fetchQuote(w){
     var j2=await r2.json().catch(function(){return null;});
     if(r2.ok && j2 && j2.close!=null) return {p:+j2.close, pc:j2.previous_close!=null?+j2.previous_close:+j2.close, src:'Twelve Data'};
   }catch(e){}
+  /* Kripto: Twelve Data tidak diizinkan Worker — jatuh ke Binance (publik). */
+  if(w.bn){
+    try{
+      var r3=await fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbol='+w.bn);
+      var j3=await r3.json().catch(function(){return null;});
+      if(r3.ok && j3 && j3.lastPrice!=null) return {p:+j3.lastPrice, pc:j3.prevClosePrice!=null?+j3.prevClosePrice:+j3.lastPrice, src:'Binance'};
+    }catch(e){}
+  }
   return null;
 }
+function hm(d){ var p=function(n){return (n<10?'0':'')+n;}; return p(d.getHours())+':'+p(d.getMinutes()); }
 async function refreshWL(){
-  var rows=[];
-  var ok=0;
-  for(var i=0;i<WL.length;i++){
-    var q=await fetchQuote(WL[i]);
-    if(q){ ok++; latest[WL[i].sym]={p:q.p,pc:q.pc}; }
-    rows.push({sym:WL[i].sym,label:WL[i].label,dec:WL[i].dec,p:q?q.p:null,pc:q?q.pc:null,src:q?q.src:null});
+  var results=await Promise.all(WL.map(function(w){ return fetchQuote(w); }));
+  var failed=[];
+  for(var i=0;i<WL.length;i++){ if(!results[i]) failed.push(i); }
+  /* Coba sekali lagi untuk simbol yang gagal (Exness sering 429 sesaat). */
+  if(failed.length){
+    await new Promise(function(res){ setTimeout(res,2000); });
+    var retry=await Promise.all(failed.map(function(i){ return fetchQuote(WL[i]); }));
+    for(var j=0;j<failed.length;j++){ if(retry[j]) results[failed[j]]=retry[j]; }
   }
+  var last=loadLast();
+  var rows=[];
+  var fresh=0, staleN=0;
+  var now=new Date();
+  for(var k=0;k<WL.length;k++){
+    var q=results[k];
+    if(q){
+      fresh++;
+      latest[WL[k].sym]={p:q.p,pc:q.pc};
+      last[WL[k].sym]={p:q.p,pc:q.pc,at:now.getTime()};
+      rows.push({sym:WL[k].sym,label:WL[k].label,dec:WL[k].dec,p:q.p,pc:q.pc,src:q.src,stale:null});
+    } else if(last[WL[k].sym]){
+      staleN++;
+      var l=last[WL[k].sym];
+      rows.push({sym:WL[k].sym,label:WL[k].label,dec:WL[k].dec,p:l.p,pc:l.pc,src:null,stale:hm(new Date(l.at))});
+    } else {
+      rows.push({sym:WL[k].sym,label:WL[k].label,dec:WL[k].dec,p:null,pc:null,src:null,stale:null});
+    }
+  }
+  saveLast(last);
   renderWL(rows);
   var pill=document.getElementById('feedPill');
-  var now=new Date();
-  var p=function(n){return (n<10?'0':'')+n;};
-  document.getElementById('wlUpdated').textContent='Diperbarui '+p(now.getHours())+':'+p(now.getMinutes())+':'+p(now.getSeconds())+' WIB';
-  if(ok>0){ pill.textContent='Feed: live ('+ok+'/'+WL.length+' simbol)'; pill.className='pill ok'; }
-  else { pill.textContent='Feed: gagal — coba lagi sebentar'; pill.className='pill bad'; }
+  document.getElementById('wlUpdated').textContent='Diperbarui '+hm(now)+' WIB';
+  var shown=fresh+staleN;
+  if(shown>0){
+    pill.textContent=staleN>0?('Feed: live ('+fresh+'/'+WL.length+' segar, '+staleN+' terakhir)'):('Feed: live ('+fresh+'/'+WL.length+' simbol)');
+    pill.className='pill ok';
+  } else {
+    pill.textContent='Feed: gagal — coba lagi sebentar'; pill.className='pill bad';
+  }
   checkAlerts();
 }
 refreshWL(); setInterval(refreshWL,30000);
