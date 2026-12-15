@@ -9,7 +9,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js" integrity="sha384-+/4lqMnmLqwbdHXshvGDmBTeWlNoPRdjXi4ZsiBj10EhQXaTBe3RF5JZktdSjug6" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js" integrity="sha384-f6/UpzjTjIXASlp20cArQsaRh1EvHVJd5kegy/gYR9W2D0a32TnEqUEiW4Zm/5O0" crossorigin="anonymous"></script>
 <style>
-/* ============ FS TradeView — chart.html standalone (v53.10; mode dev ?dev=1 = v53.11) ============
+/* ============ FS TradeView — chart.html standalone (v53.12; mode dev ?dev=1 = v53.13) ============
    Layout 100dvh: bar atas (2 baris) -> strip pantau -> chart flex:1 ->
    bar interval bawah. Tanpa bottom nav / tab / sidebar journal.
    Aturan !important di bawah MENIMPA style yang disuntik fschart.js
@@ -423,7 +423,7 @@ input { font-family: 'Poppins', sans-serif; }
             } catch (e) {}
         };
     </script>
-    <script src="fschart.js" defer></script>
+    <script src="fschart.js?v=53.12" defer></script>
 
     <script>
         // ================= Boot chart.html (v52) =================
@@ -1275,7 +1275,7 @@ input { font-family: 'Poppins', sans-serif; }
         var FS_CHART_DEV = false;
         try { FS_CHART_DEV = new URLSearchParams(location.search).get('dev') === '1'; } catch (e) {}
         if (FS_CHART_DEV) { try { document.title = 'FS TradeView — Chart Dev'; } catch (e) {} }
-        var FS_CHART_VERSION = FS_CHART_DEV ? '53.11' : '53.10';
+        var FS_CHART_VERSION = FS_CHART_DEV ? '53.13' : '53.12';
         var FS_CHART_VER_KEY = FS_CHART_DEV ? 'chartDev' : 'chart';
         var FS_CHART_VER_STORE = FS_CHART_DEV ? 'fs_chartdev_ver_reload' : 'fs_chart_ver_reload';
         function checkChartVersion() {

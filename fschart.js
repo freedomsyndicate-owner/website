@@ -296,12 +296,27 @@
         }
         const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
         const PK = 'fs_chart_prefs_v1';
-        const DEFIND = { ma: true, ema: false, rsi: false, vol: true, ema21: false, sma100: false, sma200: false, bb: false, macd: false, stoch: false, vwap: false, vp: false, ma5: false, ma10: false, ma30: false, ma60: false, fp: false };
+        // v53.41 (perintah Asep 15 Des 2026): chart mulai BERSIH tanpa indikator
+        // aktif — MA20/Volume tidak lagi menyala sendiri. Yang mau pakai tinggal
+        // klik tombol Indikator lalu pilih. Migrasi sekali di bawah membersihkan
+        // pilihan lama yang tersimpan (localStorage + RTDB) supaya semua bersih.
+        const DEFIND = { ma: false, ema: false, rsi: false, vol: false, ema21: false, sma100: false, sma200: false, bb: false, macd: false, stoch: false, vwap: false, vp: false, ma5: false, ma10: false, ma30: false, ma60: false, fp: false };
         const prefs = Object.assign({ mode: 'mine', tf: '15', pair: 'XAUUSD', chartType: 'candle', layout: 1, theme: 'dark', src: 'ex', ind: Object.assign({}, DEFIND) }, lsGet(PK, {}));
         function normInd() { if (!prefs.ind) prefs.ind = {}; if (!prefs.indHidden || typeof prefs.indHidden !== 'object') prefs.indHidden = {}; Object.keys(DEFIND).forEach(k => { if (typeof prefs.ind[k] !== 'boolean') prefs.ind[k] = DEFIND[k]; }); if ([1, 2, 4].indexOf(prefs.layout) < 0) prefs.layout = 1; if (prefs.theme !== 'light') prefs.theme = 'dark'; if (['candle', 'line', 'area', 'bars', 'heikin'].indexOf(prefs.chartType) < 0) prefs.chartType = 'candle'; if (['td', 'ex', 'bin', 'cb', 'kr'].indexOf(prefs.src) < 0) prefs.src = 'td'; }
         normInd();
         prefs.mode = 'mine';
         if (!prefs.ind) prefs.ind = Object.assign({}, DEFIND); normInd();
+        // v53.41: bersihkan indikator aktif sekali saja (tanda indCleanV1 ikut
+        // tersimpan di prefs lokal + RTDB, jadi pilihan klik pengguna sesudahnya
+        // tidak dibersihkan lagi).
+        function cleanIndOnce() {
+            if (prefs.indCleanV1) return false;
+            Object.keys(DEFIND).forEach(k => { prefs.ind[k] = false; });
+            prefs.indHidden = {};
+            prefs.indCleanV1 = true;
+            return true;
+        }
+        if (cleanIndOnce()) lsSet(PK, prefs);
         const me = () => { try { return auth.currentUser; } catch (e) { return null; } };
         const clean = x => String(x).replace(/[^A-Za-z0-9]/g, '');
         function savePrefs(o) {
@@ -2776,7 +2791,7 @@
                     if (!u) return;
                     rtdb.ref('users/' + u.uid + '/chartPrefs').once('value').then(sn => {
                         const v = sn.val(); if (!v) return;
-                        Object.assign(prefs, v); prefs.mode = 'mine'; if (!prefs.ind) prefs.ind = Object.assign({}, DEFIND); normInd(); try { if (!localStorage.getItem('fs_chart_v4_layout1')) { prefs.layout = 1; localStorage.setItem('fs_chart_v4_layout1', '1'); } } catch (e) {} lsSet(PK, prefs); sync();
+                        Object.assign(prefs, v); prefs.mode = 'mine'; if (!prefs.ind) prefs.ind = Object.assign({}, DEFIND); normInd(); try { if (!localStorage.getItem('fs_chart_v4_layout1')) { prefs.layout = 1; localStorage.setItem('fs_chart_v4_layout1', '1'); } } catch (e) {} if (cleanIndOnce()) savePrefs({}); else lsSet(PK, prefs); sync();
                         const tab = document.getElementById('chart-tab');
                         if (tab && tab.classList.contains('active')) updateChart(true);
                     }).catch(() => {});
