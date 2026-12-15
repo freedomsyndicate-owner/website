@@ -33,10 +33,10 @@
     },
     tradeview: {
       name: 'FS TradeView',
-      version: '3.2.9',
-      size: '123 MB',
+      version: '3.2.10',
+      size: '117 MB',
       desc: 'Chart crypto, forex, indeks & logam berbahasa Indonesia, drawing tools lengkap, Journal & Monitor trading, dan kalender ekonomi WIB.',
-      url: 'https://github.com/freedomsyndicate-owner/website/releases/download/v3.2.9/FS-TradeView-3.2.9.apk',
+      url: 'https://github.com/freedomsyndicate-owner/website/releases/download/v3.2.10/FS-TradeView-3.2.10.apk',
       enabled: true
     }
   };
