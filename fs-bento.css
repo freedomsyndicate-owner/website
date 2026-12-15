@@ -4,7 +4,7 @@
    - Layout berbasis kartu (bento grid), sudut membulat BESAR, whitespace lega,
      tipografi BOLD untuk angka, ikon outline, soft shadow (BUKAN neumorphism).
    - Warna "Ember": dasar arang hangat #0F0D0B, permukaan batu hangat
-     #1B1713/#241F19; oranye api #F97316 satu-satunya aksen (tombol utama,
+     #1B1713/#241F19; oranye api #E11D2E satu-satunya aksen (tombol utama,
      angka penting, garis aktif), dipakai hemat.
    - File ini HANYA visual. Jangan ubah id/class yang dipakai JavaScript.
      Semua class di sini berawalan .fsb- supaya tidak bentrok dengan CSS lama.
@@ -23,11 +23,11 @@
   --fsb-muted: #A8A29A;
   --fsb-faint: #78716C;
   /* Aksen — biru dipakai HEMAT, emas lebih hemat lagi */
-  --fsb-blue: #FB923C;
-  --fsb-blue-deep: #EA580C;
-  --fsb-blue-soft: rgba(249, 115, 22, 0.12);
-  --fsb-gold: #F97316;
-  --fsb-gold-soft: rgba(249, 115, 22, 0.12);
+  --fsb-blue: #FF3347;
+  --fsb-blue-deep: #A8121F;
+  --fsb-blue-soft: rgba(225, 29, 46, 0.12);
+  --fsb-gold: #E11D2E;
+  --fsb-gold-soft: rgba(225, 29, 46, 0.12);
   --fsb-green: #22c55e;
   --fsb-red: #ef4444;
   /* Bentuk */
@@ -69,8 +69,8 @@
   min-width: 0;
 }
 .fsb-card--flat { box-shadow: none; }
-.fsb-card--accent { border-color: rgba(249, 115, 22, 0.35); }
-.fsb-card--gold { border-color: rgba(249, 115, 22, 0.35); }
+.fsb-card--accent { border-color: rgba(225, 29, 46, 0.35); }
+.fsb-card--gold { border-color: rgba(225, 29, 46, 0.35); }
 .fsb-card__label {
   font-size: 11px;
   font-weight: 700;
@@ -153,9 +153,9 @@
   font-weight: 700;
   background: var(--fsb-blue-soft);
   color: var(--fsb-blue);
-  border: 1px solid rgba(249, 115, 22, 0.25);
+  border: 1px solid rgba(225, 29, 46, 0.25);
 }
-.fsb-chip--gold { background: var(--fsb-gold-soft); color: var(--fsb-gold); border-color: rgba(249, 115, 22, 0.3); }
+.fsb-chip--gold { background: var(--fsb-gold-soft); color: var(--fsb-gold); border-color: rgba(225, 29, 46, 0.3); }
 .fsb-chip--muted { background: var(--fsb-surface-2); color: var(--fsb-muted); border-color: var(--fsb-line); }
 
 /* ---------- Sidebar (desktop: bisa diciutkan; HP: tetap seperti semula) ---------- */
@@ -322,9 +322,9 @@ a.fsb-card { display: block; text-decoration: none; color: inherit; }
        menghilangkan overflow tanpa mengubah tampilan: halo vertikal + blur
        tetap, dan blur tidak ikut memperlebar scrollWidth (teruji). */
     background:
-      radial-gradient(38% 55% at 22% 30%, rgba(251, 146, 60, 0.34), transparent 70%),
+      radial-gradient(38% 55% at 22% 30%, rgba(255, 51, 71, 0.34), transparent 70%),
       radial-gradient(42% 60% at 78% 62%, rgba(234, 88, 12, 0.32), transparent 70%),
-      radial-gradient(30% 42% at 55% 88%, rgba(249, 115, 22, 0.2), transparent 70%);
+      radial-gradient(30% 42% at 55% 88%, rgba(225, 29, 46, 0.2), transparent 70%);
     filter: blur(28px); opacity: 0.55; pointer-events: none;
     animation: fsb-aurora 26s ease-in-out infinite alternate;
   }
@@ -332,7 +332,7 @@ a.fsb-card { display: block; text-decoration: none; color: inherit; }
      bawah hero. Grain halus menempel di latar Beranda (SVG noise 5%). */
   .fs-hero-title::after {
     content: ""; position: absolute; left: 8%; right: 8%; bottom: -46px; height: 90px; z-index: -1;
-    background: radial-gradient(50% 100% at 50% 100%, rgba(249, 115, 22, 0.38), transparent 72%);
+    background: radial-gradient(50% 100% at 50% 100%, rgba(225, 29, 46, 0.38), transparent 72%);
     filter: blur(22px); opacity: 0.5; pointer-events: none;
     animation: fsb-bloom 9s ease-in-out infinite alternate;
   }
@@ -347,7 +347,7 @@ a.fsb-card { display: block; text-decoration: none; color: inherit; }
 
 /* Send Halo (Scrolltide): tombol Kirim Chat Ai menyala saat ditekan. */
 #aiSendBtn { transition: box-shadow 0.18s ease, transform 0.12s ease; }
-#aiSendBtn:active, #aiSendBtn:focus-visible { box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.35), 0 0 26px rgba(249, 115, 22, 0.55); }
+#aiSendBtn:active, #aiSendBtn:focus-visible { box-shadow: 0 0 0 4px rgba(225, 29, 46, 0.35), 0 0 26px rgba(225, 29, 46, 0.55); }
 #aiSendBtn:active { transform: scale(0.97); }
 
 /* Grow Carousel (Scrolltide, hiburan): kartu membesar saat hover/fokus. */
@@ -359,7 +359,7 @@ a.fsb-card { display: block; text-decoration: none; color: inherit; }
   .fs-genre-tile:hover, .fs-genre-tile:focus-visible { transform: scale(1.04); }
   /* Kartu bento tautan: naik 2px + garis ember saat hover (desktop saja). */
   a.fsb-card { transition: transform 0.18s ease, border-color 0.18s ease; }
-  a.fsb-card:hover { transform: translateY(-2px); border-color: rgba(249,115,22,0.55); }
+  a.fsb-card:hover { transform: translateY(-2px); border-color: rgba(225,29,46,0.55); }
 }
 
 /* Hormati prefers-reduced-motion: semua animasi/transisi dimatikan. */

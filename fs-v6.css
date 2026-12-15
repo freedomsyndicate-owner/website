@@ -1,0 +1,157 @@
+/* ============================================================
+   FS v6 — lapisan desain redesign (disetujui Asep 16 Des 2026)
+   60-30-10: hitam mewah 60%, putih struktur 30%, merah 10%.
+   Dimuat paling akhir; hanya menimpa tampilan, bukan fungsi.
+   ============================================================ */
+:root{
+  --primary:#E11D2E; --primary-glow:rgba(225,29,46,.45);
+  --bg-dark:#070607; --card:rgba(255,255,255,.045); --card-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --text:#F7F3F1; --muted:#B3A9A6;
+  --gold:#E11D2E; --blue:#FF3347; --panel-bg:rgba(20,16,17,.72);
+  --glass-bg:rgba(18,14,15,.72); --glass-border:rgba(255,255,255,.12);
+  --glass-blur:blur(18px) saturate(1.6);
+  --fsb-bg:#070607; --fsb-bg-soft:#0C0A0B; --fsb-surface:rgba(255,255,255,.045);
+  --fsb-surface-2:rgba(255,255,255,.075); --fsb-surface-3:rgba(255,255,255,.11);
+  --fsb-line:rgba(255,255,255,.10); --fsb-line-soft:rgba(255,255,255,.06);
+  --fsb-text:#F7F3F1; --fsb-muted:#B3A9A6; --fsb-faint:#7D7370;
+  --fsb-blue:#FF3347; --fsb-blue-deep:#A8121F; --fsb-blue-soft:rgba(225,29,46,.14);
+  --fsb-gold:#E11D2E; --fsb-gold-soft:rgba(225,29,46,.14); --fsb-red:#FF3347;
+  --v6-red:#E11D2E; --v6-red-bright:#FF3347; --v6-red-deep:#A8121F;
+  --v6-ease:cubic-bezier(.22,1,.36,1); --v6-spring:cubic-bezier(.34,1.45,.64,1);
+  --v6-spec:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.03);
+  --v6-shadow:0 24px 60px -24px rgba(0,0,0,.75),0 4px 18px -6px rgba(0,0,0,.5);
+}
+html{overflow-x:clip}
+body{
+  font-family:"Plus Jakarta Sans","Poppins",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background-color:#070607;
+  background-image:radial-gradient(120% 70% at 50% -10%,#1B1517 0%,#070607 55%);
+  background-attachment:fixed;color:#F7F3F1;
+}
+/* Aurora merah fokus kanan-atas + grain halus (di belakang semua) */
+body::before{
+  content:"";position:fixed;inset:-20vmax -30vmax auto auto;width:72vmax;height:72vmax;
+  border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle at 40% 40%,rgba(225,29,46,.26),rgba(168,18,31,.10) 42%,transparent 68%);
+  filter:blur(40px);animation:v6drift 34s cubic-bezier(.65,0,.35,1) infinite alternate;
+}
+@keyframes v6drift{from{transform:translate(0,0) scale(1)}to{transform:translate(-6vmax,4vmax) scale(1.12)}}
+#fs-v6-embers{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#fs-v6-embers i{position:absolute;border-radius:50%;background:rgba(255,120,110,.8);
+  animation:v6rise linear infinite;will-change:transform,opacity}
+@keyframes v6rise{from{transform:translateY(12vh);opacity:0}12%{opacity:.75}to{transform:translateY(-92vh);opacity:0}}
+::selection{background:#E11D2E;color:#fff}
+
+/* ---------- Topbar: pill glass melayang ---------- */
+.topbar{
+  position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+  width:min(1180px,calc(100% - 24px));z-index:950;
+  display:flex;align-items:center;gap:10px;
+  padding:8px 10px 8px 14px;border-radius:999px;
+  background:rgba(24,17,19,.62);border:1px solid rgba(255,255,255,.13);
+  backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);
+  box-shadow:var(--v6-spec),0 18px 44px -18px rgba(0,0,0,.8);
+}
+.topbar-title{font-weight:800;letter-spacing:.4px;white-space:nowrap;color:#fff;font-size:1rem}
+.topbar-title b{color:var(--v6-red-bright)}
+.topbar .menu-toggle{position:static;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  color:#fff;border-radius:999px;min-width:44px;min-height:44px;padding:6px 12px;font-size:1.1rem;
+  backdrop-filter:none;-webkit-backdrop-filter:none;transition:transform .25s var(--v6-spring),background-color .25s}
+.topbar .menu-toggle:active{transform:scale(.94)}
+.topbar-search,.topbar-ai{margin-left:auto;min-height:44px;border-radius:999px;white-space:nowrap;
+  font-weight:700;font-size:.85rem;padding:9px 16px;cursor:pointer;font-family:inherit;
+  transition:transform .25s var(--v6-spring),box-shadow .25s var(--v6-ease)}
+.topbar-search{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#fff}
+.topbar-ai{background:#fff;border:1px solid #fff;color:#141011;margin-left:0;
+  box-shadow:0 10px 26px -10px rgba(255,255,255,.45)}
+.topbar-search:active,.topbar-ai:active{transform:scale(.96)}
+@media(max-width:430px){
+  .topbar{gap:7px;padding:7px 8px 7px 11px}
+  .topbar-title{font-size:.86rem}
+  .topbar-search,.topbar-ai{padding:8px 12px;font-size:.8rem}
+  .topbar .tb-lbl{display:none}
+}
+
+/* ---------- Bottom nav HP: pill glass morphing ---------- */
+.bottomnav{
+  left:50%;right:auto;transform:translateX(-50%);
+  bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  width:min(560px,calc(100% - 20px));border-radius:999px;
+  background:rgba(24,17,19,.66);border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);
+  box-shadow:var(--v6-spec),0 22px 50px -18px rgba(0,0,0,.85);
+  padding:6px;transition:transform .45s var(--v6-ease),opacity .45s var(--v6-ease);
+}
+.bottomnav.nav-hidden{transform:translate(-50%,140%);opacity:0}
+.bottomnav.v6-shrink{transform:translateX(-50%) scale(.94)}
+.bottomnav-inner{max-width:none}
+.bottomnav button{border-radius:999px;color:#B3A9A6;min-height:48px;font-size:.62rem;
+  transition:color .3s,background-color .35s var(--v6-ease),transform .25s var(--v6-spring)}
+.bottomnav button:active{transform:scale(.93)}
+.bottomnav button.active{color:#fff;background:linear-gradient(180deg,rgba(255,51,71,.34),rgba(168,18,31,.30));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 22px -8px rgba(225,29,46,.65)}
+
+/* ---------- Sidebar glass ---------- */
+.sidebar{background:rgba(14,10,11,.86);border-right:1px solid rgba(255,255,255,.10);
+  backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6)}
+.sidebar-menu button{border-radius:14px;transition:background-color .3s,color .3s,transform .25s var(--v6-spring)}
+.sidebar-menu button:active{transform:scale(.98)}
+
+/* ---------- Tipografi & kartu ---------- */
+h1{background:linear-gradient(180deg,#FFFFFF 55%,#CFC4C0 100%);
+  -webkit-background-clip:text;background-clip:text;letter-spacing:.5px}
+.intro-box,.content-box{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);
+  border-radius:28px;box-shadow:var(--v6-spec),var(--v6-shadow);
+  backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4)}
+.main-wrapper.fs-home .intro-box{border-left:1px solid rgba(255,255,255,.10)}
+.journal-btn{background:rgba(225,29,46,.08);border:1px solid rgba(255,51,71,.45);border-radius:20px;
+  transition:background-color .35s,transform .35s var(--v6-spring),box-shadow .35s}
+.journal-btn:hover{background:rgba(225,29,46,.14);transform:translateY(-2px);
+  box-shadow:0 18px 40px -18px rgba(225,29,46,.55)}
+.social-grid .social-btn{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);
+  border-radius:18px;transition:transform .35s var(--v6-spring),border-color .3s,background-color .3s}
+.social-grid .social-btn:hover{transform:translateY(-2px);border-color:rgba(255,51,71,.55);
+  background:rgba(255,255,255,.07)}
+button,a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:2px solid #fff;outline-offset:3px}
+
+/* Reveal koreografi (konten tetap terlihat tanpa JS) */
+.fs-v6-reveal{opacity:0;transform:translateY(22px);filter:blur(6px)}
+.fs-v6-reveal.fs-v6-in{opacity:1;transform:none;filter:none;
+  transition:opacity .8s var(--v6-ease),transform .8s var(--v6-ease),filter .8s var(--v6-ease)}
+
+/* ---------- Footer wordmark raksasa ---------- */
+.fs-footer{border-top:1px solid rgba(255,255,255,.08);padding:36px 16px 40px}
+.fs-footer__brand{font-size:clamp(22px,7.9vw,84px);font-weight:900;letter-spacing:.5px;line-height:1.05;
+  white-space:nowrap;max-width:100%;color:#fff;margin-bottom:14px}
+.fs-footer a:hover{color:var(--v6-red-bright)}
+
+@media(max-width:768px){.main-wrapper{padding-top:92px}}
+@media(prefers-reduced-motion:reduce){
+  body::before{animation:none}
+  #fs-v6-embers{display:none}
+  .fs-v6-reveal{opacity:1;transform:none;filter:none}
+}
+
+/* Perbaikan dari cek screenshot lokal */
+.topbar-title{margin-right:auto}
+.topbar-search{margin-left:0}
+body .fs-footer{text-align:left;letter-spacing:0;line-height:1.7}
+body .fs-footer__brand{font-size:clamp(22px,7.9vw,84px);letter-spacing:.5px;text-align:left}
+/* Journal: tab bar bawah sendiri -> pill glass yang sama */
+.fs-bottomnav{left:50%!important;right:auto!important;transform:translateX(-50%);
+  bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+  width:min(560px,calc(100% - 20px));border-radius:999px;
+  background:rgba(24,17,19,.72)!important;border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);
+  box-shadow:var(--v6-spec),0 22px 50px -18px rgba(0,0,0,.85);padding:6px}
+.fs-bottomnav button,.fs-bottomnav a{border-radius:999px;min-height:48px}
+.fs-bottomnav .active{color:#fff!important;
+  background:linear-gradient(180deg,rgba(255,51,71,.34),rgba(168,18,31,.30))!important}
+/* Chart: aurora/ember tidak menutupi area grafik */
+body:has(#fsc-chartarea)::before{opacity:.35}
+/* Footer inline-style (lainnya dll): samakan wordmark v6 */
+footer[style]{text-align:left!important;letter-spacing:0!important}
+footer[style]>div:first-child{font-size:clamp(22px,7.9vw,84px)!important;font-weight:900!important;
+  letter-spacing:.5px!important;white-space:nowrap;line-height:1.05;margin-bottom:14px}

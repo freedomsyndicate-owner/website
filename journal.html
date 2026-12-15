@@ -1237,7 +1237,7 @@
     }
     </style>
 
-<link rel="stylesheet" href="fs-bento.css">
+<link rel="stylesheet" href="fs-bento.css?v=v54">
 <style id="fsb-v46">
 /* ==========================================================================
    FS BENTO v46 — JOURNAL (29 Nov 2026). HANYA VISUAL, tanpa ubah JS/DOM
@@ -1440,6 +1440,8 @@
   .hm-hero>div:not(.fsb-aurora){animation:none}
 }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fs-v6.css?v=1">
 </head>
 <body>
     <div id="sb-overlay" onclick="toggleNav()"></div>
@@ -4787,12 +4789,12 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             t: 'Market Sentiment', i: '', cat: 'DATA PASAR',
             mount(body) {
                 body.innerHTML = '<div class="tw-pad"><div class="tw-empty">Memuat Fear &amp; Greed…</div></div>';
-                const col = v => v < 25 ? '#ef4444' : v < 45 ? '#f97316' : v < 55 ? '#eab308' : v < 75 ? '#84cc16' : '#22c55e';
+                const col = v => v < 25 ? '#ef4444' : v < 45 ? '#e11d2e' : v < 55 ? '#eab308' : v < 75 ? '#84cc16' : '#22c55e';
                 const lab = { 'Extreme Fear': 'Ketakutan Ekstrem', 'Fear': 'Takut', 'Neutral': 'Netral', 'Greed': 'Serakah', 'Extreme Greed': 'Keserakahan Ekstrem' };
                 const load = () => fetch('https://api.alternative.me/fng/?limit=14').then(r => r.json()).then(j => {
                     const d = j.data; const n = +d[0].value; const c = col(n);
                     body.innerHTML = `<div class="tw-pad"><div style="text-align:center"><div style="font-family:Orbitron;font-size:44px;color:${c};line-height:1">${n}</div><div style="font-size:12px;color:${c};margin:6px 0 2px;font-weight:600">${esc(lab[d[0].value_classification] || d[0].value_classification)}</div><div class="m" style="font-size:12px">Crypto Fear &amp; Greed Index · hari ini</div></div>
-                    <div style="height:10px;border-radius:8px;margin:16px 0 6px;background:linear-gradient(90deg,#ef4444,#f97316,#eab308,#84cc16,#22c55e);position:relative"><i style="position:absolute;top:-4px;left:calc(${n}% - 3px);width:6px;height:18px;border-radius:8px;background:#fff;box-shadow:0 0 8px #000"></i></div>
+                    <div style="height:10px;border-radius:8px;margin:16px 0 6px;background:linear-gradient(90deg,#ef4444,#e11d2e,#eab308,#84cc16,#22c55e);position:relative"><i style="position:absolute;top:-4px;left:calc(${n}% - 3px);width:6px;height:18px;border-radius:8px;background:#fff;box-shadow:0 0 8px #000"></i></div>
                     <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>Takut</span><span>Netral</span><span>Serakah</span></div>
                     <div class="tw-lbl" style="margin-top:16px">14 hari terakhir</div><div style="display:flex;align-items:flex-end;gap:3px;height:60px">${d.slice().reverse().map(x => `<i title="${x.value}" style="flex:1;height:${Math.max(6, +x.value * 0.6)}px;background:${col(+x.value)};border-radius:8px 8px 0 0;opacity:.85"></i>`).join('')}</div></div>`;
                 }).catch(() => { body.innerHTML = '<div class="tw-empty">Gagal memuat data sentimen.<br>Cek koneksi lalu coba lagi.</div>'; });
@@ -6583,5 +6585,6 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
+<script src="fs-v6.js?v=1" defer></script>
 </body>
 </html>
