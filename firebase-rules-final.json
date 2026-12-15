@@ -1,0 +1,771 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "config": {
+      "pro": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true",
+        "qrisEnabled": {
+          ".validate": "newData.isBoolean()"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "updatedBy": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        }
+      },
+      "panel": {
+        ".read": true,
+        ".write": "(auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true) && newData.exists()",
+        "$app": {
+          ".validate": "newData.hasChildren(['maintenance', 'proEnabled', 'updatedAt', 'updatedBy']) && ($app == 'music' || $app == 'film' || $app == 'tv' || $app == 'tradeview' || $app == 'panel')",
+          "$other": {
+            ".validate": false
+          },
+          "maintenance": {
+            ".validate": "newData.isBoolean()"
+          },
+          "proEnabled": {
+            ".validate": "newData.isBoolean()"
+          },
+          "updateMandatory": {
+            ".validate": "newData.isBoolean()"
+          },
+          "updateDonation": {
+            ".validate": "newData.isBoolean()"
+          },
+          "updateDonationRequired": {
+            ".validate": "newData.isBoolean()"
+          },
+          "maintenanceMessage": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "announcement": {
+            ".validate": "newData.isString() && newData.val().length <= 1000"
+          },
+          "updateNotes": {
+            ".validate": "newData.isString() && newData.val().length <= 2000"
+          },
+          "updatedBy": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "minVersion": {
+            ".validate": "newData.isString() && newData.val().matches(/^$|^[0-9]+\\.[0-9]+\\.[0-9]+$/)"
+          },
+          "latestVersion": {
+            ".validate": "newData.isString() && newData.val().matches(/^$|^[0-9]+\\.[0-9]+\\.[0-9]+$/)"
+          },
+          "patchFromVersion": {
+            ".validate": "newData.isString() && newData.val().matches(/^$|^[0-9]+\\.[0-9]+\\.[0-9]+$/)"
+          },
+          "targetVersion": {
+            ".validate": "newData.isString() && newData.val().matches(/^$|^[0-9]+\\.[0-9]+\\.[0-9]+$/)"
+          },
+          "updateUrl": {
+            ".validate": "newData.isString() && newData.val().matches(/^$|^https:\/\/[^ ]+$/)"
+          },
+          "apkUrl": {
+            ".validate": "newData.isString() && newData.val().matches(/^$|^https:\/\/[^ ]+$/)"
+          },
+          "patchUrl": {
+            ".validate": "newData.isString() && newData.val().matches(/^$|^https:\/\/[^ ]+$/)"
+          },
+          "targetSha256": {
+            ".validate": "newData.isString() && newData.val().matches(/^$|^[0-9a-fA-F]{64}$/)"
+          },
+          "patchSize": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000000000"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 1"
+          }
+        }
+      },
+      "$other": {
+        ".read": false,
+        ".write": false
+      }
+    },
+    "users": {
+      "$uid": {
+        ".read": "(auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true) || (auth != null && $uid === auth.uid)",
+        "profile": {
+          ".write": "(auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true) || (auth != null && $uid === auth.uid)",
+          "email": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "displayName": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "photo": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "photoUrl": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "phone": {
+            ".validate": "newData.isString() && newData.val().length <= 30"
+          },
+          "app": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "appVersion": {
+            ".validate": "newData.isString() && newData.val().length <= 30"
+          },
+          "lastSeen": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          }
+        },
+        "pro": {
+          ".validate": "newData.hasChildren(['expiresAt'])",
+          "$other": {
+            ".validate": false
+          },
+          "plan": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "expiresAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "endsAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "active": {
+            ".validate": "newData.isBoolean()"
+          },
+          "source": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "approvedBy": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "approvedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          ".write": "auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true"
+        },
+        "proRequest": {
+          ".write": "(auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true) || (auth != null && $uid === auth.uid)",
+          "status": {
+            ".validate": "newData.isString() && newData.val().length <= 30"
+          },
+          "plan": {
+            ".validate": "newData.isString() && newData.val().length <= 30"
+          },
+          "amount": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          }
+        },
+        "openEntries": {
+          ".write": "(auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true) || (auth != null && $uid === auth.uid)"
+        },
+        "initialBalance": {
+          ".write": "(auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true) || (auth != null && $uid === auth.uid)"
+        },
+        "appState": {
+          ".write": "(auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true) || (auth != null && $uid === auth.uid)"
+        },
+        "trades": {
+          ".write": "(auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true) || (auth != null && $uid === auth.uid)"
+        },
+        "mt5Account": {
+          ".write": "(auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true) || (auth != null && $uid === auth.uid)"
+        },
+        "musicPlaylists": {
+          ".write": "(auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true) || (auth != null && $uid === auth.uid)"
+        },
+        "trial": {
+          ".write": "(auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true) || (auth != null && $uid === auth.uid)",
+          ".validate": "newData.hasChildren(['startedAt']) || newData.hasChildren(['endsAt']) || newData.hasChildren(['expiresAt'])",
+          "$other": {
+            ".validate": false
+          },
+          "startedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "endsAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "expiresAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "grantedBy": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "source": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          }
+        },
+        "trialApps": {
+          "$app": {
+            ".write": "(auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true) || ((auth != null && $uid === auth.uid) && !data.exists() && newData.exists())",
+            ".validate": "newData.hasChildren(['startedAt', 'endsAt', 'expiresAt']) && ($app == 'music' || $app == 'film' || $app == 'tv' || $app == 'tradeview')",
+            "$other": {
+              ".validate": false
+            },
+            "startedAt": {
+              ".validate": "newData.isNumber() && newData.val() >= 1"
+            },
+            "endsAt": {
+              ".validate": "newData.isNumber() && newData.val() >= 1"
+            },
+            "expiresAt": {
+              ".validate": "newData.isNumber() && newData.val() >= 1"
+            },
+            "source": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "grantedBy": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            },
+            "email": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            }
+          }
+        },
+        "proApps": {
+          "$app": {
+            ".validate": "newData.hasChildren(['expiresAt']) && ($app == 'music' || $app == 'film' || $app == 'tv' || $app == 'tradeview')",
+            "$other": {
+              ".validate": false
+            },
+            "plan": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "expiresAt": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "endsAt": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "active": {
+              ".validate": "newData.isBoolean()"
+            },
+            "source": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "approvedBy": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            },
+            "approvedAt": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "email": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            },
+            ".write": "auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true"
+          }
+        },
+        "proBundle": {
+          ".validate": "newData.hasChildren(['expiresAt'])",
+          "$other": {
+            ".validate": false
+          },
+          "plan": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "expiresAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "endsAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "active": {
+            ".validate": "newData.isBoolean()"
+          },
+          "source": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "approvedBy": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "approvedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          ".write": "auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true"
+        },
+        "accessCodes": {
+          "$code": {
+            ".write": "auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true",
+            ".validate": "newData.hasChildren(['active', 'app', 'type']) && $code.matches(/^FS-[A-Z0-9]{4}-[A-Z0-9]{4}$/)",
+            "$other": {
+              ".validate": false
+            },
+            "active": {
+              ".validate": "newData.isBoolean()"
+            },
+            "app": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "type": {
+              ".validate": "newData.isString() && newData.val().length <= 30"
+            },
+            "plan": {
+              ".validate": "newData.isString() && newData.val().length <= 30"
+            },
+            "version": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "approvedAt": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "approvedBy": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            }
+          }
+        },
+        "updateUnlocks": {
+          "$key": {
+            ".write": "auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true",
+            ".validate": "newData.hasChildren(['approved'])",
+            "$other": {
+              ".validate": false
+            },
+            "approved": {
+              ".validate": "newData.isBoolean()"
+            },
+            "app": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "version": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "approvedBy": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            },
+            "approvedAt": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            }
+          }
+        },
+        "$other": {
+          ".write": false
+        }
+      }
+    },
+    "proRequests": {
+      ".read": "auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true",
+      "$uid": {
+        ".read": "auth != null && $uid === auth.uid",
+        "$id": {
+          ".validate": "newData.hasChildren(['status', 'createdAt'])",
+          "$other": {
+            ".validate": false
+          },
+          "type": {
+            ".validate": "newData.isString() && (newData.val() == 'update' || newData.val() == 'pro' || newData.val() == 'bundle' || newData.val() == 'update_donation')"
+          },
+          "app": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "appName": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "version": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "targetVersion": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "plan": {
+            ".validate": "newData.isString() && newData.val().length <= 30"
+          },
+          "package": {
+            ".validate": "newData.isString() && newData.val().length <= 30"
+          },
+          "amount": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+          },
+          "nominal": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+          },
+          "total": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "whatsapp": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "wa": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "code": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "paymentCode": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "source": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "deviceId": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "installId": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "proofBase64": {
+            ".validate": "newData.isString() && newData.val().length <= 1000000"
+          },
+          "imageBase64": {
+            ".validate": "newData.isString() && newData.val().length <= 1000000"
+          },
+          "status": {
+            ".validate": "newData.isString() && (newData.val() == 'pending' || newData.val() == 'approved' || newData.val() == 'rejected')"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 1"
+          },
+          "paidAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "time": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "decidedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 1"
+          },
+          "decidedBy": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "statusNote": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          ".write": "((auth != null && $uid === auth.uid) && !data.exists() && newData.exists() && newData.child('status').val() == 'pending') || ((auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true) && newData.exists() && (!data.hasChild('status') || data.child('status').val() == 'pending' || newData.child('status').val() == data.child('status').val()))"
+        }
+      }
+    },
+    "updatePayments": {
+      ".read": "auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true",
+      "$uid": {
+        ".read": "auth != null && $uid === auth.uid",
+        "$id": {
+          ".validate": "newData.hasChildren(['status', 'createdAt'])",
+          "$other": {
+            ".validate": false
+          },
+          "type": {
+            ".validate": "newData.isString() && (newData.val() == 'update' || newData.val() == 'pro' || newData.val() == 'bundle' || newData.val() == 'update_donation')"
+          },
+          "app": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "appName": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "version": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "targetVersion": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "plan": {
+            ".validate": "newData.isString() && newData.val().length <= 30"
+          },
+          "package": {
+            ".validate": "newData.isString() && newData.val().length <= 30"
+          },
+          "amount": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+          },
+          "nominal": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+          },
+          "total": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "whatsapp": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "wa": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "code": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "paymentCode": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "source": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "deviceId": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "installId": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "proofBase64": {
+            ".validate": "newData.isString() && newData.val().length <= 1000000"
+          },
+          "imageBase64": {
+            ".validate": "newData.isString() && newData.val().length <= 1000000"
+          },
+          "status": {
+            ".validate": "newData.isString() && (newData.val() == 'pending' || newData.val() == 'approved' || newData.val() == 'rejected')"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 1"
+          },
+          "paidAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "time": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "decidedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 1"
+          },
+          "decidedBy": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "statusNote": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          ".write": "((auth != null && $uid === auth.uid) && !data.exists() && newData.exists() && newData.child('status').val() == 'pending') || ((auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true) && newData.exists() && (!data.hasChild('status') || data.child('status').val() == 'pending' || newData.child('status').val() == data.child('status').val()))"
+        }
+      }
+    },
+    "updateProofs": {
+      ".read": "auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true",
+      "$proof_id": {
+        ".write": "!data.exists() && newData.exists() && newData.child('status').val() == 'pending' || ((auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true) && newData.exists() && (!data.hasChild('status') || data.child('status').val() == 'pending' || newData.child('status').val() == data.child('status').val()))",
+        ".validate": "$proof_id.length >= 20 && $proof_id.length <= 64 && newData.hasChildren(['plan', 'type', 'source', 'app', 'appName', 'targetVersion', 'amount', 'name', 'email', 'whatsapp', 'paymentCode', 'proofBase64', 'status', 'createdAt'])",
+        "$other": {
+          ".validate": false
+        },
+        "plan": {
+          ".validate": "newData.isString() && (newData.val() == 'donasi-update')"
+        },
+        "type": {
+          ".validate": "newData.isString() && (newData.val() == 'update_donation')"
+        },
+        "source": {
+          ".validate": "newData.isString() && (newData.val() == 'website')"
+        },
+        "app": {
+          ".validate": "newData.isString() && (newData.val() == 'music' || newData.val() == 'film' || newData.val() == 'tv' || newData.val() == 'tradeview' || newData.val() == 'panel')"
+        },
+        "appName": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+        },
+        "targetVersion": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+        },
+        "amount": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10000000"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 120 && newData.val().matches(/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/)"
+        },
+        "whatsapp": {
+          ".validate": "newData.isString() && newData.val().matches(/^\\+628[0-9]{7,12}$/)"
+        },
+        "paymentCode": {
+          ".validate": "newData.isString() && newData.val().matches(/^FS-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{4}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{4}$/)"
+        },
+        "proofBase64": {
+          ".validate": "newData.isString() && newData.val().length >= 100 && newData.val().length <= 650000"
+        },
+        "installId": {
+          ".validate": "newData.isString() && newData.val().length <= 64"
+        },
+        "status": {
+          ".read": true,
+          ".validate": "newData.isString() && (newData.val() == 'pending' || newData.val() == 'approved' || newData.val() == 'rejected')"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 3600000"
+        },
+        "decidedAt": {
+          ".validate": "newData.isNumber() && newData.val() >= 1"
+        },
+        "decidedBy": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "statusNote": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        }
+      }
+    },
+    "updateUnlocksByDevice": {
+      "$deviceId": {
+        "$key": {
+          ".read": true,
+          ".write": "auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true",
+          ".validate": "newData.hasChildren(['approved']) && $deviceId.length >= 4 && $deviceId.length <= 128",
+          "$other": {
+            ".validate": false
+          },
+          "approved": {
+            ".validate": "newData.isBoolean()"
+          },
+          "app": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "version": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "approvedBy": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "approvedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          }
+        }
+      }
+    },
+    "vip_members": {
+      ".read": "auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true",
+      ".write": "auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true",
+      "$uid": {
+        ".read": "auth != null && $uid === auth.uid",
+        "plan": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "expiresAt": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "endsAt": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "until": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "active": {
+          ".validate": "newData.isBoolean()"
+        },
+        "source": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "approvedBy": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "approvedAt": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        }
+      }
+    },
+    "members": {
+      ".read": "auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true",
+      "$uid": {
+        ".read": "auth != null && $uid === auth.uid",
+        ".write": "(auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true) || (auth != null && $uid === auth.uid)",
+        "email": {
+          ".validate": false
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "photo": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+        "app": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "appVersion": {
+          ".validate": "newData.isString() && newData.val().length <= 30"
+        },
+        "lastSeen": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "lastActive": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        }
+      }
+    },
+    "uid_registry": {
+      ".read": "auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true",
+      ".write": "auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true"
+    },
+    "payment_proofs": {
+      ".read": "auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true",
+      "$proof_id": {
+        ".write": "(auth != null && !data.exists() && newData.exists() && newData.child('uid').val() === auth.uid) || (auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true)",
+        "uid": {
+          ".validate": "newData.isString() && newData.val().length <= 128"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "status": {
+          ".validate": "newData.isString() && newData.val().length <= 30"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "proofBase64": {
+          ".validate": "newData.isString() && newData.val().length <= 1000000"
+        }
+      }
+    },
+    "payments": {
+      ".read": "auth != null && auth.token.email == 'sanlana1903@gmail.com' && auth.token.email_verified == true",
+      ".write": false
+    }
+  }
+}
