@@ -119,8 +119,8 @@
 
     document.body.appendChild(wrap);
 
-    document.getElementById('fs-apk-x').onclick = function () { snooze(key, 7); close(); };
-    document.getElementById('fs-apk-later').onclick = function () { snooze(key, 7); close(); };
+    document.getElementById('fs-apk-x').onclick = function () { snooze(key, 0.25); close(); };
+    document.getElementById('fs-apk-later').onclick = function () { snooze(key, 0.25); close(); };
     document.getElementById('fs-apk-install').onclick = function () { snooze(key, 30); };
   }
 
