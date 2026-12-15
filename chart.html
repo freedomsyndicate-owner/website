@@ -10,16 +10,16 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js" integrity="sha384-f6/UpzjTjIXASlp20cArQsaRh1EvHVJd5kegy/gYR9W2D0a32TnEqUEiW4Zm/5O0" crossorigin="anonymous"></script>
 <style>
 /* ============ FS TradeView — chart.html standalone (v53.12; mode dev ?dev=1 = v53.13) ============
-   Layout 100dvh: bar atas (2 baris) -> strip pantau -> chart flex:1 ->
-   bar interval bawah. Tanpa bottom nav / tab / sidebar journal.
-   Aturan !important di bawah MENIMPA style yang disuntik fschart.js
-   lewat buildBar() (style itu ditempel ke <head> saat DOMContentLoaded,
-   SETELAH <style> ini — jadi tanpa !important / spesifisitas lebih
-   tinggi, aturan suntikan yang menang). */
+ Layout 100dvh: bar atas (2 baris) -> strip pantau -> chart flex:1 ->
+ bar interval bawah. Tanpa bottom nav / tab / sidebar journal.
+ Aturan !important di bawah MENIMPA style yang disuntik fschart.js
+ lewat buildBar() (style itu ditempel ke <head> saat DOMContentLoaded,
+ SETELAH <style> ini — jadi tanpa !important / spesifisitas lebih
+ tinggi, aturan suntikan yang menang). */
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 body {
-    margin: 0; background: #050a14; color: #e5e7eb;
+    margin: 0; background: #080607; color: #EDE6E2;
     font-family: 'Poppins', system-ui, sans-serif; font-size: 12px;
     display: flex; flex-direction: column;
     height: 100vh; height: 100dvh; overflow: hidden;
@@ -31,58 +31,58 @@ input { font-family: 'Poppins', sans-serif; }
 #fsc-topbar {
     display: flex !important; flex-wrap: wrap; align-items: center; gap: 6px;
     padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
-    background: #0b1220; border-bottom: 1px solid #1e293b;
+    background: #100C0D; border-bottom: 1px solid #241C1E;
     flex: none; box-sizing: border-box;
 }
 #fsc-topbar button { cursor: pointer; }
-#fsc-back-journal { background: #111827; border: 1px solid #1e293b; color: #e5e7eb; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; flex: none; min-height: 40px; }
-#fsc-top-sym { flex: 1 1 auto; min-width: min-content; display: flex; align-items: baseline; gap: 6px; background: none; border: none; color: #e5e7eb; padding: 4px 2px; font-size: 12px; text-align: left; overflow: visible; }
-#fsc-top-sym b { color: #f5c542; font-size: 13px; white-space: nowrap; flex: none; font-family: 'Orbitron', sans-serif; }
+#fsc-back-journal { background: #161112; border: 1px solid #241C1E; color: #EDE6E2; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; flex: none; min-height: 40px; }
+#fsc-top-sym { flex: 1 1 auto; min-width: min-content; display: flex; align-items: baseline; gap: 6px; background: none; border: none; color: #EDE6E2; padding: 4px 2px; font-size: 12px; text-align: left; overflow: visible; }
+#fsc-top-sym b { color: #FF3347; font-size: 13px; white-space: nowrap; flex: none; font-family: 'Orbitron', sans-serif; }
 #fsc-top-price { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: visible; flex: none; }
 #fsc-top-chg { font-size: 12px; white-space: nowrap; flex: none; }
 /* v53.40: pill feed TIDAK dipotong ellipsis (dulu max-width:84px membuat
-   "Feed Ex…" di HP) — teks utuh, boleh membungkus 2 baris bila sempit. */
-.fs-feedpill { font-size: 11px; line-height: 1.35; color: #9ca3af; border: 1px solid #1e293b; border-radius: 999px; padding: 3px 8px; white-space: normal; overflow: visible; max-width: min(340px, 100%); flex: 0 1 auto; background: #111827; }
+ "Feed Ex…" di HP) — teks utuh, boleh membungkus 2 baris bila sempit. */
+.fs-feedpill { font-size: 11px; line-height: 1.35; color: #A89C97; border: 1px solid #241C1E; border-radius: 999px; padding: 3px 8px; white-space: normal; overflow: visible; max-width: min(340px, 100%); flex: 0 1 auto; background: #161112; }
 .fs-feedpill.ok { color: #4ade80; border-color: rgba(74,222,128,.45); }
 .fs-feedpill.warn { color: #facc15; border-color: rgba(250,204,21,.45); }
 .fs-feedpill.bad { color: #f87171; border-color: rgba(248,113,113,.45); }
-#fsc-watch-toggle { background: #111827; border: 1px solid #1e293b; color: #e5e7eb; border-radius: 8px; padding: 6px 10px; font-size: 12px; flex: none; min-height: 40px; display: none; }
+#fsc-watch-toggle { background: #161112; border: 1px solid #241C1E; color: #EDE6E2; border-radius: 8px; padding: 6px 10px; font-size: 12px; flex: none; min-height: 40px; display: none; }
 .fsc-top-trade { flex: none; min-height: 44px; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; border: 1px solid; }
 #fsc-top-sell { background: #3f1d1d; border-color: #ef5350; color: #fca5a5; }
 #fsc-top-buy { background: #12351f; border-color: #22c55e; color: #86efac; }
 /* v53.40: OHLC membungkus, tidak ellipsis. Spesifisitas 2 id supaya menang
-   atas style suntikan fschart.js (#fsc-top-ohlc ellipsis) yang ditempel belakangan. */
-#fsc-topbar #fsc-top-ohlc { flex-basis: 100%; font-size: 12px; line-height: 1.45; color: #9ca3af; white-space: normal; overflow: visible; text-overflow: clip; }
+ atas style suntikan fschart.js (#fsc-top-ohlc ellipsis) yang ditempel belakangan. */
+#fsc-topbar #fsc-top-ohlc { flex-basis: 100%; font-size: 12px; line-height: 1.45; color: #A89C97; white-space: normal; overflow: visible; text-overflow: clip; }
 
 /* ---------- Strip pantau (390px) / sidebar (desktop) ---------- */
-#fsc-strip { display: block !important; flex: none; background: #0b1220; border-bottom: 1px solid #1e293b; box-sizing: border-box; }
+#fsc-strip { display: block !important; flex: none; background: #100C0D; border-bottom: 1px solid #241C1E; box-sizing: border-box; }
 #fsc-strip-list { display: flex; gap: 6px; overflow-x: auto; padding: 6px 8px; scrollbar-width: none; }
 #fsc-strip-list::-webkit-scrollbar { display: none; }
 #fsc-mainrow { display: flex !important; flex: 1 1 auto; min-height: 0; flex-direction: row; }
 /* v52-FIXER-C2 (F3, P0 — Verifier-3 ronde 3): #fsc-chartarea WAJIB
-   display:flex !important. Tanpa !important, <style> yang disuntik
-   fschart.js buildBar() (:2497-2498, di-append ke head SETELAH <style>
-   ini) berisi `#fsc-chartarea{display:block}` — spesifisitas sama (1 id),
-   urutan menang, chartarea terhitung block, #tv_v60 (flex:1 1 auto,
-   height:auto, dan open() fschart.js:1246 sengaja mengosongkan inline
-   height untuk tv_v60) jatuh ke tinggi 0, canvas LWC 300x150 kosong,
-   rail .fsc-dtools terpotong overflow:hidden dan tidak hit-testable.
-   #fsc-mainrow selamat karena sudah !important; samakan di sini. */
+ display:flex !important. Tanpa !important, <style> yang disuntik
+ fschart.js buildBar() (:2497-2498, di-append ke head SETELAH <style>
+ ini) berisi `#fsc-chartarea{display:block}` — spesifisitas sama (1 id),
+ urutan menang, chartarea terhitung block, #tv_v60 (flex:1 1 auto,
+ height:auto, dan open() fschart.js:1246 sengaja mengosongkan inline
+ height untuk tv_v60) jatuh ke tinggi 0, canvas LWC 300x150 kosong,
+ rail .fsc-dtools terpotong overflow:hidden dan tidak hit-testable.
+ #fsc-mainrow selamat karena sudah !important; samakan di sini. */
 #fsc-chartarea { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex !important; flex-direction: column; position: relative; overflow: hidden; }
 #tv_v60 { position: relative; overflow: hidden; box-sizing: border-box; flex: 1 1 auto !important; min-height: 0 !important; min-width: 0 !important; height: auto !important; }
 #tv_v60 > div { height: 100% !important; }
 /* .fsc-head/.fsc-bs di dalam box disembunyikan (bukan dihapus): bar atas
-   chart.html sudah punya SELL/BUY + OHLC; updateHeader/refreshBS tetap
-   menulis ke elemen tersembunyi ini tanpa crash. */
+ chart.html sudah punya SELL/BUY + OHLC; updateHeader/refreshBS tetap
+ menulis ke elemen tersembunyi ini tanpa crash. */
 #tv_v60 .fsc-head, #tv_v60 .fsc-bs { display: none !important; }
 #fsc-watch { display: none; }
-#fsc-watch .fsc-watch-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #1e293b; font-size: 12px; color: #e5e7eb; }
-#fsc-watch .fsc-watch-h button { background: none; border: none; color: #9ca3af; font-size: 14px; cursor: pointer; padding: 4px 8px; min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+#fsc-watch .fsc-watch-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #241C1E; font-size: 12px; color: #EDE6E2; }
+#fsc-watch .fsc-watch-h button { background: none; border: none; color: #A89C97; font-size: 14px; cursor: pointer; padding: 4px 8px; min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
 #fsc-watch .fsc-search { margin: 8px 10px 4px; width: calc(100% - 20px); }
 #fsc-watch-list { flex: 1; overflow-y: auto; padding: 0 10px 12px; scrollbar-width: thin; }
 #fsc-watch-refresh { margin: 0 10px 8px; width: calc(100% - 20px); }
-.fsc-watch-f { border-top: 1px solid #1e293b; padding: 10px 12px; }
-.fsc-watch-f button { background: none; border: none; color: #9ca3af; font-size: 12px; cursor: pointer; padding: 6px 0; text-align: left; width: 100%; }
+.fsc-watch-f { border-top: 1px solid #241C1E; padding: 10px 12px; }
+.fsc-watch-f button { background: none; border: none; color: #A89C97; font-size: 12px; cursor: pointer; padding: 6px 0; text-align: left; width: 100%; }
 
 /* ---------- Override CSS suntikan fschart.js (buildBar) ---------- */
 /* Toolbar gambar: horizontal di atas chart -> vertikal kiri, overlay. */
@@ -99,75 +99,75 @@ input { font-family: 'Poppins', sans-serif; }
 /* Label indikator geser ke kanan saat rail terbuka. */
 #tv_v60 .fsc-dtools:not(.fsc-collapsed) ~ .fsc-wrap #fsc-indlabels { left: 56px !important; max-width: calc(100% - 130px) !important; }
 /* Flyout sejajar tombolnya di rail vertikal (tombol fib di 284px, vol di 330px
-   dari atas box; hitungan: 8px + 6 tombol x 46px). */
+ dari atas box; hitungan: 8px + 6 tombol x 46px). */
 #tv_v60 #fsc-fly-fib { top: 284px !important; }
 #tv_v60 #fsc-fly-vol { top: 330px !important; }
 /* Tombol tutup crosshair: kiri-bawah, 34px di atas sumbu waktu — JANGAN
-   pernah menutupi sumbu harga (72px kanan) atau pojok kanan-atas. */
+ pernah menutupi sumbu harga (72px kanan) atau pojok kanan-atas. */
 #tv_v60 #fsc-xh-close { left: 8px !important; bottom: 34px !important; right: auto !important; top: auto !important; z-index: 8 !important; }
 /* Bar interval bawah: TIDAK PERNAH scroll horizontal (itu yang memotong
-   "Tutup 49:55" di f01/f08/f16). Kata "Tutup" tampil utuh di 390px. */
+ "Tutup 49:55" di f01/f08/f16). Kata "Tutup" tampil utuh di 390px. */
 #fsc-bar { flex: none; }
 #fsc-bar .row { overflow: visible !important; overflow-x: visible !important; -webkit-mask-image: none !important; mask-image: none !important; padding-right: 0 !important; flex-wrap: nowrap !important; }
 #fsc-bar .row .fsc-b, #fsc-cd { padding-left: 8px !important; padding-right: 8px !important; }
 #fsc-cd .fsc-cd-txt { display: inline !important; }
-/* v52-FIXER-C1 (C4 marginal): baris B bar bawah (#fsc-cd + ⋯ + Reset skala +
-   ✏️ Gambar) melebihi wadah 9–15px di 390px (scrollWidth 383–389 vs
-   clientWidth 374, margin kanan 0px). Potong gap 8→4px dan padding
-   horizontal 8→6px pada baris non-TF di ≤768px: hemat ±24px gap + ±16px
-   padding -> total baris ≈340–350px, di bawah budget 362px di 390px.
-   "Tutup 05:41" dan "✏️ Gambar" tetap tampil penuh (teks tidak disembunyikan,
-   font tetap 12px, tinggi tombol tetap ≥40px). */
+/* v52-FIXER-C1 (C4 marginal): baris B bar bawah (#fsc-cd + + Reset skala +
+ Gambar) melebihi wadah 9–15px di 390px (scrollWidth 383–389 vs
+ clientWidth 374, margin kanan 0px). Potong gap 8→4px dan padding
+ horizontal 8→6px pada baris non-TF di ≤768px: hemat ±24px gap + ±16px
+ padding -> total baris ≈340–350px, di bawah budget 362px di 390px.
+ "Tutup 05:41" dan " Gambar" tetap tampil penuh (teks tidak disembunyikan,
+ font tetap 12px, tinggi tombol tetap ≥40px). */
 @media (max-width: 768px) {
   #fsc-bar .row:not(.tfrow) { gap: 4px !important; }
   #fsc-bar .row:not(.tfrow) .fsc-b, #fsc-bar .row:not(.tfrow) #fsc-cd { padding-left: 6px !important; padding-right: 6px !important; }
   #fsc-bar .row:not(.tfrow) #fsc-cd { gap: 3px !important; }
 }
-/* Sheet "⋯" ramping: maks 45vh (bukan 50vh). */
+/* Sheet "" ramping: maks 45vh (bukan 50vh). */
 #fsc-anasheet { max-height: 45vh !important; }
-/* Grup "Lanjutan" di sheet ⋯ (Multi-chart + apa pun yang dipindah ke sana). */
-#fsc-ana-more { margin-top: 12px; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; }
-#fsc-ana-more summary { font-size: 11px; letter-spacing: 1px; color: #9ca3af; font-weight: 600; cursor: pointer; min-height: 40px; display: flex; align-items: center; }
+/* Grup "Lanjutan" di sheet (Multi-chart + apa pun yang dipindah ke sana). */
+#fsc-ana-more { margin-top: 12px; border: 1px solid #241C1E; border-radius: 8px; padding: 8px 10px; }
+#fsc-ana-more summary { font-size: 11px; letter-spacing: 1px; color: #A89C97; font-weight: 600; cursor: pointer; min-height: 40px; display: flex; align-items: center; }
 /* Toast: BAWAH (di atas bar interval), maks 1, hilang 2 dtk — tidak pernah
-   menutupi bar atas (bug f01/f08). */
+ menutupi bar atas (bug f01/f08). */
 #toast-stack { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + 12px + env(safe-area-inset-bottom, 0px)); top: auto; z-index: 90; width: min(92vw, 360px); pointer-events: none; }
-.fs-toast { pointer-events: auto; background: #111827; border: 1px solid #1e293b; border-left: 3px solid #38bdf8; border-radius: 10px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.5); cursor: pointer; opacity: 1; transition: opacity .25s ease; }
+.fs-toast { pointer-events: auto; background: #161112; border: 1px solid #241C1E; border-left: 3px solid #FF3347; border-radius: 10px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.5); cursor: pointer; opacity: 1; transition: opacity .25s ease; }
 .fs-toast.err { border-left-color: #ef4444; }
 .fs-toast.ok { border-left-color: #22c55e; }
 .fs-toast.fade-out { opacity: 0; }
-.fs-toast-title { font-weight: 700; font-size: 12px; color: #e5e7eb; }
-.fs-toast-body { font-size: 12px; color: #9ca3af; margin-top: 2px; line-height: 1.5; }
-.fs-toast-undo { margin-top: 8px; background: #111827; border: 1px solid #38bdf8; color: #38bdf8; border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; min-height: 40px; }
+.fs-toast-title { font-weight: 700; font-size: 12px; color: #EDE6E2; }
+.fs-toast-body { font-size: 12px; color: #A89C97; margin-top: 2px; line-height: 1.5; }
+.fs-toast-undo { margin-top: 8px; background: #161112; border: 1px solid #FF3347; color: #FF3347; border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; min-height: 40px; }
 
 /* ---------- Dialog order MT5 REAL ---------- */
 #fsc-mt5dlg-bg { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 97; }
-#fsc-mt5dlg { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 98; width: min(92vw, 380px); background: #0b1220; border: 1px solid #1e293b; border-radius: 14px; padding: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.6); box-sizing: border-box; }
+#fsc-mt5dlg { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 98; width: min(92vw, 380px); background: #100C0D; border: 1px solid #241C1E; border-radius: 14px; padding: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.6); box-sizing: border-box; }
 #fsc-mt5dlg h3 { margin: 0 0 8px; font-size: 16px; font-weight: 900; color: #fff; font-family: 'Orbitron', sans-serif; letter-spacing: .5px; }
-.fsc-mt5-status { font-size: 12px; color: #facc15; background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; line-height: 1.5; }
+.fsc-mt5-status { font-size: 12px; color: #facc15; background: #161112; border: 1px solid #241C1E; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; line-height: 1.5; }
 .fsc-mt5-status.ok { color: #4ade80; }
 .fsc-mt5-status.bad { color: #f87171; }
 .fsc-mt5-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-.fsc-mt5-rows > div, .fsc-mt5-rows > label { background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #9ca3af; display: block; }
-.fsc-mt5-rows b { display: block; color: #f5c542; font-size: 14px; margin-top: 2px; }
-.fsc-mt5-rows input { width: 100%; box-sizing: border-box; min-height: 40px; background: #0a0e14; border: 1px solid #30363d; color: #e5e7eb; border-radius: 8px; padding: 8px 10px; font-size: 13px; margin-top: 4px; }
-.fsc-note { font-size: 12px; color: #9ca3af; line-height: 1.5; }
+.fsc-mt5-rows > div, .fsc-mt5-rows > label { background: #161112; border: 1px solid #241C1E; border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #A89C97; display: block; }
+.fsc-mt5-rows b { display: block; color: #FF3347; font-size: 14px; margin-top: 2px; }
+.fsc-mt5-rows input { width: 100%; box-sizing: border-box; min-height: 40px; background: #0D0A0B; border: 1px solid #3A2E30; color: #EDE6E2; border-radius: 8px; padding: 8px 10px; font-size: 13px; margin-top: 4px; }
+.fsc-note { font-size: 12px; color: #A89C97; line-height: 1.5; }
 .fsc-mt5-err { font-size: 12px; color: #f87171; background: rgba(239,68,68,.08); border: 1px solid rgba(239,68,68,.4); border-radius: 8px; padding: 8px 10px; margin: 8px 0; line-height: 1.5; }
-.fsc-mt5-acc { font-size: 12px; color: #e5e7eb; background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; margin: 8px 0; line-height: 1.6; }
-.fsc-mt5-acc b { color: #f5c542; }
+.fsc-mt5-acc { font-size: 12px; color: #EDE6E2; background: #161112; border: 1px solid #241C1E; border-radius: 8px; padding: 8px 10px; margin: 8px 0; line-height: 1.6; }
+.fsc-mt5-acc b { color: #FF3347; }
 .fsc-warn { font-size: 12px; line-height: 1.5; border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
 .fsc-warn.red { color: #fca5a5; background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.5); font-weight: 700; }
-.fsc-warn.amber { color: #fcd34d; background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.4); }
+.fsc-warn.amber { color: #fcd34d; background: rgba(225,29,46,.08); border: 1px solid rgba(225,29,46,.4); }
 .fsc-mt5-actions { display: flex; gap: 8px; margin-top: 10px; }
-.fsc-mt5-actions button { flex: 1; min-height: 44px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid #1e293b; background: #111827; color: #e5e7eb; }
+.fsc-mt5-actions button { flex: 1; min-height: 44px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid #241C1E; background: #161112; color: #EDE6E2; }
 #fsc-mt5-send { background: #12351f; border-color: #22c55e; color: #86efac; }
 #fsc-mt5-send:disabled { opacity: .45; cursor: not-allowed; }
 #fsc-mt5-send.sell { background: #3f1d1d; border-color: #ef5350; color: #fca5a5; }
 /* ---------- Sheet Posisi Terbuka ---------- */
-#fsc-mt5pos .fsc-mt5-acct { font-size: 12px; color: #e5e7eb; background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; margin: 8px 0; line-height: 1.6; }
-.fsc-mt5-row { border: 1px solid #1e293b; border-radius: 10px; padding: 10px; margin: 8px 0; background: #111827; }
+#fsc-mt5pos .fsc-mt5-acct { font-size: 12px; color: #EDE6E2; background: #161112; border: 1px solid #241C1E; border-radius: 8px; padding: 8px 10px; margin: 8px 0; line-height: 1.6; }
+.fsc-mt5-row { border: 1px solid #241C1E; border-radius: 10px; padding: 10px; margin: 8px 0; background: #161112; }
 .fsc-mt5-row .r1 { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
-.fsc-mt5-row .r1 b { color: #f5c542; }
-.fsc-mt5-row .r2 { font-size: 12px; color: #9ca3af; margin-top: 4px; line-height: 1.6; }
+.fsc-mt5-row .r1 b { color: #FF3347; }
+.fsc-mt5-row .r2 { font-size: 12px; color: #A89C97; margin-top: 4px; line-height: 1.6; }
 .fsc-mt5-row .pnl { font-weight: 700; font-size: 14px; }
 .fsc-mt5-row .pnl.up { color: #22c55e; }
 .fsc-mt5-row .pnl.dn { color: #ef4444; }
@@ -181,7 +181,7 @@ input { font-family: 'Poppins', sans-serif; }
     #fsc-strip { display: none !important; }
     #fsc-watch-toggle { display: block; }
     .fs-feedpill { max-width: min(340px, 100%); }
-    #fsc-watch { display: flex; flex: none; width: 264px; min-width: 0; border-left: 1px solid #1e293b; background: #0b1220; flex-direction: column; overflow: hidden; }
+    #fsc-watch { display: flex; flex: none; width: 264px; min-width: 0; border-left: 1px solid #241C1E; background: #100C0D; flex-direction: column; overflow: hidden; }
     body.fsc-watch-off #fsc-watch { display: none !important; }
     #fsc-top-chg { display: inline; }
 }
@@ -189,15 +189,15 @@ input { font-family: 'Poppins', sans-serif; }
     #fsc-top-chg { display: none; }
     #fsc-back-journal .fsc-back-txt { display: none; }
     /* v53.40: di HP pill feed turun ke baris sendiri di bawah SELL/BUY
-       (order 6), OHLC sesudahnya (order 7) — simbol + harga di baris
-       pertama tidak lagi berebut ruang dengan pill. */
+ (order 6), OHLC sesudahnya (order 7) — simbol + harga di baris
+ pertama tidak lagi berebut ruang dengan pill. */
     .fs-feedpill { order: 6; }
     #fsc-topbar #fsc-top-ohlc { order: 7; font-size: 11.5px; }
     .fsc-top-trade { padding: 6px 10px; }
 }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fs-v6.css?v=1">
+<link rel="stylesheet" href="fs-v6.css?v=2">
 </head>
 <body>
     <div id="toast-stack" aria-live="polite"></div>
@@ -206,8 +206,8 @@ input { font-family: 'Poppins', sans-serif; }
     <header id="fsc-topbar">
         <button type="button" id="fsc-back-journal" title="Kembali ke Journal">← <span class="fsc-back-txt">Journal</span></button>
         <button type="button" id="fsc-top-sym" title="Cari simbol"><b id="fsc-top-pair">XAUUSD</b><span id="fsc-top-price">—</span><span id="fsc-top-chg"></span></button>
-        <span class="fs-feedpill" data-feed-pill="chart">● Feed: memuat…</span>
-        <button type="button" id="fsc-watch-toggle" title="Tampilkan / sembunyikan Daftar Pantau">☰</button>
+        <span class="fs-feedpill" data-feed-pill="chart"><i class="fs-ico fs-ico-dot" aria-hidden="true"></i> Feed: memuat…</span>
+        <button type="button" id="fsc-watch-toggle" title="Tampilkan / sembunyikan Daftar Pantau"><i class="fs-ico fs-ico-menu" aria-hidden="true"></i></button>
         <button type="button" id="fsc-top-sell" class="fsc-top-trade">SELL</button>
         <button type="button" id="fsc-top-buy" class="fsc-top-trade">BUY</button>
         <div id="fsc-top-ohlc"></div>
@@ -220,7 +220,7 @@ input { font-family: 'Poppins', sans-serif; }
     <div id="fsc-mainrow">
         <div id="fsc-chartarea"><div id="tv_v60"></div></div>
         <aside id="fsc-watch">
-            <div class="fsc-watch-h"><span>☰ Daftar Pantau</span><button type="button" id="fsc-watch-close" aria-label="Tutup Daftar Pantau">✕</button></div>
+            <div class="fsc-watch-h"><span><i class="fs-ico fs-ico-menu" aria-hidden="true"></i> Daftar Pantau</span><button type="button" id="fsc-watch-close" aria-label="Tutup Daftar Pantau"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button></div>
             <input id="fsc-watch-search" class="fsc-search" placeholder="Cari pair…" autocomplete="off">
             <div id="fsc-watch-list"></div>
             <button type="button" id="fsc-watch-refresh" class="fsc-b">↻ Segarkan harga</button>
@@ -255,7 +255,7 @@ input { font-family: 'Poppins', sans-serif; }
     <!-- ===== Sheet Posisi Terbuka ===== -->
     <div id="fsc-mt5pos" class="fsc-sheet">
         <div class="grab"></div>
-        <h3>📊 Posisi Terbuka <button type="button" id="fsc-mt5pos-close" aria-label="Tutup">✕</button></h3>
+        <h3><i class="fs-ico fs-ico-bar-chart" aria-hidden="true"></i> Posisi Terbuka <button type="button" id="fsc-mt5pos-close" aria-label="Tutup"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button></h3>
         <div id="fsc-mt5-acct" class="fsc-note">Memuat posisi…</div>
         <div id="fsc-mt5-list"></div>
         <div class="fsc-aint"><button type="button" class="fsc-b" id="fsc-mt5-refresh">↻ Segarkan</button></div>
@@ -1075,8 +1075,8 @@ input { font-family: 'Poppins', sans-serif; }
         // Tidak ada fallback key-normalized: penghapusan penuh adalah perbaikan
         // yang disarankan verifier, dan harga strip tetap terisi jalur native.
         // (Dihapus: STRIP17, STRIP_WANT, normPairC, applyStrip17,
-        //  fillStripPrices, _stripFillAt, observer mo2 pada #fsc-strip-list,
-        //  dan pemanggilan fillStripPrices() di stripTimer 15 dtk.)
+        // fillStripPrices, _stripFillAt, observer mo2 pada #fsc-strip-list,
+        // dan pemanggilan fillStripPrices() di stripTimer 15 dtk.)
 
         // ================= Watchlist desktop: hanya 17 simbol =================
         var WATCH_DROP = { 'IHSG': 1, 'BNB': 1, 'ADA': 1, 'LINK': 1, 'AVAX': 1, 'PAXG': 1, 'TRX': 1 };
@@ -1091,7 +1091,7 @@ input { font-family: 'Poppins', sans-serif; }
             });
         }
 
-        // ================= Sheet "⋯": ramping (5 grup) + grup MT5 REAL =================
+        // ================= Sheet "": ramping (5 grup) + grup MT5 REAL =================
         function slimAnasheet() {
             var an = document.getElementById('fsc-anasheet');
             if (!an || an._slimmed) return;
@@ -1112,11 +1112,11 @@ input { font-family: 'Poppins', sans-serif; }
             if (en) {
                 var m = document.createElement('div');
                 m.className = 'fsc-grp'; m.id = 'fsc-mt5-grp';
-                m.innerHTML = '<h4>🎯 MT5 — ORDER REAL</h4>'
+                m.innerHTML = '<h4><i class="fs-ico fs-ico-target" aria-hidden="true"></i> MT5 — ORDER REAL</h4>'
                     + '<div class="fsc-note" id="fsc-mt5-grp-status">Memeriksa MT5…</div>'
-                    + '<div class="fsc-aint"><button type="button" class="fsc-b fsc-en-btn" id="fsc-mt5-grp-buy" style="background:#12351f;border-color:#22c55e;color:#86efac;font-weight:700">📈 Order BUY</button>'
-                    + '<button type="button" class="fsc-b fsc-en-btn" id="fsc-mt5-grp-sell" style="background:#3f1d1d;border-color:#ef5350;color:#fca5a5;font-weight:700">📉 Order SELL</button></div>'
-                    + '<div class="fsc-aint" style="margin-top:6px"><button type="button" class="fsc-b" id="fsc-mt5-grp-pos" style="width:100%">📊 Posisi Terbuka <span id="fsc-mt5-grp-count"></span></button></div>'
+                    + '<div class="fsc-aint"><button type="button" class="fsc-b fsc-en-btn" id="fsc-mt5-grp-buy" style="background:#12351f;border-color:#22c55e;color:#86efac;font-weight:700"><i class="fs-ico fs-ico-trending-up" aria-hidden="true"></i> Order BUY</button>'
+                    + '<button type="button" class="fsc-b fsc-en-btn" id="fsc-mt5-grp-sell" style="background:#3f1d1d;border-color:#ef5350;color:#fca5a5;font-weight:700"><i class="fs-ico fs-ico-trending-down" aria-hidden="true"></i> Order SELL</button></div>'
+                    + '<div class="fsc-aint" style="margin-top:6px"><button type="button" class="fsc-b" id="fsc-mt5-grp-pos" style="width:100%"><i class="fs-ico fs-ico-bar-chart" aria-hidden="true"></i> Posisi Terbuka <span id="fsc-mt5-grp-count"></span></button></div>'
                     + '<div class="fsc-note">Order MT5 benar-an di akun real 452018804. Batas rugi harian: 100 sen (1:1 target harian). Tanpa kunci tulis, order ditolak dengan pesan jujur.</div>';
                 en.replaceWith(m);
                 var b1 = document.getElementById('fsc-mt5-grp-buy'); if (b1) b1.addEventListener('click', function () { openMt5Dialog('buy'); });
@@ -1299,6 +1299,6 @@ input { font-family: 'Poppins', sans-serif; }
         checkChartVersion();
         setInterval(checkChartVersion, 300000);
     </script>
-<script src="fs-v6.js?v=1" defer></script>
+<script src="fs-v6.js?v=2" defer></script>
 </body>
 </html>

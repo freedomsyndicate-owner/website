@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#020617">
+    <meta name="theme-color" content="#070607">
     <link rel="manifest" href="/manifest.webmanifest">
     <!-- FS-HARDEN: Content-Security-Policy (permisif, situs memakai inline script + stream http; jangan tambah upgrade-insecure-requests karena akan mematikan channel http) -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: http: data: blob:; script-src 'self' https: blob: 'unsafe-inline' 'unsafe-eval'; style-src 'self' https: 'unsafe-inline'; img-src 'self' https: http: data: blob:; connect-src 'self' https: http: wss: ws:; font-src 'self' https: data:; media-src 'self' https: http: blob: data:; frame-src https: http:; object-src 'none'; base-uri 'self'">
@@ -83,12 +83,12 @@
             if (!document.body) return;
             document.body.innerHTML = [
                 '<div style="display:flex;flex-direction:column;align-items:center;',
-                'justify-content:center;height:100vh;background:#020617;color:#f87171;',
+                'justify-content:center;height:100vh;background:#070607;color:#f87171;',
                 'font-family:monospace;text-align:center;gap:14px;padding:20px;">',
-                '<div style="font-size:3.5rem;">🛡️</div>',
+                '<div style="font-size:3.5rem;"><i class="fs-ico fs-ico-shield" aria-hidden="true"></i></div>',
                 '<div style="font-size:1.1rem;font-weight:900;letter-spacing:3px;color:#f87171;">AKSES DITOLAK</div>',
-                '<div style="font-size:0.75rem;color:#94A3B8;letter-spacing:2px;">FREEDOM SYNDICATE SECURITY SHIELD v3.1</div>',
-                '<div style="font-size:0.68rem;color:#334155;margin-top:4px;">Tutup Developer Tools &amp; refresh halaman.</div>',
+                '<div style="font-size:0.75rem;color:#B3A9A6;letter-spacing:2px;">FREEDOM SYNDICATE SECURITY SHIELD v3.1</div>',
+                '<div style="font-size:0.68rem;color:#3A2E30;margin-top:4px;">Tutup Developer Tools &amp; refresh halaman.</div>',
                 '</div>'
             ].join('');
         }
@@ -143,15 +143,15 @@
     <script>
     // FS: tema situs (pilihan member, tersimpan di HP), terapkan sebelum CSS supaya tidak berkedip.
     (function(){ try {
-        var T = { biru: ['#38bdf8', 'rgba(56,189,248,0.4)'], hijau: ['#34d399', 'rgba(52,211,153,0.4)'], ungu: ['#a78bfa', 'rgba(167,139,250,0.4)'], merah: ['#f87171', 'rgba(248,113,113,0.4)'], emas: ['#E8A90C', 'rgba(232,169,12,0.4)'] };
+        var T = { biru: ['#38bdf8', 'rgba(225,29,46,0.4)'], hijau: ['#34d399', 'rgba(52,211,153,0.4)'], ungu: ['#a78bfa', 'rgba(167,139,250,0.4)'], merah: ['#f87171', 'rgba(248,113,113,0.4)'], emas: ['#E8A90C', 'rgba(232,169,12,0.4)'], ember: ['#E11D2E', 'rgba(225,29,46,0.4)'] };
         window.FS_THEMES = T;
-        var n = localStorage.getItem('fsTheme') || 'emas';
-        var th = T[n] || T.emas;
+        var n = localStorage.getItem('fsTheme') || 'ember';
+        var th = T[n] || T.ember;
         document.documentElement.style.setProperty('--primary', th[0]);
         document.documentElement.style.setProperty('--primary-glow', th[1]);
     } catch(e) {} })();
     </script>
-    <link rel="stylesheet" href="style.css?v=v54">
+    <link rel="stylesheet" href="style.css?v=v54.1">
     <script>
     function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function _fsFetchJson(url, ms) {
@@ -171,37 +171,37 @@ function _fsFetchJson(url, ms) {
     </script>
     <link rel="stylesheet" href="fs-bento.css?v=v54">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fs-v6.css?v=1">
+<link rel="stylesheet" href="fs-v6.css?v=2">
 </head>
 <body>
-    <header class="topbar"><button class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu">☰</button><span class="topbar-title">FREEDOM <b>SYNDICATE</b></span><button class="topbar-ai" onclick="location.href='ai.html'">🤖 <span class="tb-lbl">Chat Ai</span></button></header>
+    <header class="topbar"><button class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu"><i class="fs-ico fs-ico-menu" aria-hidden="true"></i></button><span class="topbar-title">FREEDOM <b>SYNDICATE</b></span><button class="topbar-ai" onclick="location.href='ai.html'"><i class="fs-ico fs-ico-robot" aria-hidden="true"></i> <span class="tb-lbl">Chat Ai</span></button></header>
 
     <div class="page-overlay" id="pageOverlay" onclick="toggleSidebar()"></div>
 
 <nav class="sidebar" id="sidebar">
-        <button class="sidebar-close" onclick="toggleSidebar()" aria-label="Tutup menu">✕</button>
+        <button class="sidebar-close" onclick="toggleSidebar()" aria-label="Tutup menu"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button>
         <ul class="sidebar-menu">
             <li class="side-label">MENU UTAMA</li>
-            <li><button onclick="location.href='index.html'">🏠 Beranda</button></li>
-            <li><button onclick="location.href='trading.html'">📈 Trading</button></li>
-            <li><button onclick="location.href='garapan.html'">💰 Info Garapan</button></li>
-            <li class="side-label">🎬 HIBURAN</li>
-            <li><button onclick="location.href='hiburan.html#tvchannel'">📺 TV Channel</button></li>
-            <li><button onclick="location.href='hiburan.html#movie'">🎬 Movie</button></li>
-            <li><button onclick="location.href='hiburan.html#musik'">🎵 Musik</button></li>
-            <li><button onclick="location.href='hiburan.html#komik'">📖 Komik</button></li>
-            <li><button onclick="location.href='game.html'">🎮 Game</button></li>
-            <li class="side-label">🤖 AI</li>
-            <li><button onclick="location.href='ai.html'">🤖 Chat Ai</button></li>
-            <li class="side-label">🕌 IBADAH</li>
-            <li><button onclick="location.href='ibadah.html'">📖 Al Qur'an</button></li>
+            <li><button onclick="location.href='index.html'"><i class="fs-ico fs-ico-home" aria-hidden="true"></i> Beranda</button></li>
+            <li><button onclick="location.href='trading.html'"><i class="fs-ico fs-ico-trending-up" aria-hidden="true"></i> Trading</button></li>
+            <li><button onclick="location.href='garapan.html'"><i class="fs-ico fs-ico-wallet" aria-hidden="true"></i> Info Garapan</button></li>
+            <li class="side-label"><i class="fs-ico fs-ico-clapper" aria-hidden="true"></i> HIBURAN</li>
+            <li><button onclick="location.href='hiburan.html#tvchannel'"><i class="fs-ico fs-ico-tv" aria-hidden="true"></i> TV Channel</button></li>
+            <li><button onclick="location.href='hiburan.html#movie'"><i class="fs-ico fs-ico-clapper" aria-hidden="true"></i> Movie</button></li>
+            <li><button onclick="location.href='hiburan.html#musik'"><i class="fs-ico fs-ico-music" aria-hidden="true"></i> Musik</button></li>
+            <li><button onclick="location.href='hiburan.html#komik'"><i class="fs-ico fs-ico-book" aria-hidden="true"></i> Komik</button></li>
+            <li><button onclick="location.href='game.html'"><i class="fs-ico fs-ico-gamepad" aria-hidden="true"></i> Game</button></li>
+            <li class="side-label"><i class="fs-ico fs-ico-robot" aria-hidden="true"></i> AI</li>
+            <li><button onclick="location.href='ai.html'"><i class="fs-ico fs-ico-robot" aria-hidden="true"></i> Chat Ai</button></li>
+            <li class="side-label"><i class="fs-ico fs-ico-mosque" aria-hidden="true"></i> IBADAH</li>
+            <li><button onclick="location.href='ibadah.html'"><i class="fs-ico fs-ico-book" aria-hidden="true"></i> Al Qur'an</button></li>
             <li><button onclick="location.href='ibadah.html#jawa'">ꦗ Jawa</button></li>
-            <li class="side-label">🛠️ TOOLS</li>
-            <li><button onclick="location.href='tools.html'">🛠️ Tools</button></li>
-            <li><button onclick="location.href='tools.html#download'">⬇️ Download App</button></li>
+            <li class="side-label"><i class="fs-ico fs-ico-tools" aria-hidden="true"></i> TOOLS</li>
+            <li><button onclick="location.href='tools.html'"><i class="fs-ico fs-ico-tools" aria-hidden="true"></i> Tools</button></li>
+            <li><button onclick="location.href='tools.html#download'"><i class="fs-ico fs-ico-download" aria-hidden="true"></i> Download App</button></li>
             <li class="side-label">LAINNYA</li>
-            <li><button onclick="openTab('keluhkesah', this)" class="active-tab">🗣️ Keluh Kesah</button></li>
-            <li><button onclick="openTab('mod', this)">📱 Aplikasi Mod</button></li>
+            <li><button onclick="openTab('keluhkesah', this)" class="active-tab"><i class="fs-ico fs-ico-megaphone" aria-hidden="true"></i> Keluh Kesah</button></li>
+            <li><button onclick="openTab('mod', this)"><i class="fs-ico fs-ico-phone" aria-hidden="true"></i> Aplikasi Mod</button></li>
         </ul>
     </nav>
 
@@ -214,13 +214,13 @@ function _fsFetchJson(url, ms) {
                 <div class="form-group">
                     <textarea id="pesanAnonim" placeholder="Ketik pesanmu di sini..."></textarea>
                     <span id="alertPesan" class="alert-msg">Peringatan: Link/URL dilarang di ruang ini!</span>
-                    <span id="loadingPesan" class="alert-msg" style="display:none; color:#38bdf8;">⏳ Mengirim pesan ke Owner...</span>
-                    <span id="suksesPesan" class="alert-msg" style="color: #4ade80;">✅ Pesan berhasil dikirim ke Owner!</span>
+                    <span id="loadingPesan" class="alert-msg" style="display:none; color:#FF3347;"><i class="fs-ico fs-ico-loader" aria-hidden="true"></i> Mengirim pesan ke Owner...</span>
+                    <span id="suksesPesan" class="alert-msg" style="color: #4ade80;"><i class="fs-ico fs-ico-check-circle" aria-hidden="true"></i> Pesan berhasil dikirim ke Owner!</span>
                     <button id="btnKirimPesan" class="btn-submit fsb-btn" onclick="kirimPesan()">Kirim Pesan</button>
                 </div>
             </div>
             <nav class="fs-list fs-big" aria-label="Bagian lainnya">
-                <button type="button" class="fs-row" onclick="openTab('mod', document.querySelector('.sidebar-menu button[onclick*=\'mod\']'))"><span class="fs-ic">📱</span><span class="fs-tx"><span class="fs-ti">Gudang Mod</span><span class="fs-su">APK dan game mod</span></span><span class="fs-ch" aria-hidden="true">›</span></button>
+                <button type="button" class="fs-row" onclick="openTab('mod', document.querySelector('.sidebar-menu button[onclick*=\'mod\']'))"><span class="fs-ic"><i class="fs-ico fs-ico-phone" aria-hidden="true"></i></span><span class="fs-tx"><span class="fs-ti">Gudang Mod</span><span class="fs-su">APK dan game mod</span></span><span class="fs-ch" aria-hidden="true">›</span></button>
             </nav>
         </div>
 
@@ -229,10 +229,10 @@ function _fsFetchJson(url, ms) {
 
             <div class="tab-head fsb-section"><div class="tab-kicker">Freedom Syndicate</div><h3>GUDANG MOD</h3><p>Aplikasi premium dan game mod, gratis.</p></div>
             <div class="content-box fsb-card" style="text-align:center;">
-                <p style="color:#94A3B8; font-size:0.78rem; letter-spacing:1px; margin-bottom: 28px;">Khusus anggota Freedom Syndicate</p>
+                <p style="color:#B3A9A6; font-size:0.78rem; letter-spacing:1px; margin-bottom: 28px;">Khusus anggota Freedom Syndicate</p>
 
                 <a href="https://1024terabox.com/s/1EC_s0LKaIsnUTp053nP2Bg" target="_blank" rel="noopener noreferrer" class="mod-btn mod-btn-app">
-                    <span class="mod-btn-icon">📱</span>
+                    <span class="mod-btn-icon"><i class="fs-ico fs-ico-phone" aria-hidden="true"></i></span>
                     <span class="mod-btn-text">
                         <span class="mod-btn-title">APLIKASI MOD</span>
                         <span class="mod-btn-sub">Aplikasi premium, tanpa iklan</span>
@@ -241,7 +241,7 @@ function _fsFetchJson(url, ms) {
                 </a>
 
                 <a href="https://1024terabox.com/s/1s9YYzCiCaueE9ejiq-yFyA" target="_blank" rel="noopener noreferrer" class="mod-btn mod-btn-game">
-                    <span class="mod-btn-icon">🎮</span>
+                    <span class="mod-btn-icon"><i class="fs-ico fs-ico-gamepad" aria-hidden="true"></i></span>
                     <span class="mod-btn-text">
                         <span class="mod-btn-title">GAME MOD</span>
                         <span class="mod-btn-sub">Game mod, grafik tinggi</span>
@@ -249,22 +249,22 @@ function _fsFetchJson(url, ms) {
                     <span class="mod-btn-arrow">→</span>
                 </a>
 
-                <p style="color:#94A3B8; font-size:0.8rem; line-height:1.6; margin-top:20px;">Isi folder: tombol atas membuka folder "Aplikasi", tombol bawah membuka folder "Game". Daftar aplikasi di situs (nama, versi, ukuran) menyusul setelah data aplikasinya tersedia.</p>
+                <p style="color:#B3A9A6; font-size:0.8rem; line-height:1.6; margin-top:20px;">Isi folder: tombol atas membuka folder "Aplikasi", tombol bawah membuka folder "Game". Daftar aplikasi di situs (nama, versi, ukuran) menyusul setelah data aplikasinya tersedia.</p>
             </div>
         </div>
 
 
 
-            <footer style="margin-top:32px;border-top:1px solid rgba(255,255,255,.08);padding:24px 16px 28px;text-align:center;color:#94a3b8;font-size:.8rem;line-height:1.8;"><div style="color:#fff;font-weight:800;letter-spacing:2px;">FREEDOM SYNDICATE</div><div>Hub komunitas: trading, garapan gratis, musik, game, Live TV, komik, Chat Ai, dan Al-Qur'an — di satu tempat.</div><div><a href="index.html" style="color:#94a3b8;">Beranda</a> &middot; <a href="https://freedomsyndicate-owner.github.io/website/journal.html" style="color:#94a3b8;">Journal</a> &middot; <a href="hiburan.html" style="color:#94a3b8;">Hiburan</a> &middot; <a href="privasi.html" style="color:#94a3b8;">Kebijakan Privasi</a> &middot; <a href="syarat.html" style="color:#94a3b8;">Syarat Layanan</a></div><div>Kontak: <a href="https://t.me/freedom_syndicate_Bot" style="color:#94a3b8;">Telegram</a> &middot; <a href="https://discord.com/invite/hUf7D4jaNJ" style="color:#94a3b8;">Discord</a> &middot; <a href="https://www.instagram.com/freedom__syndicate" style="color:#94a3b8;">Instagram</a> &middot; <a href="https://www.tiktok.com/@freedom_syndicate" style="color:#94a3b8;">TikTok</a></div><div>© 2026 Freedom Syndicate &bull; BEYOND THE LIMITS</div></footer>
+            <footer style="margin-top:32px;border-top:1px solid rgba(255,255,255,.08);padding:24px 16px 28px;text-align:center;color:#B3A9A6;font-size:.8rem;line-height:1.8;"><div style="color:#fff;font-weight:800;letter-spacing:2px;">FREEDOM SYNDICATE</div><div>Hub komunitas: trading, garapan gratis, musik, game, Live TV, komik, Chat Ai, dan Al-Qur'an — di satu tempat.</div><div><a href="index.html" style="color:#B3A9A6;">Beranda</a> &middot; <a href="https://freedomsyndicate-owner.github.io/website/journal.html" style="color:#B3A9A6;">Journal</a> &middot; <a href="hiburan.html" style="color:#B3A9A6;">Hiburan</a> &middot; <a href="privasi.html" style="color:#B3A9A6;">Kebijakan Privasi</a> &middot; <a href="syarat.html" style="color:#B3A9A6;">Syarat Layanan</a></div><div>Kontak: <a href="https://t.me/freedom_syndicate_Bot" style="color:#B3A9A6;">Telegram</a> &middot; <a href="https://discord.com/invite/hUf7D4jaNJ" style="color:#B3A9A6;">Discord</a> &middot; <a href="https://www.instagram.com/freedom__syndicate" style="color:#B3A9A6;">Instagram</a> &middot; <a href="https://www.tiktok.com/@freedom_syndicate" style="color:#B3A9A6;">TikTok</a></div><div>© 2026 Freedom Syndicate &bull; BEYOND THE LIMITS</div></footer>
     </div>
 
     <nav class="bottomnav" aria-label="Navigasi utama">
         <div class="bottomnav-inner">
-            <button onclick="location.href='index.html'"><span>🏠</span>Beranda</button>
-            <button onclick="location.href='hiburan.html'"><span>🎬</span>Hiburan</button>
-            <button onclick="location.href='tools.html'"><span>🛠️</span>Tools</button>
-            <button onclick="location.href='ibadah.html'"><span>📖</span>Ibadah</button>
-            <button onclick="location.href='lainnya.html'" class="active"><span>✨</span>Lainnya</button>
+            <button onclick="location.href='index.html'"><span><i class="fs-ico fs-ico-home" aria-hidden="true"></i></span>Beranda</button>
+            <button onclick="location.href='hiburan.html'"><span><i class="fs-ico fs-ico-clapper" aria-hidden="true"></i></span>Hiburan</button>
+            <button onclick="location.href='tools.html'"><span><i class="fs-ico fs-ico-tools" aria-hidden="true"></i></span>Tools</button>
+            <button onclick="location.href='ibadah.html'"><span><i class="fs-ico fs-ico-book" aria-hidden="true"></i></span>Ibadah</button>
+            <button onclick="location.href='lainnya.html'" class="active"><span><i class="fs-ico fs-ico-sparkles" aria-hidden="true"></i></span>Lainnya</button>
         </div>
     </nav>
 
@@ -371,6 +371,6 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ 
 })();
 </script>
     <script src="tv.js"></script>
-<script src="fs-v6.js?v=1" defer></script>
+<script src="fs-v6.js?v=2" defer></script>
 </body>
 </html>

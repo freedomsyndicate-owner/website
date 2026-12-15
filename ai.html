@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#020617">
+    <meta name="theme-color" content="#070607">
     <link rel="manifest" href="/manifest.webmanifest">
     <!-- FS-HARDEN: Content-Security-Policy (permisif, situs memakai inline script + stream http; jangan tambah upgrade-insecure-requests karena akan mematikan channel http) -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: http: data: blob:; script-src 'self' https: blob: 'unsafe-inline' 'unsafe-eval'; style-src 'self' https: 'unsafe-inline'; img-src 'self' https: http: data: blob:; connect-src 'self' https: http: wss: ws:; font-src 'self' https: data:; media-src 'self' https: http: blob: data:; frame-src https: http:; object-src 'none'; base-uri 'self'">
@@ -83,12 +83,12 @@
             if (!document.body) return;
             document.body.innerHTML = [
                 '<div style="display:flex;flex-direction:column;align-items:center;',
-                'justify-content:center;height:100vh;background:#020617;color:#f87171;',
+                'justify-content:center;height:100vh;background:#070607;color:#f87171;',
                 'font-family:monospace;text-align:center;gap:14px;padding:20px;">',
-                '<div style="font-size:3.5rem;">🛡️</div>',
+                '<div style="font-size:3.5rem;"><i class="fs-ico fs-ico-shield" aria-hidden="true"></i></div>',
                 '<div style="font-size:1.1rem;font-weight:900;letter-spacing:3px;color:#f87171;">AKSES DITOLAK</div>',
-                '<div style="font-size:0.75rem;color:#94A3B8;letter-spacing:2px;">FREEDOM SYNDICATE SECURITY SHIELD v3.1</div>',
-                '<div style="font-size:0.68rem;color:#334155;margin-top:4px;">Tutup Developer Tools &amp; refresh halaman.</div>',
+                '<div style="font-size:0.75rem;color:#B3A9A6;letter-spacing:2px;">FREEDOM SYNDICATE SECURITY SHIELD v3.1</div>',
+                '<div style="font-size:0.68rem;color:#3A2E30;margin-top:4px;">Tutup Developer Tools &amp; refresh halaman.</div>',
                 '</div>'
             ].join('');
         }
@@ -143,15 +143,15 @@
     <script>
     // FS: tema situs (pilihan member, tersimpan di HP), terapkan sebelum CSS supaya tidak berkedip.
     (function(){ try {
-        var T = { biru: ['#38bdf8', 'rgba(56,189,248,0.4)'], hijau: ['#34d399', 'rgba(52,211,153,0.4)'], ungu: ['#a78bfa', 'rgba(167,139,250,0.4)'], merah: ['#f87171', 'rgba(248,113,113,0.4)'], emas: ['#E8A90C', 'rgba(232,169,12,0.4)'] };
+        var T = { biru: ['#38bdf8', 'rgba(225,29,46,0.4)'], hijau: ['#34d399', 'rgba(52,211,153,0.4)'], ungu: ['#a78bfa', 'rgba(167,139,250,0.4)'], merah: ['#f87171', 'rgba(248,113,113,0.4)'], emas: ['#E8A90C', 'rgba(232,169,12,0.4)'], ember: ['#E11D2E', 'rgba(225,29,46,0.4)'] };
         window.FS_THEMES = T;
-        var n = localStorage.getItem('fsTheme') || 'emas';
-        var th = T[n] || T.emas;
+        var n = localStorage.getItem('fsTheme') || 'ember';
+        var th = T[n] || T.ember;
         document.documentElement.style.setProperty('--primary', th[0]);
         document.documentElement.style.setProperty('--primary-glow', th[1]);
     } catch(e) {} })();
     </script>
-    <link rel="stylesheet" href="style.css?v=v54">
+    <link rel="stylesheet" href="style.css?v=v54.1">
     <script>
     function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function _fsFetchJson(url, ms) {
@@ -171,37 +171,37 @@ function _fsFetchJson(url, ms) {
     </script>
     <link rel="stylesheet" href="fs-bento.css?v=v54">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fs-v6.css?v=1">
+<link rel="stylesheet" href="fs-v6.css?v=2">
 </head>
 <body>
-    <header class="topbar"><button class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu">☰</button><span class="topbar-title">FREEDOM <b>SYNDICATE</b></span><button class="topbar-ai" onclick="location.href='ai.html'">🤖 <span class="tb-lbl">Chat Ai</span></button></header>
+    <header class="topbar"><button class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu"><i class="fs-ico fs-ico-menu" aria-hidden="true"></i></button><span class="topbar-title">FREEDOM <b>SYNDICATE</b></span><button class="topbar-ai" onclick="location.href='ai.html'"><i class="fs-ico fs-ico-robot" aria-hidden="true"></i> <span class="tb-lbl">Chat Ai</span></button></header>
 
     <div class="page-overlay" id="pageOverlay" onclick="toggleSidebar()"></div>
 
 <nav class="sidebar" id="sidebar">
-        <button class="sidebar-close" onclick="toggleSidebar()" aria-label="Tutup menu">✕</button>
+        <button class="sidebar-close" onclick="toggleSidebar()" aria-label="Tutup menu"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button>
         <ul class="sidebar-menu">
             <li class="side-label">MENU UTAMA</li>
-            <li><button onclick="location.href='index.html'">🏠 Beranda</button></li>
-            <li><button onclick="location.href='trading.html'">📈 Trading</button></li>
-            <li><button onclick="bukaGarapan()">💰 Info Garapan</button></li>
-            <li><button onclick="location.href='lainnya.html#keluhkesah'">🗣️ Keluh Kesah</button></li>
-            <li class="side-label">🎬 HIBURAN</li>
-            <li><button onclick="location.href='hiburan.html#tvchannel'">📺 TV Channel</button></li>
-            <li><button onclick="location.href='hiburan.html#movie'">🎬 Movie</button></li>
-            <li><button onclick="location.href='hiburan.html#musik'">🎵 Musik</button></li>
-            <li><button onclick="location.href='hiburan.html#komik'">📖 Komik</button></li>
-            <li><button onclick="location.href='game.html'">🎮 Game</button></li>
-            <li class="side-label">🤖 AI</li>
-            <li><button onclick="openTab('chatai', this)" class="active-tab">🤖 Chat Ai</button></li>
-            <li class="side-label">🕌 IBADAH</li>
-            <li><button onclick="location.href='ibadah.html'">📖 Al Qur'an</button></li>
+            <li><button onclick="location.href='index.html'"><i class="fs-ico fs-ico-home" aria-hidden="true"></i> Beranda</button></li>
+            <li><button onclick="location.href='trading.html'"><i class="fs-ico fs-ico-trending-up" aria-hidden="true"></i> Trading</button></li>
+            <li><button onclick="bukaGarapan()"><i class="fs-ico fs-ico-wallet" aria-hidden="true"></i> Info Garapan</button></li>
+            <li><button onclick="location.href='lainnya.html#keluhkesah'"><i class="fs-ico fs-ico-megaphone" aria-hidden="true"></i> Keluh Kesah</button></li>
+            <li class="side-label"><i class="fs-ico fs-ico-clapper" aria-hidden="true"></i> HIBURAN</li>
+            <li><button onclick="location.href='hiburan.html#tvchannel'"><i class="fs-ico fs-ico-tv" aria-hidden="true"></i> TV Channel</button></li>
+            <li><button onclick="location.href='hiburan.html#movie'"><i class="fs-ico fs-ico-clapper" aria-hidden="true"></i> Movie</button></li>
+            <li><button onclick="location.href='hiburan.html#musik'"><i class="fs-ico fs-ico-music" aria-hidden="true"></i> Musik</button></li>
+            <li><button onclick="location.href='hiburan.html#komik'"><i class="fs-ico fs-ico-book" aria-hidden="true"></i> Komik</button></li>
+            <li><button onclick="location.href='game.html'"><i class="fs-ico fs-ico-gamepad" aria-hidden="true"></i> Game</button></li>
+            <li class="side-label"><i class="fs-ico fs-ico-robot" aria-hidden="true"></i> AI</li>
+            <li><button onclick="openTab('chatai', this)" class="active-tab"><i class="fs-ico fs-ico-robot" aria-hidden="true"></i> Chat Ai</button></li>
+            <li class="side-label"><i class="fs-ico fs-ico-mosque" aria-hidden="true"></i> IBADAH</li>
+            <li><button onclick="location.href='ibadah.html'"><i class="fs-ico fs-ico-book" aria-hidden="true"></i> Al Qur'an</button></li>
             <li><button onclick="location.href='ibadah.html#jawa'">ꦗ Jawa</button></li>
-            <li class="side-label">🛠️ TOOLS</li>
-            <li><button onclick="location.href='tools.html'">🛠️ Tools</button></li>
-            <li><button onclick="location.href='tools.html#download'">⬇️ Download App</button></li>
+            <li class="side-label"><i class="fs-ico fs-ico-tools" aria-hidden="true"></i> TOOLS</li>
+            <li><button onclick="location.href='tools.html'"><i class="fs-ico fs-ico-tools" aria-hidden="true"></i> Tools</button></li>
+            <li><button onclick="location.href='tools.html#download'"><i class="fs-ico fs-ico-download" aria-hidden="true"></i> Download App</button></li>
             <li class="side-label">LAINNYA</li>
-            <li><button onclick="location.href='lainnya.html#mod'">📱 Aplikasi Mod</button></li>
+            <li><button onclick="location.href='lainnya.html#mod'"><i class="fs-ico fs-ico-phone" aria-hidden="true"></i> Aplikasi Mod</button></li>
         </ul>
     </nav>
 
@@ -212,26 +212,26 @@ function _fsFetchJson(url, ms) {
             <div class="fsb-section" style="margin-bottom:12px;text-align:left;">
                 <div style="font-size:0.55rem;letter-spacing:4px;color:var(--primary);font-weight:700;text-transform:uppercase;">FREEDOM SYNDICATE</div>
                 <div style="font-size:0.95rem;font-weight:900;letter-spacing:2px;color:#fff;line-height:1.2;">CHAT AI</div>
-                <div style="font-size:0.72rem;color:#94a3b8;margin-top:4px;">Tanya apa saja di sini, gratis.</div>
+                <div style="font-size:0.72rem;color:#B3A9A6;margin-top:4px;">Tanya apa saja di sini, gratis.</div>
             </div>
             <div style="display:flex;gap:8px;margin-bottom:10px;">
-                <label for="aiModel" style="align-self:center;font-size:0.75rem;font-weight:800;color:#94a3b8;flex:0 0 auto;">Model:</label>
-                <select id="aiModel" onchange="aiOnModelChange()" style="flex:1;min-width:0;background:#0a0e14;border:1px solid #30363d;color:#fff;padding:10px;border-radius:10px;font-size:0.8rem;">
+                <label for="aiModel" style="align-self:center;font-size:0.75rem;font-weight:800;color:#B3A9A6;flex:0 0 auto;">Model:</label>
+                <select id="aiModel" onchange="aiOnModelChange()" style="flex:1;min-width:0;background:#0D0A0B;border:1px solid #3A2E30;color:#fff;padding:10px;border-radius:10px;font-size:0.8rem;">
                     <optgroup label="Gratis tanpa kunci, LLM7">
                         <option value="llm7:default">LLM7, Otomatis</option>
                         <option value="llm7:gpt-oss:20b" selected>LLM7, GPT-OSS 20B</option>
                     </optgroup>
                 </select>
-                <button onclick="aiClearChat()" style="background:#0a0e14;border:1px solid #30363d;color:#94a3b8;padding:10px 14px;border-radius:10px;font-size:0.8rem;cursor:pointer;">🗑️ Hapus</button>
+                <button onclick="aiClearChat()" style="background:#0D0A0B;border:1px solid #3A2E30;color:#B3A9A6;padding:10px 14px;border-radius:10px;font-size:0.8rem;cursor:pointer;"><i class="fs-ico fs-ico-trash" aria-hidden="true"></i> Hapus</button>
             </div>
-            <div id="aiChat" class="fsb-card" style="background:#050a14;border:1px solid rgba(232,169,12,0.35);border-radius:20px;padding:16px;height:calc(100vh - 380px);min-height:260px;overflow-y:auto;font-size:0.82rem;line-height:1.55;color:#e2e8f0;">
-                <div style="color:#94a3b8;">Halo! Ketik pertanyaanmu di bawah.</div>
+            <div id="aiChat" class="fsb-card" style="background:#080607;border:1px solid rgba(225,29,46,0.35);border-radius:20px;padding:16px;height:calc(100vh - 380px);min-height:260px;overflow-y:auto;font-size:0.82rem;line-height:1.55;color:#F7F3F1;">
+                <div style="color:#B3A9A6;">Halo! Ketik pertanyaanmu di bawah.</div>
             </div>
             <div style="display:flex;gap:8px;margin-top:10px;">
-                <input id="aiInput" type="text" placeholder="Tanya apa saja..." autocomplete="off" onkeydown="if(event.key==='Enter')aiSend()" style="flex:1;min-width:0;background:#0a0e14;border:1px solid #30363d;color:#fff;padding:11px 12px;border-radius:10px;font-size:0.85rem;box-sizing:border-box;">
+                <input id="aiInput" type="text" placeholder="Tanya apa saja..." autocomplete="off" onkeydown="if(event.key==='Enter')aiSend()" style="flex:1;min-width:0;background:#0D0A0B;border:1px solid #3A2E30;color:#fff;padding:11px 12px;border-radius:10px;font-size:0.85rem;box-sizing:border-box;">
                 <button id="aiSendBtn" onclick="aiSend()" style="background:var(--primary);color:#000;border:none;padding:11px 18px;border-radius:10px;font-weight:800;font-size:0.85rem;cursor:pointer;">Kirim</button>
             </div>
-            <div id="aiStatus" style="font-size:0.68rem;color:#94a3b8;margin-top:10px;line-height:1.5;">Obrolan cuma tersimpan di HP kamu.</div>
+            <div id="aiStatus" style="font-size:0.68rem;color:#B3A9A6;margin-top:10px;line-height:1.5;">Obrolan cuma tersimpan di HP kamu.</div>
         </div>
         <script>
         var AI_WORKER_URL = 'https://fs-ai.sanlana1903.workers.dev';
@@ -328,7 +328,7 @@ function _fsFetchJson(url, ms) {
         function aiFmt(s) {
           var e = String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
           e = e.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-          e = e.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:#38bdf8;">$1</a>');
+          e = e.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:#FF3347;">$1</a>');
           return e;
         }
         function aiBubble(role, text) {
@@ -340,7 +340,7 @@ function _fsFetchJson(url, ms) {
           div.style.whiteSpace = 'pre-wrap';
           div.style.wordBreak = 'break-word';
           if (role === 'user') {
-            div.style.background = 'rgba(56,189,248,0.15)';
+            div.style.background = 'rgba(225,29,46,0.15)';
             div.style.textAlign = 'right';
             div.textContent = text;
           } else if (role === 'error') {
@@ -348,7 +348,7 @@ function _fsFetchJson(url, ms) {
             div.style.color = '#fca5a5';
             div.textContent = text;
           } else {
-            div.style.background = 'rgba(148,163,184,0.12)';
+            div.style.background = 'rgba(168,162,154,0.12)';
             div.innerHTML = aiFmt(text);
           }
           box.appendChild(div);
@@ -358,7 +358,7 @@ function _fsFetchJson(url, ms) {
         function aiOnModelChange() { /* pilihan tersimpan otomatis lewat select */ }
         function aiClearChat() {
           aiHistory = [];
-          document.getElementById('aiChat').innerHTML = '<div style="color:#94a3b8;">Obrolan dihapus.</div>';
+          document.getElementById('aiChat').innerHTML = '<div style="color:#B3A9A6;">Obrolan dihapus.</div>';
         }
         async function aiSend() {
           if (aiBusy) return;
@@ -418,16 +418,16 @@ function _fsFetchJson(url, ms) {
 
         <!-- ===== MUSIK TAB (Audius, open source, API publik gratis, tanpa kunci) ===== -->
 
-            <footer style="margin-top:32px;border-top:1px solid rgba(255,255,255,.08);padding:24px 16px 28px;text-align:center;color:#94a3b8;font-size:.8rem;line-height:1.8;"><div style="color:#fff;font-weight:800;letter-spacing:2px;">FREEDOM SYNDICATE</div><div>Hub komunitas: trading, garapan gratis, musik, game, Live TV, komik, Chat Ai, dan Al-Qur'an — di satu tempat.</div><div><a href="index.html" style="color:#94a3b8;">Beranda</a> &middot; <a href="https://freedomsyndicate-owner.github.io/website/journal.html" style="color:#94a3b8;">Journal</a> &middot; <a href="hiburan.html" style="color:#94a3b8;">Hiburan</a> &middot; <a href="privasi.html" style="color:#94a3b8;">Kebijakan Privasi</a> &middot; <a href="syarat.html" style="color:#94a3b8;">Syarat Layanan</a></div><div>Kontak: <a href="https://t.me/freedom_syndicate_Bot" style="color:#94a3b8;">Telegram</a> &middot; <a href="https://discord.com/invite/hUf7D4jaNJ" style="color:#94a3b8;">Discord</a> &middot; <a href="https://www.instagram.com/freedom__syndicate" style="color:#94a3b8;">Instagram</a> &middot; <a href="https://www.tiktok.com/@freedom_syndicate" style="color:#94a3b8;">TikTok</a></div><div>© 2026 Freedom Syndicate &bull; BEYOND THE LIMITS</div></footer>
+            <footer style="margin-top:32px;border-top:1px solid rgba(255,255,255,.08);padding:24px 16px 28px;text-align:center;color:#B3A9A6;font-size:.8rem;line-height:1.8;"><div style="color:#fff;font-weight:800;letter-spacing:2px;">FREEDOM SYNDICATE</div><div>Hub komunitas: trading, garapan gratis, musik, game, Live TV, komik, Chat Ai, dan Al-Qur'an — di satu tempat.</div><div><a href="index.html" style="color:#B3A9A6;">Beranda</a> &middot; <a href="https://freedomsyndicate-owner.github.io/website/journal.html" style="color:#B3A9A6;">Journal</a> &middot; <a href="hiburan.html" style="color:#B3A9A6;">Hiburan</a> &middot; <a href="privasi.html" style="color:#B3A9A6;">Kebijakan Privasi</a> &middot; <a href="syarat.html" style="color:#B3A9A6;">Syarat Layanan</a></div><div>Kontak: <a href="https://t.me/freedom_syndicate_Bot" style="color:#B3A9A6;">Telegram</a> &middot; <a href="https://discord.com/invite/hUf7D4jaNJ" style="color:#B3A9A6;">Discord</a> &middot; <a href="https://www.instagram.com/freedom__syndicate" style="color:#B3A9A6;">Instagram</a> &middot; <a href="https://www.tiktok.com/@freedom_syndicate" style="color:#B3A9A6;">TikTok</a></div><div>© 2026 Freedom Syndicate &bull; BEYOND THE LIMITS</div></footer>
     </div>
 
     <nav class="bottomnav" aria-label="Navigasi utama">
         <div class="bottomnav-inner">
-            <button onclick="location.href='index.html'"><span>🏠</span>Beranda</button>
-            <button onclick="location.href='hiburan.html'"><span>🎬</span>Hiburan</button>
-            <button onclick="location.href='tools.html'"><span>🛠️</span>Tools</button>
-            <button onclick="location.href='ibadah.html'"><span>📖</span>Ibadah</button>
-            <button onclick="location.href='lainnya.html'"><span>✨</span>Lainnya</button>
+            <button onclick="location.href='index.html'"><span><i class="fs-ico fs-ico-home" aria-hidden="true"></i></span>Beranda</button>
+            <button onclick="location.href='hiburan.html'"><span><i class="fs-ico fs-ico-clapper" aria-hidden="true"></i></span>Hiburan</button>
+            <button onclick="location.href='tools.html'"><span><i class="fs-ico fs-ico-tools" aria-hidden="true"></i></span>Tools</button>
+            <button onclick="location.href='ibadah.html'"><span><i class="fs-ico fs-ico-book" aria-hidden="true"></i></span>Ibadah</button>
+            <button onclick="location.href='lainnya.html'"><span><i class="fs-ico fs-ico-sparkles" aria-hidden="true"></i></span>Lainnya</button>
         </div>
     </nav>
 
@@ -502,6 +502,6 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ 
 })();
 </script>
     <script src="tv.js"></script>
-<script src="fs-v6.js?v=1" defer></script>
+<script src="fs-v6.js?v=2" defer></script>
 </body>
 </html>

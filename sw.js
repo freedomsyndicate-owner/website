@@ -9,10 +9,12 @@
 // tanpa bump ini TV tetap pakai tv.js lama dari cache).
 // REDESIGN v6 16 Des 2026: fs-v10 -> fs-v11 (lapisan desain merah-putih;
 // tanpa bump ini pengunjung lama tetap memegang halaman Ember dari cache).
+// IKON SVG v54.1 16 Des 2026: fs-v11 -> fs-v12 (ikon premium + warna
+// menyeluruh; tanpa bump ini pengunjung lama tetap memegang ikon emoji).
 // MUSIK #6 28 Nov 2026: fs-v9 -> fs-v10 (Media Session API: musik & film
 // tetap jalan saat HP buka aplikasi lain + kontrol layar kunci; tanpa bump
 // ini HP bisa tetap memegang hiburan.html lama dari cache).
-var FS_CACHE = 'fs-v11';
+var FS_CACHE = 'fs-v12';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/trading.html', '/lainnya.html', '/garapan.html', '/journal.html',
