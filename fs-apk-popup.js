@@ -56,14 +56,14 @@
 
   function snoozed(key) {
     try {
-      var until = parseInt(localStorage.getItem('fs-apk-popup-' + key) || '0', 10);
+      var until = parseInt(localStorage.getItem('fs-apk-popup2-' + key) || '0', 10);
       return Date.now() < until;
     } catch (e) { return false; }
   }
 
   function snooze(key, days) {
     try {
-      localStorage.setItem('fs-apk-popup-' + key,
+      localStorage.setItem('fs-apk-popup2-' + key,
         String(Date.now() + days * 24 * 60 * 60 * 1000));
     } catch (e) {}
   }
