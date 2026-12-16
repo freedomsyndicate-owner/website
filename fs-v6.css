@@ -121,11 +121,67 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 .fs-v6-reveal.fs-v6-in{opacity:1;transform:none;filter:none;
   transition:opacity .8s var(--v6-ease),transform .8s var(--v6-ease),filter .8s var(--v6-ease)}
 
-/* ---------- Footer wordmark raksasa ---------- */
-.fs-footer{border-top:1px solid rgba(255,255,255,.08);padding:36px 16px 40px}
-.fs-footer__brand{font-size:clamp(22px,7.9vw,84px);font-weight:900;letter-spacing:.5px;line-height:1.05;
-  white-space:nowrap;max-width:100%;color:#fff;margin-bottom:14px}
-.fs-footer a:hover{color:var(--v6-red-bright)}
+/* ---------- Footer v54.2 (disetujui Asep 16 Des 2026) ----------
+   Menggantikan wordmark raksasa: grid 3 kolom rapi, latar full-width
+   gradien merah memudar (tanpa blok bertepi keras), bar bawah terpisah. */
+body .fs-footer{position:relative;overflow:hidden;isolation:isolate;
+  width:100vw;margin:48px 0 0 calc(50% - 50vw);padding:0;border-top:0;
+  text-align:left;letter-spacing:0;line-height:1.6;font-weight:400;
+  background:
+    radial-gradient(90% 130% at 85% 115%,rgba(225,29,46,.16),rgba(168,18,31,.05) 45%,transparent 70%),
+    radial-gradient(70% 110% at 8% 120%,rgba(255,255,255,.05),transparent 60%),
+    linear-gradient(180deg,rgba(255,255,255,.015),#0C0A0B 38%,#090708)}
+body .fs-footer::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.16) 22%,rgba(255,51,71,.75) 50%,rgba(255,255,255,.16) 78%,transparent)}
+.fs-footer__wrap{width:min(1180px,calc(100% - 48px));margin-inline:auto}
+.fs-footer__main{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:48px;padding:56px 0 40px;text-align:left}
+.fs-footer__brand{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.fs-footer__mark{flex:none;width:4px;height:34px;border-radius:2px;
+  background:linear-gradient(180deg,var(--v6-red-bright),var(--v6-red-deep));
+  box-shadow:0 0 18px rgba(225,29,46,.55)}
+body .fs-footer__wordmark{font-size:26px;font-weight:800;letter-spacing:.4px;line-height:1.15;color:#fff;white-space:nowrap;text-align:left}
+.fs-footer__wordmark b{color:var(--v6-red-bright);font-weight:800}
+.fs-footer__desc{color:var(--muted);font-size:14.5px;max-width:40ch;margin:0}
+.fs-footer__note{color:#7D7370;font-size:12.5px;margin:14px 0 0;max-width:40ch}
+.fs-footer h3{font-size:11.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;
+  color:#7D7370;margin:0 0 16px;display:flex;align-items:center;gap:8px}
+.fs-footer h3::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--v6-red);
+  box-shadow:0 0 10px rgba(225,29,46,.8)}
+.fs-footer ul{list-style:none;margin:0;padding:0}
+.fs-footer li a{display:inline-flex;align-items:center;gap:10px;min-height:40px;
+  color:var(--muted);font-size:14.5px;font-weight:500;text-decoration:none;
+  transition:color .25s,transform .25s var(--v6-ease)}
+.fs-footer li a:hover{color:#fff;transform:translateX(3px);text-decoration:none}
+.fs-footer li a .arr{color:var(--v6-red-bright);opacity:0;transform:translateX(-4px);
+  transition:opacity .25s,transform .25s var(--v6-ease);font-size:13px}
+.fs-footer li a:hover .arr{opacity:1;transform:none}
+.fs-footer__ico{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);color:#E9E2DF;
+  transition:border-color .25s,background .25s,color .25s}
+.fs-footer li a:hover .fs-footer__ico{border-color:rgba(255,51,71,.55);
+  background:rgba(225,29,46,.12);color:#fff}
+.fs-footer__ico svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+.fs-footer__bar{border-top:1px solid rgba(255,255,255,.06);padding:20px 0 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+.fs-footer__copy{color:#7D7370;font-size:13px;margin:0}
+.fs-footer__copy b{color:var(--muted);font-weight:600}
+.fs-footer__slogan{font-size:11px;font-weight:700;letter-spacing:.3em;color:var(--muted);margin:0;
+  display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+.fs-footer__slogan::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--v6-red);
+  box-shadow:0 0 10px rgba(225,29,46,.9)}
+@media(max-width:860px){
+  .fs-footer__main{grid-template-columns:1fr 1fr;gap:40px 32px}
+  .fs-footer__col--brand{grid-column:1 / -1}
+}
+@media(max-width:640px){
+  .fs-footer__wrap{width:calc(100% - 32px)}
+  .fs-footer__main{grid-template-columns:1fr;gap:36px;padding:44px 0 32px}
+  body .fs-footer__wordmark{font-size:clamp(20px,6.2vw,26px)}
+  .fs-footer__mark{height:30px}
+  .fs-footer__desc,.fs-footer__note{max-width:none}
+  .fs-footer__bar{flex-direction:column;align-items:flex-start;gap:8px;padding:18px 0 22px}
+}
 
 @media(max-width:768px){.main-wrapper{padding-top:92px}}
 @media(prefers-reduced-motion:reduce){
@@ -137,8 +193,6 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 /* Perbaikan dari cek screenshot lokal */
 .topbar-title{margin-right:auto}
 .topbar-search{margin-left:0}
-body .fs-footer{text-align:left;letter-spacing:0;line-height:1.7}
-body .fs-footer__brand{font-size:clamp(22px,7.9vw,84px);letter-spacing:.5px;text-align:left}
 /* Journal: tab bar bawah sendiri -> pill glass yang sama */
 .fs-bottomnav{left:50%!important;right:auto!important;transform:translateX(-50%);
   bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
@@ -151,10 +205,7 @@ body .fs-footer__brand{font-size:clamp(22px,7.9vw,84px);letter-spacing:.5px;text
   background:linear-gradient(180deg,rgba(255,51,71,.34),rgba(168,18,31,.30))!important}
 /* Chart: aurora/ember tidak menutupi area grafik */
 body:has(#fsc-chartarea)::before{opacity:.35}
-/* Footer inline-style (lainnya dll): samakan wordmark v6 */
-footer[style]{text-align:left!important;letter-spacing:0!important}
-footer[style]>div:first-child{font-size:clamp(22px,7.9vw,84px)!important;font-weight:900!important;
-  letter-spacing:.5px!important;white-space:nowrap;line-height:1.05;margin-bottom:14px}
+/* Footer inline-style lama sudah diganti struktur .fs-footer v54.2 di semua halaman. */
 
  
 /* ============================================================
