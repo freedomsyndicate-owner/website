@@ -3,10 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Download FS TradeView 3.2.10</title>
-<meta http-equiv="refresh" content="0; url=https://github.com/freedomsyndicate-owner/website/releases/download/v3.2.10/FS-TradeView-3.2.10.apk">
+<title>Download FS TradeView 3.2.18</title>
+<noscript><meta http-equiv="refresh" content="0; url=https://github.com/freedomsyndicate-owner/website/releases/download/v3.2.18/FS-TradeView-3.2.18-rilis.apk"></noscript>
 </head>
 <body>
-<p>Unduhan FS TradeView 3.2.10 dimulai otomatis. Jika tidak, <a href="https://github.com/freedomsyndicate-owner/website/releases/download/v3.2.10/FS-TradeView-3.2.10.apk">klik di sini untuk mengunduh FS-TradeView-3.2.10.apk</a>.</p>
+<p>Unduhan FS TradeView <span id="ver">3.2.18</span> dimulai otomatis. Jika tidak, <a id="dl" href="https://github.com/freedomsyndicate-owner/website/releases/download/v3.2.18/FS-TradeView-3.2.18-rilis.apk">klik di sini untuk mengunduh FS-TradeView-3.2.18-rilis.apk</a>.</p>
+<script>
+(function () {
+  'use strict';
+  /* Versi terbaru dibaca dari config panel, jadi unduhan otomatis mengikuti
+     update. URL 3.2.18 di bawah hanya fallback bila config gagal dibaca. */
+  var fallbackUrl = 'https://github.com/freedomsyndicate-owner/website/releases/download/v3.2.18/FS-TradeView-3.2.18-rilis.apk';
+  var fallbackVersion = '3.2.18';
+  function go(url, version) {
+    var link = document.getElementById('dl');
+    if (link) {
+      link.href = url;
+      link.textContent = 'klik di sini untuk mengunduh ' + url.split('/').pop();
+    }
+    if (version) {
+      document.title = 'Download FS TradeView ' + version;
+      var ver = document.getElementById('ver');
+      if (ver) ver.textContent = version;
+    }
+    location.replace(url);
+  }
+  if (!window.fetch) { go(fallbackUrl, fallbackVersion); return; }
+  var opts = { cache: 'no-store' };
+  var timer = null;
+  try {
+    if (window.AbortController) {
+      var ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      timer = setTimeout(function () { ctrl.abort(); }, 4000);
+    }
+  } catch (e) {}
+  fetch('https://freedomsyndicatecloud-default-rtdb.firebaseio.com/config/panel.json', opts).then(function (r) {
+    if (!r.ok) throw new Error('config');
+    return r.json();
+  }).then(function (panel) {
+    var cfg = panel && panel.tradeview;
+    if (cfg && typeof cfg.apkUrl === 'string' && cfg.apkUrl.indexOf('https://') === 0) {
+      go(cfg.apkUrl, typeof cfg.latestVersion === 'string' ? cfg.latestVersion : '');
+    } else {
+      go(fallbackUrl, fallbackVersion);
+    }
+  }).catch(function () {
+    go(fallbackUrl, fallbackVersion);
+  }).then(function () { if (timer) clearTimeout(timer); });
+})();
+</script>
 </body>
 </html>
