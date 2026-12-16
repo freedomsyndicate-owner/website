@@ -15,7 +15,9 @@
 // MUSIK #6 28 Nov 2026: fs-v9 -> fs-v10 (Media Session API: musik & film
 // tetap jalan saat HP buka aplikasi lain + kontrol layar kunci; tanpa bump
 // ini HP bisa tetap memegang hiburan.html lama dari cache).
-var FS_CACHE = 'fs-v13';
+// MUSIK v54.4 16 Des 2026: fs-v13 -> fs-v14 (tidak ada preview 30 dtk;
+// bump supaya shell hiburan.html di HP langsung terganti versi baru).
+var FS_CACHE = 'fs-v14';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/trading.html', '/lainnya.html', '/garapan.html', '/journal.html',
