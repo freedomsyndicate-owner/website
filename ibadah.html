@@ -164,6 +164,28 @@ function _fsFetchJson(url, ms) {
     <link rel="stylesheet" href="fs-bento.css?v=v54">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fs-v6.css?v=4">
+<style>
+            /* ===== IBADAH RINGKAS: grid surah + strip populer + chip juz ===== */
+            #fsQuranList{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+            @media(min-width:700px){#fsQuranList{grid-template-columns:repeat(4,1fr)}}
+            @media(min-width:1024px){#fsQuranList{grid-template-columns:repeat(5,1fr)}}
+            .fs-surah-tile{background:rgba(24,16,18,.72);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:10px 8px 9px;cursor:pointer;text-align:center;min-width:0;transition:border-color .18s,background .18s,transform .18s}
+            .fs-surah-tile:hover,.fs-surah-tile:active{border-color:rgba(225,29,46,.65);background:rgba(225,29,46,.12)}
+            .fs-surah-tile .no{width:30px;height:30px;margin:0 auto;border-radius:50%;background:rgba(225,29,46,.15);border:1px solid rgba(225,29,46,.45);color:#FF8A94;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800}
+            .fs-surah-tile .nm{font-size:.78rem;font-weight:800;color:#fff;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+            .fs-surah-tile .ar{font-family:'Amiri',serif;font-size:.98rem;color:#F7F3F1;line-height:1.6;direction:rtl;unicode-bidi:isolate;text-align:center;letter-spacing:0!important;word-spacing:0!important;white-space:nowrap;overflow:hidden}
+            .fs-surah-tile .mt{font-size:.6rem;color:#B3A9A6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+            .fs-quran-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+            .fs-quran-strip::-webkit-scrollbar{display:none}
+            .fs-quran-pop{flex:0 0 auto;width:118px;background:linear-gradient(160deg,rgba(120,18,30,.85),rgba(24,16,18,.9));border:1px solid rgba(225,29,46,.45);border-radius:16px;padding:12px 10px;cursor:pointer;text-align:center}
+            .fs-quran-pop .ar{font-family:'Amiri',serif;font-size:1.2rem;color:#fff;line-height:1.7;direction:rtl;unicode-bidi:isolate;text-align:center;letter-spacing:0!important;word-spacing:0!important;white-space:nowrap;overflow:hidden}
+            .fs-quran-pop .nm{font-size:.78rem;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+            .fs-quran-pop .mt{font-size:.62rem;color:#FFB3BA}
+            .fs-juz-row{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+            .fs-juz-row::-webkit-scrollbar{display:none}
+            .fs-juz-chip{flex:0 0 auto;min-height:36px;padding:6px 12px;border-radius:999px;background:rgba(24,16,18,.72);border:1px solid rgba(255,255,255,.16);color:#F7F3F1;font-size:.72rem;font-weight:700;cursor:pointer;font-family:inherit}
+            .fs-juz-chip.active{background:#E11D2E;border-color:#E11D2E;color:#fff}
+        </style>
 </head>
 <body>
     <header class="topbar"><button class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu"><i class="fs-ico fs-ico-menu" aria-hidden="true"></i></button><span class="topbar-title">FREEDOM <b>SYNDICATE</b></span><button class="topbar-ai" onclick="location.href='ai.html'"><i class="fs-ico fs-ico-robot" aria-hidden="true"></i> <span class="tb-lbl">Chat Ai</span></button></header>
@@ -277,7 +299,7 @@ function _fsFetchJson(url, ms) {
 
                 <!-- Cari surah -->
                 <div style="margin-top:14px;">
-                    <input id="fsQuranSearch" type="text" placeholder="Cari surah / nomor..."
+                    <input id="fsQuranSearch" type="text" placeholder="Cari surah / nomor / arti..."
                         style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.07);border:1px solid rgba(225,29,46,0.35);border-radius:10px;padding:10px 14px;color:#fff;font-size:0.9rem;outline:none;min-height:48px;"
                         oninput="fsQuranRenderList()" />
                     <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
@@ -287,8 +309,18 @@ function _fsFetchJson(url, ms) {
                     </div>
                 </div>
 
+                <!-- Surah populer (diisi JS dari daftar 114 surah) -->
+                <div style="margin-top:14px;">
+                    <div style="font-size:0.6rem;letter-spacing:3px;color:#FF8A94;font-weight:700;margin-bottom:8px;">SURAH POPULER</div>
+                    <div id="fsQuranPopular" class="fs-quran-strip"></div>
+                </div>
+                <!-- Pemilih juz (chip digeser, diisi JS) -->
+                <div style="margin-top:6px;">
+                    <div style="font-size:0.6rem;letter-spacing:3px;color:#FF8A94;font-weight:700;margin-bottom:8px;">PILIH JUZ</div>
+                    <div id="fsQuranJuzRow" class="fs-juz-row"></div>
+                </div>
                 <div id="fsQuranStatus" style="font-size:0.7rem;color:#B3A9A6;text-align:center;padding:8px 0 6px;"><i class="fs-ico fs-ico-loader" aria-hidden="true"></i> Memuat daftar surah...</div>
-                <div id="fsQuranList" style="display:flex;flex-direction:column;gap:8px;margin-top:6px;"></div>
+                <div id="fsQuranList"></div>
             </div>
 
             <!-- Pembaca surah -->
@@ -330,6 +362,10 @@ function _fsFetchJson(url, ms) {
             var _fsQuranInit = false;
             var _fsQuranList = [];
             var _fsQuranFilter = 'all';
+            var _fsQuranJuz = 0;
+            // Juz tempat ayat pertama tiap surah berada (surah 1..114),
+            // dari metadata AlQuran Cloud (juzs references).
+            var FS_QURAN_JUZ_AWAL = [1, 1, 3, 4, 6, 7, 8, 9, 10, 11, 11, 12, 13, 13, 14, 14, 15, 15, 16, 16, 17, 17, 18, 18, 18, 19, 19, 20, 20, 21, 21, 21, 21, 22, 22, 22, 23, 23, 23, 24, 24, 25, 25, 25, 25, 26, 26, 26, 26, 26, 26, 27, 27, 27, 27, 27, 27, 28, 28, 28, 28, 28, 28, 28, 28, 28, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30];
             var _fsQuranSurah = 0;
             var _fsQuranAyahs = [];
             var _fsQuranEdition = 'id.indonesian';
@@ -706,6 +742,39 @@ function _fsFetchJson(url, ms) {
                 fsQuranRenderList();
             }
 
+
+            function fsQuranJuzFilter(j, btn) {
+                _fsQuranJuz = j;
+                var chips = document.querySelectorAll('#fsQuranJuzRow .fs-juz-chip');
+                for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('active', parseInt(chips[i].getAttribute('data-juz'), 10) === j);
+                fsQuranRenderList();
+            }
+            function fsQuranRenderJuzChips() {
+                var row = document.getElementById('fsQuranJuzRow');
+                if (!row || row.children.length) return;
+                var html = '<button type="button" class="fs-juz-chip active" data-juz="0" onclick="fsQuranJuzFilter(0,this)">Semua Juz</button>';
+                for (var j = 1; j <= 30; j++) html += '<button type="button" class="fs-juz-chip" data-juz="' + j + '" onclick="fsQuranJuzFilter(' + j + ',this)">Juz ' + j + '</button>';
+                row.innerHTML = html;
+            }
+            function fsQuranRenderPopular() {
+                var strip = document.getElementById('fsQuranPopular');
+                if (!strip || !_fsQuranList.length) return;
+                var pop = [1, 18, 36, 67, 55, 112];
+                strip.innerHTML = '';
+                pop.forEach(function(n){
+                    var s = null;
+                    for (var i = 0; i < _fsQuranList.length; i++) if (_fsQuranList[i].number === n) { s = _fsQuranList[i]; break; }
+                    if (!s) return;
+                    var card = document.createElement('div');
+                    card.className = 'fs-quran-pop';
+                    card.innerHTML =
+                        '<div class="ar">' + esc(String(s.name || '').replace(/^سُورَةُ\s*/,'')) + '</div>' +
+                        '<div class="nm">' + esc(s.englishName || '') + '</div>' +
+                        '<div class="mt">Surah ' + s.number + ' • ' + s.numberOfAyahs + ' ayat</div>';
+                    card.onclick = function(){ fsQuranOpen(s.number, 0); };
+                    strip.appendChild(card);
+                });
+            }
             function fsQuranRenderList() {
                 var list = document.getElementById('fsQuranList');
                 var st = document.getElementById('fsQuranStatus');
@@ -716,8 +785,11 @@ function _fsFetchJson(url, ms) {
                 var _qn = function(x){ return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/(.)\1+/g, '$1').replace(/h$/, ''); };
                 var _qv = function(x){ return _qn(x).replace(/[aeiou]/g, ''); };
                 var qn = _qn(q), qv = _qv(q);
+                fsQuranRenderJuzChips();
+                fsQuranRenderPopular();
                 var items = _fsQuranList.filter(function(s){
                     if (_fsQuranFilter !== 'all' && s.revelationType !== _fsQuranFilter) return false;
+                    if (_fsQuranJuz && FS_QURAN_JUZ_AWAL[s.number - 1] !== _fsQuranJuz) return false;
                     if (!q) return true;
                     if (String(s.number) === q || ('surah' + s.number) === qn) return true;
                     if (!qn) return true;
@@ -728,22 +800,28 @@ function _fsFetchJson(url, ms) {
                     return false;
                 });
                 if (st) st.textContent = _fsQuranList.length
-                    ? (items.length + ' dari 114 surah' + (q ? ' untuk "' + q + '"' : ''))
+                    ? (items.length + ' dari 114 surah' + (_fsQuranJuz ? ' • Juz ' + _fsQuranJuz : '') + (q ? ' untuk "' + q + '"' : ''))
                     : '⏳ Memuat daftar surah...';
                 list.innerHTML = '';
                 items.forEach(function(s){
-                    var row = document.createElement('div');
-                    row.style.cssText = 'display:flex;align-items:center;gap:12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:10px 12px;cursor:pointer;';
-                    row.innerHTML =
-                        '<div style="width:40px;height:40px;flex-shrink:0;border-radius:50%;background:rgba(225,29,46,0.15);border:1px solid rgba(225,29,46,0.4);color:#FF8A94;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:800;">' + s.number + '</div>' +
-                        '<div style="flex:1;min-width:0;">' +
-                            '<div style="font-size:0.85rem;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(s.englishName || '') + '</div>' +
-                            '<div style="font-size:0.65rem;color:#B3A9A6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(s.englishNameTranslation || '') + ' • ' + s.numberOfAyahs + ' ayat • ' + (s.revelationType === 'Meccan' ? 'Makkiyah' : 'Madaniyah') + '</div>' +
-                        '</div>' +
-                        '<div style="font-family:\'Amiri\',serif;font-size:1.15rem;color:#F7F3F1;flex-shrink:0;">' + esc(s.name || '') + '</div>';
-                    row.onclick = function(){ fsQuranOpen(s.number, 0); };
-                    list.appendChild(row);
+                    var tile = document.createElement('div');
+                    tile.className = 'fs-surah-tile';
+                    tile.setAttribute('data-surah', s.number);
+                    tile.innerHTML =
+                        '<div class="no">' + s.number + '</div>' +
+                        '<div class="nm">' + esc(s.englishName || '') + '</div>' +
+                        '<div class="ar">' + esc(String(s.name || '').replace(/^سُورَةُ\s*/,'')) + '</div>' +
+                        '<div class="mt">' + esc(s.englishNameTranslation || '') + '</div>' +
+                        '<div class="mt">' + s.numberOfAyahs + ' ayat • ' + (s.revelationType === 'Meccan' ? 'Makkiyah' : 'Madaniyah') + '</div>';
+                    tile.onclick = function(){ fsQuranOpen(s.number, 0); };
+                    list.appendChild(tile);
                 });
+                if (!items.length) {
+                    var kosong = document.createElement('div');
+                    kosong.style.cssText = 'grid-column:1/-1;text-align:center;color:#B3A9A6;font-size:0.78rem;padding:18px 8px;';
+                    kosong.textContent = 'Tidak ada surah yang cocok. Coba kata lain atau reset filter juz.';
+                    list.appendChild(kosong);
+                }
             }
 
             // ===== DATA QUR'AN LOKAL (offline): data/quran.json =====
