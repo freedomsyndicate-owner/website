@@ -21,12 +21,13 @@
 // PWA v54.6 16 Des 2026: fs-v15 -> fs-v16 (manifest+ikon merah-putih-hitam).
 // LOGO FINAL v54.7 16 Des 2026: fs-v16 -> fs-v17 (logo Cincin Enam Pilar pilihan Asep).
 // MUSIK v4 v54.8 16 Des 2026: fs-v17 -> fs-v20 (tampilan Musik Apple/Spotify/YT Music pilihan Asep).
-var FS_CACHE = 'fs-v20';
+// LOGO v54.11 17 Des 2026: fs-v20 -> fs-v21 (semua referensi logo ?v=54.11; cache logo biru lama di laptop/HP gugur).
+var FS_CACHE = 'fs-v21';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/trading.html', '/lainnya.html', '/garapan.html', '/journal.html',
-  '/style.css', '/fs-v6.css', '/fs-v6.js', '/tv.js', '/manifest.webmanifest', '/manifest.json', '/icon-192.png', '/icon-512.png',
-  '/icon-maskable-512.png', '/apple-touch-icon.png'
+  '/style.css', '/fs-v6.css', '/fs-v6.js', '/tv.js', '/manifest.webmanifest', '/manifest.json', '/icon-192.png?v=54.11', '/icon-512.png?v=54.11',
+  '/icon-maskable-512.png?v=54.11', '/apple-touch-icon.png?v=54.11'
 ];
 // Muat halaman juga pakai cache:'no-cache' supaya fetch service worker tidak
 // memakai salinan HTTP lama (GitHub Pages max-age=600) — update halaman jadi
