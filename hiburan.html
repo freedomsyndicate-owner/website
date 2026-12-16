@@ -3024,11 +3024,179 @@
                 if (!aud.length) return null;
                 var byItag = {};
                 aud.forEach(function(f){ byItag[String(f.itag)] = f; });
-                if (byItag['251']) return byItag['251'];
+                // 16 Des 2026: m4a (140) didahulukan dari opus (251) karena
+                // opus/webm tidak jalan di Safari iOS; bitrate mirip (~130k).
                 if (byItag['140']) return byItag['140'];
+                if (byItag['251']) return byItag['251'];
                 var best = aud[0];
                 aud.forEach(function(f){ if (Number(f.bitrate || 0) > Number(best.bitrate || 0)) best = f; });
                 return best;
+            }
+
+            // --- RANTAI LAGU PENUH (16 Des 2026, perintah Asep: musik
+            // kebanyakan 30 detik -> perbaiki) ---
+            // Akar masalahnya: cari Invidious 3 halaman + ambil video makan
+            // ~5-6 dtk, izin putar dari ketukan user kedaluwarsa, audio.play()
+            // ditolak browser, lalu jatuh ke preview iTunes 30 dtk. Perbaikan:
+            // (1) elemen audio dibuka kuncinya saat ketukan (putar senyap),
+            // (2) pencarian putar cukup 1 halaman + saringan durasi/skor,
+            // (3) rantai fallback berurutan Invidious -> Audius -> preview
+            // iTunes, tiap tahap yang gagal putar turun ke tahap berikutnya.
+            var _fsRadioUnlocked = false;
+            var _fsRadioUnlocking = false;
+            var _fsRadioFailNext = null;
+            (function(){
+                var a = document.getElementById('fsRadioAudio');
+                if (!a) return;
+                a.addEventListener('playing', function(){
+                    _fsRadioUnlocked = true;
+                    _fsRadioUnlocking = false;
+                    _fsRadioFailNext = null;
+                });
+            })();
+            function fsRadioUnlockAudio() {
+                if (_fsRadioUnlocked) return;
+                var a = document.getElementById('fsRadioAudio');
+                if (!a) return;
+                try {
+                    _fsRadioUnlocking = true;
+                    a.src = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+                    var p = a.play();
+                    if (p && p.catch) p.catch(function(){ _fsRadioUnlocking = false; });
+                } catch(e) { _fsRadioUnlocking = false; }
+            }
+            function _fsNorm(s) {
+                return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+            }
+            // Pilih video lagu penuh: durasi 60-600 dtk, judul+artis cocok,
+            // kanal resmi diutamakan, cover/karaoke/live dihukum.
+            function fsRadioPickVideo(results, title, artist) {
+                var nt = _fsNorm(title), na = _fsNorm(artist);
+                var best = null, bestScore = -999;
+                (results || []).forEach(function(v){
+                    if (!v || v.type !== 'video' || !v.videoId || !v.title) return;
+                    var len = Number(v.lengthSeconds || 0);
+                    if (len < 60 || len > 600) return;
+                    var vt = _fsNorm(v.title), va = _fsNorm(v.author);
+                    var score = 0;
+                    if (nt && vt.indexOf(nt) >= 0) score += 4;
+                    if (na && va.indexOf(na) >= 0) score += 4;
+                    else if (na && vt.indexOf(na) >= 0) score += 2;
+                    if (/official/.test(vt) || /official/.test(va)) score += 2;
+                    if (/official (music )?video|official audio/.test(vt)) score += 1;
+                    if (/cover|karaoke|instrumental/.test(vt)) score -= 4;
+                    if (/\blive\b|konser/.test(vt)) score -= 2;
+                    if (/remix|sped up|slowed/.test(vt)) score -= 2;
+                    if (score > bestScore) { bestScore = score; best = v; }
+                });
+                return best;
+            }
+            // Pencarian putar: 1 halaman saja (cepat), bukan 3 halaman daftar.
+            function fsRadioInvSearchOne(q) {
+                return _fsInvTryMirror(0, '/api/v1/search?q=' + encodeURIComponent(q) + '&type=video');
+            }
+            function _fsStageInvVideo(videoId) {
+                return fsRadioInvVideo(videoId).then(function(vd){
+                    var fmt = fsRadioPickAudioFormat(vd);
+                    if (!fmt) throw new Error('no audio format');
+                    _fsStreamAudioVideoId = videoId;
+                    return { url: fmt.url, label: 'Lagu penuh • Tanpa iklan' };
+                });
+            }
+            function _fsStageInvSearch(title, artist) {
+                var q = (artist + ' ' + title).trim();
+                return fsRadioInvSearchOne(q).then(function(results){
+                    var pick = fsRadioPickVideo(results, title, artist);
+                    if (!pick) throw new Error('no matching video');
+                    return _fsStageInvVideo(pick.videoId);
+                });
+            }
+            function _fsStageAudius(title, artist) {
+                var q = (artist + ' ' + title).trim();
+                var url = FS_AUDIUS + '/tracks/search?query=' + encodeURIComponent(q)
+                    + '&' + FS_AUDIUS_APP + '&limit=20';
+                return _fsInvFetchJson(url, 6000).then(function(d){
+                    var tracks = (d && d.data) || [];
+                    var nt = _fsNorm(title), na = _fsNorm(artist);
+                    var best = null, bestScore = -999;
+                    tracks.forEach(function(t){
+                        if (!t || !t.id || Number(t.duration || 0) < 60) return;
+                        var tt = _fsNorm(t.title), ta = _fsNorm(t.user && t.user.name);
+                        var score = 0;
+                        if (nt && tt.indexOf(nt) >= 0) score += 4;
+                        if (na && (ta.indexOf(na) >= 0 || tt.indexOf(na) >= 0)) score += 3;
+                        if (score > bestScore) { bestScore = score; best = t; }
+                    });
+                    if (!best || bestScore < 4) throw new Error('no audius match');
+                    return {
+                        url: FS_AUDIUS + '/tracks/' + encodeURIComponent(best.id) + '/stream?' + FS_AUDIUS_APP,
+                        label: 'Lagu penuh • Audius'
+                    };
+                });
+            }
+            function _fsStagePreview(title, artist, knownUrl) {
+                function done(url) {
+                    if (!url) throw new Error('no preview');
+                    document.getElementById('fsRadioNow').textContent = title + ' (preview 30 dtk)';
+                    return { url: url, label: 'Preview 30 dtk' };
+                }
+                if (knownUrl) return Promise.resolve().then(function(){ return done(knownUrl); });
+                return fsRadioFetchItunesItems((artist + ' ' + title).trim()).then(function(items){
+                    return done(items.length ? items[0].url : '');
+                });
+            }
+            // Coba putar satu URL; gagal mulai (play ditolak / error / macet
+            // tanpa data 10 dtk) -> onFail, rantai turun ke sumber berikutnya.
+            function fsRadioTryPlay(url, title, artist, token, label, onFail) {
+                var audio = document.getElementById('fsRadioAudio');
+                document.getElementById('fsRadioMeta').textContent = artist + ' • ' + label;
+                var failed = false;
+                function fail() {
+                    if (failed || token !== _fsStreamToken) return;
+                    failed = true;
+                    _fsRadioFailNext = null;
+                    if (onFail) onFail();
+                }
+                _fsRadioFailNext = fail;
+                audio.src = url;
+                var p = audio.play();
+                if (p && p.catch) p.catch(fail);
+                setTimeout(function(){
+                    if (token === _fsStreamToken && audio.paused && audio.currentTime === 0 && audio.readyState < 2) fail();
+                }, 10000);
+                fsRadioPrefetchNext();
+                fsRadioSyncMini(); fsRadioSyncNp();
+            }
+            function fsRadioChain(title, artist, token, stages) {
+                function next(i) {
+                    if (token !== _fsStreamToken) return;
+                    if (i >= stages.length) {
+                        var errEl = document.getElementById('fsRadioError');
+                        if (errEl) errEl.style.display = 'block';
+                        document.getElementById('fsRadioMeta').textContent = artist + ' • ⚠️ Audio gagal, coba lagu lain';
+                        return;
+                    }
+                    stages[i]().then(function(r){
+                        if (token !== _fsStreamToken) return;
+                        if (!r || !r.url) { next(i + 1); return; }
+                        fsRadioTryPlay(r.url, title, artist, token, r.label, function(){ next(i + 1); });
+                    }).catch(function(){
+                        if (token === _fsStreamToken) next(i + 1);
+                    });
+                }
+                next(0);
+            }
+            function _fsRadioBeginPlay(title, artist) {
+                var token = ++_fsStreamToken;
+                _fsStreamAudioVideoId = '';
+                var audio = document.getElementById('fsRadioAudio');
+                var errEl = document.getElementById('fsRadioError');
+                if (errEl) errEl.style.display = 'none';
+                try { audio.pause(); } catch(e){}
+                document.getElementById('fsRadioNow').textContent = title;
+                document.getElementById('fsRadioMeta').textContent = artist + ' • ⏳ Mencari audio...';
+                fsRadioLyrics(title, artist);
+                return token;
             }
             function fsRadioStopYt() {
                 _fsStreamToken++;
@@ -3051,9 +3219,10 @@
                 if (t.source === 'stream' && t.videoId) {
                     p = fsRadioInvVideo(t.videoId);
                 } else {
-                    p = fsRadioInvSearch(q).then(function(items){
-                        if (!items.length || !items[0].videoId) throw new Error('no video');
-                        return fsRadioInvVideo(items[0].videoId);
+                    p = fsRadioInvSearchOne(q).then(function(results){
+                        var pick = fsRadioPickVideo(results, t.title, t.artist);
+                        if (!pick) throw new Error('no video');
+                        return fsRadioInvVideo(pick.videoId);
                     });
                 }
                 p.then(function(vd){
@@ -3064,97 +3233,59 @@
                     .catch(function(){});
             }
             // Putar URL audio yang sudah didapat (dari prefetch / cari),
-            // lalu siapkan lagu berikutnya.
+            // lalu siapkan lagu berikutnya. Gagal putar -> rantai fallback.
             function fsRadioPlayAudioUrl(url, title, artist, token) {
-                var audio = document.getElementById('fsRadioAudio');
-                document.getElementById('fsRadioMeta').textContent = artist + ' • Tanpa iklan • Audio';
-                audio.src = url;
-                var p = audio.play();
-                if (p && p.catch) p.catch(function(){
-                    if (token !== _fsStreamToken) return;
+                fsRadioTryPlay(url, title, artist, token, 'Lagu penuh • Tanpa iklan', function(){
                     var t = _fsRadioTracks[_fsRadioIndex];
-                    if (t && t.url) {
-                        document.getElementById('fsRadioNow').textContent = title + ' (preview 30 dtk)';
-                        fsRadioPlay(t.url, t.title, t.artist, t.genre);
-                        document.getElementById('fsRadioMeta').textContent = artist + ' • Preview 30 dtk';
-                    }
+                    fsRadioChain(title, artist, token, [
+                        function(){ return _fsStageAudius(title, artist); },
+                        function(){ return _fsStagePreview(title, artist, t && t.url); }
+                    ]);
                 });
-                fsRadioPrefetchNext();
-                fsRadioSyncMini(); fsRadioSyncNp();
             }
-            // Putar lagu yang videoId-nya SUDAH diketahui dari hasil cari
-            // (tanpa cari ulang, dulu cari ulang by judul sering dapat video salah).
+            // Putar lagu yang videoId-nya SUDAH diketahui dari hasil cari.
+            // Rantai: video itu -> cari ulang -> Audius -> preview iTunes.
             function fsRadioPlayStreamById(videoId, title, artist) {
-                var token = ++_fsStreamToken;
-                _fsStreamAudioVideoId = videoId || '';
-                var audio = document.getElementById('fsRadioAudio');
-                var errEl = document.getElementById('fsRadioError');
-                if (errEl) errEl.style.display = 'none';
-                try { audio.pause(); } catch(e){}
-                document.getElementById('fsRadioNow').textContent = title;
-                document.getElementById('fsRadioMeta').textContent = artist + ' • ⏳ Mencari audio...';
-                fsRadioLyrics(title, artist);
+                var token = _fsRadioBeginPlay(title, artist);
                 if (_fsRadioPrefetch.index === _fsRadioIndex && _fsRadioPrefetch.url) {
                     var preUrl = _fsRadioPrefetch.url;
                     _fsRadioPrefetch = { index: -1, url: '' };
                     fsRadioPlayAudioUrl(preUrl, title, artist, token);
                     return;
                 }
-                fsRadioInvVideo(videoId).then(function(vd){
-                        if (token !== _fsStreamToken) return;
-                        var fmt = fsRadioPickAudioFormat(vd);
-                        if (!fmt) throw new Error('no audio format');
-                        fsRadioPlayAudioUrl(fmt.url, title, artist, token);
-                    })
-                    .catch(function(){
-                        if (token !== _fsStreamToken) return;
-                        var err2 = document.getElementById('fsRadioError');
-                        if (err2) err2.style.display = 'block';
-                        document.getElementById('fsRadioMeta').textContent = artist + ' • ⚠️ Audio gagal, coba lagu lain';
-                    });
+                fsRadioChain(title, artist, token, [
+                    function(){ return _fsStageInvVideo(videoId); },
+                    function(){ return _fsStageInvSearch(title, artist); },
+                    function(){ return _fsStageAudius(title, artist); },
+                    function(){ return _fsStagePreview(title, artist, ''); }
+                ]);
             }
+            // Lagu katalog iTunes: cari versi penuhnya, jangan langsung preview.
+            // Rantai: Invidious -> Audius -> preview iTunes 30 dtk.
             function fsRadioPlayStream(title, artist) {
-                var token = ++_fsStreamToken;
-                _fsStreamAudioVideoId = '';
-                var audio = document.getElementById('fsRadioAudio');
-                var errEl = document.getElementById('fsRadioError');
-                if (errEl) errEl.style.display = 'none';
-                try { audio.pause(); } catch(e){}
-                document.getElementById('fsRadioNow').textContent = title;
-                document.getElementById('fsRadioMeta').textContent = artist + ' • ⏳ Mencari audio...';
-                fsRadioLyrics(title, artist);
-                // Sudah disiapkan selagi lagu sebelumnya jalan -> langsung bunyi.
+                var token = _fsRadioBeginPlay(title, artist);
                 if (_fsRadioPrefetch.index === _fsRadioIndex && _fsRadioPrefetch.url) {
                     var preUrl = _fsRadioPrefetch.url;
                     _fsRadioPrefetch = { index: -1, url: '' };
                     fsRadioPlayAudioUrl(preUrl, title, artist, token);
                     return;
                 }
-                var q = (artist + ' ' + title).trim();
-                fsRadioInvSearch(q)
-                    .then(function(items){
-                        if (token !== _fsStreamToken) return null;
-                        if (!items.length || !items[0].videoId) throw new Error('no video');
-                        return fsRadioInvVideo(items[0].videoId)
-                            .then(function(vd){ return { videoId: items[0].videoId, data: vd }; });
-                    })
-                    .then(function(res){
-                        if (!res || token !== _fsStreamToken) return;
-                        var fmt = fsRadioPickAudioFormat(res.data);
-                        if (!fmt) throw new Error('no audio format');
-                        _fsStreamAudioVideoId = res.videoId;
-                        fsRadioPlayAudioUrl(fmt.url, title, artist, token);
-                    })
-                    .catch(function(){
-                        if (token !== _fsStreamToken) return;
-                        // Audio langsung gagal -> preview iTunes 30 dtk, TIDAK PERNAH video.
-                        var t = _fsRadioTracks[_fsRadioIndex];
-                        if (t && t.url) {
-                            document.getElementById('fsRadioNow').textContent = title + ' (preview 30 dtk)';
-                            fsRadioPlay(t.url, t.title, t.artist, t.genre);
-                            document.getElementById('fsRadioMeta').textContent = artist + ' • Preview 30 dtk';
-                        }
-                    });
+                var t = _fsRadioTracks[_fsRadioIndex];
+                var previewUrl = (t && t.url) || '';
+                fsRadioChain(title, artist, token, [
+                    function(){ return _fsStageInvSearch(title, artist); },
+                    function(){ return _fsStageAudius(title, artist); },
+                    function(){ return _fsStagePreview(title, artist, previewUrl); }
+                ]);
+            }
+            // Item Audius: URL-nya sudah lagu penuh; kalau gagal, rantai yang sama.
+            function fsRadioPlayDirect(url, title, artist) {
+                var token = _fsRadioBeginPlay(title, artist);
+                fsRadioChain(title, artist, token, [
+                    function(){ return Promise.resolve({ url: url, label: 'Lagu penuh • Audius' }); },
+                    function(){ return _fsStageInvSearch(title, artist); },
+                    function(){ return _fsStagePreview(title, artist, ''); }
+                ]);
             }
             // Satu pintu putar antrean: Audius -> audio penuh, katalog iTunes -> audio penuh tanpa iklan.
             function fsRadioPlayTrack(i) {
@@ -3180,9 +3311,10 @@
                 if (_tc) _tc.textContent = '0:00';
                 var _tt = document.getElementById('fsRadioTimeTot');
                 if (_tt) _tt.textContent = '0:00';
+                fsRadioUnlockAudio();
                 if (t.source === 'stream' && t.videoId) fsRadioPlayStreamById(t.videoId, t.title, t.artist);
                 else if (t.source === 'itunes') fsRadioPlayStream(t.title, t.artist);
-                else fsRadioPlay(t.url, t.title, t.artist, t.genre);
+                else fsRadioPlayDirect(t.url, t.title, t.artist);
                 fsRadioSyncMini(); fsRadioSyncNp(); fsRadioRenderNpQueue();
             }
             // --- REKOMENDASI (ala Flow): artis paling sering didengar -> lagu sejenis via iTunes ---
@@ -3402,7 +3534,9 @@
             // (itu yang dulu memicu munculnya video). Tampilkan pesan hanya
             // kalau lagu memang gagal mulai, TIDAK PERNAH memunculkan video.
             document.getElementById('fsRadioAudio').addEventListener('error', function(){
+                if (_fsRadioUnlocking) { _fsRadioUnlocking = false; return; }
                 if (!this.paused) return;
+                if (_fsRadioFailNext) { _fsRadioFailNext(); return; }
                 var errEl = document.getElementById('fsRadioError');
                 if (errEl && this.src) errEl.style.display = 'block';
             });
@@ -3428,6 +3562,7 @@
             });
             // Lagu habis -> otomatis lanjut (hormati acak & ulangi)
             document.getElementById('fsRadioAudio').addEventListener('ended', function(){
+                if (_fsRadioUnlocking) { _fsRadioUnlocking = false; return; }
                 fsRadioAutoNext();
             });
 
