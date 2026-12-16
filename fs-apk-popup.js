@@ -9,34 +9,34 @@
   var APPS = {
     tv: {
       name: 'FS TV',
-      version: '1.0.5',
-      size: '16 MB',
-      desc: 'Nonton TV Indonesia & dunia langsung dari HP: panduan acara, favorit, mini preview, dan fullscreen. Lebih ringan dan cepat daripada versi web.',
-      url: 'https://freedomsyndicate.my.id/apk/FS-TV-1.0.5.apk',
+      version: '1.0.11',
+      size: '15,4 MB',
+      desc: 'Nonton TV Indonesia & dunia langsung dari HP, ringan dan cepat.',
+      url: 'https://github.com/freedomsyndicate-owner/website/releases/download/tv-v1.0.11/FS-TV-1.0.11.apk',
       enabled: true
     },
     film: {
       name: 'FS FILM',
-      version: '',
-      size: '',
-      desc: 'Film penuh, Drama Cina Sub Indo, dan anime dari sumber resmi, dengan label jujur FILM PENUH / TRAILER / KATALOG.',
-      url: '',
-      enabled: false /* AKTIFKAN setelah versi perbaikan crash terbit + direct link siap */
+      version: '3.0.11',
+      size: '64,7 MB',
+      desc: 'Tonton film, drama, dan anime langsung dari HP.',
+      url: 'https://github.com/freedomsyndicate-owner/website/releases/download/film-v3.0.11/FS-FILM-3.0.11.apk',
+      enabled: true
     },
     musik: {
       name: 'FS MUSIC',
-      version: '6.1.3',
-      size: '92 MB',
-      desc: 'Katalog lagu dunia, playlist pribadi, unduhan offline, equalizer, dan kualitas audio tertinggi. Musik tetap jalan saat pindah aplikasi.',
-      url: 'https://github.com/freedomsyndicate-owner/website/releases/download/fs-music-v6.1.3/FS-MUSIC-6.1.3.apk',
+      version: '6.1.6',
+      size: '87,5 MB',
+      desc: 'Dengarkan musik favorit, playlist, dan unduhan offline dari HP.',
+      url: 'https://github.com/freedomsyndicate-owner/website/releases/download/music-v6.1.6/FS-MUSIC-6.1.6.apk',
       enabled: true
     },
     tradeview: {
       name: 'FS TradeView',
-      version: '3.2.10',
+      version: '3.2.18',
       size: '117 MB',
-      desc: 'Chart crypto, forex, indeks & logam berbahasa Indonesia, drawing tools lengkap, Journal & Monitor trading, dan kalender ekonomi WIB.',
-      url: 'https://github.com/freedomsyndicate-owner/website/releases/download/v3.2.10/FS-TradeView-3.2.10.apk',
+      desc: 'Pantau chart & sinyal trading langsung dari HP.',
+      url: 'https://github.com/freedomsyndicate-owner/website/releases/download/v3.2.18/FS-TradeView-3.2.18-rilis.apk',
       enabled: true
     }
   };
@@ -60,6 +60,41 @@
       return Date.now() < until;
     } catch (e) { return false; }
   }
+/* Versi terbaru dibaca dari config panel saat halaman dibuka, jadi tombol
+   Install otomatis mengikuti update. APPS di atas hanya fallback bila
+   config gagal dibaca. */
+var PANEL_CONFIG_URL = 'https://freedomsyndicatecloud-default-rtdb.firebaseio.com/config/panel.json';
+function loadLatest() {
+  if (!window.fetch) return Promise.resolve();
+  var opts = { cache: 'no-store' };
+  var timer = null;
+  try {
+    if (window.AbortController) {
+      var ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      timer = setTimeout(function () { ctrl.abort(); }, 4000);
+    }
+  } catch (e) {}
+  return fetch(PANEL_CONFIG_URL, opts).then(function (r) {
+    if (!r.ok) throw new Error('config');
+    return r.json();
+  }).then(function (panel) {
+    var configKeys = { tv: 'tv', film: 'film', musik: 'music', tradeview: 'tradeview' };
+    Object.keys(APPS).forEach(function (key) {
+      var cfg = panel && panel[configKeys[key]];
+      if (!cfg || typeof cfg.apkUrl !== 'string' || cfg.apkUrl.indexOf('https://') !== 0) return;
+      if (typeof cfg.latestVersion === 'string' && cfg.latestVersion) {
+        if (cfg.latestVersion !== APPS[key].version) APPS[key].size = '';
+        APPS[key].version = cfg.latestVersion;
+      }
+      APPS[key].url = cfg.apkUrl;
+    });
+  }).catch(function () {
+    /* Config gagal dibaca: tetap pakai versi & URL fallback di APPS. */
+  }).then(function () { if (timer) clearTimeout(timer); });
+}
+var latestReady = loadLatest();
+
 
   function snooze(key, days) {
     try {
@@ -103,7 +138,7 @@
           '<div style="font-size:13px;line-height:1.45;opacity:.88;margin-top:3px">' +
             app.desc + '</div>' +
           '<div style="font-size:12px;opacity:.65;margin-top:5px">Android &middot; ' +
-            app.size + ' &middot; update langsung dari dalam aplikasi</div>' +
+            (app.size ? app.size + ' &middot; ' : '') + 'update langsung dari dalam aplikasi</div>' +
         '</div>' +
         '<button id="fs-apk-x" aria-label="Tutup" style="flex:0 0 auto;background:none;' +
           'border:none;color:#f5ead2;font-size:20px;line-height:1;cursor:pointer;padding:2px 4px">&times;</button>' +
@@ -126,7 +161,7 @@
 
   function maybeShow() {
     var key = appForPage();
-    if (key) setTimeout(function () { show(key); }, 1200);
+    if (key) latestReady.then(function () { setTimeout(function () { show(key); }, 1200); });
     else close();
   }
 
