@@ -127,16 +127,7 @@
         // --- 6. DISABLE PRINT ---
         window.addEventListener('beforeprint', function(e){ e.preventDefault(); window.stop(); });
 
-        // --- 7. CSS ANTI SELECT (inline, berlaku sejak awal render) ---
-        var _s = document.createElement('style');
-        _s.textContent = [
-            '* { -webkit-user-select:none!important; -moz-user-select:none!important;',
-            '-ms-user-select:none!important; user-select:none!important;',
-            '-webkit-touch-callout:none!important; }',
-            'input, textarea, [contenteditable] {',
-            '-webkit-user-select:text!important; user-select:text!important; }'
-        ].join('');
-        document.head.appendChild(_s);
+        // --- 7. CSS ANTI SELECT: pindah ke fs-v6.css (v54.5, dedup) ---
 
     })();
     </script>
@@ -171,7 +162,7 @@ function _fsFetchJson(url, ms) {
     </script>
     <link rel="stylesheet" href="fs-bento.css?v=v54">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fs-v6.css?v=3">
+<link rel="stylesheet" href="fs-v6.css?v=4">
 </head>
 <body>
     <header class="topbar"><button class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu"><i class="fs-ico fs-ico-menu" aria-hidden="true"></i></button><span class="topbar-title">FREEDOM <b>SYNDICATE</b></span><button class="topbar-ai" onclick="location.href='ai.html'"><i class="fs-ico fs-ico-robot" aria-hidden="true"></i> <span class="tb-lbl">Chat Ai</span></button></header>
@@ -206,7 +197,7 @@ function _fsFetchJson(url, ms) {
     </nav>
 
     <div class="main-wrapper">
-        <h2 class="fs-hero-title">FREEDOM SYNDICATE</h2>
+        <h1 class="fs-hero-title">FREEDOM SYNDICATE</h1>
 
         <div id="keluhkesah" class="tab-content active">
             <div class="tab-head fsb-section"><div class="tab-kicker">Freedom Syndicate</div><h3>RUANG ANONIM</h3><p>Tumpahkan keluh kesahmu, identitasmu aman, link tidak diizinkan.</p></div>

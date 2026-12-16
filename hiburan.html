@@ -231,7 +231,7 @@
     });
     </script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fs-v6.css?v=3">
+<link rel="stylesheet" href="fs-v6.css?v=4">
 </head>
 <body>
     <header class="topbar"><button class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu"><i class="fs-ico fs-ico-menu" aria-hidden="true"></i></button><span class="topbar-title">FREEDOM <b>SYNDICATE</b></span><button class="topbar-ai" onclick="location.href='ai.html'"><i class="fs-ico fs-ico-robot" aria-hidden="true"></i> <span class="tb-lbl">Chat Ai</span></button></header>
@@ -268,7 +268,7 @@
     </nav>
 
     <div class="main-wrapper">
-        <h2 class="fs-hero-title">FREEDOM SYNDICATE</h2>
+        <h1 class="fs-hero-title">FREEDOM SYNDICATE</h1>
         <nav class="fs-tabstrip" aria-label="Bagian hiburan">
             <button type="button" onclick="openTab('tvchannel', null)"><i class="fs-ico fs-ico-tv" aria-hidden="true"></i> TV Channel</button>
             <button type="button" onclick="openTab('movie', null)"><i class="fs-ico fs-ico-clapper" aria-hidden="true"></i> Movie</button>
@@ -588,7 +588,7 @@
                     tvLiveRender(true);
                 }).catch(function(){
                     _tvLiveLoading = false;
-                    if (statusEl) statusEl.innerHTML = '<i class="fs-ico fs-ico-alert" aria-hidden="true"></i> Gagal memuat playlist. Cek koneksi lalu <a href="javascript:void(0)" onclick="tvLiveInit()" style="color:var(--primary);">coba lagi</a>.';
+                    if (statusEl) statusEl.innerHTML = '<i class="fs-ico fs-ico-alert" aria-hidden="true"></i> Gagal memuat playlist. Cek koneksi lalu <button type="button" onclick="tvLiveInit()" style="color:var(--primary);background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline;">coba lagi</a>.';
                 });
             }
 
@@ -667,7 +667,7 @@
                     if (statusEl) statusEl.textContent = tvLiveStatusSummary();
                     tvLiveRender(true);
                 }, function(){
-                    if (statusEl) statusEl.innerHTML = '⚠️ Gagal memuat playlist ' + (TVLIVE_LABELS[cat] || cat) + '. Cek koneksi lalu <a href="javascript:void(0)" onclick="tvLiveSetCat(\'' + cat + '\')" style="color:var(--primary);">coba lagi</a>.';
+                    if (statusEl) statusEl.innerHTML = '⚠️ Gagal memuat playlist ' + (TVLIVE_LABELS[cat] || cat) + '. Cek koneksi lalu <button type="button" onclick="tvLiveSetCat(\'' + cat + '\')" style="color:var(--primary);background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline;">coba lagi</a>.';
                 });
             }
 
@@ -803,7 +803,7 @@
             <div class="movie-pane active" id="pane-idlix">
                 <!-- === INFO NOTE (bisa ditutup) === -->
                 <div id="fsCinemaNote" style="background:rgba(23,18,15,0.95);border-bottom:2px solid rgba(225,29,46,0.3);padding:10px 14px;position:relative;">
-                    <button onclick="document.getElementById('fsCinemaNote').style.display='none'" 
+                    <button onclick="document.getElementById('fsCinemaNote').style.display='none'" aria-label="Tutup catatan" 
                         style="position:absolute;top:8px;right:10px;background:rgba(255,255,255,0.08);border:none;color:#B3A9A6;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:0.75rem;display:flex;align-items:center;justify-content:center;line-height:1;"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button>
                     <div style="font-size:0.7rem;font-weight:800;color:var(--primary);letter-spacing:2px;margin-bottom:6px;"><i class="fs-ico fs-ico-clipboard" aria-hidden="true"></i> PANDUAN FS CINEMA</div>
                     <div style="font-size:0.68rem;color:#B3A9A6;line-height:1.7;">
@@ -924,7 +924,7 @@
                     <div style="position:relative;height:240px;">
                         <img id="fsDetBg" src="" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
                         <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,9,0.1) 0%,rgba(10,8,9,0.6) 60%,rgba(10,8,9,0.98) 100%);"></div>
-                        <button onclick="fsCinemaCloseDetail()" style="position:absolute;top:14px;right:14px;width:36px;height:36px;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.25);color:#fff;border-radius:50%;font-size:0.9rem;cursor:pointer;font-family:inherit;z-index:2;"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button>
+                        <button onclick="fsCinemaCloseDetail()" aria-label="Tutup detail film" style="position:absolute;top:14px;right:14px;width:36px;height:36px;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.25);color:#fff;border-radius:50%;font-size:0.9rem;cursor:pointer;font-family:inherit;z-index:2;"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button>
                     </div>
                     <div style="padding:0 16px 28px;margin-top:-64px;position:relative;">
                         <div style="display:flex;gap:14px;">
@@ -1175,7 +1175,7 @@
                         card.onmouseout=function(){this.style.transform='scale(1)';};
                         card.onclick=function(){ fsCinemaOpenDetail(item); };
                         card.innerHTML = poster
-                            ? '<img src="'+esc(poster)+'" style="width:100%;display:block;" loading="lazy"><div style="padding:5px 6px;font-size:0.6rem;color:#D8CFCA;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+esc(title)+'</div><div style="padding:0 6px 5px;font-size:0.58rem;color:#B3A9A6;">'+esc(year)+'</div>'
+                            ? '<img src="'+esc(poster)+'" alt="" style="width:100%;display:block;" loading="lazy"><div style="padding:5px 6px;font-size:0.6rem;color:#D8CFCA;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+esc(title)+'</div><div style="padding:0 6px 5px;font-size:0.58rem;color:#B3A9A6;">'+esc(year)+'</div>'
                             : '<div style="background:#241C1E;height:90px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;"><i class="fs-ico fs-ico-clapper" aria-hidden="true"></i></div><div style="padding:5px 6px;font-size:0.6rem;color:#D8CFCA;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+esc(title)+'</div><div style="padding:0 6px 5px;font-size:0.58rem;color:#B3A9A6;">'+esc(year)+'</div>';
                         grid.appendChild(card);
                     });
@@ -2246,15 +2246,15 @@
         <div id="fsMpNow" style="font-size:0.78rem;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Belum ada lagu diputar</div>
         <div id="fsMpMeta" style="font-size:0.62rem;color:#B3A9A6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Pilih lagu di bawah</div>
     </div>
-    <button id="fsMpPlayPause" onclick="event.stopPropagation();fsRadioTogglePlay()" style="width:44px;height:44px;flex-shrink:0;background:var(--primary);color:#000;border:none;border-radius:50%;font-size:1rem;font-weight:900;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-play" aria-hidden="true"></i></button>
-    <button onclick="event.stopPropagation();fsRadioStep(1)" style="width:40px;height:40px;flex-shrink:0;background:rgba(225,29,46,0.12);border:1px solid rgba(225,29,46,0.4);color:#F7F3F1;border-radius:50%;font-size:0.9rem;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-next" aria-hidden="true"></i></button>
+    <button id="fsMpPlayPause" onclick="event.stopPropagation();fsRadioTogglePlay()" aria-label="Putar atau jeda" style="width:44px;height:44px;flex-shrink:0;background:var(--primary);color:#000;border:none;border-radius:50%;font-size:1rem;font-weight:900;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-play" aria-hidden="true"></i></button>
+    <button onclick="event.stopPropagation();fsRadioStep(1)" aria-label="Lagu berikutnya" style="width:40px;height:40px;flex-shrink:0;background:rgba(225,29,46,0.12);border:1px solid rgba(225,29,46,0.4);color:#F7F3F1;border-radius:50%;font-size:0.9rem;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-next" aria-hidden="true"></i></button>
 </div>
 
 <!-- Layar Now Playing penuh (ketuk mini player untuk membuka) -->
 <div id="fsNpOverlay" class="fs-np-overlay">
     <div style="display:flex;justify-content:space-between;align-items:center;">
         <span style="font-size:0.6rem;letter-spacing:3px;color:var(--primary);font-weight:700;">SEDANG DIPUTAR</span>
-        <button onclick="fsRadioCloseNp()" style="width:36px;height:36px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:50%;font-size:0.9rem;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button>
+        <button onclick="fsRadioCloseNp()" aria-label="Tutup pemutar" style="width:36px;height:36px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:50%;font-size:0.9rem;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button>
     </div>
     <div style="text-align:center;margin-top:20px;">
         <div style="position:relative;width:220px;height:220px;margin:0 auto;">
@@ -2273,11 +2273,11 @@
         <span id="fsNpTimeCur">0:00</span><span id="fsNpTimeTot">0:00</span>
     </div>
     <div style="display:flex;gap:12px;justify-content:center;align-items:center;margin-top:18px;">
-        <button onclick="fsRadioToggleShuffle();fsRadioPaintModeBtns()" style="min-width:48px;min-height:48px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#B3A9A6;border-radius:50%;font-size:1rem;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-shuffle" aria-hidden="true"></i></button>
-        <button onclick="fsRadioStep(-1)" style="min-width:56px;min-height:56px;background:rgba(225,29,46,0.12);border:1px solid rgba(225,29,46,0.4);color:#F7F3F1;border-radius:50%;font-size:1.1rem;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-prev" aria-hidden="true"></i></button>
-        <button id="fsNpPlayPause" onclick="fsRadioTogglePlay()" style="width:72px;height:72px;background:var(--primary);color:#000;border:none;border-radius:50%;font-size:1.5rem;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 4px 20px rgba(225,29,46,0.4);"><i class="fs-ico fs-ico-play" aria-hidden="true"></i></button>
-        <button onclick="fsRadioStep(1)" style="min-width:56px;min-height:56px;background:rgba(225,29,46,0.12);border:1px solid rgba(225,29,46,0.4);color:#F7F3F1;border-radius:50%;font-size:1.1rem;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-next" aria-hidden="true"></i></button>
-        <button onclick="fsRadioStop()" style="min-width:48px;min-height:48px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;border-radius:50%;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-stop" aria-hidden="true"></i></button>
+        <button onclick="fsRadioToggleShuffle();fsRadioPaintModeBtns()" aria-label="Acak lagu" style="min-width:48px;min-height:48px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#B3A9A6;border-radius:50%;font-size:1rem;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-shuffle" aria-hidden="true"></i></button>
+        <button onclick="fsRadioStep(-1)" style="min-width:56px aria-label="Lagu sebelumnya";min-height:56px;background:rgba(225,29,46,0.12);border:1px solid rgba(225,29,46,0.4);color:#F7F3F1;border-radius:50%;font-size:1.1rem;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-prev" aria-hidden="true"></i></button>
+        <button id="fsNpPlayPause" onclick="fsRadioTogglePlay()" aria-label="Putar atau jeda" style="width:72px;height:72px;background:var(--primary);color:#000;border:none;border-radius:50%;font-size:1.5rem;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 4px 20px rgba(225,29,46,0.4);"><i class="fs-ico fs-ico-play" aria-hidden="true"></i></button>
+        <button onclick="fsRadioStep(1)" style="min-width:56px aria-label="Lagu berikutnya";min-height:56px;background:rgba(225,29,46,0.12);border:1px solid rgba(225,29,46,0.4);color:#F7F3F1;border-radius:50%;font-size:1.1rem;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-next" aria-hidden="true"></i></button>
+        <button onclick="fsRadioStop()" aria-label="Berhenti" style="min-width:48px;min-height:48px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;border-radius:50%;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-stop" aria-hidden="true"></i></button>
     </div>
     <div id="fsNpLyrics" style="margin-top:18px;text-align:left;background:rgba(255,255,255,0.04);border:1px solid rgba(225,29,46,0.15);border-radius:14px;padding:12px 14px;font-size:0.75rem;line-height:1.7;color:#D8CFCA;white-space:pre-wrap;max-height:240px;overflow-y:auto;">Belum ada lirik.</div>
     <div style="font-size:0.75rem;font-weight:800;color:#fff;margin-top:18px;"><i class="fs-ico fs-ico-music" aria-hidden="true"></i> Antrean</div>
@@ -2324,7 +2324,7 @@
                         <div id="fsRadioNow" style="font-size:0.85rem;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;">Belum ada lagu diputar</div>
                         <div id="fsRadioMeta" style="font-size:0.68rem;color:#B3A9A6;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Pilih lagu di bawah</div>
                     </div>
-                    <button id="fsRadioPlayPause" onclick="fsRadioTogglePlay()" style="width:52px;height:52px;flex-shrink:0;background:var(--primary);color:#000;border:none;border-radius:50%;font-size:1.2rem;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(225,29,46,0.4);"><i class="fs-ico fs-ico-play" aria-hidden="true"></i></button>
+                    <button id="fsRadioPlayPause" onclick="fsRadioTogglePlay()" aria-label="Putar atau jeda" style="width:52px;height:52px;flex-shrink:0;background:var(--primary);color:#000;border:none;border-radius:50%;font-size:1.2rem;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(225,29,46,0.4);"><i class="fs-ico fs-ico-play" aria-hidden="true"></i></button>
                 </div>
                 <div id="fsRadioSeekWrap" onclick="fsRadioSeek(event)" style="margin-top:12px;height:22px;display:flex;align-items:center;cursor:pointer;">
                     <div style="position:relative;width:100%;height:6px;background:rgba(255,255,255,0.12);border-radius:3px;overflow:hidden;">
@@ -2335,11 +2335,11 @@
                     <span id="fsRadioTimeCur">0:00</span><span id="fsRadioTimeTot">0:00</span>
                 </div>
                 <div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px;">
-                    <button id="fsRadioShuffleBtn" onclick="fsRadioToggleShuffle()" title="Acak" style="min-width:44px;min-height:44px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#B3A9A6;border-radius:50%;font-size:0.95rem;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-shuffle" aria-hidden="true"></i></button>
-                    <button onclick="fsRadioStep(-1)" style="min-width:48px;min-height:48px;background:rgba(225,29,46,0.12);border:1px solid rgba(225,29,46,0.4);color:#F7F3F1;border-radius:50%;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-prev" aria-hidden="true"></i></button>
-                    <button onclick="fsRadioStep(1)" style="min-width:48px;min-height:48px;background:rgba(225,29,46,0.12);border:1px solid rgba(225,29,46,0.4);color:#F7F3F1;border-radius:50%;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-next" aria-hidden="true"></i></button>
-                    <button onclick="fsRadioStop()" style="min-width:48px;min-height:48px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;border-radius:50%;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-stop" aria-hidden="true"></i></button>
-                    <button id="fsRadioRepeatBtn" onclick="fsRadioToggleRepeat()" title="Ulangi" style="min-width:44px;min-height:44px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#B3A9A6;border-radius:50%;font-size:0.95rem;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-repeat" aria-hidden="true"></i></button>
+                    <button id="fsRadioShuffleBtn" onclick="fsRadioToggleShuffle()" title="Acak" aria-label="Acak lagu" style="min-width:44px;min-height:44px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#B3A9A6;border-radius:50%;font-size:0.95rem;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-shuffle" aria-hidden="true"></i></button>
+                    <button onclick="fsRadioStep(-1)" style="min-width:48px aria-label="Lagu sebelumnya";min-height:48px;background:rgba(225,29,46,0.12);border:1px solid rgba(225,29,46,0.4);color:#F7F3F1;border-radius:50%;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-prev" aria-hidden="true"></i></button>
+                    <button onclick="fsRadioStep(1)" style="min-width:48px aria-label="Lagu berikutnya";min-height:48px;background:rgba(225,29,46,0.12);border:1px solid rgba(225,29,46,0.4);color:#F7F3F1;border-radius:50%;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-next" aria-hidden="true"></i></button>
+                    <button onclick="fsRadioStop()" aria-label="Berhenti" style="min-width:48px;min-height:48px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;border-radius:50%;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-stop" aria-hidden="true"></i></button>
+                    <button id="fsRadioRepeatBtn" onclick="fsRadioToggleRepeat()" title="Ulangi" aria-label="Ulangi lagu" style="min-width:44px;min-height:44px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#B3A9A6;border-radius:50%;font-size:0.95rem;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-repeat" aria-hidden="true"></i></button>
                 </div>
                 <div style="font-size:0.6rem;color:#B3A9A6;margin-top:8px;">Lagu habis → lanjut otomatis · Ketuk bar di atas untuk lompat ke bagian lagu.</div>
                 <div id="fsRadioError" style="display:none;font-size:0.7rem;color:#fca5a5;margin-top:8px;"><i class="fs-ico fs-ico-alert" aria-hidden="true"></i> Lagu tidak bisa diputar, coba lagu lain.</div>
@@ -4013,8 +4013,8 @@
                             '<div style="font-size:0.6rem;color:#B3A9A6;margin-top:2px;"><i class="fs-ico fs-ico-timer" aria-hidden="true"></i> ' + fsRadioFmtDur(t.duration) + (t.playCount ? ' · ▶ ' + t.playCount + ' diputar' : '') + '</div>' +
                         '</div>' +
                         '<button onclick="event.stopPropagation();fsLocalToggleFav(\'' + t.id + '\')" title="Favorit" style="flex-shrink:0;background:none;border:none;font-size:1.05rem;cursor:pointer;padding:6px;color:' + (t.fav ? '#FF3347' : '#B3A9A6') + ';font-family:inherit;">' + (t.fav ? '★' : '☆') + '</button>' +
-                        '<button onclick="event.stopPropagation();fsPlAdd(\'' + t.id + '\')" title="Tambah ke playlist aktif" style="flex-shrink:0;background:none;border:none;font-size:1rem;cursor:pointer;padding:6px;color:#B3A9A6;font-family:inherit;"><i class="fs-ico fs-ico-plus" aria-hidden="true"></i></button>' +
-                        '<button onclick="event.stopPropagation();fsLocalDelete(\'' + t.id + '\')" title="Hapus dari pustaka" style="flex-shrink:0;background:none;border:none;font-size:0.95rem;cursor:pointer;padding:6px;color:#B3A9A6;font-family:inherit;"><i class="fs-ico fs-ico-trash" aria-hidden="true"></i></button>';
+                        '<button onclick="event.stopPropagation();fsPlAdd(\'' + t.id + '\')" title="Tambah ke playlist aktif" aria-label="Tambah ke playlist aktif" style="flex-shrink:0;background:none;border:none;font-size:1rem;cursor:pointer;padding:6px;color:#B3A9A6;font-family:inherit;"><i class="fs-ico fs-ico-plus" aria-hidden="true"></i></button>' +
+                        '<button onclick="event.stopPropagation();fsLocalDelete(\'' + t.id + '\')" title="Hapus dari pustaka" aria-label="Hapus dari pustaka" style="flex-shrink:0;background:none;border:none;font-size:0.95rem;cursor:pointer;padding:6px;color:#B3A9A6;font-family:inherit;"><i class="fs-ico fs-ico-trash" aria-hidden="true"></i></button>';
                     row.onclick = function(){ fsLocalPlayTrack(idx); };
                     list.appendChild(row);
                 });
@@ -4361,7 +4361,7 @@
                 <div style="position:relative;height:240px;">
                     <img id="fsADetBg" src="" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
                     <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,9,0.1) 0%,rgba(10,8,9,0.6) 60%,rgba(10,8,9,0.98) 100%);"></div>
-                    <button onclick="fsAnimeCloseDetail()" style="position:absolute;top:14px;right:14px;width:36px;height:36px;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.25);color:#fff;border-radius:50%;font-size:0.9rem;cursor:pointer;font-family:inherit;z-index:2;"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button>
+                    <button onclick="fsAnimeCloseDetail()" aria-label="Tutup detail anime" style="position:absolute;top:14px;right:14px;width:36px;height:36px;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.25);color:#fff;border-radius:50%;font-size:0.9rem;cursor:pointer;font-family:inherit;z-index:2;"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button>
                 </div>
                 <div style="padding:0 16px 28px;margin-top:-64px;position:relative;">
                     <div style="display:flex;gap:14px;">
@@ -4544,12 +4544,12 @@
                 _fsAItems = items;
                 if (!items.length) {
                     st.style.display = 'block';
-                    st.innerHTML = '<i class="fs-ico fs-ico-alert" aria-hidden="true"></i> Tidak ada anime yang bisa diputar saat ini. Periksa internet lalu <a href="javascript:void(0)" onclick="fsAnimeLoad(\'' + _fsAMode + '\')" style="color:var(--primary);font-weight:800;"><i class="fs-ico fs-ico-refresh" aria-hidden="true"></i> Coba lagi</a>';
+                    st.innerHTML = '<i class="fs-ico fs-ico-alert" aria-hidden="true"></i> Tidak ada anime yang bisa diputar saat ini. Periksa internet lalu <button type="button" onclick="fsAnimeLoad(\'' + _fsAMode + '\')" style="color:var(--primary);font-weight:800;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline;"><i class="fs-ico fs-ico-refresh" aria-hidden="true"></i> Coba lagi</a>';
                     return;
                 }
                 if (note) {
                     st.style.display = 'block';
-                    st.innerHTML = note + ' <a href="javascript:void(0)" onclick="fsAnimeLoad(\'' + _fsAMode + '\')" style="color:var(--primary);font-weight:800;"><i class="fs-ico fs-ico-refresh" aria-hidden="true"></i> Coba lagi</a>';
+                    st.innerHTML = note + ' <button type="button" onclick="fsAnimeLoad(\'' + _fsAMode + '\')" style="color:var(--primary);font-weight:800;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline;"><i class="fs-ico fs-ico-refresh" aria-hidden="true"></i> Coba lagi</a>';
                 } else {
                     st.style.display = 'none';
                 }
@@ -4562,7 +4562,7 @@
                     card.onclick = function(){ fsAnimeOpenDetail(it.mal_id); };
                     var meta = (it.year || '') + (it.score ? ' · ⭐ ' + it.score : '') + (it.episodes ? ' · ' + it.episodes + ' eps' : '');
                     card.innerHTML = it.poster
-                        ? '<img src="' + esc(it.poster) + '" style="width:100%;display:block;" loading="lazy"><div style="padding:5px 6px;font-size:0.6rem;color:#D8CFCA;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(it.title) + '</div><div style="padding:0 6px 5px;font-size:0.58rem;color:#B3A9A6;">' + esc(meta) + '</div>'
+                        ? '<img src="' + esc(it.poster) + '" alt="" style="width:100%;display:block;" loading="lazy"><div style="padding:5px 6px;font-size:0.6rem;color:#D8CFCA;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(it.title) + '</div><div style="padding:0 6px 5px;font-size:0.58rem;color:#B3A9A6;">' + esc(meta) + '</div>'
                         : '<div style="background:#241C1E;height:90px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;"><i class="fs-ico fs-ico-sparkles" aria-hidden="true"></i></div><div style="padding:5px 6px;font-size:0.6rem;color:#D8CFCA;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(it.title) + '</div><div style="padding:0 6px 5px;font-size:0.58rem;color:#B3A9A6;">' + esc(meta) + '</div>';
                     grid.appendChild(card);
                 });
@@ -4675,7 +4675,7 @@
                 <div style="position:relative;height:240px;">
                     <img id="fsDDetBg" src="" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
                     <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,9,0.1) 0%,rgba(10,8,9,0.6) 60%,rgba(10,8,9,0.98) 100%);"></div>
-                    <button onclick="fsDramaCloseDetail()" style="position:absolute;top:14px;right:14px;width:36px;height:36px;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.25);color:#fff;border-radius:50%;font-size:0.9rem;cursor:pointer;font-family:inherit;z-index:2;"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button>
+                    <button onclick="fsDramaCloseDetail()" aria-label="Tutup detail drama" style="position:absolute;top:14px;right:14px;width:36px;height:36px;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.25);color:#fff;border-radius:50%;font-size:0.9rem;cursor:pointer;font-family:inherit;z-index:2;"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button>
                 </div>
                 <div style="padding:0 16px 28px;margin-top:-64px;position:relative;">
                     <div style="display:flex;gap:14px;">
@@ -4811,7 +4811,7 @@
                 var d = await _fsDFetchJson(FS_DRAMA_API + '/' + FS_DRAMA_PLATFORMS[_fsDPlatform].catalog, 12000);
                 var items = _fsDNormCatalog(_fsDPlatform, d);
                 if (!items.length) {
-                    st.innerHTML = '⚠️ Katalog ' + esc(label) + ' tidak bisa dimuat. Periksa internet lalu <a href="javascript:void(0)" onclick="fsDramaLoad(\'catalog\')" style="color:var(--primary);font-weight:800;"><i class="fs-ico fs-ico-refresh" aria-hidden="true"></i> Coba lagi</a>';
+                    st.innerHTML = '⚠️ Katalog ' + esc(label) + ' tidak bisa dimuat. Periksa internet lalu <button type="button" onclick="fsDramaLoad(\'catalog\')" style="color:var(--primary);font-weight:800;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline;"><i class="fs-ico fs-ico-refresh" aria-hidden="true"></i> Coba lagi</a>';
                     return;
                 }
                 _fsDCache[_fsDPlatform] = { items: items, at: Date.now() };
@@ -4856,7 +4856,7 @@
                 _fsDItems = items;
                 if (!items.length) {
                     st.style.display = 'block';
-                    st.innerHTML = '<i class="fs-ico fs-ico-alert" aria-hidden="true"></i> Tidak ada drama yang bisa ditampilkan saat ini. Periksa internet lalu <a href="javascript:void(0)" onclick="fsDramaLoad(\'catalog\')" style="color:var(--primary);font-weight:800;"><i class="fs-ico fs-ico-refresh" aria-hidden="true"></i> Coba lagi</a>';
+                    st.innerHTML = '<i class="fs-ico fs-ico-alert" aria-hidden="true"></i> Tidak ada drama yang bisa ditampilkan saat ini. Periksa internet lalu <button type="button" onclick="fsDramaLoad(\'catalog\')" style="color:var(--primary);font-weight:800;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline;"><i class="fs-ico fs-ico-refresh" aria-hidden="true"></i> Coba lagi</a>';
                     return;
                 }
                 st.style.display = 'none';
@@ -4869,7 +4869,7 @@
                     card.onclick = function(){ fsDramaOpenDetail(it.key); };
                     var meta = (it.eps ? it.eps + ' eps' : '') + (it.views ? ' · 👁 ' + (it.views >= 1000000 ? (Math.round(it.views / 100000) / 10) + ' jt' : it.views >= 1000 ? Math.round(it.views / 1000) + ' rb' : it.views) : '');
                     card.innerHTML = it.poster
-                        ? '<img src="' + esc(it.poster) + '" style="width:100%;display:block;" loading="lazy"><div style="padding:5px 6px;font-size:0.6rem;color:#D8CFCA;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(it.title) + '</div><div style="padding:0 6px 5px;font-size:0.58rem;color:#B3A9A6;">' + esc(meta) + '</div>'
+                        ? '<img src="' + esc(it.poster) + '" alt="" style="width:100%;display:block;" loading="lazy"><div style="padding:5px 6px;font-size:0.6rem;color:#D8CFCA;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(it.title) + '</div><div style="padding:0 6px 5px;font-size:0.58rem;color:#B3A9A6;">' + esc(meta) + '</div>'
                         : '<div style="background:#241C1E;height:90px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;"><i class="fs-ico fs-ico-clapper" aria-hidden="true"></i></div><div style="padding:5px 6px;font-size:0.6rem;color:#D8CFCA;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(it.title) + '</div><div style="padding:0 6px 5px;font-size:0.58rem;color:#B3A9A6;">' + esc(meta) + '</div>';
                     grid.appendChild(card);
                 });
@@ -5035,7 +5035,7 @@
             var _fsDVideoTriedProxyRetry = false; // v4.4c: retry proxy sekali sebelum jalur langsung
             function _fsDShowVideoError(msg){
                 var note = document.getElementById('fsDPlayNote');
-                if (note) note.innerHTML = '⚠️ ' + msg + ' <a href="javascript:void(0)" onclick="if(window._fsDRetryPlay){window._fsDRetryPlay();}" style="color:var(--primary);font-weight:800;"><i class="fs-ico fs-ico-refresh" aria-hidden="true"></i> Coba lagi</a>';
+                if (note) note.innerHTML = '⚠️ ' + msg + ' <button type="button" onclick="if(window._fsDRetryPlay){window._fsDRetryPlay();}" style="color:var(--primary);font-weight:800;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline;"><i class="fs-ico fs-ico-refresh" aria-hidden="true"></i> Coba lagi</a>';
             }
             function _fsDLoadUrl(url, _retryDirect){
                 var v = document.getElementById('fsDramaVideo');
@@ -5598,7 +5598,7 @@
                     item.onclick = () => playTv1Channel(ch, item);
 
                     const logoHtml = ch.logo
-                        ? `<img src="${esc(ch.logo)}" loading="lazy" onerror="this.parentElement.innerHTML='📺'">`
+                        ? `<img src="${esc(ch.logo)}" alt="" loading="lazy" onerror="this.parentElement.innerHTML='📺'">`
                         : '📺';
 
                     item.innerHTML = `
@@ -6597,7 +6597,7 @@ function fsSchedRender(matches) {
                 var d = new Date(x.at || 0);
                 var when = isNaN(d.getTime()) ? '' : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
                 return '<div class="fs-komik-ch" onclick="fsKomikResume(\'' + _fsEsc(x.mangaId) + '\',\'' + _fsEsc(x.chapterId) + '\')">' +
-                    (x.cover ? '<img src="' + _fsEsc(x.cover) + '" style="width:40px;height:60px;object-fit:cover;border-radius:6px;">' : '') +
+                    (x.cover ? '<img src="' + _fsEsc(x.cover) + '" alt="" style="width:40px;height:60px;object-fit:cover;border-radius:6px;">' : '') +
                     '<div style="min-width:0;flex:1;"><div style="font-size:0.78rem;font-weight:800;color:#fff;">' + _fsEsc(x.title) + '</div>' +
                     '<div style="font-size:0.62rem;color:#B3A9A6;margin-top:2px;">Ch. ' + _fsEsc(x.chapter || '?') + ' (' + _fsEsc((x.lang || '').toUpperCase()) + ')' + (when ? ' • ' + when : '') + '</div></div>' +
                     '<span style="font-size:0.68rem;font-weight:800;color:var(--primary);">Lanjutkan →</span></div>';

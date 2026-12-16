@@ -1441,7 +1441,7 @@
 }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fs-v6.css?v=3">
+<link rel="stylesheet" href="fs-v6.css?v=4">
 </head>
 <body>
     <div id="sb-overlay" onclick="toggleNav()"></div>
@@ -1451,7 +1451,7 @@
 
     <!-- SCANLINES -->
     <div class="scanlines"></div>
-    <div id="modal-zoom" onclick="this.style.display='none'"><img id="zoom-target" src="" style="width:100%; height:auto;"></div>
+    <div id="modal-zoom" onclick="this.style.display='none'"><img id="zoom-target" src="" alt="" style="width:100%; height:auto;"></div>
     <div id="toast-stack"></div>
 
     <!-- POPUP PENGUMUMAN (pengganti tab News) -->
@@ -1568,7 +1568,7 @@
         <div class="auth-card">
             <p style="font-size:0.75rem;letter-spacing:3px;color:#E11D2E;font-weight:800;text-transform:uppercase;margin:0 0 10px;">Jurnal trading anggota</p>
             <h1 style="font-family:'Orbitron'; color:white; font-size:1.1rem;">FREEDOM SYNDICATE</h1>
-            <button class="btn-google" id="googleBtn" onclick="login()"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18"> LOGIN WITH GOOGLE</button>
+            <button class="btn-google" id="googleBtn" onclick="login()"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" width="18"> LOGIN WITH GOOGLE</button>
             <!-- FS v53.33: tamu boleh menutup layar login dan melihat journal dulu tanpa login -->
             <button class="auth-later" onclick="hideAuthScreen()">LIHAT DULU SEBAGAI TAMU</button>
             <p style="font-size:0.75rem;color:#B3A9A6;margin:16px 0 0;line-height:1.6;">Login dengan Google untuk membuka Journal trading.</p>
@@ -1800,8 +1800,8 @@
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"><div class="form-item"><label>RR</label><input type="text" id="rr" value="1:3"></div><div class="form-item"><label>P&L ($)</label><input type="number" id="pnl" placeholder="0.00"></div></div>
                     
                     <div class="photo-grid">
-                        <div class="upload-box"><label>BEFORE</label><input type="file" onchange="procImg(this, 'pb')"><img id="pb"></div>
-                        <div class="upload-box"><label>AFTER</label><input type="file" onchange="procImg(this, 'pa')"><img id="pa"></div>
+                        <div class="upload-box"><label>BEFORE</label><input type="file" onchange="procImg(this, 'pb')"><img id="pb" alt=""></div>
+                        <div class="upload-box"><label>AFTER</label><input type="file" onchange="procImg(this, 'pa')"><img id="pa" alt=""></div>
                     </div>
                     <button type="button" class="btn-save" onclick="save()">SIMPAN TRADE</button>
                 </div>
@@ -2556,7 +2556,7 @@
         <!-- ===================== FSX ADD-ON TABS ===================== -->
         <!-- BERANDA -->
         <div id="home-tab" class="tab-content"><div class="inner-padding">
-            <div class="hm-hero"><div class="fsb-aurora" aria-hidden="true"><span></span><span></span><span></span></div><div class="hm-av" id="hm-av">FS</div><div style="flex:1;min-width:0"><b id="hm-name">Halo!</b><small id="hm-mail"></small><br><span class="hm-badge free" id="hm-badge">MEMUAT…</span></div><button class="fsx-btn" onclick="FSX.go('account2-tab')"><i class="fs-ico fs-ico-gear" aria-hidden="true"></i></button><div class="hm-live" id="hm-live">Memuat info sesi…</div></div>
+            <div class="hm-hero"><div class="fsb-aurora" aria-hidden="true"><span></span><span></span><span></span></div><div class="hm-av" id="hm-av">FS</div><div style="flex:1;min-width:0"><b id="hm-name">Halo!</b><small id="hm-mail"></small><br><span class="hm-badge free" id="hm-badge">MEMUAT…</span></div><button class="fsx-btn" onclick="FSX.go('account2-tab')"> aria-label="Pengaturan akun"<i class="fs-ico fs-ico-gear" aria-hidden="true"></i></button><div class="hm-live" id="hm-live">Memuat info sesi…</div></div>
 
             <div class="hm-rec"><small style="font-family:Orbitron;font-size:12px;letter-spacing:1.5px;color:var(--muted)">TRACK RECORD JURNAL KAMU</small>
                 <div class="big" id="hm-pnl">$0.00</div>
@@ -3388,7 +3388,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                                 <div style="margin-top:4px">${statusBadge}</div>
                             </div>
                         </div>
-                        ${safeImg ? `<img src="${safeImg}" class="proof-card-img" data-proof-img="${safeImg}">` : '<div style="font-size:12px;color:var(--muted);padding:10px;text-align:center;">No image</div>'}
+                        ${safeImg ? `<img src="${safeImg}" alt="" class="proof-card-img" data-proof-img="${safeImg}">` : '<div style="font-size:12px;color:var(--muted);padding:10px;text-align:center;">No image</div>'}
                         ${actionBtns}
                     </div>`;
                 }).join('');
@@ -4162,7 +4162,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             });
             sorted.slice().reverse().forEach(t => { 
                 const card = document.createElement('div'); card.className = 'history-card'; 
-                card.innerHTML = `<div class="btn-del" onclick="del('${t.id}')"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></div><div class="h-header">${t.date} | ${t.time} | ${t.pair} (${t.res})</div><div class="h-detail"><b>Session:</b> ${t.session} | <b>Model:</b> ${t.entry_style}<br><b>POI:</b> ${t.poi && t.poi.length > 0 ? t.poi.join(', ') : '-'}<br><b>Margin:</b> $${t.margin} | <b>RR:</b> ${t.rr} | <b>P&L:</b> ${t.pnlUnit ? ((Number(t.pnl) || 0).toFixed(2) + ' ' + t.pnlUnit) : ('$' + t.pnl)}</div><div class="tracker-display">${t.bef ? `<img src="${t.bef}" class="tracker-img" onclick="openZoom('${t.bef}')">` : ''}${t.aft ? `<img src="${t.aft}" class="tracker-img" onclick="openZoom('${t.aft}')">` : ''}</div>`; 
+                card.innerHTML = `<div class="btn-del" onclick="del('${t.id}')"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></div><div class="h-header">${t.date} | ${t.time} | ${t.pair} (${t.res})</div><div class="h-detail"><b>Session:</b> ${t.session} | <b>Model:</b> ${t.entry_style}<br><b>POI:</b> ${t.poi && t.poi.length > 0 ? t.poi.join(', ') : '-'}<br><b>Margin:</b> $${t.margin} | <b>RR:</b> ${t.rr} | <b>P&L:</b> ${t.pnlUnit ? ((Number(t.pnl) || 0).toFixed(2) + ' ' + t.pnlUnit) : ('$' + t.pnl)}</div><div class="tracker-display">${t.bef ? `<img src="${t.bef}" alt="Foto sebelum" class="tracker-img" onclick="openZoom('${t.bef}')">` : ''}${t.aft ? `<img src="${t.aft}" alt="Foto sesudah" class="tracker-img" onclick="openZoom('${t.aft}')">` : ''}</div>`; 
                 h.appendChild(card);
             });
             var hm = document.getElementById('hist-mon'); if (hm) hm.innerHTML = h.innerHTML; // v4.1c: duplikat riwayat ke Tab Monitor (kartu tanpa id elemen — aman dari duplikat id)
@@ -4526,7 +4526,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             const c = document.createElement('div');
             c.className = 'tw' + (def.wide ? ' wide' : '') + (def.full ? ' full' : '') + (inst.c ? ' collapsed' : '');
             c.dataset.id = inst.id; c.dataset.type = inst.type; c._inst = inst; c._board = board;
-            c.innerHTML = `<div class="tw-head"><span class="tw-grip" title="Geser untuk pindah">⠿</span><span class="tw-title">${def.i ? def.i + ' ' : ''}${esc(def.t)}</span><button class="tw-hb col" title="Ciutkan">${inst.c ? '▾' : '▴'}</button>${board.remove ? '<button class="tw-hb x" title="Hapus widget"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button>' : ''}</div><div class="tw-body" style="${def.h ? 'height:' + def.h + 'px' : ''}"><div class="tw-load">MEMUAT…</div></div>`;
+            c.innerHTML = `<div class="tw-head"><span class="tw-grip" title="Geser untuk pindah">⠿</span><span class="tw-title">${def.i ? def.i + ' ' : ''}${esc(def.t)}</span><button class="tw-hb col" title="Ciutkan">${inst.c ? '▾' : '▴'}</button>${board.remove ? '<button class="tw-hb x" title="Hapus widget"> aria-label="Hapus widget"<i class="fs-ico fs-ico-x" aria-hidden="true"></i></button>' : ''}</div><div class="tw-body" style="${def.h ? 'height:' + def.h + 'px' : ''}"><div class="tw-load">MEMUAT…</div></div>`;
             if (board.remove) $('.x', c).onclick = () => removeWidget(inst.id);
             $('.col', c).onclick = e => { inst.c = !inst.c; c.classList.toggle('collapsed', inst.c); e.currentTarget.textContent = inst.c ? '▾' : '▴'; board.save(); };
             bindDrag(c, board);
@@ -4589,7 +4589,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         const CATS = ['DATA PASAR', 'ANALISA & BERITA', 'ALAT BANTU', 'PRODUKTIVITAS'];
         function openLibrary() {
             const counts = {}; layout.forEach(i => counts[i.type] = (counts[i.type] || 0) + 1);
-            let h = `<div class="fs-mbox"><div class="fs-mhead"><span style="font-size:18px"><i class="fs-ico fs-ico-grid" aria-hidden="true"></i></span><b>Pustaka Widget</b><span class="cnt">${layout.length} aktif</span><button class="fs-pop-x" onclick="fsCloseModal()"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button></div>`;
+            let h = `<div class="fs-mbox"><div class="fs-mhead"><span style="font-size:18px"><i class="fs-ico fs-ico-grid" aria-hidden="true"></i></span><b>Pustaka Widget</b><span class="cnt">${layout.length} aktif</span><button class="fs-pop-x" onclick="fsCloseModal()" aria-label="Tutup"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button></div>`;
             CATS.forEach(cat => {
                 const keys = Object.keys(W).filter(k => W[k].cat === cat && isTermType(k));
                 if (!keys.length) return;
@@ -4880,7 +4880,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 let fbNote = false; // true bila jawaban terakhir lewat fallback Pollinations (LLM7 penuh)
                 const provider = () => ls.get(K_PV, fsOn() ? 'fs' : 'poll');
                 const customUrl = () => (window.FS_AI_ENDPOINT || ls.get(K_EP, '') || '').trim();
-                body.innerHTML = `<div style="display:flex;justify-content:flex-end;gap:2px;padding:4px 8px;border-bottom:1px solid var(--border)"><button class="tw-hb" data-a="cfg" title="Pengaturan AI"><i class="fs-ico fs-ico-gear" aria-hidden="true"></i></button><button class="tw-hb" data-a="reset" title="Mulai ulang">↻</button></div>
+                body.innerHTML = `<div style="display:flex;justify-content:flex-end;gap:2px;padding:4px 8px;border-bottom:1px solid var(--border)"><button class="tw-hb" data-a="cfg" title="Pengaturan AI"> aria-label="Pengaturan AI"<i class="fs-ico fs-ico-gear" aria-hidden="true"></i></button><button class="tw-hb" data-a="reset" title="Mulai ulang">↻</button></div>
                 <div class="cf" style="display:none;padding:10px 12px;border-bottom:1px solid var(--border)">
                     <div class="tw-note" style="margin:0 0 8px;color:#FF3347;border:1px solid rgba(225,29,46,0.35);background:rgba(225,29,46,0.08);border-radius:8px;padding:8px 10px;"><b>Keamanan kunci:</b> API key yang kamu tempel hanya tersimpan di browser HP/komputer kamu sendiri, tidak dikirim ke server FS. Jangan tempel kunci milik orang lain, dan hapus jika sudah tidak dipakai. Paling aman: pakai <b>Freedom AI (gratis, tanpa key)</b>.</div>
                     <label class="tw-lbl">Sumber AI</label>
@@ -4893,7 +4893,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border)"><input class="tw-in ai-sym" placeholder="BTCUSDT" title="Simbol Binance: BTCUSDT, ETHUSDT, PAXGUSDT (proxy emas)" style="width:100px;font-size:12px"><select class="tw-sel ai-tf" style="width:68px"><option>15m</option><option>1h</option><option>4h</option><option>1d</option></select><label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px"><input type="checkbox" class="ai-cm" checked>Data live</label><label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px"><input type="checkbox" class="ai-cj">Jurnal</label></div>
                 <div class="ai-log"></div>
                 <div class="ai-sug">${['Analisa trend saat ini', 'Support & resistance key level', 'Review Jurnal Saya', 'Risiko yang perlu diperhatikan'].map(s => `<button><i class="fs-ico fs-ico-sparkles" aria-hidden="true"></i> ${s}</button>`).join('')}</div>
-                <div class="ai-in"><label class="ai-ph">Photo<input type="file" accept="image/*" style="display:none"></label><input class="tw-in" placeholder="Tanya apa saja…" style="font-size:14px"><button class="ai-send"><i class="fs-ico fs-ico-arrow-right" aria-hidden="true"></i></button></div>`;
+                <div class="ai-in"><label class="ai-ph">Photo<input type="file" accept="image/*" style="display:none"></label><input class="tw-in" placeholder="Tanya apa saja…" style="font-size:14px"><button class="ai-send"> aria-label="Kirim pesan"<i class="fs-ico fs-ico-arrow-right" aria-hidden="true"></i></button></div>`;
                 const log = $('.ai-log', body), inp = $('.ai-in .tw-in', body);
                 const eSym = $('.ai-sym', body), eTf = $('.ai-tf', body), eCm = $('.ai-cm', body), eCj = $('.ai-cj', body); let ctx = '';
                 eSym.value = ls.get('fs_ai_sym', 'BTCUSDT'); eTf.value = ls.get('fs_ai_tf', '1h');
@@ -5013,7 +5013,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 }
                 async function send(text) {
                     text = (text || inp.value).trim(); if (!text && !img) return; inp.value = '';
-                    add('me', (img ? `<img src="${img}">` : '') + fmt(text || '(analisa gambar)'));
+                    add('me', (img ? `<img src="${img}" alt="">` : '') + fmt(text || '(analisa gambar)'));
                     const isRev = /^review jurnal/i.test(text); const wantJ = isRev || eCj.checked; ls.set('fs_ai_sym', eSym.value.trim().toUpperCase()); ls.set('fs_ai_tf', eTf.value);
                     hist.push({ role: 'user', content: isRev ? REVIEW_Q : (text || 'Tolong analisa gambar chart ini.') });
                     const sent = img; img = null; $('.ai-ph', body).style.borderColor = '';
@@ -5365,7 +5365,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             f.onchange = () => { if (f.files[0]) importFile(f.files[0]); }; f.click();
         }
         function connectModal() {
-            openModal(`<div class="fs-mbox" style="max-width:520px"><div class="fs-mhead"><b>Connect Account</b><button class="fs-pop-x" onclick="fsCloseModal()"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button></div>
+            openModal(`<div class="fs-mbox" style="max-width:520px"><div class="fs-mhead"><b>Connect Account</b><button class="fs-pop-x" onclick="fsCloseModal()" aria-label="Tutup"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button></div>
             <div class="cn-grid"><div class="cn-card" data-c="mt5"><b>Import Laporan</b><small>MT5 .xlsx</small></div>
             <div class="cn-card" data-c="ct"><b>cTrader</b><small>Open API</small></div></div></div>`, m => {
                 m.onclick = e => {
@@ -5467,7 +5467,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 function board() {
                     return Object.keys(RNAME).map(k => {
                         const L = rules[k], on = L.filter(r => r.on).length;
-                        return `<div class="tr-cat ${k} ${shut[k] ? 'shut' : ''}"><div class="tr-ch" data-s="${k}"><span class="dot"></span>${RNAME[k]}<span class="sp"></span><span class="ct">${on}/${L.length}</span><span class="cv">⌃</span></div><div class="tr-cb">${L.map(r => editing === r.id ? `<div class="tr-form"><textarea data-e="${r.id}" rows="2">${esc(r.t)}</textarea><div class="bt"><button class="ok" data-es="${k}|${r.id}">Simpan</button><button class="no" data-ec="1">Batal</button></div></div>` : `<div class="tr-it ${r.on ? '' : 'off'}"><button class="tr-tg ${r.on ? 'on' : ''}" data-t="${k}|${r.id}">${r.on ? '✓' : ''}</button><span class="tx">${esc(r.t)}</span><button class="tr-ib" data-ed="${r.id}"><i class="fs-ico fs-ico-edit" aria-hidden="true"></i></button><button class="tr-ib d" data-d="${k}|${r.id}"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button></div>`).join('')}
+                        return `<div class="tr-cat ${k} ${shut[k] ? 'shut' : ''}"><div class="tr-ch" data-s="${k}"><span class="dot"></span>${RNAME[k]}<span class="sp"></span><span class="ct">${on}/${L.length}</span><span class="cv">⌃</span></div><div class="tr-cb">${L.map(r => editing === r.id ? `<div class="tr-form"><textarea data-e="${r.id}" rows="2">${esc(r.t)}</textarea><div class="bt"><button class="ok" data-es="${k}|${r.id}">Simpan</button><button class="no" data-ec="1">Batal</button></div></div>` : `<div class="tr-it ${r.on ? '' : 'off'}"><button class="tr-tg ${r.on ? 'on' : ''}" data-t="${k}|${r.id}">${r.on ? '✓' : ''}</button><span class="tx">${esc(r.t)}</span><button class="tr-ib" data-ed="${r.id}"> aria-label="Ubah transaksi"<i class="fs-ico fs-ico-edit" aria-hidden="true"></i></button><button class="tr-ib d" data-d="${k}|${r.id}"> aria-label="Hapus transaksi"<i class="fs-ico fs-ico-x" aria-hidden="true"></i></button></div>`).join('')}
                         ${adding === k ? `<div class="tr-form"><textarea id="tr-new" rows="2" placeholder="Tulis rule… (Enter untuk simpan)"></textarea><div class="bt"><button class="ok" data-as="${k}">Tambah</button><button class="no" data-ac="1">Batal</button></div></div>` : `<div class="tr-add" data-a="${k}"><i class="fs-ico fs-ico-plus" aria-hidden="true"></i> Add rule</div>`}</div></div>`;
                     }).join('');
                 }
@@ -5477,7 +5477,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                     let h = `<div class="pc-top"><span>${done ? 'Selesai' : 'Step ' + (st.i + 1) + ' / ' + n}</span><b>${pass} lulus</b></div><div class="pc-bar"><i style="width:${Math.round(st.res.length / n * 100)}%"></i></div><div class="pc-start"><i class="fs-ico fs-ico-play" aria-hidden="true"></i> START</div><div class="pc-line ${st.i > 0 ? 'on' : ''}"></div>`;
                     F.forEach((r, i) => {
                         const cls = i < st.res.length ? (st.res[i] ? 'ok' : 'bad') : i === st.i ? 'cur' : '';
-                        h += `<div class="pc-step ${cls}"><span class="pc-n">${cls === 'ok' ? '✓' : cls === 'bad' ? '✕' : i + 1}</span><span class="pc-cat ${r.k}">${r.k[0].toUpperCase() + r.k.slice(1)}</span><span class="pc-tx">${esc(r.t)}</span><button class="pc-b ${cls === 'ok' ? 'on-ok' : ''}" data-p="1"><i class="fs-ico fs-ico-check" aria-hidden="true"></i></button><button class="pc-b ${cls === 'bad' ? 'on-bad' : ''}" data-p="0"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button></div>${i < n - 1 ? `<div class="pc-line ${i < st.res.length ? 'on' : ''}"></div>` : ''}`;
+                        h += `<div class="pc-step ${cls}"><span class="pc-n">${cls === 'ok' ? '✓' : cls === 'bad' ? '✕' : i + 1}</span><span class="pc-cat ${r.k}">${r.k[0].toUpperCase() + r.k.slice(1)}</span><span class="pc-tx">${esc(r.t)}</span><button class="pc-b ${cls === 'ok' ? 'on-ok' : ''}" data-p="1"> aria-label="Sesuai rencana"<i class="fs-ico fs-ico-check" aria-hidden="true"></i></button><button class="pc-b ${cls === 'bad' ? 'on-bad' : ''}" data-p="0"> aria-label="Tidak sesuai rencana"<i class="fs-ico fs-ico-x" aria-hidden="true"></i></button></div>${i < n - 1 ? `<div class="pc-line ${i < st.res.length ? 'on' : ''}"></div>` : ''}`;
                     });
                     if (done) { const ok = pass === n; h += `<div class="pc-verdict ${ok ? 'ok' : 'bad'}">${ok ? '<b>Semua rule terpenuhi.</b><br>Setup valid, eksekusi sesuai rencana.' : '<b>' + (n - pass) + ' rule belum terpenuhi.</b><br>Jangan entry sampai semua rule lulus.'}</div>`; }
                     return h;

@@ -17,7 +17,8 @@
 // ini HP bisa tetap memegang hiburan.html lama dari cache).
 // MUSIK v54.4 16 Des 2026: fs-v13 -> fs-v14 (tidak ada preview 30 dtk;
 // bump supaya shell hiburan.html di HP langsung terganti versi baru).
-var FS_CACHE = 'fs-v14';
+// BERANDA v2 v54.5 16 Des 2026: fs-v14 -> fs-v15 (Beranda v2 + a11y).
+var FS_CACHE = 'fs-v15';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/trading.html', '/lainnya.html', '/garapan.html', '/journal.html',

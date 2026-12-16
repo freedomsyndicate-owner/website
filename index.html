@@ -133,16 +133,7 @@
         // --- 6. DISABLE PRINT ---
         window.addEventListener('beforeprint', function(e){ e.preventDefault(); window.stop(); });
 
-        // --- 7. CSS ANTI SELECT (inline, berlaku sejak awal render) ---
-        var _s = document.createElement('style');
-        _s.textContent = [
-            '* { -webkit-user-select:none!important; -moz-user-select:none!important;',
-            '-ms-user-select:none!important; user-select:none!important;',
-            '-webkit-touch-callout:none!important; }',
-            'input, textarea, [contenteditable] {',
-            '-webkit-user-select:text!important; user-select:text!important; }'
-        ].join('');
-        document.head.appendChild(_s);
+        // --- 7. CSS ANTI SELECT: pindah ke fs-v6.css (v54.5, dedup) ---
 
     })();
     </script>
@@ -217,9 +208,114 @@
     <!-- FS REDESIGN v2: topbar + bottomnav + header tab konsisten + glass lebih terasa -->
     <link rel="stylesheet" href="fs-bento.css?v=v54">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fs-v6.css?v=3">
+<link rel="stylesheet" href="fs-v6.css?v=4">
+<style>
+/* Beranda v2 (disetujui Asep 16 Des 2026) */
+@keyframes naik{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes denyut{0%,100%{opacity:.55}50%{opacity:1}}
+.v2-naik{animation:naik .7s cubic-bezier(.22,1,.36,1) both}
+@media(prefers-reduced-motion:reduce){.v2-naik{animation:none}}
+/* Hero */
+.v2-hero{display:grid;grid-template-columns:1.08fr .92fr;gap:48px;align-items:center;padding:72px 0 56px}
+.v2-kicker{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#FF3347;font-weight:800;display:flex;align-items:center;gap:12px}
+.v2-kicker::before{content:"";width:28px;height:2px;background:#E11D2E;border-radius:2px}
+.v2-hero h1{font-size:clamp(36px,4.6vw,58px);line-height:1.08;font-weight:800;letter-spacing:-.02em;margin:20px 0 16px}
+.v2-hero h1 em{font-style:normal;color:#FF3347}
+.v2-sub{font-size:16px;line-height:1.65;color:#B3A9A6;max-width:52ch}
+.v2-aksi{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.v2-cta{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,#FF3347,#E11D2E);padding:16px 28px;border-radius:999px;box-shadow:0 12px 36px rgba(225,29,46,.38);transition:transform .25s,box-shadow .25s}
+.v2-cta:hover{transform:translateY(-2px);box-shadow:0 16px 44px rgba(225,29,46,.48)}
+.v2-cta2{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:15px;color:#F7F3F1;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);padding:16px 24px;border-radius:999px;transition:background .25s}
+.v2-cta2:hover{background:rgba(255,255,255,.075)}
+.v2-catatan{margin-top:16px;font-size:13px;color:#7D7370}
+/* Panel bukti isi */
+.v2-panel{border:1px solid rgba(255,255,255,.10);border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.045));padding:24px;backdrop-filter:blur(12px)}
+.v2-panel h2{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#B3A9A6;display:flex;align-items:center;gap:8px}
+.v2-titik{width:8px;height:8px;border-radius:50%;background:#FF3347;animation:denyut 2.4s ease-in-out infinite}
+.v2-isi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.v2-isi a{display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;font-size:13px;font-weight:700;color:#F7F3F1;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);transition:background .25s,transform .25s}
+.v2-isi a:hover{background:rgba(255,255,255,.075);transform:translateY(-1px)}
+.v2-isi svg{color:#B3A9A6}
+.v2-panel p{margin-top:16px;font-size:13px;line-height:1.6;color:#B3A9A6}
+.v2-panel p b{color:#F7F3F1}
+/* Sosial sekunder */
+.v2-sosial{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0 56px}
+.v2-sosial span{font-size:13px;color:#7D7370;font-weight:700;margin-right:4px}
+.v2-sosial a{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.045);font-size:13px;font-weight:700;color:#B3A9A6;transition:color .25s,background .25s}
+.v2-sosial a:hover{color:#F7F3F1;background:rgba(255,255,255,.075)}
+/* Kartu hierarki */
+.v2-seksi{padding:16px 0 56px}
+.v2-seksi>h2{font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:-.01em}
+.v2-seksi>.v2-antar{color:#B3A9A6;font-size:15px;line-height:1.6;margin:8px 0 24px;max-width:60ch}
+.v2-kartu{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+.v2-utama{grid-row:span 2;border:1px solid rgba(255,51,71,.35);border-radius:24px;padding:32px;background:radial-gradient(420px 240px at 90% -10%,rgba(225,29,46,.16),transparent 70%),linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.045));display:flex;flex-direction:column;transition:transform .3s}
+.v2-utama:hover,.v2-kecil:hover{transform:translateY(-3px)}
+.v2-ikon{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.10);color:#F7F3F1}
+.v2-utama .v2-ikon{background:linear-gradient(140deg,#FF3347,#E11D2E);border:0;color:#fff;box-shadow:0 8px 24px rgba(225,29,46,.35)}
+.v2-kartu h3{font-size:22px;font-weight:800;margin:20px 0 8px}
+.v2-kecil h3{font-size:18px;margin:16px 0 8px}
+.v2-kartu p{color:#B3A9A6;font-size:14px;line-height:1.65}
+.v2-utama p{font-size:15px;max-width:44ch}
+.v2-rincian{list-style:none;margin-top:20px;display:grid;gap:10px}
+.v2-rincian li{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600}
+.v2-rincian svg{color:#FF3347}
+.v2-grafik{margin-top:24px;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:16px 16px 10px;background:rgba(0,0,0,.25)}
+.v2-grafik span{display:block;margin-top:8px;font-size:11px;color:#7D7370;letter-spacing:.04em}
+.v2-tautan{margin-top:auto;padding-top:24px;display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:#F7F3F1}
+.v2-tautan svg{transition:transform .25s}
+a:hover .v2-tautan svg{transform:translateX(4px)}
+.v2-kecil{border:1px solid rgba(255,255,255,.10);border-radius:24px;padding:24px;background:rgba(255,255,255,.045);display:flex;flex-direction:column;transition:transform .3s,background .3s}
+.v2-kecil:hover{background:rgba(255,255,255,.075)}
+@media(max-width:860px){.v2-hero{grid-template-columns:1fr;gap:32px;padding:48px 0 40px}.v2-kartu{grid-template-columns:1fr}.v2-utama{grid-row:auto}}
+@media(max-width:430px){h1{font-size:34px}.v2-aksi .v2-cta,.v2-aksi .v2-cta2{width:100%;justify-content:center}.v2-isi{grid-template-columns:1fr 1fr}.v2-isi a{font-size:12px;padding:10px;gap:8px}.v2-utama,.v2-kecil{padding:24px}}
+.v2-aurora{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.v2-aurora i{position:absolute;border-radius:50%;filter:blur(70px);will-change:transform}
+@keyframes aurora1{from{transform:translate(0,0) scale(1)}to{transform:translate(-6vw,5vh) scale(1.15)}}
+@keyframes aurora2{from{transform:translate(0,0) scale(1.1)}to{transform:translate(7vw,-4vh) scale(.95)}}
+.v2-gridlatar{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:72px 72px;-webkit-mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 75%)}
+.nav a:active,.v2-cta:active,.v2-cta2:active,.v2-sosial a:active,.v2-isi a:active{transform:scale(.97)}
+.v2-hero h1{font-size:clamp(42px,5.6vw,72px);line-height:1.04;letter-spacing:-.025em}
+.v2-hero h1 em{background:linear-gradient(100deg,#FF3347,#FF8A94 45%,#E11D2E 70%,#FF3347);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:kilau 5s ease-in-out infinite}
+@keyframes kilau{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.v2-cta{position:relative;overflow:hidden;transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .3s}
+.v2-cta::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);animation:sapu 3.6s cubic-bezier(.22,1,.36,1) infinite}
+@keyframes sapu{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+.v2-panel,.v2-utama,.v2-kecil,details{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03) 55%,rgba(225,29,46,.05));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.10)}
+.v2-panel::before,.v2-utama::before,.v2-kecil::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(150deg,rgba(255,138,148,.55),rgba(255,255,255,.08) 35%,rgba(255,255,255,.03) 60%,rgba(225,29,46,.45));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.v2-panel{transform-style:preserve-3d;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.v2-utama{box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 70px rgba(225,29,46,.14),inset 0 1px 0 rgba(255,255,255,.12)}
+.v2-utama,.v2-kecil{overflow:hidden;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}
+.v2-utama::after,.v2-kecil::after{content:"";position:absolute;inset:0;background:radial-gradient(420px 200px at var(--mx,80%) var(--my,-10%),rgba(255,51,71,.16),transparent 65%);opacity:0;transition:opacity .4s;pointer-events:none}
+.v2-utama:hover::after,.v2-kecil:hover::after{opacity:1}
+.v2-utama:active,.v2-kecil:active{transform:scale(.985)}
+.v2-isi a{transition:background .25s,transform .2s cubic-bezier(.22,1,.36,1),border-color .25s}
+.v2-isi a:hover{border-color:rgba(255,51,71,.4)}
+.v2-isi a:hover svg{color:#FF3347}
+.v2-ticker{overflow:hidden;border-block:1px solid rgba(255,255,255,.08);padding:14px 0;margin:0 0 40px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.v2-ticker-isi{display:flex;gap:28px;width:max-content;animation:jalan 30s linear infinite;font-size:13px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#B3A9A6;white-space:nowrap}
+.v2-ticker-isi b{color:#FF3347;font-size:9px;align-self:center}
+@keyframes jalan{to{transform:translateX(-50%)}}
+.v2-grafik .v2-garis{stroke-dasharray:100;stroke-dashoffset:100;animation:gambar 2.6s cubic-bezier(.22,1,.36,1) .5s forwards}
+@keyframes gambar{to{stroke-dashoffset:0}}
+.v2-grafik .v2-area{opacity:0;animation:muncul 1.2s ease 2.2s forwards}
+@keyframes muncul{to{opacity:1}}
+.v2-denyut-ring{transform-origin:490px 34px;animation:ring 2.2s ease-out 3s infinite}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){.v2-aurora i,.v2-ticker-isi,.v2-hero h1 em,.v2-cta::after,.v2-denyut-ring{animation:none}.v2-grafik .v2-garis{stroke-dashoffset:0;animation:none}.v2-grafik .v2-area{opacity:1;animation:none}}
+/* v54.5 wadah live */
+.main-wrapper.fs-home{max-width:1180px;text-align:left;position:relative;z-index:1}
+.fs-home-v2 a{text-decoration:none;color:inherit}
+.fs-home-v2 .v2-hero h1{text-transform:none}
+.fs-home-v2 .v2-rincian{padding:0}
+.fs-home-v2 .fs-faq{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03) 55%,rgba(225,29,46,.05));border:1px solid rgba(255,255,255,.10);border-radius:16px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.fs-home-v2 .v2-hero{padding-top:24px}
+@media(max-width:860px){.fs-home-v2 .v2-hero{padding-top:8px}}
+
+</style>
 </head>
 <body>
+<div class="v2-aurora" aria-hidden="true"><i class="v2-a1"></i><i class="v2-a2"></i><i class="v2-a3"></i></div>
+<div class="v2-gridlatar" aria-hidden="true"></div>
     <!-- === MAIN CONTENT === -->
 
     <header class="topbar"><button class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu"><i class="fs-ico fs-ico-menu" aria-hidden="true"></i></button><span class="topbar-title">FREEDOM <b>SYNDICATE</b></span><button class="topbar-search" onclick="fsSearchOpen()" aria-label="Cari di situs"><i class="fs-ico fs-ico-search" aria-hidden="true"></i> <span class="tb-lbl">Cari</span></button><button class="topbar-ai" onclick="location.href='ai.html'"><i class="fs-ico fs-ico-robot" aria-hidden="true"></i> <span class="tb-lbl">Chat Ai</span></button></header>
@@ -254,35 +350,98 @@
     </nav>
 
     <div class="main-wrapper fs-home">
-        <h2 class="fs-hero-title">FREEDOM <span class="fs-hero-accent">SYNDICATE</span></h2>
+        <div id="home" class="tab-content active fs-home-v2">
+<section class="v2-hero">
+  <div>
+    <p class="v2-kicker v2-naik v2-d1">Hub Freedom Syndicate</p>
+    <h1 class="v2-naik v2-d2">Trading, garapan, dan hiburan. <em>Satu hub,</em> satu tempat.</h1>
+    <p class="v2-sub v2-naik v2-d3">Analisa dan set-up teknikal, garapan yang sudah dicek, musik, movie, live TV, komik, sampai Al Qur&rsquo;an — dibuka dari satu beranda. Sebagian besar gratis; Journal VIP untuk member.</p>
+    <div class="v2-aksi v2-naik v2-d4">
+      <a class="v2-cta" href="https://t.me/freedom_syndicate_Bot">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 3 10.5 13.5"/><path d="M21 3 14 21l-3.5-7.5L3 10z"/></svg>
+        Gabung Telegram</a>
+      <a class="v2-cta2" href="#isi-hub">Lihat isi hub</a>
+    </div>
+    <p class="v2-catatan v2-naik v2-d4">Info garapan dan update komunitas paling cepat lewat Telegram.</p>
+  </div>
 
-        <div id="home" class="tab-content active">
-            <div class="intro-box fsb-card">
-                <p class="description">
-                    <b>Freedom Syndicate</b> itu hub gratis buat member: Trading, Game, Musik, Movie, Live TV, Komik, Chat Ai, Al Qur'an, Garapan gratis yang udah dicek, sampai Keluh Kesah, Nobar, dan Aplikasi MOD. Semua di satu tempat, tinggal klik.
-                </p>
-            </div>
-            <div class="social-grid">
-                <a href="https://t.me/freedom_syndicate_Bot" class="social-btn btn-tg">TELEGRAM</a>
-                <a href="https://discord.gg/hUf7D4jaNJ" class="social-btn btn-dc">DISCORD</a>
-                <a href="https://whatsapp.com/channel/0029VanKWrx7oQhdS7iEh43l" class="social-btn btn-wa">WHATSAPP</a>
-                <a href="https://www.tiktok.com/@freedom_syndicate" class="social-btn btn-tt">TIKTOK</a>
-                <a href="https://www.instagram.com/freedom__syndicate" class="social-btn btn-ig">INSTAGRAM</a>
-                <a href="https://www.facebook.com/share/18TPqtZgH2/" class="social-btn btn-fb">FACEBOOK</a>
-            </div>
-            <!-- ===== LEDGER BENTO (v46, ala Scrolltide "Ledger Bento" — dibangun sendiri, tanpa langganan) ===== -->
-            <section class="fsb-section" aria-label="Fitur trading">
-                <h3 class="fsb-section__title">Trading</h3>
-                <p class="fsb-section__sub">Analisa dan Chat Ai gratis, tanpa login.</p>
-                <div class="fsb-grid" style="margin-top:16px;">
-                    <a href="trading.html" class="fsb-card fsb-span-6"><p class="fsb-card__title">Market Hub</p><p class="fsb-card__sub">Analisa dan set-up teknikal.</p></a>
-                    <a href="ai.html" class="fsb-card fsb-span-6"><p class="fsb-card__title">Chat Ai</p><p class="fsb-card__sub">Asisten AI gratis, tanpa API key — analisa chart XAUUSD &amp; BTC.</p></a>
-                    <a href="garapan.html" class="fsb-card fsb-span-6"><p class="fsb-card__title">Info Garapan</p><p class="fsb-card__sub">Airdrop, testnet, dan garapan website — hanya yang gratis dan sudah dicek.</p></a>
-                </div>
-            </section>
+  <aside class="v2-panel v2-naik v2-d3" id="isi-hub" aria-label="Isi hub Freedom Syndicate">
+    <h2><span class="v2-titik"></span>Isi hub saat ini</h2>
+    <div class="v2-isi">
+      <a href="trading.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 4-5 3 3 5-7"/></svg>Trading</a>
+      <a href="garapan.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5S12 3 12 8zm0 0s4 0 4-2.5S12 3 12 8z"/></svg>Garapan gratis</a>
+      <a href="ai.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-linecap="round"/></svg>Chat Ai</a>
+      <a href="hiburan.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>Musik</a>
+      <a href="hiburan.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.5 5 2.5-5 2.5z"/></svg>Movie</a>
+      <a href="hiburan.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="m8 3 4 4 4-4"/></svg>Live TV</a>
+      <a href="hiburan.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1z"/><path d="M5 16a1 1 0 0 1 1-1h13"/></svg>Komik</a>
+      <a href="game.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 8h10a5 5 0 0 1 5 5c0 2.8-2.2 5-5 5-1.5 0-2.4-.7-3.2-1.6H10.2C9.4 17.3 8.5 18 7 18a5 5 0 0 1-5-5 5 5 0 0 1 5-5z"/><path d="M7.5 11v4M5.5 13h4" stroke-linecap="round"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18.5" cy="14" r=".6" fill="currentColor"/></svg>Game</a>
+      <a href="ibadah.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 5c-2-1.6-4.5-2-8-2v16c3.5 0 6 .4 8 2 2-1.6 4.5-2 8-2V3c-3.5 0-6 .4-8 2zm0 0v16"/></svg>Al Qur&rsquo;an</a>
+      <a href="lainnya.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.3-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.7-9 9-9 9z"/></svg>Keluh Kesah</a>
+      <a href="hiburan.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 15.4c1.4.8 2.3 2.3 2.6 4.6"/></svg>Nobar</a>
+      <a href="tools.html#download"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19h16"/></svg>Aplikasi MOD</a>
+    </div>
+    <p>Garapan yang tampil hanya yang <b>gratis dan sudah dicek</b> — bukan daftar asal tempel.</p>
+  </aside>
+</section>
+
+
+<div class="v2-ticker" aria-hidden="true"><div class="v2-ticker-isi">
+<span>Trading</span><b>◆</b><span>Garapan Gratis</span><b>◆</b><span>Chat Ai</span><b>◆</b><span>Musik Full</span><b>◆</b><span>Live TV</span><b>◆</b><span>Movie</span><b>◆</b><span>Komik</span><b>◆</b><span>Al Qur&rsquo;an</span><b>◆</b><span>Game</span><b>◆</b><span>Nobar</span><b>◆</b>
+<span>Trading</span><b>◆</b><span>Garapan Gratis</span><b>◆</b><span>Chat Ai</span><b>◆</b><span>Musik Full</span><b>◆</b><span>Live TV</span><b>◆</b><span>Movie</span><b>◆</b><span>Komik</span><b>◆</b><span>Al Qur&rsquo;an</span><b>◆</b><span>Game</span><b>◆</b><span>Nobar</span><b>◆</b>
+</div></div>
+<nav class="v2-sosial" aria-label="Media sosial Freedom Syndicate">
+  <span>Ikuti juga:</span>
+  <a href="https://discord.gg/hUf7D4jaNJ">Discord</a>
+  <a href="https://whatsapp.com/channel/0029VanKWrx7oQhdS7iEh43l">WhatsApp</a>
+  <a href="https://www.tiktok.com/@freedom_syndicate">TikTok</a>
+  <a href="https://www.instagram.com/freedom__syndicate">Instagram</a>
+  <a href="https://www.facebook.com/share/18TPqtZgH2/">Facebook</a>
+</nav>
+
+<section class="v2-seksi">
+  <h2>Mulai dari yang paling sering dibuka</h2>
+  <p class="v2-antar">Tiga pintu utama hub ini. Market Hub untuk analisa, Chat Ai untuk tanya cepat, Info Garapan untuk peluang gratis yang sudah dicek.</p>
+  <div class="v2-kartu">
+    <a class="v2-utama" href="trading.html">
+      <span class="v2-ikon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 4-5 3 3 5-7"/></svg></span>
+      <h3>Market Hub</h3>
+      <p>Analisa dan set-up teknikal untuk membaca arah market sebelum ambil posisi — bukan sinyal asal bunyi.</p>
+      <ul class="v2-rincian">
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>Chart dan analisa teknikal</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>Set-up yang bisa dipelajari ulang</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>Jurnal untuk mencatat hasil trading</li>
+      </ul>
+      <div class="v2-grafik" aria-hidden="true">
+        <svg viewBox="0 0 560 150" preserveAspectRatio="none" width="100%" height="128">
+          <defs><linearGradient id="isi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF3347" stop-opacity=".28"/><stop offset="1" stop-color="#FF3347" stop-opacity="0"/></linearGradient></defs>
+          <g stroke="rgba(255,255,255,.07)"><path d="M0 37h560M0 75h560M0 112h560"/></g>
+          <path class="v2-area" d="M0 122 70 108 130 118 200 84 270 96 340 58 420 70 490 34 560 44V150H0Z" fill="url(#isi)"/>
+          <path class="v2-garis" pathLength="100" d="M0 122 70 108 130 118 200 84 270 96 340 58 420 70 490 34 560 44" fill="none" stroke="#FF3347" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle class="v2-denyut-ring" cx="490" cy="34" r="4.5" fill="none" stroke="#FF3347" stroke-width="2"/><circle class="v2-titik-hidup" cx="490" cy="34" r="4.5" fill="#F7F3F1"/>
+        </svg>
+        <span>Ilustrasi arah market — data live ada di Market Hub</span>
+      </div>
+      <span class="v2-tautan">Buka Market Hub <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m0 0-6-6m6 6-6 6"/></svg></span>
+    </a>
+    <a class="v2-kecil" href="ai.html">
+      <span class="v2-ikon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-linecap="round"/></svg></span>
+      <h3>Chat Ai</h3>
+      <p>Asisten AI gratis tanpa API key. Tanya apa saja, termasuk analisa chart XAUUSD &amp; BTC.</p>
+      <span class="v2-tautan">Tanya Chat Ai <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m0 0-6-6m6 6-6 6"/></svg></span>
+    </a>
+    <a class="v2-kecil" href="garapan.html">
+      <span class="v2-ikon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5S12 3 12 8zm0 0s4 0 4-2.5S12 3 12 8z"/></svg></span>
+      <h3>Info Garapan</h3>
+      <p>Airdrop, testnet, dan garapan website — hanya yang gratis dan sudah dicek dulu.</p>
+      <span class="v2-tautan">Lihat garapan <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m0 0-6-6m6 6-6 6"/></svg></span>
+    </a>
+  </div>
+</section>
+
             <!-- ===== FAQ (saran review Wafa, 17 Nov 2026) ===== -->
             <section id="faq" class="fs-home-section fsb-section">
-                <h3 class="fsb-section__title">Pertanyaan Umum</h3>
+                <h2 class="fsb-section__title">Sering ditanyakan</h2>
                 <details class="fs-faq"><summary>Apa itu FREEDOM SYNDICATE?</summary><p>FREEDOM SYNDICATE itu komunitas dan hub online: trading, garapan gratis, musik, game, movie, Live TV, komik, Chat Ai, Al Qur'an, sampai ruang Keluh Kesah. Sebagian besar gratis, di satu website ini.</p></details>
                 <details class="fs-faq"><summary>Apakah semua fitur di website ini gratis?</summary><p>Tidak semua. Gratis tanpa login: Live TV, Musik, Movie, Komik, Game, Chat Ai, Tools, Al-Qur'an, dan Garapan. Garapan yang kami bagikan juga hanya yang gratis dan sudah dicek: tanpa modal, tanpa gas, tanpa deposit. Kalau ada yang meminta bayaran atas nama kami, itu bukan dari Freedom Syndicate.</p></details>
                 <details class="fs-faq"><summary>Bagaimana cara gabung ke Telegram / Discord?</summary><p>Klik tombol Telegram atau Discord di Beranda. Telegram: channel @freedomsyndicate dan bot @freedom_syndicate_Bot. Discord: discord.gg/hUf7D4jaNJ. Ada juga channel WhatsApp, TikTok, dan Instagram kami.</p></details>
@@ -539,6 +698,25 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ 
     });
     </script>
     <script src="tv.js?v=5318"></script>
-<script src="fs-v6.js?v=2" defer></script>
+
+    <script>
+    /* Beranda v2: glow mengikuti kursor + tilt panel isi hub */
+    (function(){
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.querySelectorAll('.v2-utama,.v2-kecil').forEach(function(k){
+        k.addEventListener('pointermove', function(e){ var r = k.getBoundingClientRect();
+          k.style.setProperty('--mx', ((e.clientX-r.left)/r.width*100)+'%');
+          k.style.setProperty('--my', ((e.clientY-r.top)/r.height*100)+'%'); });
+      });
+      var panel = document.querySelector('.v2-panel');
+      if (panel && !reduce && matchMedia('(pointer:fine)').matches) {
+        panel.addEventListener('pointermove', function(e){ var r = panel.getBoundingClientRect();
+          var x = (e.clientX-r.left)/r.width-.5, y = (e.clientY-r.top)/r.height-.5;
+          panel.style.transform = 'perspective(900px) rotateY('+(x*5)+'deg) rotateX('+(-y*5)+'deg)'; });
+        panel.addEventListener('pointerleave', function(){ panel.style.transform=''; });
+      }
+    })();
+    </script>
+    <script src="fs-v6.js?v=2" defer></script>
 </body>
 </html>

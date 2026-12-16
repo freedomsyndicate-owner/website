@@ -127,16 +127,7 @@
         // --- 6. DISABLE PRINT ---
         window.addEventListener('beforeprint', function(e){ e.preventDefault(); window.stop(); });
 
-        // --- 7. CSS ANTI SELECT (inline, berlaku sejak awal render) ---
-        var _s = document.createElement('style');
-        _s.textContent = [
-            '* { -webkit-user-select:none!important; -moz-user-select:none!important;',
-            '-ms-user-select:none!important; user-select:none!important;',
-            '-webkit-touch-callout:none!important; }',
-            'input, textarea, [contenteditable] {',
-            '-webkit-user-select:text!important; user-select:text!important; }'
-        ].join('');
-        document.head.appendChild(_s);
+        // --- 7. CSS ANTI SELECT: pindah ke fs-v6.css (v54.5, dedup) ---
 
     })();
     </script>
@@ -171,7 +162,7 @@ function _fsFetchJson(url, ms) {
     </script>
     <link rel="stylesheet" href="fs-bento.css?v=v54">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fs-v6.css?v=3">
+<link rel="stylesheet" href="fs-v6.css?v=4">
 </head>
 <body>
     <header class="topbar"><button class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu"><i class="fs-ico fs-ico-menu" aria-hidden="true"></i></button><span class="topbar-title">FREEDOM <b>SYNDICATE</b></span><button class="topbar-ai" onclick="location.href='ai.html'"><i class="fs-ico fs-ico-robot" aria-hidden="true"></i> <span class="tb-lbl">Chat Ai</span></button></header>
@@ -206,7 +197,7 @@ function _fsFetchJson(url, ms) {
     </nav>
 
     <div class="main-wrapper">
-        <h2 class="fs-hero-title">FREEDOM SYNDICATE</h2>
+        <h1 class="fs-hero-title">FREEDOM SYNDICATE</h1>
 
 <!-- ===== TOOLS TAB (PDF Tools + Open Gym + Podcast/Sound Center) ===== -->
         <!-- Ketiga aplikasi itu native (Kotlin / React+Node / Flutter): kodenya TIDAK
@@ -447,7 +438,7 @@ function _fsFetchJson(url, ms) {
         <div id="fsWaNumber" style="font-size:0.85rem;font-weight:800;color:#fff;margin-top:2px;"></div>
         <div id="fsWaLink" style="font-size:0.65rem;color:#86efac;word-break:break-all;margin-top:6px;"></div>
         <div style="display:flex;gap:6px;margin-top:10px;">
-            <a id="fsWaOpen" href="#" target="_blank" rel="noopener" style="flex:1;text-align:center;background:#25d366;color:#000;border-radius:8px;padding:11px;font-weight:900;font-size:0.8rem;text-decoration:none;"><i class="fs-ico fs-ico-chat" aria-hidden="true"></i> Buka di WhatsApp</a>
+            <a id="fsWaOpen" href="#" target="_blank" rel="noopener" aria-disabled="true" onclick="if(this.getAttribute('href')==='#')return false;" style="flex:1;text-align:center;background:#25d366;color:#000;border-radius:8px;padding:11px;font-weight:900;font-size:0.8rem;text-decoration:none;"><i class="fs-ico fs-ico-chat" aria-hidden="true"></i> Buka di WhatsApp</a>
             <button onclick="fsWaCopy()" style="flex:1;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.2);color:#F7F3F1;border-radius:8px;padding:11px;font-size:0.8rem;font-weight:800;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-clipboard" aria-hidden="true"></i> Salin Link</button>
         </div>
     </div>
@@ -861,7 +852,7 @@ function _fsFetchJson(url, ms) {
                         var mins = ep.trackTimeMillis ? Math.round(ep.trackTimeMillis / 60000) + ' mnt' : '';
                         var row = document.createElement('div');
                         row.style.cssText = 'display:flex;gap:10px;align-items:center;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:10px;cursor:pointer;';
-                        row.innerHTML = '<button style="flex-shrink:0;width:40px;height:40px;background:#E11D2E;color:#fff;border:none;border-radius:50%;font-size:0.9rem;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-play" aria-hidden="true"></i></button>'
+                        row.innerHTML = '<button style="flex-shrink:0;width:40px;height:40px;background:#E11D2E;color:#fff;border:none;border-radius:50%;font-size:0.9rem;cursor:pointer;font-family:inherit;"> aria-label="Putar podcast"<i class="fs-ico fs-ico-play" aria-hidden="true"></i></button>'
                             + '<div style="flex:1;min-width:0;"><div style="font-size:0.74rem;font-weight:700;color:#fff;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">' + esc(ep.trackName || '') + '</div>'
                             + '<div style="font-size:0.6rem;color:#B3A9A6;margin-top:3px;">' + (ep.releaseDate ? esc(ep.releaseDate.slice(0, 10)) : '') + (mins ? ' · ' + mins : '') + '</div></div>';
                         row.onclick = function(){ fsPodPlay(ep.episodeUrl, ep.trackName); };
@@ -1330,7 +1321,7 @@ function fsWaMake() {
     _fsWaLink = 'https://wa.me/' + num + (msg ? '?text=' + encodeURIComponent(msg) : '');
     if (numEl) numEl.textContent = '+' + num;
     if (linkEl) linkEl.textContent = _fsWaLink;
-    if (openEl) openEl.href = _fsWaLink;
+    if (openEl) { openEl.href = _fsWaLink; openEl.removeAttribute('aria-disabled'); }
     if (res) res.style.display = 'block';
     if (st) st.textContent = '✅ Link siap — ketuk "Buka di WhatsApp". Nomor harus aktif di WhatsApp.';
 }
