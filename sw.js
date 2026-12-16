@@ -18,11 +18,13 @@
 // MUSIK v54.4 16 Des 2026: fs-v13 -> fs-v14 (tidak ada preview 30 dtk;
 // bump supaya shell hiburan.html di HP langsung terganti versi baru).
 // BERANDA v2 v54.5 16 Des 2026: fs-v14 -> fs-v15 (Beranda v2 + a11y).
-var FS_CACHE = 'fs-v15';
+// PWA v54.6 16 Des 2026: fs-v15 -> fs-v16 (manifest+ikon merah-putih-hitam).
+var FS_CACHE = 'fs-v16';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/trading.html', '/lainnya.html', '/garapan.html', '/journal.html',
-  '/style.css', '/fs-v6.css', '/fs-v6.js', '/tv.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'
+  '/style.css', '/fs-v6.css', '/fs-v6.js', '/tv.js', '/manifest.webmanifest', '/manifest.json', '/icon-192.png', '/icon-512.png',
+  '/icon-maskable-512.png', '/apple-touch-icon.png'
 ];
 // Muat halaman juga pakai cache:'no-cache' supaya fetch service worker tidak
 // memakai salinan HTTP lama (GitHub Pages max-age=600) — update halaman jadi
