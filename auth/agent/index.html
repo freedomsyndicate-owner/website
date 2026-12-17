@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Login FS AGENT — Freedom Syndicate</title>
+<style>
+  body{margin:0;background:#060607;color:#f5f5f4;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+  main{max-width:380px;width:100%;text-align:center}
+  h1{font-size:28px;margin:0 0 8px;letter-spacing:.02em}
+  p{color:#a1a1aa;line-height:1.5;margin:0 0 24px}
+  button,a.btn{display:block;width:100%;box-sizing:border-box;padding:15px 20px;border-radius:999px;border:0;
+       font-size:16px;font-weight:600;cursor:pointer;text-decoration:none}
+  #google{background:#fff;color:#111}
+  #back{background:#e10600;color:#fff;display:none}
+  #msg{color:#ff8a80;min-height:24px;margin-top:16px;font-size:14px}
+  .small{font-size:13px;color:#71717a;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+  <h1>FS AGENT</h1>
+  <p>Masuk dengan akun Google kamu. Semua email bisa mendaftar.</p>
+  <button id="google" type="button">Lanjut dengan Google</button>
+  <a id="back" class="btn" href="#">Kembali ke FS AGENT</a>
+  <div id="msg" role="status"></div>
+  <p class="small">Halaman resmi freedomsyndicate.my.id. Password Google
+  hanya dimasukkan di halaman Google, tidak pernah di sini.</p>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBhcSswWUEbke9ctpzNiyWl6FpO1MXCk3Y",
+  authDomain: "freedomsyndicatecloud.firebaseapp.com",
+  projectId: "freedomsyndicatecloud"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const msg = document.getElementById("msg");
+const btn = document.getElementById("google");
+const back = document.getElementById("back");
+
+// State sekali pakai dari aplikasi; disimpan hanya di tab ini selama
+// bolak-balik ke Google, lalu dihapus. Tanpa state sah halaman ini
+// tidak mengembalikan token ke mana pun.
+const params = new URLSearchParams(location.search);
+const incomingState = params.get("state") || "";
+if (/^[A-Za-z0-9_-]{32,128}$/.test(incomingState)) {
+  sessionStorage.setItem("fsAgentState", incomingState);
+  history.replaceState(null, "", location.pathname);
+}
+const state = sessionStorage.getItem("fsAgentState") || "";
+
+function returnToApp(googleIdToken) {
+  sessionStorage.removeItem("fsAgentState");
+  const q = "state=" + encodeURIComponent(state) +
+            "&id_token=" + encodeURIComponent(googleIdToken);
+  // Intent terarah package: hanya FS AGENT yang bisa menerimanya,
+  // aplikasi lain tidak bisa mendaftarkan diri merebut tautan ini.
+  // Fallback tanpa token bila aplikasi tidak terpasang.
+  const fallback = encodeURIComponent(
+    "https://freedomsyndicate.my.id/auth/agent/kembali");
+  const intentUrl = "intent://freedomsyndicate.my.id/auth/agent/kembali?" + q +
+    "#Intent;scheme=https;package=id.my.fsmuse;" +
+    "S.browser_fallback_url=" + fallback + ";end";
+  btn.style.display = "none";
+  back.href = intentUrl;
+  back.style.display = "block";
+  msg.textContent = "Login berhasil. Kembali ke aplikasi…";
+  location.href = intentUrl;
+}
+
+btn.addEventListener("click", async () => {
+  if (!state) {
+    msg.textContent = "Buka halaman ini dari aplikasi FS AGENT.";
+    return;
+  }
+  btn.disabled = true;
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  try { await signInWithRedirect(auth, provider); }
+  catch (e) { btn.disabled = false; msg.textContent = "Login Google gagal dibuka. Coba lagi."; }
+});
+
+try {
+  const result = await getRedirectResult(auth);
+  if (result) {
+    const cred = GoogleAuthProvider.credentialFromResult(result);
+    if (cred && cred.idToken && state) returnToApp(cred.idToken);
+    else msg.textContent = "Login tidak memberi token. Coba lagi dari aplikasi.";
+  } else if (!state) {
+    msg.textContent = "Buka halaman ini dari aplikasi FS AGENT.";
+  }
+} catch (e) {
+  msg.textContent = "Login Google gagal. Coba lagi.";
+}
+</script>
+</body>
+</html>
