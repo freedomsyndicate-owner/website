@@ -25,7 +25,8 @@
 // SPLASH v54.12 17 Des 2026: fs-v21 -> fs-v22 (animasi logo puzzle 3D saat Beranda dibuka).
 // SPLASH v54.13 17 Des 2026: fs-v22 -> fs-v23 (durasi opening dipersingkat 1,7 detik).
 // SPLASH v54.14 17 Des 2026: fs-v23 -> fs-v24 (durasi opening dikembalikan 2,75 detik).
-var FS_CACHE = 'fs-v24';
+// SPLASH v54.15 17 Des 2026: fs-v24 -> fs-v25 (durasi opening 5 detik).
+var FS_CACHE = 'fs-v25';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/trading.html', '/lainnya.html', '/garapan.html', '/journal.html',
