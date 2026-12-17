@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Kembali ke FS AGENT — Freedom Syndicate</title>
+<style>
+  body{margin:0;background:#060607;color:#f5f5f4;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+  main{max-width:380px;width:100%;text-align:center}
+  h1{font-size:24px;margin:0 0 8px}
+  p{color:#a1a1aa;line-height:1.5}
+  a.btn{display:block;padding:15px 20px;border-radius:999px;background:#e10600;color:#fff;
+        font-weight:600;text-decoration:none;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+  <h1>FS AGENT</h1>
+  <p id="text">Membuka aplikasi…</p>
+  <a id="open" class="btn" href="#" style="display:none">Buka FS AGENT</a>
+</main>
+<script>
+  // Halaman ini hanya tampil bila App Link belum terverifikasi di HP
+  // atau aplikasi belum terpasang. Token (bila ada di fragment/query)
+  // segera dibersihkan dari address bar dan hanya diteruskan lewat
+  // intent terarah package FS AGENT, tidak pernah dikirim ke server.
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var f = new URLSearchParams(location.hash.replace(/^#/, ""));
+    var state = q.get("state") || f.get("state") || "";
+    var token = q.get("id_token") || f.get("id_token") || "";
+    history.replaceState(null, "", location.pathname);
+    var text = document.getElementById("text");
+    var open = document.getElementById("open");
+    if (state && token) {
+      var url = "intent://freedomsyndicate.my.id/auth/agent/kembali?state=" +
+        encodeURIComponent(state) + "&id_token=" + encodeURIComponent(token) +
+        "#Intent;scheme=https;package=id.my.fsmuse;end";
+      open.href = url;
+      open.style.display = "block";
+      text.textContent = "Ketuk tombol di bawah untuk menyelesaikan login di aplikasi.";
+      location.href = url;
+    } else {
+      text.textContent = "Buka FS AGENT lalu ketuk Lanjut dengan Google lagi.";
+    }
+  })();
+</script>
+</body>
+</html>
