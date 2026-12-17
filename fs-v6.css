@@ -406,3 +406,75 @@ h2 .fs-ico,h3 .fs-ico{color:#FF3347;margin-right:.18em}
 input,textarea,[contenteditable]{-webkit-user-select:text!important;user-select:text!important}
 /* h1.fs-hero-title: piksel sama seperti h2 lama (gradien h1 dimatikan di sini) */
 h1.fs-hero-title{background:none;letter-spacing:1px}
+
+/* ---------- Sidebar TikTok v54.16 (referensi @settigation, warna FS) ----------
+   Panel kaca hitam melayang, profil + cari di atas, menu berkelompok,
+   item aktif merah penuh, tombol Ciutkan -> rel ikon. Desktop permanen,
+   HP drawer melayang. */
+.sidebar{
+  top:14px;left:14px;bottom:14px;height:auto;width:248px;max-width:86vw;
+  padding:16px 12px 14px;border-radius:22px;border:1px solid rgba(255,255,255,.13);
+  background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(14,10,11,.88) 45%,rgba(225,29,46,.07));
+  backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);
+  box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14);
+  transform:translateX(calc(-100% - 28px));transition:transform .45s cubic-bezier(.65,.05,.2,1),width .45s cubic-bezier(.65,.05,.2,1);
+  z-index:1000;scrollbar-width:none}
+.sidebar::-webkit-scrollbar{display:none}
+.sidebar.active{transform:none;left:14px}
+.sidebar .sidebar-close{display:none}
+.fs-side-top{display:flex;align-items:center;gap:8px;padding:0 6px 12px}
+.fs-side-dots{display:flex;gap:5px}.fs-side-dots i{width:9px;height:9px;border-radius:50%}
+.fs-side-dots i:nth-child(1){background:#E11D2E}.fs-side-dots i:nth-child(2){background:#f5f5f7;opacity:.85}.fs-side-dots i:nth-child(3){background:#3a3a3e}
+.fs-side-title{font-size:12.5px;font-weight:600;color:#fff;white-space:nowrap}
+.fs-side-logoS{display:none;font-weight:800;font-size:17px;color:#fff}.fs-side-logoS b{color:#E11D2E}
+.fs-side-collapse{margin-left:auto;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:5px 10px;font-size:10.5px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.fs-side-collapse:hover{background:rgba(225,29,46,.28)}
+.fs-side-profile{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+.fs-side-profile img{width:36px;height:36px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 1.5px rgba(225,29,46,.65)}
+.fs-side-profile .nm{font-size:12.5px;font-weight:600;color:#fff;line-height:1.25;white-space:nowrap}
+.fs-side-profile .sub{font-size:10.5px;color:rgba(255,255,255,.55);white-space:nowrap}
+.fs-side-search{display:flex;align-items:center;gap:8px;width:100%;margin:12px 0 4px;padding:9px 11px;border-radius:11px;
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.09);color:rgba(255,255,255,.45);
+  font-size:11.5px;letter-spacing:.14em;cursor:pointer;font-family:inherit;text-align:left}
+.sidebar .side-label{padding:16px 10px 7px;font-size:9.5px;font-weight:600;letter-spacing:.22em;color:rgba(255,255,255,.42)}
+.sidebar .side-label .fs-ico{display:none}
+.sidebar-menu{list-style:none;padding:0;margin:0}
+.sidebar-menu li{margin-bottom:2px}
+.sidebar-menu button{display:flex;align-items:center;gap:11px;width:100%;padding:9px 11px;border-radius:11px;
+  background:none;border:0;color:rgba(255,255,255,.86);font-size:13px;font-family:inherit;cursor:pointer;
+  text-align:left;white-space:nowrap;transition:background .2s,color .2s}
+.sidebar-menu button:hover{background:rgba(255,255,255,.07);color:#fff}
+.sidebar-menu button.active-tab{background:linear-gradient(90deg,#E11D2E,#c40f22);color:#fff;font-weight:600;
+  box-shadow:0 8px 22px rgba(225,29,46,.38),inset 0 1px 0 rgba(255,255,255,.25)}
+.sidebar-menu button .fs-ico{width:17px;height:17px;margin:0;flex:0 0 auto;color:inherit}
+.sidebar-menu button.active-tab .fs-ico{color:#fff}
+/* mode ciut: rel ikon */
+.sidebar.ciut{width:70px;padding:16px 10px 14px}
+.sidebar.ciut .fs-side-title,.sidebar.ciut .fs-side-profile .tx,.sidebar.ciut .fs-side-search .tx,
+.sidebar.ciut .side-label,.sidebar.ciut .sidebar-menu button .tx,.sidebar.ciut .fs-side-collapse .tx{display:none}
+.sidebar.ciut .fs-side-profile,.sidebar.ciut .fs-side-search,.sidebar.ciut .sidebar-menu button{justify-content:center;padding-left:0;padding-right:0}
+.sidebar.ciut .fs-side-top{flex-direction:column;gap:10px;padding:0 0 12px}
+.sidebar.ciut .fs-side-collapse{margin:0}
+.sidebar.ciut .fs-side-logoS{display:block}
+.sidebar.ciut .fs-side-dots{display:none}
+/* tombol buka sidebar untuk halaman tanpa topbar */
+.fs-side-fab{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:990;
+  width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.16);cursor:pointer;
+  background:rgba(20,14,15,.72);color:#fff;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+/* desktop: sidebar permanen, konten bergeser */
+@media(min-width:1024px){
+  body.fs-side-perm{padding-left:276px;transition:padding-left .45s cubic-bezier(.65,.05,.2,1)}
+  body.fs-side-perm.fs-side-ciut{padding-left:98px}
+  body.fs-side-perm .sidebar{transform:none}
+  body.fs-side-perm .topbar{left:calc(50% + 138px);width:min(1180px,calc(100% - 300px))}
+  body.fs-side-perm.fs-side-ciut .topbar{left:calc(50% + 49px);width:min(1180px,calc(100% - 122px))}
+  body.fs-side-perm .menu-toggle{display:none}
+  body.fs-side-perm .page-overlay{display:none}
+  body.fs-side-perm .bottomnav{display:none}
+  body.fs-side-perm .fs-side-fab{display:none}
+}
+@media(max-width:1023px){.fs-side-title{display:none}}
+.fs-side-collapse .tx{display:none}

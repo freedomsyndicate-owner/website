@@ -208,7 +208,7 @@
     <!-- FS REDESIGN v2: topbar + bottomnav + header tab konsisten + glass lebih terasa -->
     <link rel="stylesheet" href="fs-bento.css?v=v54">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fs-v6.css?v=4">
+<link rel="stylesheet" href="fs-v6.css?v=5">
 <style>
 /* Beranda v2 (disetujui Asep 16 Des 2026) */
 @keyframes naik{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
@@ -331,14 +331,13 @@ a:hover .v2-tautan svg{transform:translateX(4px)}
 
 </style>
 <style>
-/* SPLASH LOGO PUZZLE 3D v54.15 — opening Beranda, durasi 5 detik (perintah Asep 17 Des 2026) */
-/* ===== SPLASH ===== */
-  #fsSplash{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+/* SPLASH LOGO PUZZLE 3D v54.16 — diperhalus (seam hilang, blur lembut, keluar fade) */
+  #fsSplash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
     background:
       radial-gradient(90% 60% at 50% 38%,rgba(225,29,46,.20) 0%,rgba(225,29,46,.05) 42%,transparent 70%),
       radial-gradient(120% 90% at 50% 0%,#1c0305 0%,#070203 60%,#040101 100%);
     cursor:pointer;-webkit-tap-highlight-color:transparent}
-  #fsSplash.done{opacity:0;transform:translateY(-3%);pointer-events:none;transition:opacity .55s ease,transform .55s ease}
+  #fsSplash.done{opacity:0;transform:scale(.985);filter:blur(6px);pointer-events:none;transition:opacity .7s ease,transform .7s ease,filter .7s ease}
   .logoWrap{position:relative;width:min(64vw,300px);aspect-ratio:1;perspective:900px;
     animation:wrapGlow 4.6s ease-out both}
   @keyframes wrapGlow{0%,45%{filter:drop-shadow(0 10px 22px rgba(0,0,0,.6))}
@@ -350,17 +349,16 @@ a:hover .v2-tautan svg{transform:translateX(4px)}
   @keyframes halo{0%{transform:scale(.55);opacity:0}40%{opacity:1}100%{transform:scale(1.12);opacity:.75}}
   /* kepingan puzzle 3D */
   .tiles{position:absolute;inset:0;transform-style:preserve-3d;animation:tilt 4.6s ease-out both}
-  @keyframes tilt{0%{transform:rotateX(14deg) rotateY(-16deg)}55%{transform:rotateX(-4deg) rotateY(5deg)}78%{transform:rotateX(1.5deg) rotateY(-2deg)}100%{transform:rotateX(0) rotateY(0)}}
-  .tile{position:absolute;width:25%;height:25%;background-image:url("icon-512.png?v=54.11");background-size:400% 400%;
-    box-shadow:inset 0 0 0 1px rgba(255,120,135,.28),inset 0 -10px 18px rgba(0,0,0,.45),inset 0 8px 14px rgba(255,255,255,.10);
-    animation:tileIn 1.6s cubic-bezier(.16,1.15,.3,1) both;will-change:transform,opacity}
+  @keyframes tilt{0%{transform:rotateX(9deg) rotateY(-11deg)}55%{transform:rotateX(-2.5deg) rotateY(3deg)}78%{transform:rotateX(1deg) rotateY(-1.2deg)}100%{transform:rotateX(0) rotateY(0)}}
+  .tile{position:absolute;width:calc(25% + 1.5px);height:calc(25% + 1.5px);background-image:url("icon-512.png?v=54.11");background-size:400% 400%;
+    animation:tileIn 1.6s cubic-bezier(.22,1,.36,1) both;will-change:transform,opacity,filter}
   @keyframes tileIn{
-    0%{transform:translate3d(var(--tx),var(--ty),var(--tz)) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz)) scale(.82);opacity:0}
-    18%{opacity:1}
-    72%{transform:translate3d(0,0,26px) rotateX(0) rotateY(0) rotateZ(0) scale(1.035);opacity:1}
-    100%{transform:translate3d(0,0,0) rotateX(0) rotateY(0) rotateZ(0) scale(1);opacity:1}}
-  .tile.c-tl{border-radius:96% 0 0 0}.tile.c-tr{border-radius:0 96% 0 0}
-  .tile.c-bl{border-radius:0 0 0 96%}.tile.c-br{border-radius:0 0 96% 0}
+    0%{transform:translate3d(var(--tx),var(--ty),var(--tz)) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz)) scale(.86);opacity:0;filter:blur(7px)}
+    22%{opacity:1}
+    72%{transform:translate3d(0,0,18px) rotateX(0) rotateY(0) rotateZ(0) scale(1.015);opacity:1;filter:blur(0)}
+    100%{transform:translate3d(0,0,0) rotateX(0) rotateY(0) rotateZ(0) scale(1);opacity:1;filter:blur(0)}}
+  .tile.c-tl{border-radius:58% 0 0 0}.tile.c-tr{border-radius:0 58% 0 0}
+  .tile.c-bl{border-radius:0 0 0 58%}.tile.c-br{border-radius:0 0 58% 0}
   /* cincin cahaya menyapu sesudah puzzle utuh */
   .ringSweep{position:absolute;inset:-7%;border-radius:50%;
     background:conic-gradient(from -90deg,transparent 0deg,#ff2e42 70deg,#ffd9de 95deg,transparent 150deg,transparent 360deg);
@@ -376,8 +374,8 @@ a:hover .v2-tautan svg{transform:translateX(4px)}
   .word{text-align:center;width:100%;padding:0 14px}
   .word .line1{font-size:clamp(20px,6.1vw,40px);font-weight:800;letter-spacing:.09em;line-height:1.12;white-space:nowrap}
   .word .line1 .red{color:#ff2e42}
-  .word .line1 span{display:inline-block;opacity:0;transform:translateY(16px);animation:rise .6s cubic-bezier(.2,.9,.25,1) forwards}
-  @keyframes rise{to{opacity:1;transform:translateY(0)}}
+  .word .line1 span{display:inline-block;opacity:0;transform:translateY(14px);filter:blur(5px);animation:rise .7s cubic-bezier(.22,1,.36,1) forwards}
+  @keyframes rise{to{opacity:1;transform:translateY(0);filter:blur(0)}}
   .word .line2{margin-top:9px;font-size:clamp(10px,2.9vw,13px);font-weight:600;color:#ffffffa8;
     opacity:0;animation:spread 1.2s ease 2.7s forwards}
   @keyframes spread{from{opacity:0;letter-spacing:.18em}to{opacity:1;letter-spacing:.52em}}
@@ -386,16 +384,15 @@ a:hover .v2-tautan svg{transform:translateX(4px)}
     background:linear-gradient(90deg,#8f0f1d,#ff2e42,#ffb3bc);
     box-shadow:0 0 12px rgba(255,46,66,.8);animation:fill 4.3s cubic-bezier(.5,.05,.25,1) .25s forwards}
   @keyframes fill{to{width:100%}}
-  .skip{position:absolute;bottom:max(26px,env(safe-area-inset-bottom));font-size:11px;letter-spacing:.3em;
+  .skip{position:absolute;bottom:max(34px,calc(env(safe-area-inset-bottom) + 18px));font-size:11px;letter-spacing:.3em;
     text-transform:uppercase;color:#ffffff59;opacity:0;animation:rise .8s ease 2.6s forwards}
   @media (prefers-reduced-motion:reduce){
     #fsSplash *,#fsSplash{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}
   }
-
 </style>
 </head>
 <body>
-<!-- SPLASH LOGO PUZZLE 3D v54.15 -->
+<!-- SPLASH LOGO PUZZLE 3D v54.16 -->
 <div id="fsSplash" role="presentation" aria-hidden="true">
   <div class="logoWrap">
     <div class="halo"></div>
@@ -449,12 +446,13 @@ a:hover .v2-tautan svg{transform:translateX(4px)}
   function finish(){
     if(done)return;done=true;
     splash.classList.add('done');
-    setTimeout(function(){splash.remove();},650);
+    setTimeout(function(){splash.remove();},750);
   }
   var timer=setTimeout(finish,5000);
   splash.addEventListener('click',function(){clearTimeout(timer);finish();});
 })();
 </script>
+
 
 
 
@@ -868,6 +866,6 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ 
       }
     })();
     </script>
-    <script src="fs-v6.js?v=2" defer></script>
+    <script src="fs-v6.js?v=3" defer></script>
 </body>
 </html>

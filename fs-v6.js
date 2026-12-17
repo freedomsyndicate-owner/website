@@ -151,3 +151,76 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
+
+/* Sidebar TikTok v54.16: kepala profil+cari, ciutkan, permanen di desktop,
+   bangun sidebar standar di halaman yang belum punya. */
+(function(){
+  var MENU=[['MENU',null],['Beranda','index.html','fs-ico-home'],['Trading','trading.html','fs-ico-trending-up'],
+   ['Garapan','garapan.html','fs-ico-wallet'],['Hiburan','hiburan.html','fs-ico-clapper'],['Musik','hiburan.html#musik','fs-ico-music'],
+   ['JELAJAHI',null],['Ibadah','ibadah.html','fs-ico-book'],['Chat Ai','ai.html','fs-ico-robot'],
+   ['Journal VIP','journal.html','fs-ico-trending-up'],['Tools','tools.html','fs-ico-tools'],['Game','game.html','fs-ico-gamepad']];
+  function bangun(){
+    var nav=document.createElement('nav');nav.className='sidebar';nav.id='sidebar';
+    var page=(location.pathname.split('/').pop()||'index.html');
+    var ul=document.createElement('ul');ul.className='sidebar-menu';
+    MENU.forEach(function(m){
+      var li=document.createElement('li');
+      if(!m[1]){li.className='side-label';li.textContent=m[0];}
+      else{var b=document.createElement('button');
+        b.innerHTML='<i class="fs-ico '+m[2]+'" aria-hidden="true"></i><span class="tx">'+m[0]+'</span>';
+        if(m[1].split('#')[0]===page)b.className='active-tab';
+        b.onclick=function(){location.href=m[1]};li.appendChild(b);}
+      ul.appendChild(li);});
+    nav.appendChild(ul);document.body.appendChild(nav);
+    var ov=document.createElement('div');ov.className='page-overlay';ov.id='pageOverlay';
+    ov.onclick=function(){nav.classList.remove('active');ov.classList.remove('active')};
+    document.body.appendChild(ov);
+    if(!document.querySelector('.menu-toggle')){
+      var fab=document.createElement('button');fab.className='fs-side-fab';fab.setAttribute('aria-label','Buka menu');
+      fab.innerHTML='<i class="fs-ico fs-ico-menu" aria-hidden="true"></i>';
+      fab.onclick=function(){nav.classList.toggle('active');ov.classList.toggle('active')};
+      document.body.appendChild(fab);}
+    return nav;
+  }
+  function mulai(){
+    var nav=document.querySelector('.sidebar')||bangun();
+    window.overlay=document.getElementById('pageOverlay');
+    /* bungkus teks tombol menu dalam span.tx supaya bisa disembunyikan saat ciut */
+    nav.querySelectorAll('.sidebar-menu button').forEach(function(b){
+      Array.prototype.slice.call(b.childNodes).forEach(function(n){
+        if(n.nodeType===3&&n.textContent.trim()){
+          var s=document.createElement('span');s.className='tx';s.textContent=n.textContent.trim();
+          b.replaceChild(s,n);}});});
+    if(!nav.querySelector('.fs-side-top')){
+      var head=document.createElement('div');
+      head.innerHTML=
+       '<div class="fs-side-top"><span class="fs-side-dots"><i></i><i></i><i></i></span>'+
+       '<span class="fs-side-logoS">F<b>S</b></span><span class="fs-side-title">Freedom Syndicate</span>'+
+       '<button class="fs-side-collapse" aria-label="Ciutkan sidebar">'+
+       '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>'+
+       '<span class="tx">Ciutkan</span></button></div>'+
+       '<div class="fs-side-profile"><img src="icon-512.png?v=54.11" alt="Logo FS">'+
+       '<div class="tx"><div class="nm">Freedom Syndicate</div><div class="sub">Beyond The Limits</div></div></div>'+
+       '<button class="fs-side-search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="tx">CARI…</span></button>';
+      nav.insertBefore(head,nav.firstChild);
+      head.querySelector('.fs-side-search').onclick=function(){
+        if(window.fsSearchOpen)fsSearchOpen();else location.href='index.html';};
+      head.querySelector('.fs-side-collapse').onclick=function(){
+        if(window.innerWidth>=1024&&document.body.classList.contains('fs-side-perm')){
+          nav.classList.toggle('ciut');
+          document.body.classList.toggle('fs-side-ciut',nav.classList.contains('ciut'));
+          try{localStorage.setItem('fsSidebarCiut',nav.classList.contains('ciut')?'1':'0')}catch(e){}
+        }else{nav.classList.remove('active');
+          var ov=document.getElementById('pageOverlay');if(ov)ov.classList.remove('active');}};
+    }
+    /* permanen di desktop kecuali halaman chart layar penuh */
+    var page=(location.pathname.split('/').pop()||'index.html');
+    if(page!=='chart.html'&&page!=='fstradeview.html'){
+      document.body.classList.add('fs-side-perm');
+      try{if(localStorage.getItem('fsSidebarCiut')==='1'){
+        nav.classList.add('ciut');document.body.classList.add('fs-side-ciut');}}catch(e){}
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mulai);
+  else mulai();
+})();
