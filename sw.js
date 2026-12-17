@@ -27,7 +27,8 @@
 // SPLASH v54.14 17 Des 2026: fs-v23 -> fs-v24 (durasi opening dikembalikan 2,75 detik).
 // SPLASH v54.15 17 Des 2026: fs-v24 -> fs-v25 (durasi opening 5 detik).
 // SIDEBAR+SPLASH v54.16 17 Des 2026: fs-v25 -> fs-v26.
-var FS_CACHE = 'fs-v26';
+// POPUP v54.17 17 Des 2026: fs-v26 -> fs-v27 (popup tengah transparan FS).
+var FS_CACHE = 'fs-v27';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/trading.html', '/lainnya.html', '/garapan.html', '/journal.html',

@@ -122,36 +122,51 @@ var latestReady = loadLatest();
     wrap.id = 'fs-apk-popup';
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-label', 'Install ' + app.name);
-    wrap.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;' +
-      'max-width:480px;margin:0 auto;background:#14100a;color:#f5ead2;' +
-      'border:1px solid #8a6d2f;border-radius:18px;padding:16px 18px;' +
-      'box-shadow:0 18px 50px rgba(0,0,0,.65);font-family:inherit;';
+    /* v54.17: popup tengah, transparan kaca, warna FS (hitam-putih-merah) */
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;' +
+      'align-items:center;justify-content:center;padding:20px;' +
+      'background:rgba(5,2,3,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);' +
+      'font-family:inherit;animation:fsPopFade .35s ease both';
+    if (!document.getElementById('fs-pop-anim')) {
+      var st = document.createElement('style'); st.id = 'fs-pop-anim';
+      st.textContent = '@keyframes fsPopFade{from{opacity:0}to{opacity:1}}' +
+        '@keyframes fsPopNaik{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}';
+      document.head.appendChild(st);
+    }
 
     wrap.innerHTML =
-      '<div style="display:flex;gap:12px;align-items:flex-start">' +
-        '<div style="flex:0 0 auto;width:46px;height:46px;border-radius:12px;' +
-          'background:#f5b921;color:#14100a;font-weight:800;display:flex;' +
-          'align-items:center;justify-content:center;font-size:17px">FS</div>' +
+      '<div style="position:relative;width:100%;max-width:420px;border-radius:24px;padding:22px 20px 20px;' +
+        'background:linear-gradient(165deg,rgba(255,255,255,.10),rgba(16,10,11,.72) 45%,rgba(225,29,46,.10));' +
+        'border:1px solid rgba(255,255,255,.16);color:#fff;' +
+        'backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);' +
+        'box-shadow:0 28px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18);' +
+        'animation:fsPopNaik .45s cubic-bezier(.22,1,.36,1) both">' +
+      '<div style="display:flex;gap:13px;align-items:flex-start">' +
+        '<img src="icon-512.png?v=54.11" alt="" style="flex:0 0 auto;width:50px;height:50px;border-radius:14px;' +
+          'box-shadow:0 0 0 1.5px rgba(225,29,46,.65),0 10px 24px rgba(225,29,46,.35)">' +
         '<div style="flex:1;min-width:0">' +
-          '<div style="font-weight:800;font-size:16px">Install ' + app.name +
-            ' <span style="color:#f5b921">v' + app.version + '</span></div>' +
-          '<div style="font-size:13px;line-height:1.45;opacity:.88;margin-top:3px">' +
+          '<div style="font-weight:800;font-size:16.5px;line-height:1.3">Install ' + app.name +
+            ' <span style="color:#ff4657">v' + app.version + '</span></div>' +
+          '<div style="font-size:13px;line-height:1.5;color:rgba(255,255,255,.82);margin-top:4px">' +
             app.desc + '</div>' +
-          '<div style="font-size:12px;opacity:.65;margin-top:5px">Android &middot; ' +
+          '<div style="font-size:12px;color:rgba(255,255,255,.55);margin-top:6px">Android &middot; ' +
             (app.size ? app.size + ' &middot; ' : '') + 'update langsung dari dalam aplikasi</div>' +
         '</div>' +
-        '<button id="fs-apk-x" aria-label="Tutup" style="flex:0 0 auto;background:none;' +
-          'border:none;color:#f5ead2;font-size:20px;line-height:1;cursor:pointer;padding:2px 4px">&times;</button>' +
+        '<button id="fs-apk-x" aria-label="Tutup" style="flex:0 0 auto;width:32px;height:32px;border-radius:11px;' +
+          'background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#fff;' +
+          'font-size:17px;line-height:1;cursor:pointer">&times;</button>' +
       '</div>' +
-      '<div style="display:flex;gap:10px;margin-top:14px">' +
+      '<div style="display:flex;gap:10px;margin-top:18px">' +
         '<a id="fs-apk-install" href="' + app.url + '" style="flex:1;text-align:center;' +
-          'background:#f5b921;color:#14100a;font-weight:800;text-decoration:none;' +
-          'padding:12px;border-radius:12px;font-size:15px">Install Sekarang</a>' +
-        '<button id="fs-apk-later" style="flex:0 0 auto;background:transparent;' +
-          'color:#f5ead2;border:1px solid #8a6d2f;padding:12px 16px;border-radius:12px;' +
-          'font-size:14px;cursor:pointer">Nanti</button>' +
-      '</div>';
+          'background:linear-gradient(90deg,#E11D2E,#c40f22);color:#fff;font-weight:800;text-decoration:none;' +
+          'padding:13px;border-radius:13px;font-size:15px;' +
+          'box-shadow:0 10px 26px rgba(225,29,46,.42),inset 0 1px 0 rgba(255,255,255,.28)">Install Sekarang</a>' +
+        '<button id="fs-apk-later" style="flex:0 0 auto;background:rgba(255,255,255,.06);' +
+          'color:#fff;border:1px solid rgba(255,255,255,.18);padding:13px 18px;border-radius:13px;' +
+          'font-size:14px;cursor:pointer;font-family:inherit">Nanti</button>' +
+      '</div></div>';
 
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) { snooze(key, 0.25); close(); } });
     document.body.appendChild(wrap);
 
     document.getElementById('fs-apk-x').onclick = function () { snooze(key, 0.25); close(); };
