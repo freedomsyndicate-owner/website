@@ -330,8 +330,132 @@ a:hover .v2-tautan svg{transform:translateX(4px)}
 
 
 </style>
+<style>
+/* SPLASH LOGO PUZZLE 3D v54.12 — opening Beranda saja (perintah Asep 17 Des 2026) */
+/* ===== SPLASH ===== */
+  #fsSplash{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+    background:
+      radial-gradient(90% 60% at 50% 38%,rgba(225,29,46,.20) 0%,rgba(225,29,46,.05) 42%,transparent 70%),
+      radial-gradient(120% 90% at 50% 0%,#1c0305 0%,#070203 60%,#040101 100%);
+    cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #fsSplash.done{opacity:0;transform:translateY(-3%);pointer-events:none;transition:opacity .55s ease,transform .55s ease}
+  .logoWrap{position:relative;width:min(64vw,300px);aspect-ratio:1;perspective:900px;
+    animation:wrapGlow 2.6s ease-out both}
+  @keyframes wrapGlow{0%,45%{filter:drop-shadow(0 10px 22px rgba(0,0,0,.6))}
+    62%{filter:drop-shadow(0 18px 55px rgba(0,0,0,.65)) drop-shadow(0 0 46px rgba(255,46,66,.55))}
+    100%{filter:drop-shadow(0 18px 55px rgba(0,0,0,.65)) drop-shadow(0 0 34px rgba(225,29,46,.38))}}
+  .halo{position:absolute;inset:-22%;border-radius:50%;
+    background:radial-gradient(circle,rgba(225,29,46,.42) 0%,rgba(225,29,46,.12) 45%,transparent 68%);
+    animation:halo 2.2s ease-out both}
+  @keyframes halo{0%{transform:scale(.55);opacity:0}40%{opacity:1}100%{transform:scale(1.12);opacity:.75}}
+  /* kepingan puzzle 3D */
+  .tiles{position:absolute;inset:0;transform-style:preserve-3d;animation:tilt 2.6s ease-out both}
+  @keyframes tilt{0%{transform:rotateX(14deg) rotateY(-16deg)}55%{transform:rotateX(-4deg) rotateY(5deg)}78%{transform:rotateX(1.5deg) rotateY(-2deg)}100%{transform:rotateX(0) rotateY(0)}}
+  .tile{position:absolute;width:25%;height:25%;background-image:url("icon-512.png?v=54.11");background-size:400% 400%;
+    box-shadow:inset 0 0 0 1px rgba(255,120,135,.28),inset 0 -10px 18px rgba(0,0,0,.45),inset 0 8px 14px rgba(255,255,255,.10);
+    animation:tileIn .95s cubic-bezier(.16,1.15,.3,1) both;will-change:transform,opacity}
+  @keyframes tileIn{
+    0%{transform:translate3d(var(--tx),var(--ty),var(--tz)) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz)) scale(.82);opacity:0}
+    18%{opacity:1}
+    72%{transform:translate3d(0,0,26px) rotateX(0) rotateY(0) rotateZ(0) scale(1.035);opacity:1}
+    100%{transform:translate3d(0,0,0) rotateX(0) rotateY(0) rotateZ(0) scale(1);opacity:1}}
+  .tile.c-tl{border-radius:96% 0 0 0}.tile.c-tr{border-radius:0 96% 0 0}
+  .tile.c-bl{border-radius:0 0 0 96%}.tile.c-br{border-radius:0 0 96% 0}
+  /* cincin cahaya menyapu sesudah puzzle utuh */
+  .ringSweep{position:absolute;inset:-7%;border-radius:50%;
+    background:conic-gradient(from -90deg,transparent 0deg,#ff2e42 70deg,#ffd9de 95deg,transparent 150deg,transparent 360deg);
+    -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
+            mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
+    filter:drop-shadow(0 0 10px rgba(255,46,66,.85));
+    animation:sweep 1.3s cubic-bezier(.6,.05,.2,1) .95s both}
+  @keyframes sweep{from{transform:rotate(-140deg);opacity:0}18%{opacity:1}to{transform:rotate(220deg);opacity:0}}
+  .burst{position:absolute;left:50%;top:-4%;width:14px;height:14px;margin-left:-7px;border-radius:50%;
+    background:radial-gradient(circle,#fff 0%,#ffb3bc 35%,rgba(255,46,66,.0) 72%);
+    animation:burst 1.3s ease-out 1.05s both}
+  @keyframes burst{0%,55%{transform:scale(.2);opacity:0}72%{transform:scale(3.4);opacity:1}100%{transform:scale(5.2);opacity:0}}
+  .word{text-align:center;width:100%;padding:0 14px}
+  .word .line1{font-size:clamp(20px,6.1vw,40px);font-weight:800;letter-spacing:.09em;line-height:1.12;white-space:nowrap}
+  .word .line1 .red{color:#ff2e42}
+  .word .line1 span{display:inline-block;opacity:0;transform:translateY(16px);animation:rise .6s cubic-bezier(.2,.9,.25,1) forwards}
+  @keyframes rise{to{opacity:1;transform:translateY(0)}}
+  .word .line2{margin-top:9px;font-size:clamp(10px,2.9vw,13px);font-weight:600;color:#ffffffa8;
+    opacity:0;animation:spread .9s ease 1.55s forwards}
+  @keyframes spread{from{opacity:0;letter-spacing:.18em}to{opacity:1;letter-spacing:.52em}}
+  .bar{width:min(64vw,300px);height:3px;border-radius:99px;background:#ffffff1c;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#8f0f1d,#ff2e42,#ffb3bc);
+    box-shadow:0 0 12px rgba(255,46,66,.8);animation:fill 2.3s cubic-bezier(.5,.05,.25,1) .15s forwards}
+  @keyframes fill{to{width:100%}}
+  .skip{position:absolute;bottom:max(26px,env(safe-area-inset-bottom));font-size:11px;letter-spacing:.3em;
+    text-transform:uppercase;color:#ffffff59;opacity:0;animation:rise .6s ease 1.5s forwards}
+  @media (prefers-reduced-motion:reduce){
+    #fsSplash *,#fsSplash{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}
+  }
+
+</style>
 </head>
 <body>
+<!-- SPLASH LOGO PUZZLE 3D v54.12 -->
+<div id="fsSplash" role="presentation" aria-hidden="true">
+  <div class="logoWrap">
+    <div class="halo"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="ringSweep"></div>
+    <div class="burst"></div>
+  </div>
+  <div class="word">
+    <div class="line1" id="line1"></div>
+    <div class="line2">BEYOND THE LIMITS</div>
+  </div>
+  <div class="bar"><i></i></div>
+  <div class="skip">Ketuk untuk lewati</div>
+</div>
+
+<script>
+(function(){
+  var splash=document.getElementById('fsSplash');
+  // logo dipecah 16 kepingan puzzle 4x4, terbang masuk 3D lalu menyatu
+  var tiles=document.getElementById('tiles'),N=4,order=[];
+  for(var i=0;i<N*N;i++)order.push(i);
+  // urutan masuk acak tapi tetap (seed sederhana) supaya terasa puzzle
+  order.sort(function(a,b){return ((a*7)%17)-((b*7)%17);});
+  var pos=[];
+  order.forEach(function(idx,rank){pos[idx]=rank;});
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    var idx=r*N+c,t=document.createElement('div');
+    t.className='tile'+(r===0&&c===0?' c-tl':r===0&&c===N-1?' c-tr':r===N-1&&c===0?' c-bl':r===N-1&&c===N-1?' c-br':'');
+    t.style.left=(c*25)+'%';t.style.top=(r*25)+'%';
+    t.style.backgroundPosition=(c/(N-1)*100)+'% '+(r/(N-1)*100)+'%';
+    var ang=((idx*47)%360)*Math.PI/180,dist=90+((idx*31)%70);
+    t.style.setProperty('--tx',(Math.cos(ang)*dist).toFixed(0)+'px');
+    t.style.setProperty('--ty',(Math.sin(ang)*dist-30).toFixed(0)+'px');
+    t.style.setProperty('--tz',(120+((idx*53)%180))+'px');
+    t.style.setProperty('--rx',(((idx*29)%130)-65)+'deg');
+    t.style.setProperty('--ry',(((idx*41)%150)-75)+'deg');
+    t.style.setProperty('--rz',(((idx*23)%70)-35)+'deg');
+    t.style.animationDelay=(pos[idx]*0.045)+'s';
+    tiles.appendChild(t);
+  }
+  // huruf FREEDOM SYNDICATE naik satu-satu sesudah puzzle menyatu
+  var line1=document.getElementById('line1'),delay=1.0;
+  'FREEDOM'.split('').concat([' '],'SYNDICATE'.split('')).forEach(function(ch,i){
+    var s=document.createElement('span');
+    s.textContent=(ch===' '?'\u00A0':ch);
+    if(i>7)s.className='red';
+    s.style.animationDelay=(delay+i*.04)+'s';
+    line1.appendChild(s);
+  });
+  var done=false;
+  function finish(){
+    if(done)return;done=true;
+    splash.classList.add('done');
+    setTimeout(function(){splash.remove();},650);
+  }
+  var timer=setTimeout(finish,2750);
+  splash.addEventListener('click',function(){clearTimeout(timer);finish();});
+})();
+</script>
+
 <div class="v2-aurora" aria-hidden="true"><i class="v2-a1"></i><i class="v2-a2"></i><i class="v2-a3"></i></div>
 <div class="v2-gridlatar" aria-hidden="true"></div>
     <!-- === MAIN CONTENT === -->

@@ -22,7 +22,8 @@
 // LOGO FINAL v54.7 16 Des 2026: fs-v16 -> fs-v17 (logo Cincin Enam Pilar pilihan Asep).
 // MUSIK v4 v54.8 16 Des 2026: fs-v17 -> fs-v20 (tampilan Musik Apple/Spotify/YT Music pilihan Asep).
 // LOGO v54.11 17 Des 2026: fs-v20 -> fs-v21 (semua referensi logo ?v=54.11; cache logo biru lama di laptop/HP gugur).
-var FS_CACHE = 'fs-v21';
+// SPLASH v54.12 17 Des 2026: fs-v21 -> fs-v22 (animasi logo puzzle 3D saat Beranda dibuka).
+var FS_CACHE = 'fs-v22';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/trading.html', '/lainnya.html', '/garapan.html', '/journal.html',
