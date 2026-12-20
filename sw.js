@@ -42,7 +42,8 @@
 // BROKER ORDER LIVE v54.35 20 Des 2026: fs-v49 -> fs-v49 (order live uang asli + konfirmasi eksplisit).
 // FS CLOUD v54.36 20 Des 2026: fs-v49 -> fs-v49 (FS CLOUD tampil di daftar APK, popup, update).
 // IPHONE v54.41 21 Des 2026: fs-v50 -> fs-v51 (versi iPhone Safari Tambah ke Layar Utama, iOS tanpa tombol APK).
-var FS_CACHE = 'fs-v51';
+// BERANDA v54.42 21 Des 2026: fs-v51 -> fs-v52 (dashboard fs-dash dibuang dari Beranda saja, hero manifesto paling atas).
+var FS_CACHE = 'fs-v52';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=6', '/lainnya.html', '/garapan.html', '/journal.html',
