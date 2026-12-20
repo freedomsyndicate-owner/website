@@ -319,13 +319,36 @@
             ['cmf','CMF 20','Volume','osc','#4ade80',20],['aroon','Aroon 25','Tren','osc','#22c55e',25],
             ['uo','Ultimate Oscillator','Momentum','osc','#e5e7eb',0],['trix','TRIX 15','Momentum','osc','#fb923c',15],
             ['ppo','PPO 12,26,9','Momentum','osc','#2962ff',0],['kst','KST','Momentum','osc','#f472b6',0],
-            ['elder','Elder Ray 13','Momentum','osc','#22c55e',13]
+            ['elder','Elder Ray 13','Momentum','osc','#22c55e',13],
+            // v54.26 Bagian A: +43 indikator terhitung dari candle (88/109).
+            ['vwma','VWMA 20','Volume','overlay','#f59e0b',20],['alma','ALMA 20','Tren','overlay','#38bdf8',20],
+            ['lsma','LSMA 25','Tren','overlay','#a78bfa',25],['smma','SMMA/RMA 20','Tren','overlay','#34d399',20],
+            ['mcginley','McGinley 14','Tren','overlay','#f472b6',14],['kama','KAMA 10','Tren','overlay','#facc15',10],
+            ['zlema','ZLEMA 20','Tren','overlay','#4ade80',20],['frama','FRAMA 16','Tren','overlay','#fb923c',16],
+            ['supersmoother','Super Smoother 10','Tren','overlay','#e5e7eb',10],['heikinsmooth','Heikin Ashi Halus 10','Tren','overlay','#22c55e',10],
+            ['envelope','Envelope 20,2%','Volatilitas','overlay','#38bdf8',20],['starc','STARC 6','Volatilitas','overlay','#c084fc',6],
+            ['alligator','Alligator','Tren','overlay','#22c55e',0],['ssl','SSL Channel 10','Tren','overlay','#2962ff',10],
+            ['gannhilo','Gann HiLo 10','Tren','overlay','#f5c542',10],['zigzag','ZigZag 1%','Struktur','overlay','#ffffff',1],
+            ['fractals','Fractals','Struktur','overlay','#f472b6',0],['pivotfib','Pivot Fibonacci','Struktur','overlay','#facc15',0],
+            ['pivotcamarilla','Pivot Camarilla','Struktur','overlay','#38bdf8',0],['vwapbands','VWAP Bands','Volume','overlay','#ff9800',0],
+            ['bbpctb','Bollinger %B 20','Volatilitas','osc','#a78bfa',20],['bbbw','Bollinger Bandwidth 20','Volatilitas','osc','#c084fc',20],
+            ['stochrsi','Stochastic RSI 14','Momentum','osc','#2962ff',14],['tsi','TSI 25,13','Momentum','osc','#4ade80',25],
+            ['fisher','Fisher Transform 9','Momentum','osc','#f472b6',9],['dpo','DPO 20','Momentum','osc','#38bdf8',20],
+            ['coppock','Coppock','Momentum','osc','#facc15',0],['kdj','KDJ 9','Momentum','osc','#2962ff',9],
+            ['rvi','RVI 10','Momentum','osc','#22c55e',10],['vortex','Vortex 14','Tren','osc','#4ade80',14],
+            ['cmo','CMO 14','Momentum','osc','#fb923c',14],['choppiness','Choppiness 14','Volatilitas','osc','#e5e7eb',14],
+            ['massindex','Mass Index 25','Volatilitas','osc','#f472b6',25],['ulcer','Ulcer Index 14','Volatilitas','osc','#ef5350',14],
+            ['stddev','StdDev 20','Volatilitas','osc','#38bdf8',20],['chaikinosc','Chaikin Oscillator','Volume','osc','#f59e0b',0],
+            ['adl','Accum/Dist (ADL)','Volume','osc','#38bdf8',0],['nvi','NVI','Volume','osc','#a78bfa',0],
+            ['pvi','PVI','Volume','osc','#f472b6',0],['eom','Ease of Movement 14','Volume','osc','#4ade80',14],
+            ['forceindex','Force Index 13','Volume','osc','#facc15',13],['ao','Awesome Oscillator','Momentum','osc','#22c55e',0],
+            ['demarker','DeMarker 14','Momentum','osc','#fb923c',14]
         ];
         const IND_NEW_MAP = {}; IND_NEW.forEach(x => { IND_NEW_MAP[x[0]] = { label: x[1], cat: x[2], kind: x[3], color: x[4], param: x[5] }; });
         const DEFIND = { ma: false, ema: false, rsi: false, vol: false, ema21: false, sma100: false, sma200: false, bb: false, macd: false, stoch: false, vwap: false, vp: false, ma5: false, ma10: false, ma30: false, ma60: false, fp: false };
         IND_NEW.forEach(x => { DEFIND[x[0]] = false; });
         const prefs = Object.assign({ mode: 'mine', tf: '15', pair: 'XAUUSD', chartType: 'candle', layout: 1, theme: 'dark', src: 'ex', ind: Object.assign({}, DEFIND) }, lsGet(PK, {}));
-        function normInd() { if (!prefs.ind) prefs.ind = {}; if (!prefs.indHidden || typeof prefs.indHidden !== 'object') prefs.indHidden = {}; Object.keys(DEFIND).forEach(k => { if (typeof prefs.ind[k] !== 'boolean') prefs.ind[k] = DEFIND[k]; }); if ([1, 2, 4].indexOf(prefs.layout) < 0) prefs.layout = 1; if (prefs.theme !== 'light') prefs.theme = 'dark'; if (['candle','heikin','hollow','line','area','baseline','bars','renko','kagi','linebreak','pf'].indexOf(prefs.chartType) < 0) prefs.chartType = 'candle'; if (['td', 'ex', 'bin', 'cb', 'kr'].indexOf(prefs.src) < 0) prefs.src = 'td'; if (!Array.isArray(prefs.indExtra)) prefs.indExtra = []; prefs.indExtra = prefs.indExtra.filter(x => x && IND_NEW_MAP[x.key] && IND_NEW_MAP[x.key].kind === 'overlay' && IND_NEW_MAP[x.key].param > 0 && isFinite(+x.period) && +x.period >= 2 && +x.period <= 500).slice(0, 12); }
+        function normInd() { if (!prefs.ind || typeof prefs.ind !== 'object' || Array.isArray(prefs.ind)) prefs.ind = {}; if (!prefs.indHidden || typeof prefs.indHidden !== 'object') prefs.indHidden = {}; Object.keys(DEFIND).forEach(k => { if (typeof prefs.ind[k] !== 'boolean') prefs.ind[k] = DEFIND[k]; }); if ([1, 2, 4].indexOf(prefs.layout) < 0) prefs.layout = 1; if (prefs.theme !== 'light') prefs.theme = 'dark'; if (['candle','heikin','hollow','line','area','baseline','bars','renko','kagi','linebreak','pf'].indexOf(prefs.chartType) < 0) prefs.chartType = 'candle'; if (['td', 'ex', 'bin', 'cb', 'kr'].indexOf(prefs.src) < 0) prefs.src = 'td'; if (!Array.isArray(prefs.indExtra)) prefs.indExtra = []; prefs.indExtra = prefs.indExtra.filter(x => x && IND_NEW_MAP[x.key] && IND_NEW_MAP[x.key].kind === 'overlay' && IND_NEW_MAP[x.key].param > 0 && isFinite(+x.period) && +x.period >= 2 && +x.period <= 500).slice(0, 12); }
         normInd();
         prefs.mode = 'mine';
         if (!prefs.ind) prefs.ind = Object.assign({}, DEFIND); normInd();
@@ -671,14 +694,72 @@
             const pw = plotW(); g.save(); g.beginPath(); g.rect(0, 0, pw, h - 26); g.clip();
             S.dr.forEach(d => drawOne(g, d, pw)); if (S.prev) drawOne(g, S.prev, pw);
             drawGapLabels(g, pw, h);
+            drawEconOverlay(g, pw, h);
             g.restore();
+        }
+
+        // ---- v54.26 Bagian C: overlay kalender ekonomi di chart ----
+        // Sumber TUNGGAL: localStorage fs_econ_events_v1 yang ditulis Journal
+        // (event High saja). Tidak ada data = tidak ada penanda, tidak ada
+        // event karangan. Toggle: fs_econ_overlay_v1 ('0' = mati, selain itu nyala).
+        const ECON_LS = 'fs_econ_events_v1', ECON_TOGGLE_LS = 'fs_econ_overlay_v1';
+        function econOn() { try { return localStorage.getItem(ECON_TOGGLE_LS) !== '0'; } catch (e) { return true; } }
+        function setEconOn(on) { try { localStorage.setItem(ECON_TOGGLE_LS, on ? '1' : '0'); } catch (e) {} S.sig = ''; if (S.alive) draw(); syncEconToggleBtn(); }
+        let _econRaw = null, _econCache = [];
+        function econEvents() {
+            let raw = null; try { raw = localStorage.getItem(ECON_LS); } catch (e) {}
+            if (raw === _econRaw) return _econCache;
+            _econRaw = raw; _econCache = [];
+            if (!raw) return _econCache;
+            try {
+                const j = JSON.parse(raw);
+                if (!j || j.version !== 1 || !Array.isArray(j.events)) return _econCache;
+                _econCache = j.events.filter(ev => ev && isFinite(+ev.time) && +ev.time > 0 && String(ev.impact || '').toLowerCase() === 'high' && String(ev.title || '').trim())
+                    .map(ev => ({ time: +ev.time, title: String(ev.title).trim(), country: String(ev.country || '').trim() }))
+                    .sort((a, b) => a.time - b.time);
+            } catch (e) { _econCache = []; }
+            return _econCache;
+        }
+        function drawEconOverlay(g, pw, h) {
+            S.econDrawn = [];
+            if (!econOn() || !S.D || S.D.length < 2 || !S.chart) return;
+            const t0 = S.D[0].time, t1 = S.D[S.D.length - 1].time;
+            const evs = econEvents().filter(ev => ev.time >= t0 && ev.time <= t1);
+            evs.forEach((ev, i) => {
+                let x = null; try { x = S.chart.timeScale().logicalToCoordinate(tIdx(ev.time)); } catch (e) {}
+                if (x == null || x < 0 || x > pw) return;
+                g.save();
+                g.setLineDash([5, 4]); g.strokeStyle = 'rgba(225,29,46,0.85)'; g.lineWidth = 1.4;
+                g.beginPath(); g.moveTo(x, 26); g.lineTo(x, h - 30); g.stroke(); g.setLineDash([]);
+                const short = (ev.country ? ev.country + ' ' : '') + (ev.title.length > 30 ? ev.title.slice(0, 29) + '…' : ev.title);
+                g.font = '600 10px Poppins, sans-serif';
+                const tw = g.measureText(short).width + 12;
+                const bx = Math.max(50, Math.min(pw - tw - 2, x - tw / 2)); // 50 = hindari kolom alat gambar kiri
+                const by = 28 + (i % 3) * 21;
+                g.fillStyle = 'rgba(60,8,14,0.94)'; g.strokeStyle = '#E11D2E'; g.lineWidth = 1;
+                g.beginPath();
+                if (g.roundRect) g.roundRect(bx, by, tw, 18, 5); else g.rect(bx, by, tw, 18);
+                g.fill(); g.stroke();
+                g.fillStyle = '#fecdd3'; g.textBaseline = 'middle'; g.fillText(short, bx + 6, by + 9);
+                g.restore();
+                S.econDrawn.push({ time: ev.time, title: ev.title, country: ev.country, x: Math.round(x) });
+            });
+        }
+        function syncEconToggleBtn() {
+            const b = document.getElementById('fsc-econ-toggle'); if (!b) return;
+            const n = econEvents().length;
+            b.textContent = 'Penanda kalender (High): ' + (econOn() ? 'Nyala' : 'Mati');
+            b.setAttribute('aria-pressed', String(econOn()));
+            const note = document.getElementById('fsc-econ-note');
+            if (note) note.textContent = n ? (n + ' event High tersimpan dari Journal — penanda merah tampil pada waktu event di dalam rentang candle.') : 'Belum ada data kalender tersimpan. Buka Journal → Kalender Ekonomi dulu supaya event High dimuat; chart tidak mengarang event.';
         }
         function loop() {
             if (!S.alive) return;
             if (!S.el.isConnected) { S.alive = false; return; }
             try {
                 const ts = S.chart.timeScale(), last = S.D[S.D.length - 1] || { close: 1 };
-                const sig = [ts.logicalToCoordinate(0), ts.logicalToCoordinate(100), S.series.priceToCoordinate(last.close), S.series.priceToCoordinate(last.close * 1.05), S.el.clientWidth, S.el.clientHeight, S.dr.length, S.dr.map(d => d.id).join(',')].join('|');
+                let _econSig = ''; try { _econSig = (localStorage.getItem(ECON_TOGGLE_LS) || '') + ':' + ((localStorage.getItem(ECON_LS) || '').length); } catch (e) {}
+                const sig = [ts.logicalToCoordinate(0), ts.logicalToCoordinate(100), S.series.priceToCoordinate(last.close), S.series.priceToCoordinate(last.close * 1.05), S.el.clientWidth, S.el.clientHeight, S.dr.length, S.dr.map(d => d.id).join(','), _econSig].join('|');
                 if (sig !== S.sig) { S.sig = sig; draw(); }
             } catch (e) {}
             requestAnimationFrame(loop);
@@ -690,8 +771,8 @@
         function rsiData(p) {
             const out = []; if (S.D.length <= p) return out;
             let g = 0, l = 0; for (let i = 1; i <= p; i++) { const d = S.D[i].close - S.D[i - 1].close; if (d >= 0) g += d; else l -= d; } g /= p; l /= p;
-            out.push({ time: S.D[p].time, value: l === 0 ? 100 : 100 - 100 / (1 + g / l) });
-            for (let i = p + 1; i < S.D.length; i++) { const d = S.D[i].close - S.D[i - 1].close; g = (g * (p - 1) + Math.max(d, 0)) / p; l = (l * (p - 1) + Math.max(-d, 0)) / p; out.push({ time: S.D[i].time, value: l === 0 ? 100 : 100 - 100 / (1 + g / l) }); }
+            out.push({ time: S.D[p].time, value: l === 0 ? (g === 0 ? 50 : 100) : 100 - 100 / (1 + g / l) });
+            for (let i = p + 1; i < S.D.length; i++) { const d = S.D[i].close - S.D[i - 1].close; g = (g * (p - 1) + Math.max(d, 0)) / p; l = (l * (p - 1) + Math.max(-d, 0)) / p; out.push({ time: S.D[i].time, value: l === 0 ? (g === 0 ? 50 : 100) : 100 - 100 / (1 + g / l) }); }
             return out;
         }
         function heikinData(data) { const out = []; for (let i = 0; i < data.length; i++) { const c = data[i]; const close = (c.open + c.high + c.low + c.close) / 4; const open = i === 0 ? c.open : (out[i - 1].open + out[i - 1].close) / 2; out.push({ time: c.time, open, high: Math.max(c.high, open, close), low: Math.min(c.low, open, close), close }); } return out; }
@@ -934,7 +1015,7 @@
         // ---- v54.25: mesin indikator tambahan (semua dari candle S.D) ----
         const IND_CAT = { ma5:'Tren', ma10:'Tren', ma30:'Tren', ma60:'Tren', ma:'Tren', ema:'Tren', ema21:'Tren', sma100:'Tren', sma200:'Tren', bb:'Volatilitas', vwap:'Volume', vol:'Volume', rsi:'Momentum', macd:'Momentum', stoch:'Momentum', vp:'Volume', fp:'Volume' };
         IND_NEW.forEach(x => { IND_CAT[x[0]] = x[2]; });
-        const VOL_IND = ['mfi','obv','cmf'];
+        const VOL_IND = ['mfi','obv','cmf','vwma','vwapbands','chaikinosc','adl','nvi','pvi','eom','forceindex'];
         function smaArr(vals, p) { const out = new Array(vals.length).fill(null); let s = 0, n = 0; for (let i = 0; i < vals.length; i++) { if (vals[i] != null) { s += vals[i]; n++; } if (i >= p && vals[i - p] != null) { s -= vals[i - p]; n--; } if (i >= p - 1 && n === p) out[i] = s / p; } return out; }
         function wmaArr(vals, p) { const out = new Array(vals.length).fill(null); const den = p * (p + 1) / 2; for (let i = p - 1; i < vals.length; i++) { let s = 0, ok = true; for (let j = 0; j < p; j++) { const v = vals[i - p + 1 + j]; if (v == null) { ok = false; break; } s += v * (j + 1); } if (ok) out[i] = s / den; } return out; }
         function trArr(D) { return D.map((c, i) => i === 0 ? c.high - c.low : Math.max(c.high - c.low, Math.abs(c.high - D[i - 1].close), Math.abs(c.low - D[i - 1].close))); }
@@ -945,7 +1026,11 @@
         function indCalc(k, D, period) {
             D = D || S.D; const empty = { lines: [], hist: [], priceLines: [], value: null };
             if (!D || D.length < 3) return empty;
-            const C = D.map(c => c.close), H = D.map(c => c.high), L = D.map(c => c.low), V = D.map(c => c.volume || 0);
+            // Candle NaN/rusak dibuang dari hitungan (bukan diganti karangan):
+            // garis hanya dari candle berhingga; kurang dari 3 = jujur kosong.
+            D = D.filter(c => c && isFinite(c.time) && isFinite(c.open) && isFinite(c.high) && isFinite(c.low) && isFinite(c.close));
+            if (D.length < 3) return empty;
+            const C = D.map(c => c.close), H = D.map(c => c.high), L = D.map(c => c.low), V = D.map(c => Math.max(0, c.volume || 0));
             const meta = IND_NEW_MAP[k]; const p = period && +period >= 2 ? Math.round(+period) : (meta ? meta.param : 0);
             const line = (vals, color, width, style, shift) => ({ data: toPts(D, vals, shift), color: color || (meta && meta.color) || '#38bdf8', width: width || 1, style: style || 0 });
             const one = vals => ({ lines: [line(vals)], hist: [], priceLines: [], value: lastVal(vals) });
@@ -1008,8 +1093,8 @@
                 if (k === 'pivot') {
                     const days = {}; D.forEach(c => { const d = new Date(c.time * 1000).toISOString().slice(0, 10); if (!days[d]) days[d] = { h: c.high, l: c.low, c: c.close }; const x = days[d]; x.h = Math.max(x.h, c.high); x.l = Math.min(x.l, c.low); x.c = c.close; });
                     const keys = Object.keys(days).sort(); if (keys.length < 2) return empty;
-                    const pv = days[keys[keys.length - 2]], P = (pv.h + pv.l + pv.c) / 3, R1 = 2 * P - pv.l, S1 = 2 * P - pv.h, R2 = P + (pv.h - pv.l), S2 = P - (pv.h - pv.l);
-                    return { lines: [], hist: [], priceLines: [{ price: P, color: '#f5c542', title: 'Pivot' }, { price: R1, color: '#ef5350', title: 'R1' }, { price: R2, color: '#ef5350', title: 'R2' }, { price: S1, color: '#22c55e', title: 'S1' }, { price: S2, color: '#22c55e', title: 'S2' }], value: P };
+                    const pv = days[keys[keys.length - 2]], P = (pv.h + pv.l + pv.c) / 3, R1 = 2 * P - pv.l, S1 = 2 * P - pv.h, R2 = P + (pv.h - pv.l), S2 = P - (pv.h - pv.l), R3 = pv.h + 2 * (P - pv.l), S3 = pv.l - 2 * (pv.h - P);
+                    return { lines: [], hist: [], priceLines: [{ price: P, color: '#f5c542', title: 'PP Klasik' }, { price: R1, color: '#ef5350', title: 'R1' }, { price: R2, color: '#ef5350', title: 'R2' }, { price: R3, color: '#ef5350', title: 'R3' }, { price: S1, color: '#22c55e', title: 'S1' }, { price: S2, color: '#22c55e', title: 'S2' }, { price: S3, color: '#22c55e', title: 'S3' }], value: P };
                 }
                 if (k === 'fvg') {
                     let zone = null;
@@ -1072,7 +1157,7 @@
                 if (k === 'mom') return one(D.map((_, i) => i < p ? null : C[i] - C[i - p]));
                 if (k === 'mfi') {
                     const tp = D.map(c => (c.high + c.low + c.close) / 3);
-                    const out = D.map((_, i) => { if (i < p) return null; let pos = 0, neg = 0; for (let j = i - p + 1; j <= i; j++) { const mf = tp[j] * V[j]; if (tp[j] > tp[j - 1]) pos += mf; else if (tp[j] < tp[j - 1]) neg += mf; } return neg === 0 ? 100 : 100 - 100 / (1 + pos / neg); });
+                    const out = D.map((_, i) => { if (i < p) return null; let pos = 0, neg = 0; for (let j = i - p + 1; j <= i; j++) { const mf = tp[j] * V[j]; if (tp[j] > tp[j - 1]) pos += mf; else if (tp[j] < tp[j - 1]) neg += mf; } return neg === 0 ? (pos === 0 ? 50 : 100) : 100 - 100 / (1 + pos / neg); });
                     return one(out);
                 }
                 if (k === 'obv') { let s = 0; return one(D.map((c, i) => { if (i > 0) s += C[i] > C[i - 1] ? V[i] : C[i] < C[i - 1] ? -V[i] : 0; return s; })); }
@@ -1112,6 +1197,155 @@
                     const bull = D.map((_, i) => H[i] - ema[i]), bear = D.map((_, i) => L[i] - ema[i]);
                     return { lines: [line(bull, '#22c55e'), line(bear, '#ef5350')], hist: [], priceLines: [], value: lastVal(bull) };
                 }
+                // ---- v54.26 Bagian A: +43 indikator (rumus standar, dari candle) ----
+                const smmaArr = (vals, pp) => { const out = new Array(vals.length).fill(null); if (vals.length < pp) return out; let s = 0; for (let i = 0; i < pp; i++) s += vals[i]; s /= pp; out[pp - 1] = s; for (let i = pp; i < vals.length; i++) { s = (s * (pp - 1) + vals[i]) / pp; out[i] = s; } return out; };
+                const sdArr = (vals, pp) => { const ma = smaArr(vals, pp); return vals.map((_, i) => { if (ma[i] == null) return null; let v = 0; for (let j = 0; j < pp; j++) { const d = vals[i - j] - ma[i]; v += d * d; } return Math.sqrt(v / pp); }); };
+                const hhll = (pp, i) => { let hh = -Infinity, ll = Infinity; for (let j = 0; j < pp; j++) { hh = Math.max(hh, H[i - j]); ll = Math.min(ll, L[i - j]); } return [hh, ll]; };
+                const prevDay = () => { const days = {}; D.forEach(c => { const d = new Date(c.time * 1000).toISOString().slice(0, 10); if (!days[d]) days[d] = { h: c.high, l: c.low, c: c.close, o: c.open }; const x = days[d]; x.h = Math.max(x.h, c.high); x.l = Math.min(x.l, c.low); x.c = c.close; }); const keys = Object.keys(days).sort(); return keys.length < 2 ? null : days[keys[keys.length - 2]]; };
+                if (k === 'vwma') return one(D.map((_, i) => { if (i < p - 1) return null; let pv = 0, vv = 0; for (let j = 0; j < p; j++) { pv += C[i - j] * V[i - j]; vv += V[i - j]; } return vv ? pv / vv : null; }));
+                if (k === 'alma') { // ALMA offset 0.85, sigma 6 (Arnaud Legoux)
+                    const m = 0.85 * (p - 1), s = p / 6, w = []; let wSum = 0;
+                    for (let j = 0; j < p; j++) { const wj = Math.exp(-((j - m) * (j - m)) / (2 * s * s)); w.push(wj); wSum += wj; }
+                    return one(D.map((_, i) => { if (i < p - 1) return null; let acc = 0; for (let j = 0; j < p; j++) acc += C[i - p + 1 + j] * w[j]; return acc / wSum; }));
+                }
+                if (k === 'lsma') return one(D.map((_, i) => { // titik ujung regresi linear p candle
+                    if (i < p - 1) return null; const mx = (p - 1) / 2; let my = 0; for (let j = 0; j < p; j++) my += C[i - p + 1 + j]; my /= p;
+                    let num = 0, den = 0; for (let j = 0; j < p; j++) { num += (j - mx) * (C[i - p + 1 + j] - my); den += (j - mx) * (j - mx); }
+                    return my + (den ? num / den : 0) * (p - 1 - mx);
+                }));
+                if (k === 'smma') return one(smmaArr(C, p));
+                if (k === 'mcginley') { const out = new Array(D.length).fill(null); if (D.length >= p) { let md = 0; for (let i = 0; i < p; i++) md += C[i]; md /= p; out[p - 1] = md; for (let i = p; i < D.length; i++) { md = md + (C[i] - md) / (p * Math.pow(C[i] / md, 4)); out[i] = md; } } return one(out); }
+                if (k === 'kama') { // Kaufman: ER p, fast 2, slow 30; benih SMA p
+                    const out = new Array(D.length).fill(null); if (D.length > p) { let ka = 0; for (let i = 0; i < p; i++) ka += C[i]; ka /= p; out[p - 1] = ka;
+                        for (let i = p; i < D.length; i++) { let vol = 0; for (let j = 0; j < p; j++) vol += Math.abs(C[i - j] - C[i - j - 1]); const er = vol ? Math.abs(C[i] - C[i - p]) / vol : 0; const sc = Math.pow(er * (2 / 3 - 2 / 31) + 2 / 31, 2); ka = ka + sc * (C[i] - ka); out[i] = ka; } }
+                    return one(out);
+                }
+                if (k === 'zlema') { const lag = Math.floor((p - 1) / 2); const adj = C.map((c, i) => 2 * c - C[Math.max(0, i - lag)]); return one(calcEMAArr(adj, p)); }
+                if (k === 'frama') { // Ehlers Fractal Adaptive MA, periode genap
+                    const pp = p % 2 ? p + 1 : p, half = pp / 2, out = new Array(D.length).fill(null);
+                    if (D.length >= pp) { let f = C[pp - 1]; out[pp - 1] = f;
+                        for (let i = pp; i < D.length; i++) { const r1 = hhll(half, i), r2 = hhll(half, i - half), r3 = hhll(pp, i);
+                            const n1 = (r1[0] - r1[1]) / half, n2 = (r2[0] - r2[1]) / half, n3 = (r3[0] - r3[1]) / pp;
+                            let alpha = 0.01; if (n1 + n2 > 0 && n3 > 0) { const dim = (Math.log(n1 + n2) - Math.log(n3)) / Math.log(2); alpha = Math.min(1, Math.max(0.01, Math.exp(-4.6 * (dim - 1)))); }
+                            f = alpha * C[i] + (1 - alpha) * f; out[i] = f; } }
+                    return one(out);
+                }
+                if (k === 'supersmoother') { // Ehlers Super Smoother 2-pole
+                    const a1 = Math.exp(-1.414 * Math.PI / p), b1 = 2 * a1 * Math.cos(1.414 * Math.PI / p), c2 = b1, c3 = -a1 * a1, c1 = 1 - c2 - c3;
+                    const out = new Array(D.length).fill(null); out[0] = C[0]; if (D.length > 1) out[1] = C[1];
+                    for (let i = 2; i < D.length; i++) out[i] = c1 * (C[i] + C[i - 1]) / 2 + c2 * out[i - 1] + c3 * out[i - 2];
+                    return one(out);
+                }
+                if (k === 'heikinsmooth') { const ha = heikinData(D); const hc = calcEMAArr(ha.map(c => c.close), p), ho = calcEMAArr(ha.map(c => c.open), p);
+                    return { lines: [line(hc, '#22c55e', 2), line(ho, '#ef5350')], hist: [], priceLines: [], value: lastVal(hc) }; }
+                if (k === 'envelope') { const ma = smaArr(C, p); const up = ma.map(v => v == null ? null : v * 1.02), dn = ma.map(v => v == null ? null : v * 0.98);
+                    return { lines: [line(up, '#38bdf8'), line(ma, 'rgba(56,189,248,0.45)', 1, 2), line(dn, '#38bdf8')], hist: [], priceLines: [], value: lastVal(ma) }; }
+                if (k === 'starc') { const ma = smaArr(C, p), atr = atrArr(D, 15); // STARC: SMA6 ± 2*ATR15
+                    const up = D.map((_, i) => (ma[i] == null || atr[i] == null) ? null : ma[i] + 2 * atr[i]);
+                    const dn = D.map((_, i) => (ma[i] == null || atr[i] == null) ? null : ma[i] - 2 * atr[i]);
+                    return { lines: [line(up, '#c084fc'), line(ma, 'rgba(192,132,252,0.45)', 1, 2), line(dn, '#c084fc')], hist: [], priceLines: [], value: lastVal(ma) }; }
+                if (k === 'alligator') { const med = D.map(c => (c.high + c.low) / 2);
+                    const jaw = smmaArr(med, 13), teeth = smmaArr(med, 8), lips = smmaArr(med, 5);
+                    return { lines: [line(jaw, '#2962ff', 1, 0, 8), line(teeth, '#ef5350', 1, 0, 5), line(lips, '#22c55e', 1, 0, 3)], hist: [], priceLines: [], value: lastVal(lips) }; }
+                if (k === 'ssl') { const maH = smaArr(H, p), maL = smaArr(L, p); const up = new Array(D.length).fill(null), dn = new Array(D.length).fill(null); let hlv = 0;
+                    for (let i = 0; i < D.length; i++) { if (maH[i] == null) continue; if (C[i] > maH[i]) hlv = 1; else if (C[i] < maL[i]) hlv = -1; if (!hlv) continue; dn[i] = hlv < 0 ? maH[i] : maL[i]; up[i] = hlv < 0 ? maL[i] : maH[i]; }
+                    return { lines: [line(up, '#22c55e'), line(dn, '#ef5350')], hist: [], priceLines: [], value: lastVal(up) }; }
+                if (k === 'gannhilo') { const maH = smaArr(H, p), maL = smaArr(L, p); const out = new Array(D.length).fill(null); let trend = 0;
+                    for (let i = 0; i < D.length; i++) { if (maH[i] == null) continue; if (C[i] > maH[i]) trend = 1; else if (C[i] < maL[i]) trend = -1; if (trend) out[i] = trend > 0 ? maL[i] : maH[i]; }
+                    return one(out); }
+                if (k === 'zigzag') { // ZigZag % dari close: pivot saat berbalik >= p%
+                    const pct = Math.min(p, 50) / 100, pts = []; let trend = 0, hiI = 0, loI = 0, extI = 0;
+                    for (let i = 1; i < D.length; i++) {
+                        if (trend === 0) { if (C[i] > C[hiI]) hiI = i; if (C[i] < C[loI]) loI = i;
+                            if (C[loI] > 0 && C[i] >= C[loI] * (1 + pct)) { pts.push({ time: D[loI].time, value: C[loI] }); trend = 1; extI = i; }
+                            else if (C[hiI] > 0 && C[i] <= C[hiI] * (1 - pct)) { pts.push({ time: D[hiI].time, value: C[hiI] }); trend = -1; extI = i; } }
+                        else if (trend === 1) { if (C[i] > C[extI]) extI = i; else if (C[i] <= C[extI] * (1 - pct)) { pts.push({ time: D[extI].time, value: C[extI] }); trend = -1; extI = i; } }
+                        else { if (C[i] < C[extI]) extI = i; else if (C[i] >= C[extI] * (1 + pct)) { pts.push({ time: D[extI].time, value: C[extI] }); trend = 1; extI = i; } }
+                    }
+                    if (trend !== 0 && (!pts.length || pts[pts.length - 1].time !== D[extI].time)) pts.push({ time: D[extI].time, value: C[extI] });
+                    if (pts.length < 2) return empty;
+                    return { lines: [{ data: pts, color: '#ffffff', width: 2, style: 0 }], hist: [], priceLines: [], value: pts[pts.length - 1].value };
+                }
+                if (k === 'fractals') { let upF = null, dnF = null, lastF = null;
+                    for (let i = 2; i < D.length - 2; i++) {
+                        if (H[i] > H[i - 1] && H[i] > H[i - 2] && H[i] > H[i + 1] && H[i] > H[i + 2]) { upF = H[i]; lastF = H[i]; }
+                        if (L[i] < L[i - 1] && L[i] < L[i - 2] && L[i] < L[i + 1] && L[i] < L[i + 2]) { dnF = L[i]; lastF = L[i]; }
+                    }
+                    if (lastF == null) return empty;
+                    const pls = []; if (upF != null) pls.push({ price: upF, color: '#ef5350', title: 'Fractal ↑' }); if (dnF != null) pls.push({ price: dnF, color: '#22c55e', title: 'Fractal ↓' });
+                    return { lines: [], hist: [], priceLines: pls, value: lastF };
+                }
+                if (k === 'pivotfib' || k === 'pivotcamarilla') { const pv = prevDay(); if (!pv) return empty; const rng = pv.h - pv.l, pls = [];
+                    if (k === 'pivotfib') { const P = (pv.h + pv.l + pv.c) / 3; pls.push({ price: P, color: '#f5c542', title: 'Pivot Fib' });
+                        [0.382, 0.618, 1].forEach((f, i) => { pls.push({ price: P + f * rng, color: '#ef5350', title: 'R' + (i + 1) }); pls.push({ price: P - f * rng, color: '#22c55e', title: 'S' + (i + 1) }); });
+                        return { lines: [], hist: [], priceLines: pls, value: P }; }
+                    [1.1 / 12, 1.1 / 6, 1.1 / 4, 1.1 / 2].forEach((f, i) => { pls.push({ price: pv.c + f * rng, color: '#ef5350', title: 'R' + (i + 1) }); pls.push({ price: pv.c - f * rng, color: '#22c55e', title: 'S' + (i + 1) }); });
+                    return { lines: [], hist: [], priceLines: pls, value: pv.c };
+                }
+                if (k === 'vwapbands') { const mid = new Array(D.length).fill(null), u1 = new Array(D.length).fill(null), d1 = new Array(D.length).fill(null), u2 = new Array(D.length).fill(null), d2 = new Array(D.length).fill(null);
+                    let cumPV = 0, cumPV2 = 0, cumV = 0, day = null;
+                    for (let i = 0; i < D.length; i++) { const dd = new Date(D[i].time * 1000).toISOString().slice(0, 10); if (day !== dd) { day = dd; cumPV = 0; cumPV2 = 0; cumV = 0; }
+                        const tp = (H[i] + L[i] + C[i]) / 3; cumPV += tp * V[i]; cumPV2 += tp * tp * V[i]; cumV += V[i];
+                        if (cumV > 0) { const vw = cumPV / cumV, sd = Math.sqrt(Math.max(0, cumPV2 / cumV - vw * vw)); mid[i] = vw; u1[i] = vw + sd; d1[i] = vw - sd; u2[i] = vw + 2 * sd; d2[i] = vw - 2 * sd; } }
+                    return { lines: [line(u2, 'rgba(255,152,0,0.45)'), line(u1, 'rgba(255,152,0,0.75)'), line(mid, '#ff9800', 2, 2), line(d1, 'rgba(255,152,0,0.75)'), line(d2, 'rgba(255,152,0,0.45)')], hist: [], priceLines: [], value: lastVal(mid) }; }
+                if (k === 'bbpctb' || k === 'bbbw') { const ma = smaArr(C, p), sd = sdArr(C, p);
+                    if (k === 'bbbw') return one(D.map((_, i) => (ma[i] == null || !ma[i]) ? null : 4 * sd[i] / ma[i] * 100));
+                    return one(D.map((_, i) => ma[i] == null ? null : (sd[i] === 0 ? 0.5 : (C[i] - (ma[i] - 2 * sd[i])) / (4 * sd[i])))); }
+                if (k === 'stochrsi') { const rsi = new Array(D.length).fill(null);
+                    if (D.length > 14) { let g = 0, l = 0; for (let i = 1; i <= 14; i++) { const d = C[i] - C[i - 1]; if (d >= 0) g += d; else l -= d; } g /= 14; l /= 14;
+                        rsi[14] = l === 0 ? (g === 0 ? 50 : 100) : 100 - 100 / (1 + g / l);
+                        for (let i = 15; i < D.length; i++) { const d = C[i] - C[i - 1]; g = (g * 13 + Math.max(d, 0)) / 14; l = (l * 13 + Math.max(-d, 0)) / 14; rsi[i] = l === 0 ? (g === 0 ? 50 : 100) : 100 - 100 / (1 + g / l); } }
+                    const raw = D.map((_, i) => { if (i < 14 + p - 1) return null; let hh = -Infinity, ll = Infinity; for (let j = 0; j < p; j++) { if (rsi[i - j] == null) return null; hh = Math.max(hh, rsi[i - j]); ll = Math.min(ll, rsi[i - j]); } return hh === ll ? 50 : (rsi[i] - ll) / (hh - ll) * 100; });
+                    const kk = smaArr(raw, 3), dd = smaArr(kk, 3);
+                    return { lines: [line(kk, '#2962ff', 2), line(dd, '#ff6d00')], hist: [], priceLines: [], value: lastVal(kk) }; }
+                if (k === 'tsi') { const m = C.map((c, i) => i === 0 ? 0 : c - C[i - 1]);
+                    const num = calcEMAArr(calcEMAArr(m, p), 13), den = calcEMAArr(calcEMAArr(m.map(Math.abs), p), 13);
+                    return one(D.map((_, i) => i < p ? null : (den[i] ? 100 * num[i] / den[i] : 0))); }
+                if (k === 'fisher') { const out = new Array(D.length).fill(null), sig = new Array(D.length).fill(null); let v = 0, f = 0;
+                    for (let i = 0; i < D.length; i++) { if (i < p - 1) continue; const r = hhll(p, i); const x = r[0] === r[1] ? 0 : 2 * ((C[i] - r[1]) / (r[0] - r[1]) - 0.5);
+                        v = Math.max(-0.999, Math.min(0.999, 0.33 * x + 0.67 * v)); const fPrev = f; f = 0.5 * Math.log((1 + v) / (1 - v)) + 0.5 * f; out[i] = f; sig[i] = fPrev; }
+                    return { lines: [line(out, '#f472b6', 2), line(sig, '#38bdf8')], hist: [], priceLines: [], value: lastVal(out) }; }
+                if (k === 'dpo') { const ma = smaArr(C, p), shift = Math.floor(p / 2) + 1;
+                    return one(D.map((_, i) => (ma[i] == null || i < shift) ? null : C[i - shift] - ma[i])); }
+                if (k === 'coppock') { const rocS = pp => D.map((_, i) => i < pp || !C[i - pp] ? null : (C[i] / C[i - pp] - 1) * 100);
+                    const r14 = rocS(14), r11 = rocS(11), sum = D.map((_, i) => (r14[i] == null || r11[i] == null) ? null : r14[i] + r11[i]);
+                    return one(wmaArr(sum, 10)); }
+                if (k === 'kdj') { const kk = new Array(D.length).fill(null), dd = new Array(D.length).fill(null), jj = new Array(D.length).fill(null); let kv = 50, dv = 50;
+                    for (let i = 0; i < D.length; i++) { if (i < p - 1) continue; const r = hhll(p, i); const rsv = r[0] === r[1] ? 50 : (C[i] - r[1]) / (r[0] - r[1]) * 100;
+                        kv = 2 / 3 * kv + 1 / 3 * rsv; dv = 2 / 3 * dv + 1 / 3 * kv; kk[i] = kv; dd[i] = dv; jj[i] = 3 * kv - 2 * dv; }
+                    return { lines: [line(kk, '#2962ff', 2), line(dd, '#ff6d00'), line(jj, '#a78bfa')], hist: [], priceLines: [], value: lastVal(kk) }; }
+                if (k === 'rvi') { const sym = vals => D.map((_, i) => i < 3 ? null : (vals[i] + 2 * vals[i - 1] + 2 * vals[i - 2] + vals[i - 3]) / 6);
+                    const num = sym(D.map((c, i) => C[i] - c.open)), den = sym(D.map((_, i) => H[i] - L[i]));
+                    const nMa = smaArr(num, p), dMa = smaArr(den, p);
+                    const rvi = D.map((_, i) => (nMa[i] == null || dMa[i] == null || dMa[i] === 0) ? null : nMa[i] / dMa[i]);
+                    const rviSig = D.map((_, i) => (i < 3 || rvi[i] == null || rvi[i - 1] == null || rvi[i - 2] == null || rvi[i - 3] == null) ? null : (rvi[i] + 2 * rvi[i - 1] + 2 * rvi[i - 2] + rvi[i - 3]) / 6);
+                    return { lines: [line(rvi, '#22c55e', 2), line(rviSig, '#ef5350')], hist: [], priceLines: [], value: lastVal(rvi) }; }
+                if (k === 'vortex') { const tr = trArr(D); const vip = new Array(D.length).fill(null), vim = new Array(D.length).fill(null);
+                    for (let i = p; i < D.length; i++) { let sp = 0, sm = 0, st = 0; for (let j = i - p + 1; j <= i; j++) { sp += Math.abs(H[j] - L[j - 1]); sm += Math.abs(L[j] - H[j - 1]); st += tr[j]; } if (st) { vip[i] = sp / st; vim[i] = sm / st; } }
+                    return { lines: [line(vip, '#22c55e', 2), line(vim, '#ef5350')], hist: [], priceLines: [], value: lastVal(vip) }; }
+                if (k === 'cmo') return one(D.map((_, i) => { if (i < p) return null; let up = 0, dn = 0; for (let j = i - p + 1; j <= i; j++) { const d = C[j] - C[j - 1]; if (d > 0) up += d; else dn -= d; } return (up + dn) ? 100 * (up - dn) / (up + dn) : 0; }));
+                if (k === 'choppiness') { const tr = trArr(D);
+                    return one(D.map((_, i) => { if (i < p - 1) return null; let st = 0; for (let j = 0; j < p; j++) st += tr[i - j]; const r = hhll(p, i); return (r[0] === r[1] || st <= 0) ? null : 100 * Math.log10(st / (r[0] - r[1])) / Math.log10(p); })); }
+                if (k === 'massindex') { const rng = D.map((_, i) => H[i] - L[i]); const e1 = calcEMAArr(rng, 9), e2 = calcEMAArr(e1, 9);
+                    const ratio = D.map((_, i) => e2[i] ? e1[i] / e2[i] : null);
+                    return one(D.map((_, i) => { if (i < p - 1 + 9) return null; let s = 0; for (let j = 0; j < p; j++) { if (ratio[i - j] == null) return null; s += ratio[i - j]; } return s; })); }
+                if (k === 'ulcer') return one(D.map((_, i) => { if (i < p - 1) return null; let mx = -Infinity; for (let j = 0; j < p; j++) mx = Math.max(mx, C[i - j]); if (!mx) return null;
+                    let s = 0; for (let j = 0; j < p; j++) { const dd = 100 * (C[i - j] - mx) / mx; s += dd * dd; } return Math.sqrt(s / p); }));
+                if (k === 'stddev') return one(sdArr(C, p));
+                if (k === 'adl' || k === 'chaikinosc') { let acc = 0; const adl = D.map((_, i) => { const rng = H[i] - L[i]; const mfm = rng === 0 ? 0 : ((C[i] - L[i]) - (H[i] - C[i])) / rng; acc += mfm * V[i]; return acc; });
+                    if (k === 'adl') return one(adl);
+                    const e3 = calcEMAArr(adl, 3), e10 = calcEMAArr(adl, 10);
+                    return one(D.map((_, i) => e3[i] - e10[i])); }
+                if (k === 'nvi' || k === 'pvi') { let idx = 1000; return one(D.map((_, i) => { if (i > 0 && C[i - 1]) { const chg = C[i] / C[i - 1] - 1; if (k === 'nvi' ? V[i] < V[i - 1] : V[i] > V[i - 1]) idx *= (1 + chg); } return idx; })); }
+                if (k === 'eom') { const raw = D.map((_, i) => { if (i === 0 || !V[i] || H[i] === L[i]) return null; const dist = (H[i] + L[i]) / 2 - (H[i - 1] + L[i - 1]) / 2; const box = (V[i] / 10000) / (H[i] - L[i]); return box ? dist / box : null; }); // divisor 10000 ala TradingView
+                    return one(smaArr(raw, p)); }
+                if (k === 'forceindex') { const raw = C.map((c, i) => i === 0 ? 0 : (c - C[i - 1]) * V[i]); return one(calcEMAArr(raw, p)); }
+                if (k === 'ao') { const med = D.map(c => (c.high + c.low) / 2); const s5 = smaArr(med, 5), s34 = smaArr(med, 34);
+                    const vals = D.map((_, i) => (s5[i] == null || s34[i] == null) ? null : s5[i] - s34[i]);
+                    return { lines: [], hist: toPts(D, vals).map((q, i, arr) => ({ time: q.time, value: q.value, color: (i === 0 || q.value >= arr[i - 1].value) ? 'rgba(38,166,154,0.65)' : 'rgba(239,83,80,0.65)' })), priceLines: [], value: lastVal(vals) }; }
+                if (k === 'demarker') { const demax = D.map((_, i) => i === 0 ? 0 : Math.max(H[i] - H[i - 1], 0)), demin = D.map((_, i) => i === 0 ? 0 : Math.max(L[i - 1] - L[i], 0));
+                    const aMa = smaArr(demax, p), bMa = smaArr(demin, p);
+                    return one(D.map((_, i) => (aMa[i] == null || bMa[i] == null || (aMa[i] + bMa[i]) === 0) ? null : aMa[i] / (aMa[i] + bMa[i]))); }
             } catch (e) { return empty; }
             return empty;
         }
@@ -1186,7 +1420,7 @@
                 calc.lines.forEach((ln, i) => {
                     if (!pane.series[i]) {
                         pane.series[i] = pane.chart.addLineSeries({ color: ln.color, lineWidth: ln.width || 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-                        const guides = { cci: [100, -100], willr: [-20, -80], mfi: [80, 20], uo: [70, 30], aroon: [70, 30], stoch: [80, 20] }[k];
+                        const guides = { cci: [100, -100], willr: [-20, -80], mfi: [80, 20], uo: [70, 30], aroon: [70, 30], stoch: [80, 20], bbpctb: [1, 0], stochrsi: [80, 20], kdj: [80, 20], cmo: [50, -50], choppiness: [61.8, 38.2], demarker: [0.7, 0.3], massindex: [27] }[k];
                         if (i === 0 && guides) guides.forEach(gv => { try { pane.series[i].createPriceLine({ price: gv, color: '#4b5563', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: String(gv) }); } catch (e) {} });
                     }
                     try { pane.series[i].setData(ln.data); } catch (e) {}
@@ -2160,7 +2394,7 @@
         }
         function openSymbolSearch() { renderSearch(); openSheet('fsc-searchsheet'); const inp = document.getElementById('fsc-search-input'); if (inp) setTimeout(() => inp.focus(), 250); }
         function openIntervalSheet() { openSheet('fsc-intsheet'); }
-        function openAnalysisSheet() { renderAnaDetail(); renderAnaActive(); mt5Check(); openSheet('fsc-anasheet'); }
+        function openAnalysisSheet() { renderAnaDetail(); renderAnaActive(); syncEconToggleBtn(); mt5Check(); openSheet('fsc-anasheet'); }
         function renderAnaActive() {
             const el = document.getElementById('fsc-ana-active'); if (!el) return;
             const active = IND_ORDER.filter(k => prefs.ind && prefs.ind[k]);
@@ -3296,6 +3530,7 @@
                 '<div class="fsc-grp"><h4><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg> MT5 — ORDER REAL</h4><div class="fsc-note" id="fsc-mt5-grp-status">Memeriksa MT5…</div><div class="fsc-aint"><button type="button" class="fsc-b fsc-en-btn" data-act="mt5-buy" style="background:#12351f;border-color:#22c55e;color:#86efac;font-weight:700">📈 Order BUY</button><button type="button" class="fsc-b fsc-en-btn" data-act="mt5-sell" style="background:#3f1d1d;border-color:#ef5350;color:#fca5a5;font-weight:700">📉 Order SELL</button></div><div class="fsc-aint" style="margin-top:6px"><button type="button" class="fsc-b" data-act="mt5-pos" style="width:100%">📊 Posisi Terbuka <span id="fsc-mt5-grp-count"></span></button></div><div class="fsc-note">Order MT5 benar-an di akun real 452018804. Batas rugi harian: 100 (1:1 target harian). Tanpa kunci tulis, order ditolak dengan pesan jujur.</div></div>' +
                 '<div class="fsc-grp"><h4>FOOTPRINT / DELTA</h4><button type="button" class="fsc-b gold" data-ind="fp" style="width:100%">Footprint (crypto) <span class="ck">✓</span></button><div id="fsc-fp-mirror" style="margin-top:6px"></div></div>' +
                 '<div class="fsc-grp"><h4>ALAT</h4><div class="fsc-aint"><button class="fsc-b" data-act="replay" title="Bar Replay">▶ Replay</button><button class="fsc-b" data-act="theme" title="Tema gelap/terang"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></button><button class="fsc-b" data-act="shot" title="Screenshot PNG"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.2"/></svg></button><button class="fsc-b" data-act="alert" title="Alert harga"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg></button></div></div>' +
+                '<div class="fsc-grp"><h4>KALENDER EKONOMI</h4><button type="button" class="fsc-b gold" id="fsc-econ-toggle" aria-pressed="true" style="width:100%">Penanda kalender (High): Nyala</button><div class="fsc-note" id="fsc-econ-note" style="margin-top:4px">Penanda event High dari kalender Journal.</div></div>' +
                 '<div class="fsc-grp"><h4>DETAIL SIMBOL</h4><div id="fsc-ana-detail"></div></div>';
             document.body.appendChild(an);
             const al = document.createElement('div'); al.className = 'fsc-sheet'; al.id = 'fsc-alertsheet';
@@ -3331,7 +3566,8 @@
             it.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.id === 'fsc-int-close') return; handleCtl(b); });
             an.querySelector('#fsc-ana-close').addEventListener('click', closeSheets);
             an.querySelector('#fsc-ana-ind').addEventListener('click', () => { closeSheets(); toggleIndMenu(); });
-            an.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.id === 'fsc-ana-close' || b.id === 'fsc-ana-ind') return; handleCtl(b); });
+            const _econBtn = an.querySelector('#fsc-econ-toggle'); if (_econBtn) _econBtn.addEventListener('click', () => setEconOn(!econOn()));
+            an.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.id === 'fsc-ana-close' || b.id === 'fsc-ana-ind' || b.id === 'fsc-econ-toggle') return; handleCtl(b); });
             const ds = $('#fsc-draw-search'); if (ds) ds.addEventListener('input', filterDraw);
             const dt = $('#fsc-draw-tabs'); if (dt) dt.addEventListener('click', e => { const b = e.target.closest('.fsc-tab'); if (!b) return; dt.querySelectorAll('.fsc-tab').forEach(x => x.classList.toggle('on', x === b)); filterDraw(); });
             bar.addEventListener('click', e => {
@@ -3471,7 +3707,56 @@
         }
         function setMode(m) { prefs.mode = 'mine'; savePrefs({}); sync(); updateChart(true); }
 
-        window.FSChart = { prefs: () => prefs, savePrefs, open, close, setMode, setSrc, enterFull, exitFull, renderStrip, fitChart, tvInterval: k => tfOf(k)[0], tvSymbol, openWatchlist, openInterval: openIntervalSheet, openAnalysis: openAnalysisSheet, openSymbolSearch, renderWatch, renderIndLabels, toggleIndHidden, replayState: () => S.replay ? { on: S.replay.on, playing: S.replay.playing, idx: S.replay.idx, total: S.replay.total, speed: S.replay.speed, startIdx: S.replay.startIdx } : null, replayAt, replayPlay, replayPause, replayStep, drawCount: () => S.dr.length, drawings: () => JSON.parse(JSON.stringify(S.dr || [])), setDrawTool: t => setTool(t), indHidden: () => Object.assign({}, prefs.indHidden || {}), lastCandles: n => S.D.slice(-(n || 1)), multiLast: () => (S.multi || []).map(mp => ({ pair: mp.pair, last: mp.D && mp.D.length ? mp.D[mp.D.length - 1] : null })), pollMulti: () => multiPollTick(), mergeQuote, openMt5Dialog: mt5OpenDialog, openMt5Positions, mt5State: () => MT5.state, mt5Check, addDrawing, selectDrawing, deleteDrawing, undoDrawing, redoDrawing, histState: () => ({ undo: S.undoStack.length, redo: S.redoStack.length }), selectedDrawing: () => { const d = selectedDrawing(); return d ? JSON.parse(JSON.stringify(d)) : null; }, drawTools: () => DRAW_TOOLS.slice(), toolLabels: () => Object.assign({}, TOOL_LABELS), indList: () => IND_ORDER.slice(), indLabels: () => Object.assign({}, IND_LABELS), indLast: (k, period) => indLastNum(k, period), indValues: () => indValuesAll(), toggleInd, addIndInstance, indInstances: () => JSON.parse(JSON.stringify(prefs.indExtra || [])), alerts: () => JSON.parse(JSON.stringify(S.alerts || [])), createTrendAlert, createIndAlert, checkAlertsNow: (p, v) => checkAlerts(p, v), setVoice, voiceOn, openAlert: openAlertSheet, openDraw: openDrawSheet, openInd: toggleIndMenu, applyIndicators: () => applyIndicators() };
+        // v54.28 perbaikan Quant->Chart: prefs bisa berubah di luar chart
+        // (tab Quant/template di halaman induk, atau tab lain). Terapkan
+        // prefs terbaru dari localStorage tanpa reload untuk perubahan
+        // indikator/tema; reload hanya bila pair/tf/tipe/layout/sumber
+        // berubah (drawing tersimpan di perangkat, dipulihkan sesudahnya).
+        function applyExternalPrefs() {
+            const fresh = lsGet(PK, null);
+            if (!fresh || typeof fresh !== 'object' || Array.isArray(fresh)) return false;
+            const structural = ['pair', 'tf', 'chartType', 'layout', 'src'].some(k => fresh[k] !== undefined && String(fresh[k]) !== String(prefs[k]));
+            if (structural) {
+                try { if (S.sym) lsSet(dkey(S.sym), S.dr); } catch (e) {}
+                try { location.reload(); } catch (e) {}
+                return true;
+            }
+            let changed = false;
+            if (fresh.ind && typeof fresh.ind === 'object' && !Array.isArray(fresh.ind)) {
+                Object.keys(DEFIND).forEach(k => {
+                    const v = !!fresh.ind[k];
+                    if (prefs.ind[k] !== v) { prefs.ind[k] = v; changed = true; }
+                });
+            }
+            const fh = (fresh.indHidden && typeof fresh.indHidden === 'object' && !Array.isArray(fresh.indHidden)) ? fresh.indHidden : {};
+            if (JSON.stringify(fh) !== JSON.stringify(prefs.indHidden || {})) { prefs.indHidden = Object.assign({}, fh); changed = true; }
+            if (Array.isArray(fresh.indExtra) && JSON.stringify(fresh.indExtra) !== JSON.stringify(prefs.indExtra || [])) {
+                prefs.indExtra = fresh.indExtra; normInd(); changed = true;
+            }
+            if (fresh.indCleanV1) prefs.indCleanV1 = true;
+            if ((fresh.theme === 'light' || fresh.theme === 'dark') && fresh.theme !== prefs.theme) { prefs.theme = fresh.theme; changed = true; }
+            if (changed && S.alive && S.chart && S.D.length) applyIndicators();
+            else if (changed) renderIndLabels();
+            return changed;
+        }
+        window.addEventListener('message', e => {
+            try {
+                if (e.origin !== location.origin) return;
+                if (e.data && e.data.type === 'fs-chart-prefs-apply') applyExternalPrefs();
+            } catch (err) {}
+        });
+        window.addEventListener('storage', e => {
+            try {
+                if (e.key !== PK) return;
+                // Di dalam iframe panel tersembunyi, induk mengirim pesan saat
+                // tab Chart dibuka (chart terlihat, ukuran benar). Standalone
+                // atau chart terlihat: terapkan langsung.
+                const el = document.querySelector('.fsc-chart');
+                if (window.parent === window || (el && el.clientWidth > 0 && el.clientHeight > 0)) applyExternalPrefs();
+            } catch (err) {}
+        });
+
+        window.FSChart = { prefs: () => prefs, savePrefs, open, close, setMode, setSrc, enterFull, exitFull, renderStrip, fitChart, tvInterval: k => tfOf(k)[0], tvSymbol, openWatchlist, openInterval: openIntervalSheet, openAnalysis: openAnalysisSheet, openSymbolSearch, renderWatch, renderIndLabels, toggleIndHidden, replayState: () => S.replay ? { on: S.replay.on, playing: S.replay.playing, idx: S.replay.idx, total: S.replay.total, speed: S.replay.speed, startIdx: S.replay.startIdx } : null, replayAt, replayPlay, replayPause, replayStep, drawCount: () => S.dr.length, drawings: () => JSON.parse(JSON.stringify(S.dr || [])), setDrawTool: t => setTool(t), indHidden: () => Object.assign({}, prefs.indHidden || {}), lastCandles: n => S.D.slice(-(n || 1)), multiLast: () => (S.multi || []).map(mp => ({ pair: mp.pair, last: mp.D && mp.D.length ? mp.D[mp.D.length - 1] : null })), pollMulti: () => multiPollTick(), mergeQuote, openMt5Dialog: mt5OpenDialog, openMt5Positions, mt5State: () => MT5.state, mt5Check, addDrawing, selectDrawing, deleteDrawing, undoDrawing, redoDrawing, histState: () => ({ undo: S.undoStack.length, redo: S.redoStack.length }), selectedDrawing: () => { const d = selectedDrawing(); return d ? JSON.parse(JSON.stringify(d)) : null; }, drawTools: () => DRAW_TOOLS.slice(), toolLabels: () => Object.assign({}, TOOL_LABELS), indList: () => IND_ORDER.slice(), indLabels: () => Object.assign({}, IND_LABELS), indLast: (k, period) => indLastNum(k, period), indValues: () => indValuesAll(), toggleInd, addIndInstance, indInstances: () => JSON.parse(JSON.stringify(prefs.indExtra || [])), alerts: () => JSON.parse(JSON.stringify(S.alerts || [])), createTrendAlert, createIndAlert, checkAlertsNow: (p, v) => checkAlerts(p, v), setVoice, voiceOn, openAlert: openAlertSheet, openDraw: openDrawSheet, openInd: toggleIndMenu, applyIndicators: () => applyIndicators(), indPriceLines: k => indCalc(k, S.D).priceLines, econOn, setEconOn, econEvents: () => econEvents().slice(), econDrawn: () => (S.econDrawn || []).slice() };
 
         function init() {
             loadAlerts(); buildBar();

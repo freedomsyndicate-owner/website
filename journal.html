@@ -1445,6 +1445,10 @@
 <style>/* v54.18: sidebar Journal punya sistem sendiri (lebar 0<->320px); jangan ikut transform drawer fs-v6 yang membuatnya tetap di luar layar di HP */#mySidebar{transform:none;height:auto;max-height:none}#mySidebar .fs-side-top,#mySidebar .fs-side-profile,#mySidebar .fs-side-search{display:none}@media (max-width:1023px){#mySidebar .sb-scroll{padding-bottom:22px}#mySidebar .sb-footer{background:#0d0507;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px))}#mySidebar .sb-footer a{min-height:44px;padding:10px 14px;margin-top:2px}}</style>
 </head>
 <body>
+<script>/* v54.26: sembunyikan isi sampai overlay PIN siap bila PIN perangkat aktif */
+try{if(localStorage.getItem('fs_journal_pin_v1')){document.documentElement.classList.add('fs-pin-pending');
+var st=document.createElement('style');st.textContent='.fs-pin-pending body>*{visibility:hidden!important}.fs-pin-pending #fs-pin-overlay{visibility:visible!important}';
+document.head.appendChild(st);}}catch(e){}</script>
     <div id="sb-overlay" onclick="toggleNav()"></div>
 
     <!-- MATRIX CANVAS -->
@@ -1730,15 +1734,8 @@
                     <button class="sub-tab-btn" onclick="showSubEco('news-box', this)">ECO NEWS</button>
                 </div>
                 
-                <div id="cal-box" class="sub-eco-content" style="height: 600px;">
-                    <div style="height:100%;display:flex;align-items:center;justify-content:center">
-                        <div class="fsx-es" style="width:100%">
-                            <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-                            <b>Kalender ekonomi sedang disiapkan</b>
-                            <p>Rilis seperti NFP, CPI, dan FOMC belum tersedia di sini.</p>
-                            <button class="fsx-btn pri" onclick="FSX.go('sesi-tab')">Lihat Sesi Pasar</button>
-                        </div>
-                    </div>
+                <div id="cal-box" class="sub-eco-content">
+                    <div id="fs-cal-root"></div>
                 </div>
 
                 <div id="news-box" class="sub-eco-content" style="display:none; height: 600px;">
@@ -1821,6 +1818,10 @@
                 <input type="file" id="fs-jd-import-file" accept=".json,application/json" style="display:none" aria-label="Pilih file JSON journal">
                 <p id="fs-jd-status" style="margin:10px 0 0;font-size:13px;line-height:1.6" role="status"></p>
                 <p style="margin:8px 0 0;font-size:12px;line-height:1.6;opacity:.75">PDF membuka jendela cetak — pilih “Simpan sebagai PDF” di dialog cetak browser. Import JSON hanya masuk ke perangkat ini (antre trade + posisi TradeView), tidak menulis langsung ke Firebase; antre terkirim ke akunmu lewat alur yang sudah ada saat kamu login. Trade yang sudah ada di akun/antre dilewati supaya tidak dobel.</p>
+            </div>
+            <div class="fsb-section"><h2 class="fsb-section__title">Kunci PIN Perangkat</h2><p class="fsb-section__sub">Kunci opsional halaman Journal di perangkat ini.</p></div>
+            <div class="fsb-card fsb26" id="fs-pin-card" style="padding:14px;margin-bottom:14px;box-sizing:border-box;max-width:100%">
+                <div id="fs-pin-card-body"><p class="b26-note" style="margin:0">Memuat pengaturan PIN…</p></div>
             </div>
             <div id="hist"></div>
         </div></div>
@@ -4848,7 +4849,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         const AI_HTF = { '15m': '1h', '1h': '4h', '4h': '1d', '1d': '1w' };
         const fx = x => (x >= 100 ? x.toFixed(2) : x >= 1 ? x.toFixed(4) : x.toFixed(6));
         const emaArr = (a, p) => { const k = 2 / (p + 1); let e = a[0]; return a.map((v, i) => i ? (e = v * k + e * (1 - k)) : e); };
-        const rsiOf = (c, p) => { p = p || 14; if (c.length <= p) return 50; let g = 0, l = 0; for (let i = 1; i <= p; i++) { const d = c[i] - c[i - 1]; d >= 0 ? g += d : l -= d; } g /= p; l /= p; for (let i = p + 1; i < c.length; i++) { const d = c[i] - c[i - 1]; g = (g * (p - 1) + Math.max(d, 0)) / p; l = (l * (p - 1) + Math.max(-d, 0)) / p; } return l === 0 ? 100 : 100 - 100 / (1 + g / l); };
+        const rsiOf = (c, p) => { p = p || 14; if (c.length <= p) return 50; let g = 0, l = 0; for (let i = 1; i <= p; i++) { const d = c[i] - c[i - 1]; d >= 0 ? g += d : l -= d; } g /= p; l /= p; for (let i = p + 1; i < c.length; i++) { const d = c[i] - c[i - 1]; g = (g * (p - 1) + Math.max(d, 0)) / p; l = (l * (p - 1) + Math.max(-d, 0)) / p; } return l === 0 ? (g === 0 ? 50 : 100) : 100 - 100 / (1 + g / l); };
         const atrOf = (k, p) => { p = p || 14; if (k.length <= p) return 0; const tr = i => Math.max(k[i].high - k[i].low, Math.abs(k[i].high - k[i - 1].close), Math.abs(k[i].low - k[i - 1].close)); let a = 0; for (let i = 1; i <= p; i++) a += tr(i); a /= p; for (let i = p + 1; i < k.length; i++) a = (a * (p - 1) + tr(i)) / p; return a; };
         async function marketLine(sym, tf) {
             const k = await klines(sym, tf, '&limit=250'); if (k.length < 30) throw new Error('data terlalu sedikit');
@@ -6799,6 +6800,639 @@ function bind(){
  setInterval(refreshCounts,5000);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
+})();
+</script>
+<style>
+/* ===== v54.26 Bagian B: Kalender Ekonomi + Backtest 7 Strategi + PIN lokal ===== */
+.fsb26{box-sizing:border-box;max-width:100%;color:#F7F3F1;font-family:'Poppins',sans-serif}
+.fsb26 *{box-sizing:border-box}
+.fsb26 .b26-row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.fsb26 .b26-f{flex:1 1 130px;min-width:0}
+.fsb26 label{display:block;font-size:11px;letter-spacing:.06em;color:#A89C97;margin:0 0 4px;text-transform:uppercase}
+.fsb26 select,.fsb26 input{width:100%;min-width:0;background:#100C0D;border:1px solid #2b2124;color:#F7F3F1;border-radius:10px;padding:10px;font-size:14px;font-family:'Poppins',sans-serif}
+.fsb26 select:focus,.fsb26 input:focus{outline:2px solid rgba(225,29,46,.55);outline-offset:1px}
+.fsb26 .b26-btn{background:#1a1214;border:1px solid #3a2a2e;color:#F7F3F1;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Poppins',sans-serif}
+.fsb26 .b26-btn.pri{background:#E11D2E;border-color:#E11D2E;color:#fff}
+.fsb26 .b26-btn:disabled{opacity:.5;cursor:not-allowed}
+.fsb26 .b26-note{font-size:12px;line-height:1.65;color:#A89C97}
+.fsb26 .b26-warn{border:1px solid rgba(225,29,46,.5);background:rgba(225,29,46,.08);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.65}
+.fsb26 .b26-warn a{color:#ff8b96}
+.fsb26 .b26-day{font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:.08em;color:#fff;margin:18px 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fsb26 .b26-today{background:#E11D2E;color:#fff;border-radius:999px;padding:2px 9px;font-size:10px;letter-spacing:.08em}
+.fsb26 .b26-ev{display:flex;gap:10px;padding:11px 12px;border:1px solid #241C1E;border-radius:12px;margin-bottom:8px;background:#100C0D;min-width:0}
+.fsb26 .b26-ev.today{border-color:rgba(225,29,46,.65)}
+.fsb26 .b26-time{flex:0 0 64px;font-variant-numeric:tabular-nums}
+.fsb26 .b26-time b{display:block;font-size:14px;color:#fff}
+.fsb26 .b26-time span{font-size:10px;color:#A89C97;letter-spacing:.08em}
+.fsb26 .b26-main{flex:1 1 auto;min-width:0}
+.fsb26 .b26-title{font-size:14px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.fsb26 .b26-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.fsb26 .b26-chip{font-size:11px;border:1px solid #3a2a2e;border-radius:999px;padding:2px 8px;color:#d8cfcc;overflow-wrap:anywhere}
+.fsb26 .b26-imp{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;letter-spacing:.04em}
+.fsb26 .imp-High{background:rgba(225,29,46,.18);color:#ff6b78;border:1px solid rgba(225,29,46,.55)}
+.fsb26 .imp-Medium{background:rgba(245,197,66,.12);color:#f5c542;border:1px solid rgba(245,197,66,.45)}
+.fsb26 .imp-Low{background:rgba(168,156,151,.12);color:#c9beb9;border:1px solid rgba(168,156,151,.4)}
+.fsb26 .imp-Holiday{background:rgba(120,160,255,.12);color:#9db9ff;border:1px solid rgba(120,160,255,.4)}
+.fsb26 .b26-data{font-size:12px;color:#A89C97;margin-top:6px;line-height:1.6;overflow-wrap:anywhere}
+.fsb26 .b26-data b{color:#F7F3F1;font-variant-numeric:tabular-nums}
+.fsb26 .b26-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:12px 0}
+.fsb26 .b26-kpi>div{border:1px solid #241C1E;border-radius:12px;padding:10px;background:#100C0D;min-width:0}
+.fsb26 .b26-kpi small{display:block;font-size:10px;letter-spacing:.07em;color:#A89C97;text-transform:uppercase;margin-bottom:4px}
+.fsb26 .b26-kpi b{font-size:16px;color:#fff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fsb26 .pos{color:#4ade80!important}.fsb26 .neg{color:#f87171!important}
+.fsb26 .b26-scroll{overflow:auto;max-width:100%;border:1px solid #241C1E;border-radius:12px}
+.fsb26 table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.fsb26 th,.fsb26 td{padding:7px 9px;text-align:left;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.05)}
+.fsb26 th{color:#A89C97;font-weight:600}
+.fsb26 .b26-hist{display:flex;gap:8px;align-items:center;border:1px solid #241C1E;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#100C0D;min-width:0}
+.fsb26 .b26-hist .grow{flex:1 1 auto;min-width:0;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.fsb26 .b26-err{color:#ff8b96;font-size:13px;line-height:1.6}
+#fs-pin-overlay{position:fixed;inset:0;z-index:10002;background:#080607;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+#fs-pin-overlay .pin-box{width:100%;max-width:360px;background:#100C0D;border:1px solid #2b2124;border-radius:18px;padding:26px 22px;text-align:center;color:#F7F3F1;font-family:'Poppins',sans-serif;box-sizing:border-box}
+#fs-pin-overlay input{width:100%;box-sizing:border-box;background:#080607;border:1px solid #3a2a2e;color:#fff;border-radius:12px;padding:14px;font-size:22px;letter-spacing:.35em;text-align:center;margin:14px 0 10px}
+#fs-pin-overlay .pin-open{width:100%;background:#E11D2E;color:#fff;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif}
+#fs-pin-overlay .pin-open:disabled{opacity:.5}
+#fs-pin-overlay .pin-reset{margin-top:16px;background:none;border:none;color:#ff8b96;font-size:13px;cursor:pointer;text-decoration:underline;font-family:'Poppins',sans-serif}
+</style>
+<script>
+/* ===== v54.26 Bagian B: Kalender Ekonomi + Backtest 7 Strategi + PIN lokal =====
+   Bedah terpisah: tidak mengubah login/VIP/unduh journal/replay backtest lama. */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function lsGet(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
+var WIB='Asia/Jakarta';
+function fmtWIB(ms,opts){try{return new Intl.DateTimeFormat('id-ID',Object.assign({timeZone:WIB},opts)).format(new Date(ms));}catch(e){return new Date(ms).toISOString();}}
+function wibDayKey(ms){try{return new Intl.DateTimeFormat('en-CA',{timeZone:WIB,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms));}catch(e){return new Date(ms).toISOString().slice(0,10);}}
+function jamWIB(ms){return fmtWIB(ms,{hour:'2-digit',minute:'2-digit',hour12:false}).replace(':','.')+' WIB';}
+
+/* ================= 1. KALENDER EKONOMI ================= */
+var CAL_URL='https://nfs.faireconomy.media/ff_calendar_thisweek.json';
+var CAL_CACHE='fs_econ_cache_v1', CAL_SHARED='fs_econ_events_v1';
+var cal={events:null,savedAt:0,fromCache:false,error:'',loading:false,impact:'all',country:'all',started:false};
+function normImpact(v){var s=String(v||'').trim().toLowerCase();
+ if(s==='high')return'High';if(s==='medium')return'Medium';if(s==='low')return'Low';if(s==='holiday')return'Holiday';return s?s.charAt(0).toUpperCase()+s.slice(1):'Low';}
+function normEvent(e){
+ if(!e||typeof e!=='object')return null;
+ var title=String(e.title||'').trim(), t=Date.parse(e.date||'');
+ if(!title||!isFinite(t))return null;
+ return{title:title,country:String(e.country||'').trim()||'—',date:new Date(t).toISOString(),time:t,
+  impact:normImpact(e.impact),
+  forecast:e.forecast==null?'':String(e.forecast).trim(),
+  previous:e.previous==null?'':String(e.previous).trim(),
+  actual:e.actual==null?'':String(e.actual).trim()};}
+function normEvents(list){if(!Array.isArray(list))return null;
+ var out=[];list.forEach(function(e){var n=normEvent(e);if(n)out.push(n);});
+ out.sort(function(a,b){return a.time-b.time;});return out;}
+function saveShared(events,savedAt){
+ var high=events.filter(function(e){return e.impact==='High';}).map(function(e){
+  return{time:Math.floor(e.time/1000),dateISO:e.date,title:e.title,country:e.country,impact:'High',
+   forecast:e.forecast,previous:e.previous,actual:e.actual};});
+ lsSet(CAL_SHARED,{version:1,savedAt:savedAt,source:'faireconomy',events:high});}
+function calFiltered(){
+ if(!cal.events)return[];
+ return cal.events.filter(function(e){
+  if(cal.impact==='hm'&&e.impact!=='High'&&e.impact!=='Medium')return false;
+  if(cal.impact!=='all'&&cal.impact!=='hm'&&e.impact!==cal.impact)return false;
+  if(cal.country!=='all'&&e.country!==cal.country)return false;
+  return true;});}
+function renderCal(){
+ var root=$('fs-cal-root');if(!root)return;
+ var countries=[];if(cal.events)cal.events.forEach(function(e){if(countries.indexOf(e.country)<0)countries.push(e.country);});
+ countries.sort();
+ var h='<div class="fsb26">';
+ h+='<div class="b26-row">'
+  +'<div class="b26-f"><label for="fs-cal-impact">Dampak (impact)</label><select id="fs-cal-impact">'
+  +[['all','Semua dampak'],['hm','High + Medium'],['High','High saja'],['Medium','Medium saja'],['Low','Low saja']]
+    .map(function(o){return '<option value="'+o[0]+'"'+(cal.impact===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')
+  +'</select></div>'
+  +'<div class="b26-f"><label for="fs-cal-country">Negara / mata uang</label><select id="fs-cal-country">'
+  +'<option value="all"'+(cal.country==='all'?' selected':'')+'>Semua negara</option>'
+  +countries.map(function(c){return '<option value="'+esc(c)+'"'+(cal.country===c?' selected':'')+'>'+esc(c)+'</option>';}).join('')
+  +'</select></div>'
+  +'<button type="button" class="b26-btn pri" id="fs-cal-reload"'+(cal.loading?' disabled':'')+'>'+(cal.loading?'Memuat…':'Muat ulang')+'</button>'
+  +'</div>';
+ h+='<p class="b26-note" style="margin:10px 0 0">Jadwal rilis ekonomi minggu ini, jam ditampilkan dalam <b style="color:#F7F3F1">WIB</b>. Sumber data: Faireconomy / Forex Factory. Rilis besar seperti NFP, CPI, dan FOMC hanya tampil bila memang ada di data sumber.</p>';
+ if(cal.loading)h+='<p class="b26-note" role="status" style="margin-top:14px">Mengambil data kalender dari sumber…</p>';
+ if(cal.error){
+  h+='<div class="b26-warn" role="alert" style="margin-top:14px"><b>Sumber kalender belum bisa diakses langsung dari browser ini.</b><br>'
+   +'Data langsung gagal dimuat'+(cal.fromCache?'':' dan belum ada data tersimpan di perangkat ini')+'. '
+   +(cal.fromCache?'Di bawah ini data tersimpan terakhir di perangkat ini — <b>data tersimpan jam '+esc(jamWIB(cal.savedAt))+'</b> ('+esc(fmtWIB(cal.savedAt,{day:'numeric',month:'long',year:'numeric'}))+'), bisa sudah berubah.':'Tidak ada jadwal yang ditampilkan supaya tidak ada jadwal karangan.')
+   +'<br><button type="button" class="b26-btn pri" id="fs-cal-retry" style="margin-top:10px">Coba lagi</button> '
+   +'<a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:10px">Lihat kalender di sumber (Forex Factory)</a></div>';
+ }else if(cal.events){
+  h+='<p class="b26-note" role="status" style="margin-top:12px">Data minggu ini dimuat jam '+esc(jamWIB(cal.savedAt))+' · '+cal.events.length+' event dari sumber.</p>';
+ }
+ if(cal.events&&!cal.loading){
+  var list=calFiltered(),today=wibDayKey(Date.now()),lastDay='';
+  if(!list.length)h+='<p class="b26-note" style="margin-top:16px">Tidak ada event yang cocok dengan filter ini pada data minggu ini.</p>';
+  list.forEach(function(e){
+   var dk=wibDayKey(e.time);
+   if(dk!==lastDay){lastDay=dk;
+    h+='<div class="b26-day">'+esc(fmtWIB(e.time,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))
+     +(dk===today?'<span class="b26-today">HARI INI</span>':'')+'</div>';}
+   var data=[];
+   if(e.actual)data.push('Actual <b>'+esc(e.actual)+'</b>');
+   if(e.forecast)data.push('Forecast <b>'+esc(e.forecast)+'</b>');
+   if(e.previous)data.push('Previous <b>'+esc(e.previous)+'</b>');
+   h+='<div class="b26-ev'+(dk===today?' today':'')+'">'
+    +'<div class="b26-time"><b>'+esc(fmtWIB(e.time,{hour:'2-digit',minute:'2-digit',hour12:false}).replace(':','.'))+'</b><span>WIB</span></div>'
+    +'<div class="b26-main"><div class="b26-title">'+esc(e.title)+'</div>'
+    +'<div class="b26-meta"><span class="b26-chip">'+esc(e.country)+'</span>'
+    +'<span class="b26-imp imp-'+esc(e.impact)+'">'+esc(e.impact)+'</span>'
+    +(dk===today?'<span class="b26-chip">Hari ini</span>':'')+'</div>'
+    +(data.length?'<div class="b26-data">'+data.join(' · ')+'</div>':'')
+    +'</div></div>';});
+ }
+ h+='</div>';
+ root.innerHTML=h;
+ var imp=$('fs-cal-impact'),cty=$('fs-cal-country'),rel=$('fs-cal-reload'),ret=$('fs-cal-retry');
+ if(imp)imp.onchange=function(){cal.impact=imp.value;renderCal();};
+ if(cty)cty.onchange=function(){cal.country=cty.value;renderCal();};
+ if(rel)rel.onclick=function(){loadCal(true);};
+ if(ret)ret.onclick=function(){loadCal(true);};
+}
+function loadCal(force){
+ if(cal.loading)return Promise.resolve(false);
+ if(cal.started&&!force&&cal.events&&!cal.error)return Promise.resolve(true);
+ cal.started=true;cal.loading=true;renderCal();
+ var ctrl=('AbortController' in window)?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){ctrl.abort();},10000):null;
+ return fetch(CAL_URL,ctrl?{signal:ctrl.signal}:{}).then(function(r){
+  if(timer)clearTimeout(timer);
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r.json();
+ }).then(function(json){
+  var events=normEvents(json);
+  if(!events||!events.length)throw new Error('Data sumber kosong/tidak dikenal');
+  cal.events=events;cal.savedAt=Date.now();cal.fromCache=false;cal.error='';cal.loading=false;
+  lsSet(CAL_CACHE,{savedAt:cal.savedAt,source:'faireconomy',events:events});
+  saveShared(events,cal.savedAt);
+  renderCal();return true;
+ }).catch(function(err){
+  if(timer)clearTimeout(timer);
+  cal.loading=false;cal.error=String(err&&err.message||err||'gagal');
+  var cache=lsGet(CAL_CACHE);
+  var cached=cache&&normEvents(cache.events);
+  if(cached&&cached.length){cal.events=cached;cal.savedAt=+cache.savedAt||Date.now();cal.fromCache=true;saveShared(cached,cal.savedAt);}
+  else{cal.events=null;cal.fromCache=false;}
+  renderCal();return false;
+ });}
+window.__fsCal26={load:loadCal,normalize:normEvents,state:function(){return cal;}};
+
+/* ================= 2. BACKTEST 7 STRATEGI ================= */
+function smaSeries(c,n){var out=new Array(c.length).fill(null),s=0;
+ for(var i=0;i<c.length;i++){s+=c[i];if(i>=n)s-=c[i-n];if(i>=n-1)out[i]=s/n;}return out;}
+function emaSeries(c,n){var k=2/(n+1),out=new Array(c.length).fill(null),e=null;
+ for(var i=0;i<c.length;i++){e=(e===null)?c[i]:e+k*(c[i]-e);out[i]=e;}return out;}
+function rsiSeries(c,n){var out=new Array(c.length).fill(null);if(c.length<=n)return out;
+ var g=0,l=0,i,d;
+ for(i=1;i<=n;i++){d=c[i]-c[i-1];if(d>0)g+=d;else l-=d;}
+ g/=n;l/=n;out[n]=l===0?(g===0?50:100):100-100/(1+g/l);
+ for(i=n+1;i<c.length;i++){d=c[i]-c[i-1];
+  g=(g*(n-1)+(d>0?d:0))/n;l=(l*(n-1)+(d<0?-d:0))/n;
+  out[i]=l===0?(g===0?50:100):100-100/(1+g/l);}
+ return out;}
+function atrSeries(cd,n){var out=new Array(cd.length).fill(null);if(!cd.length)return out;
+ var a=cd[0].high-cd[0].low;out[0]=a;
+ for(var i=1;i<cd.length;i++){var tr=Math.max(cd[i].high-cd[i].low,Math.abs(cd[i].high-cd[i-1].close),Math.abs(cd[i].low-cd[i-1].close));
+  a=(a*(n-1)+tr)/n;out[i]=a;}
+ return out;}
+function supertrendDir(cd,n,mult){var atr=atrSeries(cd,n),out=new Array(cd.length).fill(null);
+ var trend=0,fUp=null,fLo=null;
+ for(var i=0;i<cd.length;i++){
+  if(i<n||atr[i]==null)continue;
+  var hl2=(cd[i].high+cd[i].low)/2,bUp=hl2+mult*atr[i],bLo=hl2-mult*atr[i];
+  if(trend===0){trend=cd[i].close>=hl2?1:-1;fUp=bUp;fLo=bLo;out[i]=trend;continue;}
+  fUp=(bUp<fUp||cd[i-1].close>fUp)?bUp:fUp;
+  fLo=(bLo>fLo||cd[i-1].close<fLo)?bLo:fLo;
+  if(trend===1&&cd[i].close<fLo)trend=-1;
+  else if(trend===-1&&cd[i].close>fUp)trend=1;
+  out[i]=trend;}
+ return out;}
+function desiredSeries(cd,p){
+ var n=cd.length,closes=cd.map(function(c){return c.close;}),out=new Array(n).fill(null),i,state=0;
+ if(p.strategy==='ma'){var f=smaSeries(closes,p.p1),s=smaSeries(closes,p.p2);
+  for(i=0;i<n;i++)if(f[i]!=null&&s[i]!=null)out[i]=f[i]>s[i]?1:f[i]<s[i]?-1:0;}
+ else if(p.strategy==='rsi'){var r=rsiSeries(closes,p.p1);
+  for(i=0;i<n;i++){if(r[i]==null)continue;
+   if(state===0&&r[i]<30)state=1;
+   else if(state===0&&r[i]>70)state=-1;
+   else if(state===1&&r[i]>55)state=0;
+   else if(state===-1&&r[i]<45)state=0;
+   out[i]=state;}}
+ else if(p.strategy==='macd'){var ef=emaSeries(closes,p.p1),es=emaSeries(closes,p.p2);
+  var macd=closes.map(function(_,j){return ef[j]-es[j];}),sig=emaSeries(macd,9);
+  for(i=0;i<n;i++)if(i>=p.p2-1)out[i]=macd[i]>sig[i]?1:macd[i]<sig[i]?-1:0;}
+ else if(p.strategy==='bb'){var m=smaSeries(closes,p.p1);
+  for(i=0;i<n;i++){if(m[i]==null)continue;
+   var v=0;for(var j=i-p.p1+1;j<=i;j++)v+=(closes[j]-m[i])*(closes[j]-m[i]);
+   var sd=Math.sqrt(v/p.p1),up=m[i]+p.mult*sd,lo=m[i]-p.mult*sd;
+   if(state===0&&closes[i]<lo)state=1;
+   else if(state===0&&closes[i]>up)state=-1;
+   else if(state===1&&closes[i]>=m[i])state=0;
+   else if(state===-1&&closes[i]<=m[i])state=0;
+   out[i]=state;}}
+ else if(p.strategy==='supertrend'){out=supertrendDir(cd,p.p1,p.mult);}
+ else if(p.strategy==='donchian'){
+  for(i=0;i<n;i++){if(i<p.p1)continue;
+   var hh=-Infinity,ll=Infinity;
+   for(var k=i-p.p1;k<i;k++){if(cd[k].high>hh)hh=cd[k].high;if(cd[k].low<ll)ll=cd[k].low;}
+   if(closes[i]>hh)state=1;else if(closes[i]<ll)state=-1;
+   out[i]=state;}}
+ else if(p.strategy==='ichimoku'){
+  var ten=p.p1,kij=p.p2,senB=Math.round(p.mult);
+  function mid(j,len){if(j<len-1)return null;var hh=-Infinity,ll=Infinity;
+   for(var k=j-len+1;k<=j;k++){if(cd[k].high>hh)hh=cd[k].high;if(cd[k].low<ll)ll=cd[k].low;}
+   return (hh+ll)/2;}
+  for(i=0;i<n;i++){
+   var t=mid(i,ten),kj=mid(i,kij),j2=i-kij;
+   if(t==null||kj==null||j2<0)continue;
+   var t2=mid(j2,ten),k2=mid(j2,kij),b2=mid(j2,senB);
+   if(t2==null||k2==null||b2==null)continue;
+   var sa=(t2+k2)/2,top=Math.max(sa,b2),bot=Math.min(sa,b2);
+   out[i]=(t>kj&&closes[i]>top)?1:(t<kj&&closes[i]<bot)?-1:0;}}
+ return out;}
+var STRAT={
+ ma:{name:'MA Cross',p1:10,p2:30,mult:0,l1:'Periode MA cepat',l2:'Periode MA lambat',lm:'Pengali (tidak dipakai)',useP2:true,useMult:false,
+  desc:'Long saat SMA cepat di atas SMA lambat, short saat di bawah.'},
+ rsi:{name:'RSI Mean Reversion',p1:14,p2:0,mult:0,l1:'Periode RSI',l2:'Periode kedua (tidak dipakai)',lm:'Pengali (tidak dipakai)',useP2:false,useMult:false,
+  desc:'Long saat RSI di bawah 30, keluar di atas 55; short saat RSI di atas 70, keluar di bawah 45. RSI Wilder.'},
+ macd:{name:'MACD Cross',p1:12,p2:26,mult:0,l1:'EMA cepat',l2:'EMA lambat',lm:'Pengali (tidak dipakai)',useP2:true,useMult:false,
+  desc:'Long saat MACD di atas garis sinyal (EMA 9), short saat di bawah.'},
+ bb:{name:'Bollinger Reversion',p1:20,p2:0,mult:2,l1:'Periode Bollinger',l2:'Periode kedua (tidak dipakai)',lm:'Pengali simpangan (σ)',useP2:false,useMult:true,
+  desc:'Long saat close menembus band bawah, keluar di garis tengah; short sebaliknya.'},
+ supertrend:{name:'Supertrend',p1:10,p2:0,mult:3,l1:'Periode ATR',l2:'Periode kedua (tidak dipakai)',lm:'Pengali ATR',useP2:false,useMult:true,
+  desc:'Ikuti arah Supertrend (ATR Wilder).'},
+ donchian:{name:'Donchian Breakout',p1:20,p2:0,mult:0,l1:'Periode kanal',l2:'Periode kedua (tidak dipakai)',lm:'Pengali (tidak dipakai)',useP2:false,useMult:false,
+  desc:'Long saat close menembus tertinggi N candle sebelumnya, short saat menembus terendah.'},
+ ichimoku:{name:'Ichimoku',p1:9,p2:26,mult:52,l1:'Tenkan',l2:'Kijun',lm:'Senkou B',useP2:true,useMult:true,
+  desc:'Long saat Tenkan di atas Kijun dan close di atas awan; short sebaliknya; selain itu flat.'}};
+function minCandles(p){
+ if(p.strategy==='ma')return p.p2+2;
+ if(p.strategy==='macd')return p.p2+2;
+ if(p.strategy==='ichimoku')return Math.round(p.mult)+p.p2+2;
+ return p.p1+2;}
+function validateBT(p,count){
+ var d=STRAT[p.strategy];if(!d)return'Strategi tidak dikenal.';
+ if(!(p.modal>0)||p.modal>1e9)return'Modal awal harus lebih dari 0.';
+ if(!(p.p1>=1)||p.p1>500)return d.l1+' harus 1–500.';
+ if(d.useP2&&(!(p.p2>=2)||p.p2>1000))return d.l2+' harus 2–1000.';
+ if((p.strategy==='ma'||p.strategy==='macd')&&p.p1>=p.p2)return'Periode cepat harus lebih kecil dari periode lambat.';
+ if(p.strategy==='ichimoku'&&!(p.p1<p.p2&&p.p2<p.mult))return'Ichimoku harus Tenkan < Kijun < Senkou B.';
+ if(p.strategy==='rsi'&&p.p1<2)return'Periode RSI minimal 2.';
+ if(p.strategy==='bb'&&p.p1<2)return'Periode Bollinger minimal 2.';
+ if(p.strategy==='donchian'&&p.p1<2)return'Periode kanal minimal 2.';
+ if(d.useMult&&p.strategy!=='ichimoku'&&(!(p.mult>0)||p.mult>20))return d.lm+' harus lebih dari 0 dan maksimal 20.';
+ if(!(p.slPct>=0&&p.slPct<=90))return'SL % harus 0–90 (0 = nonaktif).';
+ if(!(p.tpPct>=0&&p.tpPct<=500))return'TP % harus 0–500 (0 = nonaktif).';
+ if(!(p.slAtr>=0&&p.slAtr<=20))return'SL ATR× harus 0–20 (0 = nonaktif).';
+ if(!(p.tpAtr>=0&&p.tpAtr<=20))return'TP ATR× harus 0–20 (0 = nonaktif).';
+ if(!(p.feePct>=0&&p.feePct<=5))return'Fee % per sisi harus 0–5.';
+ if(count!=null&&count<minCandles(p))return'Candle tidak cukup untuk strategi ini ('+count+' candle, butuh minimal '+minCandles(p)+'). Pilih TF lebih kecil atau strategi berperiode lebih pendek.';
+ return'';}
+function runBT(cd,p){
+ var err=validateBT(p,cd?cd.length:0);if(err)throw new Error(err);
+ if(!cd||cd.length<3)throw new Error('Data candle kosong.');
+ for(var q=0;q<cd.length;q++){var c0=cd[q];
+  if(!c0||![c0.open,c0.high,c0.low,c0.close].every(isFinite)||c0.open<=0||c0.close<=0)
+   throw new Error('Data candle tidak valid pada baris '+(q+1)+'.');}
+ var want=desiredSeries(cd,p),atr=atrSeries(cd,14);
+ var equity=p.modal,pos=null,pending=null,blocked=0,trades=[],marks=[equity];
+ function closePos(price,idx,reason){
+  var gross=pos.dir*(price-pos.entry)*pos.qty;
+  var feeOut=p.feePct/100*price*pos.qty;
+  var pnl=gross-pos.feeIn-feeOut;
+  equity+=pnl;
+  trades.push({dir:pos.dir,entryTime:cd[pos.entryIdx].time,entry:pos.entry,
+   exitTime:cd[idx].time,exit:price,reason:reason,pnl:pnl,
+   pnlPct:pos.equityAtEntry?pnl/pos.equityAtEntry*100:0,fee:pos.feeIn+feeOut});
+  pos=null;}
+ function openPos(dir,price,idx){
+  var qty=equity/price,feeIn=p.feePct/100*equity;
+  var sl=0,tp=0,a=atr[idx-1];
+  if(p.slAtr>0&&a>0)sl=price-dir*p.slAtr*a;
+  else if(p.slPct>0)sl=price*(1-dir*p.slPct/100);
+  if(p.tpAtr>0&&a>0)tp=price+dir*p.tpAtr*a;
+  else if(p.tpPct>0)tp=price*(1+dir*p.tpPct/100);
+  pos={dir:dir,entry:price,qty:qty,feeIn:feeIn,sl:sl,tp:tp,entryIdx:idx,equityAtEntry:equity};}
+ for(var j=0;j<cd.length;j++){
+  var c=cd[j];
+  if(pending!==null){
+   var w=pending;
+   if(w!==blocked)blocked=0;
+   if(w===blocked&&blocked!==0)w=0;
+   if(pos&&w!==pos.dir)closePos(c.open,j,w===0?'Sinyal keluar':'Sinyal berbalik');
+   if(!pos&&w!==0)openPos(w,c.open,j);
+   pending=null;}
+  if(pos){
+   var hitSL=pos.sl&&(pos.dir>0?c.low<=pos.sl:c.high>=pos.sl);
+   var hitTP=pos.tp&&(pos.dir>0?c.high>=pos.tp:c.low<=pos.tp);
+   if(hitSL){var bd=pos.dir;closePos(pos.sl,j,'Stop Loss');blocked=bd;}
+   else if(hitTP){var bd2=pos.dir;closePos(pos.tp,j,'Take Profit');blocked=bd2;}}
+  var mark=equity;
+  if(pos)mark+=pos.dir*(c.close-pos.entry)*pos.qty-pos.feeIn-(p.feePct/100*c.close*pos.qty);
+  marks.push(mark);
+  if(want[j]!==null)pending=want[j];}
+ if(pos)closePos(cd[cd.length-1].close,cd.length-1,'Akhir data');
+ var wins=0,losses=0,gw=0,gl=0;
+ trades.forEach(function(t){if(t.pnl>0){wins++;gw+=t.pnl;}else if(t.pnl<0){losses++;gl+=-t.pnl;}});
+ var peak=marks[0],maxDD=0,maxDDUsd=0;
+ marks.forEach(function(m){if(m>peak)peak=m;var dd=peak-m;
+  if(dd>maxDDUsd)maxDDUsd=dd;if(peak>0&&dd/peak*100>maxDD)maxDD=dd/peak*100;});
+ return{trades:trades,marks:marks,summary:{
+  trades:trades.length,wins:wins,losses:losses,
+  winrate:trades.length?wins/trades.length*100:0,
+  profitFactor:gl>0?gw/gl:(gw>0?null:0),
+  maxDrawdownPct:maxDD,maxDrawdownUsd:maxDDUsd,
+  netPnl:equity-p.modal,netPct:(equity/p.modal-1)*100,
+  equityFinal:equity,modal:p.modal,candles:cd.length}};}
+window.__fsBT7={run:runBT,validate:validateBT,desired:desiredSeries,strategies:STRAT,
+ rsi:rsiSeries,atr:atrSeries,sma:smaSeries,ema:emaSeries};
+
+var BT_SYMS=[['PAXGUSDT','XAU/USD (PAXG)'],['BTCUSDT','BTC/USD'],['ETHUSDT','ETH/USD'],['SOLUSDT','SOL/USD'],['BNBUSDT','BNB/USD']];
+var BT_HOSTS=['https://api.binance.com','https://data-api.binance.vision'];
+function fetchCandles(sym,tf){
+ var lastErr=null,chain=Promise.reject(new Error('mulai'));
+ BT_HOSTS.forEach(function(host){
+  chain=chain.catch(function(){
+   var ctrl=('AbortController' in window)?new AbortController():null;
+   var timer=ctrl?setTimeout(function(){ctrl.abort();},12000):null;
+   return fetch(host+'/api/v3/klines?symbol='+encodeURIComponent(sym)+'&interval='+encodeURIComponent(tf)+'&limit=1000',
+     ctrl?{signal:ctrl.signal}:{}).then(function(r){
+     if(timer)clearTimeout(timer);
+     if(!r.ok)throw new Error('HTTP '+r.status);
+     return r.json();}).then(function(rows){
+     if(!Array.isArray(rows)||!rows.length)throw new Error('Feed mengembalikan data kosong');
+     return rows.map(function(k){return{time:Math.floor(k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4]};})
+      .filter(function(c){return isFinite(c.close)&&c.close>0;});})
+    .catch(function(e){if(timer)clearTimeout(timer);lastErr=e;throw e;});});});
+ return chain.catch(function(){throw lastErr||new Error('Feed tidak terjangkau');});}
+var HIST_KEY='fs_bt_history_v1',HIST_MAX=20;
+function histLoad(){var h=lsGet(HIST_KEY);if(!Array.isArray(h))return[];return h.filter(function(x){return x&&typeof x==='object'&&x.summary&&typeof x.summary==='object';}).map(function(x){x.trades=Array.isArray(x.trades)?x.trades.filter(function(t){return t&&typeof t==='object';}):[];x.marks=Array.isArray(x.marks)?x.marks.filter(function(m){return isFinite(m);}):[];return x;});}
+function fmtNum(x,d){return Number(x).toLocaleString('en-US',{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d});}
+function fmtPrice(x){return x>=100?fmtNum(x,2):x>=1?fmtNum(x,4):fmtNum(x,6);}
+function resultHTML(res,meta){
+ var s=res.summary;
+ var pf=s.profitFactor===null?'∞ (tanpa loss)':fmtNum(s.profitFactor,2);
+ var h='<div class="b26-kpi">'
+  +'<div><small>Jumlah trade</small><b>'+s.trades+'</b></div>'
+  +'<div><small>Winrate</small><b>'+fmtNum(s.winrate,1)+'%</b></div>'
+  +'<div><small>Profit factor</small><b>'+pf+'</b></div>'
+  +'<div><small>Max drawdown</small><b class="neg">-'+fmtNum(s.maxDrawdownPct,2)+'%</b></div>'
+  +'<div><small>Net P&amp;L</small><b class="'+(s.netPct>=0?'pos':'neg')+'">'+(s.netPct>=0?'+':'')+fmtNum(s.netPct,2)+'%</b></div>'
+  +'<div><small>Ekuitas akhir</small><b>$'+fmtNum(s.equityFinal,2)+'</b></div></div>';
+ if(res.marks&&res.marks.length>1){
+  var mn=Math.min.apply(null,res.marks),mx=Math.max.apply(null,res.marks),rg=(mx-mn)||1;
+  var pts=res.marks.map(function(m,i){return (i/(res.marks.length-1)*300).toFixed(1)+','+(54-(m-mn)/rg*48).toFixed(1);}).join(' ');
+  h+='<div class="b26-note">Kurva ekuitas ringkas · awal $'+fmtNum(s.modal,2)+' · tertinggi $'+fmtNum(mx,2)+' · terendah $'+fmtNum(mn,2)+'</div>'
+   +'<svg viewBox="0 0 300 60" style="width:100%;height:60px;display:block;margin:4px 0 10px" role="img" aria-label="Kurva ekuitas backtest">'
+   +'<polyline points="'+pts+'" fill="none" stroke="'+(s.netPct>=0?'#4ade80':'#f87171')+'" stroke-width="2"/></svg>';}
+ if(!res.trades.length)h+='<p class="b26-note">Tidak ada trade yang tereksekusi pada data ini dengan parameter tersebut.</p>';
+ else{
+  var show=res.trades.slice(0,100);
+  h+='<div class="b26-scroll"><table><thead><tr><th>Arah</th><th>Masuk (WIB)</th><th>Harga masuk</th><th>Keluar (WIB)</th><th>Harga keluar</th><th>Alasan keluar</th><th>P&amp;L</th></tr></thead><tbody>'
+   +show.map(function(t){
+     function tw(sec){return sec?esc(fmtWIB(sec*1000,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})):'—';}
+     return '<tr><td style="color:'+(t.dir>0?'#4ade80':'#f87171')+';font-weight:700">'+(t.dir>0?'LONG':'SHORT')+'</td>'
+      +'<td>'+tw(t.entryTime)+'</td><td>'+fmtPrice(t.entry)+'</td><td>'+tw(t.exitTime)+'</td><td>'+fmtPrice(t.exit)+'</td>'
+      +'<td>'+esc(t.reason)+'</td><td class="'+(t.pnl>=0?'pos':'neg')+'">'+(t.pnl>=0?'+':'')+'$'+fmtNum(t.pnl,2)+' ('+(t.pnlPct>=0?'+':'')+fmtNum(t.pnlPct,2)+'%)</td></tr>';}).join('')
+   +'</tbody></table></div>';
+  if(res.trades.length>show.length)h+='<p class="b26-note" style="margin-top:6px">Menampilkan 100 trade pertama dari '+res.trades.length+'.</p>';}
+ if(meta)h+='<p class="b26-note" style="margin-top:8px">'+esc(meta)+'</p>';
+ return h;}
+function mountBT7(body){
+ if(body.querySelector('.fsbt7-root'))return;
+ var root=document.createElement('div');
+ root.className='fsbt7-root fsb26';
+ root.style.cssText='margin-top:16px;border-top:1px solid #241C1E;padding-top:14px';
+ root.innerHTML=
+  '<div style="font-family:Orbitron,sans-serif;font-size:14px;letter-spacing:.06em;color:#fff">BACKTEST 7 STRATEGI</div>'
+  +'<p class="b26-note" style="margin:6px 0 12px">Strategi terprogram diuji pada candle feed Binance yang sama dengan replay di atas (XAU memakai PAXG), maksimal 1000 candle terakhir. '
+  +'Sinyal dari candle yang sudah tutup dieksekusi pada <b style="color:#F7F3F1">open candle berikutnya</b> (tanpa lookahead). '
+  +'Posisi memakai seluruh ekuitas (1×, tanpa leverage), satu posisi pada satu waktu. Bila SL dan TP tersentuh pada candle yang sama, SL dianggap kena lebih dulu. '
+  +'Hasil masa lalu bukan janji hasil ke depan. Tanpa slippage; fee hanya bila kamu isi di bawah.</p>'
+  +'<div class="b26-row">'
+  +'<div class="b26-f" style="flex:2 1 180px"><label for="fsbt-strat">Strategi</label><select id="fsbt-strat">'
+  +Object.keys(STRAT).map(function(k){return '<option value="'+k+'">'+esc(STRAT[k].name)+'</option>';}).join('')+'</select></div>'
+  +'<div class="b26-f"><label for="fsbt-sym">Symbol</label><select id="fsbt-sym">'
+  +BT_SYMS.map(function(s){return '<option value="'+s[0]+'">'+esc(s[1])+'</option>';}).join('')+'</select></div>'
+  +'<div class="b26-f"><label for="fsbt-tf">Timeframe</label><select id="fsbt-tf"><option>15m</option><option selected>1h</option><option>4h</option><option>1d</option></select></div></div>'
+  +'<p class="b26-note" id="fsbt-desc" style="margin:8px 0"></p>'
+  +'<div class="b26-row">'
+  +'<div class="b26-f"><label id="fsbt-l1" for="fsbt-p1">Periode</label><input id="fsbt-p1" type="number" step="1" min="1"></div>'
+  +'<div class="b26-f"><label id="fsbt-l2" for="fsbt-p2">Periode kedua</label><input id="fsbt-p2" type="number" step="1" min="0"></div>'
+  +'<div class="b26-f"><label id="fsbt-lm" for="fsbt-mult">Pengali</label><input id="fsbt-mult" type="number" step="0.1" min="0"></div>'
+  +'<div class="b26-f"><label for="fsbt-modal">Modal awal ($)</label><input id="fsbt-modal" type="number" step="100" min="1" value="10000"></div></div>'
+  +'<div class="b26-row" style="margin-top:8px">'
+  +'<div class="b26-f"><label for="fsbt-sl">SL % (0 = nonaktif)</label><input id="fsbt-sl" type="number" step="0.1" min="0" value="0"></div>'
+  +'<div class="b26-f"><label for="fsbt-tp">TP % (0 = nonaktif)</label><input id="fsbt-tp" type="number" step="0.1" min="0" value="0"></div>'
+  +'<div class="b26-f"><label for="fsbt-slatr">SL ATR×14 (0 = nonaktif)</label><input id="fsbt-slatr" type="number" step="0.1" min="0" value="0"></div>'
+  +'<div class="b26-f"><label for="fsbt-tpatr">TP ATR×14 (0 = nonaktif)</label><input id="fsbt-tpatr" type="number" step="0.1" min="0" value="0"></div>'
+  +'<div class="b26-f"><label for="fsbt-fee">Fee % per sisi</label><input id="fsbt-fee" type="number" step="0.01" min="0" value="0"></div></div>'
+  +'<p class="b26-note" style="margin:8px 0">SL/TP ATR×, bila diisi, menggantikan SL/TP % untuk sisi itu. Sesudah kena SL/TP, strategi tidak masuk lagi ke arah yang sama sampai sinyalnya berubah dulu.</p>'
+  +'<button type="button" class="b26-btn pri" id="fsbt-run" style="width:100%;padding:13px">Jalankan Backtest</button>'
+  +'<p class="b26-err" id="fsbt-status" role="status" style="margin:10px 0 0"></p>'
+  +'<div id="fsbt-result"></div>'
+  +'<div style="font-family:Orbitron,sans-serif;font-size:12px;letter-spacing:.06em;color:#fff;margin:18px 0 8px">RIWAYAT BACKTEST DI PERANGKAT INI</div>'
+  +'<p class="b26-note" style="margin:0 0 8px">Tersimpan hanya di perangkat ini, maksimal '+HIST_MAX+' hasil terakhir.</p>'
+  +'<div id="fsbt-history"></div>';
+ body.appendChild(root);
+ function el(id){return root.querySelector('#'+id);}
+ function applyStrat(){
+  var d=STRAT[el('fsbt-strat').value];
+  el('fsbt-desc').textContent=d.desc;
+  el('fsbt-l1').textContent=d.l1;el('fsbt-l2').textContent=d.l2;el('fsbt-lm').textContent=d.lm;
+  el('fsbt-p1').value=d.p1;el('fsbt-p2').value=d.p2;el('fsbt-mult').value=d.mult;
+  el('fsbt-p2').disabled=!d.useP2;el('fsbt-mult').disabled=!d.useMult;}
+ function readParams(){
+  return{strategy:el('fsbt-strat').value,
+   p1:Math.round(+el('fsbt-p1').value),p2:Math.round(+el('fsbt-p2').value),
+   mult:+el('fsbt-mult').value,modal:+el('fsbt-modal').value,
+   slPct:+el('fsbt-sl').value,tpPct:+el('fsbt-tp').value,
+   slAtr:+el('fsbt-slatr').value,tpAtr:+el('fsbt-tpatr').value,
+   feePct:+el('fsbt-fee').value};}
+ function renderHistory(){
+  var box=el('fsbt-history'),hist=histLoad();
+  if(!hist.length){box.innerHTML='<p class="b26-note">Belum ada riwayat. Jalankan backtest pertama kamu.</p>';return;}
+  box.innerHTML=hist.map(function(hx,i){
+   var s=hx.summary||{};
+   return '<div class="b26-hist"><div class="grow"><b style="color:#fff">'+esc(hx.strategyName||hx.strategy)+'</b> · '+esc(hx.symbolLabel||hx.symbol)+' '+esc(hx.tf)
+    +'<br>'+esc(fmtWIB(hx.at,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}))+' WIB · '+s.trades+' trade · WR '+fmtNum(s.winrate||0,1)+'% · Net <span class="'+((s.netPct||0)>=0?'pos':'neg')+'">'+((s.netPct||0)>=0?'+':'')+fmtNum(s.netPct||0,2)+'%</span></div>'
+    +'<button type="button" class="b26-btn" data-view="'+i+'">Lihat</button>'
+    +'<button type="button" class="b26-btn" data-del="'+i+'" aria-label="Hapus riwayat ini">Hapus</button></div>';}).join('')
+   +'<button type="button" class="b26-btn" id="fsbt-hist-clear">Hapus semua riwayat</button>';
+  box.querySelectorAll('[data-view]').forEach(function(b){b.onclick=function(){
+   var hx=histLoad()[+b.getAttribute('data-view')];if(!hx)return;
+   el('fsbt-result').innerHTML=resultHTML({summary:hx.summary,trades:hx.trades||[],marks:hx.marks||[]},
+    'Riwayat tersimpan '+fmtWIB(hx.at,{day:'numeric',month:'long',year:'numeric'})+' jam '+jamWIB(hx.at)+' · '+(hx.strategyName||hx.strategy)+' · '+(hx.symbolLabel||hx.symbol)+' '+hx.tf+' · parameter '+JSON.stringify(hx.params));
+   el('fsbt-status').textContent='';};});
+  box.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){
+   var hist2=histLoad();hist2.splice(+b.getAttribute('data-del'),1);lsSet(HIST_KEY,hist2);renderHistory();};});
+  var clr=el('fsbt-hist-clear');
+  if(clr)clr.onclick=function(){if(window.confirm('Hapus semua riwayat backtest di perangkat ini?')){lsDel(HIST_KEY);renderHistory();}};}
+ el('fsbt-strat').onchange=applyStrat;
+ el('fsbt-run').onclick=function(){
+  var p=readParams(),status=el('fsbt-status'),btn=el('fsbt-run');
+  var err=validateBT(p,null);
+  if(err){status.textContent=err;return;}
+  var sym=el('fsbt-sym').value,tf=el('fsbt-tf').value;
+  var symLabel=(BT_SYMS.filter(function(s){return s[0]===sym;})[0]||[sym,sym])[1];
+  btn.disabled=true;btn.textContent='Mengambil candle…';status.textContent='';
+  fetchCandles(sym,tf).then(function(cd){
+   var res=runBT(cd,p);
+   el('fsbt-result').innerHTML=resultHTML(res,
+    STRAT[p.strategy].name+' · '+symLabel+' '+tf+' · '+cd.length+' candle feed Binance · sinyal dieksekusi open candle berikutnya · hasil masa lalu bukan janji.');
+   var hist=histLoad();
+   hist.unshift({id:Date.now()+'-'+Math.random().toString(36).slice(2,8),at:Date.now(),
+    strategy:p.strategy,strategyName:STRAT[p.strategy].name,symbol:sym,symbolLabel:symLabel,tf:tf,
+    params:p,summary:res.summary,trades:res.trades.slice(0,200),
+    marks:res.marks.filter(function(_,i){return i%Math.max(1,Math.floor(res.marks.length/120))===0;})});
+   lsSet(HIST_KEY,hist.slice(0,HIST_MAX));
+   renderHistory();
+  }).catch(function(e){
+   status.textContent='Backtest tidak dijalankan: '+(e&&e.message?e.message:e)
+    +'. Feed candle belum bisa diakses, jadi tidak ada hasil yang ditampilkan (bukan data karangan). Coba lagi sebentar lagi.';
+  }).then(function(){btn.disabled=false;btn.textContent='Jalankan Backtest';});};
+ applyStrat();renderHistory();}
+
+/* ================= 3. PIN LOKAL OPSIONAL ================= */
+var PIN_KEY='fs_journal_pin_v1',TRY_KEY='fs_journal_pin_try_v1';
+function subtleOK(){return !!(window.crypto&&crypto.subtle&&crypto.subtle.digest&&crypto.getRandomValues);}
+function b64(bytes){var s='';bytes.forEach(function(b){s+=String.fromCharCode(b);});return btoa(s);}
+function unb64(str){var s=atob(str),out=new Uint8Array(s.length);
+ for(var i=0;i<s.length;i++)out[i]=s.charCodeAt(i);return out;}
+function hashPin(pin,saltBytes){
+ var pinBytes=new TextEncoder().encode(pin);
+ var buf=new Uint8Array(saltBytes.length+pinBytes.length);
+ buf.set(saltBytes,0);buf.set(pinBytes,saltBytes.length);
+ return crypto.subtle.digest('SHA-256',buf).then(function(h){return b64(new Uint8Array(h));});}
+function pinRecord(){var r=lsGet(PIN_KEY);
+ return (r&&r.salt&&r.hash)?r:null;}
+function setPin(pin){
+ var salt=new Uint8Array(16);crypto.getRandomValues(salt);
+ return hashPin(pin,salt).then(function(hash){
+  if(!lsSet(PIN_KEY,{v:1,salt:b64(salt),hash:hash,createdAt:Date.now()}))throw new Error('PIN tidak tersimpan (penyimpanan perangkat penuh/ditolak).');lsDel(TRY_KEY);});}
+function checkPin(pin){
+ var r=pinRecord();if(!r)return Promise.resolve(false);
+ return hashPin(pin,unb64(r.salt)).then(function(hash){return hash===r.hash;});}
+function tryState(){var t=lsGet(TRY_KEY);return(t&&isFinite(t.fails))?t:{fails:0,lockedUntil:0};}
+function showOverlay(){
+ if($('fs-pin-overlay'))return;
+ var canCheck=subtleOK()&&!!pinRecord();
+ var ov=document.createElement('div');ov.id='fs-pin-overlay';
+ ov.innerHTML='<div class="pin-box">'
+  +'<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#FF3347" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="#FF3347" stroke="none"/></svg>'
+  +'<div style="font-family:Orbitron,sans-serif;font-size:16px;letter-spacing:.06em;margin-top:10px">JOURNAL TERKUNCI</div>'
+  +'<p style="font-size:13px;line-height:1.65;color:#A89C97">Masukkan PIN perangkat ini untuk membuka halaman Journal. Ini kunci perangkat, bukan keamanan akun — data journal kamu tidak berubah.</p>'
+  +(canCheck?'<input id="fs-pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="PIN Journal" placeholder="••••">'
+   +'<button type="button" class="pin-open" id="fs-pin-open">Buka</button>'
+   :'<p style="font-size:13px;line-height:1.65;color:#ff8b96">Browser ini tidak mendukung pemeriksaan PIN yang aman, jadi kunci lokal tidak bisa diperiksa di sini. Reset kunci lokal di bawah untuk membuka halaman; data journal tidak dihapus.</p>')
+  +'<p id="fs-pin-msg" role="alert" style="font-size:13px;color:#ff8b96;min-height:20px;margin:10px 0 0"></p>'
+  +'<button type="button" class="pin-reset" id="fs-pin-reset">Lupa PIN — reset kunci lokal</button>'
+  +'<p style="font-size:11px;line-height:1.6;color:#A89C97;margin:8px 0 0">Reset hanya menghapus PIN di perangkat ini. Data journal TIDAK dihapus.</p>'
+  +'</div>';
+ document.body.appendChild(ov);
+ document.documentElement.classList.remove('fs-pin-pending');
+ var input=$('fs-pin-input'),open=$('fs-pin-open'),msg=$('fs-pin-msg');
+ function lockLeft(){var t=tryState();return Math.max(0,Math.ceil((t.lockedUntil-Date.now())/1000));}
+ function refreshLock(){
+  var left=lockLeft();
+  if(open)open.disabled=left>0;
+  if(left>0&&msg)msg.textContent='Terlalu banyak PIN salah. Coba lagi dalam '+left+' detik.';
+  return left;}
+ var tick=setInterval(function(){if(!$('fs-pin-overlay')){clearInterval(tick);return;}
+  if(refreshLock()===0&&msg&&/Terlalu banyak/.test(msg.textContent))msg.textContent='';},500);
+ refreshLock();
+ if(input)setTimeout(function(){try{input.focus();}catch(e){}},60);
+ function attempt(){
+  if(!input||refreshLock()>0)return;
+  var pin=input.value.trim();
+  if(!/^\d{4,6}$/.test(pin)){msg.textContent='PIN harus 4–6 digit angka.';return;}
+  open.disabled=true;
+  checkPin(pin).then(function(ok){
+   if(ok){lsDel(TRY_KEY);clearInterval(tick);ov.remove();renderPinCard();return;}
+   var t=tryState();t.fails=(t.fails||0)+1;
+   if(t.fails>=5)t.lockedUntil=Date.now()+Math.min(300,30*Math.pow(2,t.fails-5))*1000;
+   lsSet(TRY_KEY,t);input.value='';
+   msg.textContent=lockLeft()>0?'PIN salah. Terlalu banyak percobaan — coba lagi dalam '+lockLeft()+' detik.'
+    :'PIN salah. Percobaan gagal ke-'+t.fails+'.';
+   open.disabled=lockLeft()>0;
+  }).catch(function(){open.disabled=false;msg.textContent='Pemeriksaan PIN gagal di browser ini. Gunakan reset kunci lokal bila perlu.';});}
+ if(open)open.onclick=attempt;
+ if(input)input.onkeydown=function(e){if(e.key==='Enter')attempt();};
+ $('fs-pin-reset').onclick=function(){
+  if(!window.confirm('Reset kunci PIN lokal di perangkat ini? Data journal TIDAK dihapus, hanya PIN yang dihapus.'))return;
+  lsDel(PIN_KEY);lsDel(TRY_KEY);clearInterval(tick);ov.remove();renderPinCard();};}
+function renderPinCard(){
+ var box=$('fs-pin-card-body');if(!box)return;
+ if(!subtleOK()){
+  box.innerHTML='<p class="b26-note">Fitur PIN tidak ditawarkan di browser ini karena penyimpanan hash aman (Web Crypto) tidak tersedia. '
+   +(pinRecord()?'Ada PIN tersimpan dari browser lain; halaman tidak dikunci permanen — reset kunci lokal tersedia saat overlay kunci tampil.':'')
+   +'</p>';return;}
+ var has=!!pinRecord();
+ if(!has){
+  box.innerHTML='<p class="b26-note" style="margin-top:0">Opsional dan tidak aktif secara bawaan. PIN 4–6 digit mengunci halaman Journal <b style="color:#F7F3F1">di perangkat ini saja</b> setiap halaman dimuat. PIN disimpan sebagai hash SHA-256 + salt acak, bukan PIN mentah. Ini kunci perangkat, bukan keamanan akun.</p>'
+   +'<div class="b26-row"><div class="b26-f"><label for="fs-pin-new">PIN baru (4–6 digit)</label><input id="fs-pin-new" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>'
+   +'<div class="b26-f"><label for="fs-pin-confirm">Ulangi PIN</label><input id="fs-pin-confirm" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>'
+   +'<button type="button" class="b26-btn pri" id="fs-pin-set">Aktifkan PIN</button></div>'
+   +'<p class="b26-err" id="fs-pin-card-msg" role="status" style="margin:8px 0 0"></p>';
+  $('fs-pin-set').onclick=function(){
+   var a=$('fs-pin-new').value.trim(),b=$('fs-pin-confirm').value.trim(),msg=$('fs-pin-card-msg');
+   if(!/^\d{4,6}$/.test(a)){msg.textContent='PIN harus 4–6 digit angka.';return;}
+   if(a!==b){msg.textContent='PIN dan ulangannya tidak sama.';return;}
+   setPin(a).then(function(){renderPinCard();
+    var m=$('fs-pin-card-msg');if(m){m.style.color='#4ade80';m.textContent='PIN aktif. Kunci berlaku saat halaman dimuat ulang, atau tekan Kunci sekarang.';}})
+   .catch(function(){msg.textContent='Gagal menyimpan PIN di browser ini.';});};
+ }else{
+  box.innerHTML='<p class="b26-note" style="margin-top:0">PIN perangkat <b style="color:#4ade80">aktif</b> untuk halaman Journal di perangkat ini. Lupa PIN tidak menghapus data journal — reset kunci lokal tersedia di layar kunci.</p>'
+   +'<div class="b26-row"><button type="button" class="b26-btn pri" id="fs-pin-locknow">Kunci sekarang</button></div>'
+   +'<div class="b26-row" style="margin-top:12px"><div class="b26-f"><label for="fs-pin-cur">PIN saat ini</label><input id="fs-pin-cur" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>'
+   +'<div class="b26-f"><label for="fs-pin-new2">PIN baru (4–6 digit)</label><input id="fs-pin-new2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>'
+   +'<button type="button" class="b26-btn" id="fs-pin-change">Ganti PIN</button>'
+   +'<button type="button" class="b26-btn" id="fs-pin-remove">Hapus PIN</button></div>'
+   +'<p class="b26-err" id="fs-pin-card-msg" role="status" style="margin:8px 0 0"></p>';
+  function msg(t,ok){var m=$('fs-pin-card-msg');m.style.color=ok?'#4ade80':'#ff8b96';m.textContent=t;}
+  $('fs-pin-locknow').onclick=function(){showOverlay();};
+  $('fs-pin-change').onclick=function(){
+   var cur=$('fs-pin-cur').value.trim(),nw=$('fs-pin-new2').value.trim();
+   if(!/^\d{4,6}$/.test(nw)){msg('PIN baru harus 4–6 digit angka.');return;}
+   checkPin(cur).then(function(ok){
+    if(!ok){msg('PIN saat ini salah.');return;}
+    return setPin(nw).then(function(){renderPinCard();msg('PIN berhasil diganti.',true);});
+   }).catch(function(){msg('Gagal mengganti PIN di browser ini.');});};
+  $('fs-pin-remove').onclick=function(){
+   var cur=$('fs-pin-cur').value.trim();
+   checkPin(cur).then(function(ok){
+    if(!ok){msg('PIN saat ini salah — PIN tidak dihapus.');return;}
+    lsDel(PIN_KEY);lsDel(TRY_KEY);renderPinCard();
+    var m=$('fs-pin-card-msg');if(m){m.style.color='#4ade80';m.textContent='PIN dihapus. Halaman Journal tidak lagi terkunci di perangkat ini.';}
+   }).catch(function(){msg('Gagal menghapus PIN di browser ini.');});};}
+}
+window.__fsPin26={isSet:function(){return !!pinRecord();},lockNow:showOverlay};
+
+/* ================= PEMASANGAN ================= */
+function tryMountBT(){
+ var bodies=document.querySelectorAll('.tw[data-type="backtest"] .tw-body');
+ bodies.forEach(function(b){if(b.querySelector('.s-rekap'))mountBT7(b);});}
+function calTabActive(){var t=$('economic-tab');return t&&t.classList.contains('active');}
+function init(){
+ renderPinCard();
+ if(pinRecord())showOverlay();
+ else document.documentElement.classList.remove('fs-pin-pending');
+ renderCal();
+ if(calTabActive())loadCal(false);
+ tryMountBT();
+ if(window.MutationObserver){
+  var mo=new MutationObserver(function(){
+   tryMountBT();
+   if(calTabActive()&&!cal.started)loadCal(false);});
+  mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+else init();
 })();
 </script>
 <script src="fs-v6.js?v=3" defer></script>

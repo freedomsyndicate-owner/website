@@ -112,6 +112,16 @@ footer{border-top:1px solid var(--fs-line);padding:14px 16px;font-size:12px;colo
 .plus-list .grow{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}.chiprow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .chipbtn{background:var(--fs-surface-2);color:var(--fs-text);border:1px solid var(--fs-line);border-radius:999px;padding:8px 12px;font-size:13px;cursor:pointer}
 .chipbtn.on{border-color:var(--fs-accent);color:var(--fs-accent);font-weight:700}.err{color:var(--fs-red);font-size:13px;min-height:18px}
+.an-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.an-scroll table{min-width:560px}
+.an-scroll th,.an-scroll td{padding:7px 6px;font-size:13px;white-space:nowrap}
+.an-pos{color:var(--fs-green);font-weight:700}.an-neg{color:var(--fs-red);font-weight:700}.an-neu{color:var(--fs-muted);font-weight:700}
+.an-book-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.an-book-grid table{min-width:0}
+.an-book-grid th,.an-book-grid td{padding:6px 4px;font-size:13px}
+.an-pivot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:10px}
+.an-pivot-grid .ind{text-align:center}
+@media (max-width:640px){.an-book-grid{grid-template-columns:1fr}}
 @media (max-width:640px){
   main{padding:12px}
   .chart-frame{height:68vh;min-height:420px}
@@ -187,7 +197,7 @@ footer{border-top:1px solid var(--fs-line);padding:14px 16px;font-size:12px;colo
   <!-- QUANT -->
   <section id="tab-quant" class="panel">
     <h2>Quant &mdash; Indikator</h2>
-    <p style="margin:0 0 4px">45 indikator yang sama dengan mesin chart FS TradeView. Status di bawah dibaca dari pengaturan chart yang sebenarnya di perangkat ini &mdash; ketuk Pasang/Lepas untuk mengubahnya, lalu buka Chart untuk melihatnya.</p>
+    <p style="margin:0 0 4px">88 indikator yang sama dengan mesin chart FS TradeView. Status di bawah dibaca dari pengaturan chart yang sebenarnya di perangkat ini &mdash; ketuk Pasang/Lepas untuk mengubahnya, lalu buka Chart untuk melihatnya.</p>
     <p class="meta" id="quantMeta">Membaca status indikator&hellip;</p>
     <div class="ind-grid" id="indGrid"></div>
 
@@ -257,6 +267,90 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
       <li><a href="garapan.html"><b>Garapan</b><span>Game &amp; garapan FS</span></a></li>
       <li><a href="lainnya.html"><b>Lainnya</b><span>Halaman lain</span></a></li>
     </ul>
+
+    <!-- ANALISIS LANJUTAN (v54.26 Bagian C) -->
+    <div id="analisis-lanjutan" style="margin-top:22px">
+      <h2>Analisis Lanjutan</h2>
+      <p class="note" style="margin-top:0">Semua angka di bagian ini dihitung dari feed nyata yang sama dengan chart/watchlist (Exness &rarr; Twelve Data untuk forex/logam, Binance untuk crypto) atau endpoint publik Binance. Bila feed gagal, kartu menampilkan pesan jujur &mdash; tidak ada angka contoh/karangan. <b>Bukan saran investasi dan bukan sinyal pasti.</b></p>
+      <div class="card plus-card">
+        <form class="plus-form" id="anControlForm">
+          <label class="meta">Symbol analisis
+            <select id="anSym" aria-label="Symbol analisis"></select>
+          </label>
+          <label class="meta">Crypto order book &amp; sentimen
+            <select id="anCrypto" aria-label="Crypto order book dan sentimen"></select>
+          </label>
+        </form>
+        <p class="meta" style="margin:0">Rating &amp; Pivot memakai Symbol analisis. Order Book &amp; Sentimen Derivatif memakai pilihan crypto (pasangan USDT Binance). Korelasi memakai seluruh symbol watchlist.</p>
+      </div>
+
+      <div class="card plus-card" id="anRatingCard">
+        <h2>Rating Multi-Timeframe + Bias Terhitung</h2>
+        <p class="note" style="margin-top:0">Metode persis per timeframe (skor &minus;100 s.d. +100): Tren MA maks &plusmn;30 (close vs SMA20 = &plusmn;15, SMA20 vs SMA50 = &plusmn;15) + RSI 14 maks &plusmn;20 ((RSI&minus;50)/50&times;20) + MACD 12,26,9 maks &plusmn;30 (histogram &plusmn;15, garis MACD vs 0 &plusmn;15) + ADX 14 maks &plusmn;20 (arah +DI/&minus;DI &times; min(ADX,50)/50&times;20). Skor gabungan = rata-rata terbobot TF yang tersedia (15m&times;1, 1h&times;2, 4h&times;3, 1d&times;4). Butuh minimal 60 candle per TF; TF yang feed-nya gagal/kurang candle ditandai tidak tersedia, bukan diberi skor karangan. <b>Bias terhitung</b> adalah ringkasan aturan di atas &mdash; bukan model AI, bukan sinyal pasti.</p>
+        <p style="margin:10px 0"><button type="button" class="btn" id="anRatingBtn">Hitung Rating</button> <span class="meta" id="anRatingMeta">Belum dihitung.</span></p>
+        <div id="anRatingOut"></div>
+        <p id="anBiasOut" style="margin:10px 0 0"></p>
+      </div>
+
+      <div class="card plus-card" id="anPivotCard">
+        <h2>Pivot Points Klasik (Hari Sebelumnya)</h2>
+        <p class="note" style="margin-top:0">Rumus klasik dari candle harian hari perdagangan sebelumnya: PP=(H+L+C)/3, R1=2PP&minus;L, S1=2PP&minus;H, R2=PP+(H&minus;L), S2=PP&minus;(H&minus;L), R3=H+2(PP&minus;L), S3=L&minus;2(H&minus;PP). Ini berbeda dari indikator <b>Pivot Fibonacci</b> dan <b>Pivot Camarilla</b> yang sudah ada di chart &mdash; ketiganya indikator terpisah.</p>
+        <p style="margin:10px 0"><button type="button" class="btn" id="anPivotBtn">Hitung Pivot Klasik</button>
+        <button type="button" class="btn ghost" id="anPivotChartBtn">Pasang Pivot Klasik di Chart</button>
+        <span class="meta" id="anPivotMeta">Belum dihitung.</span></p>
+        <div id="anPivotOut"></div>
+      </div>
+
+      <div class="card plus-card" id="anCorrCard">
+        <h2>Korelasi Antar Symbol Watchlist</h2>
+        <p class="note" style="margin-top:0">Korelasi Pearson dari return log close yang sejajar waktu (timestamp sama) antar symbol watchlist. Pasangan dengan kurang dari 30 return sejajar ditandai &mdash; (data kurang). Symbol yang feed-nya gagal dikeluarkan dan disebut namanya.</p>
+        <form class="plus-form" id="anCorrForm">
+          <label class="meta">Timeframe
+            <select id="anCorrTf" aria-label="Timeframe korelasi">
+              <option value="15m">15m</option>
+              <option value="1h" selected>1h</option>
+              <option value="4h">4h</option>
+              <option value="1d">1d</option>
+            </select>
+          </label>
+          <button type="submit" class="btn">Hitung Korelasi</button>
+          <span class="meta" id="anCorrMeta">Belum dihitung.</span>
+        </form>
+        <div id="anCorrOut"></div>
+      </div>
+
+      <div class="card plus-card" id="anBookCard">
+        <h2>Order Book + Depth Crypto (Binance)</h2>
+        <p class="note" style="margin-top:0">Bids/asks nyata dari endpoint publik Binance depth (100 level). Spread, total depth, dan grafik kedalaman kumulatif dihitung dari data itu. Bila Binance tidak terjangkau dari jaringan ini (mis. diblokir wilayah), kartu ini menampilkan pesan jujur.</p>
+        <p style="margin:10px 0"><button type="button" class="btn" id="anBookBtn">Muat Order Book</button>
+        <label class="meta" style="margin-left:8px"><input type="checkbox" id="anBookAuto"> Segarkan otomatis tiap 10 detik</label>
+        <span class="meta" id="anBookMeta">Belum dimuat.</span></p>
+        <div id="anBookOut"></div>
+        <canvas id="anDepthCanvas" width="640" height="180" style="display:none;width:100%;height:180px;background:var(--fs-bg-soft);border:1px solid var(--fs-line);border-radius:12px" aria-label="Grafik depth kumulatif"></canvas>
+        <div id="anBookTables" class="an-book-grid"></div>
+      </div>
+
+      <div class="card plus-card" id="anSentCard">
+        <h2>Sentimen Derivatif Crypto (Binance Futures)</h2>
+        <p class="note" style="margin-top:0">Funding rate, open interest, dan rasio long/short akun dari endpoint publik Binance Futures (fapi), masing-masing dengan sumber dan jamnya. Angka yang gagal dimuat ditandai belum tersedia &mdash; tidak diganti angka contoh.</p>
+        <p style="margin:10px 0"><button type="button" class="btn" id="anSentBtn">Muat Sentimen Derivatif</button> <span class="meta" id="anSentMeta">Belum dimuat.</span></p>
+        <div id="anSentOut"></div>
+      </div>
+
+      <div class="card plus-card" id="anCotCard">
+        <h2>COT (Commitment of Traders)</h2>
+        <p style="margin:0"><b>COT belum tersedia &mdash; butuh sumber data.</b></p>
+        <p class="note">Belum ada sumber COT nyata tanpa key yang bisa diakses langsung dari browser (CORS) dan terverifikasi untuk website ini, jadi tidak ada angka COT yang ditampilkan. Kartu ini akan diisi setelah sumber resminya diputuskan dan teruji.</p>
+      </div>
+
+      <div class="card plus-card" id="anCalCard">
+        <h2>Overlay Kalender Ekonomi di Chart</h2>
+        <p class="note" style="margin-top:0">Penanda vertikal merah di chart untuk event berdampak <b>High</b>, dibaca dari data kalender yang dimuat <b>Journal</b> (tersimpan di perangkat ini). Bila belum ada data, chart tidak menampilkan penanda apa pun &mdash; buka Journal &rarr; Kalender Ekonomi dulu untuk memuatnya. Event tidak pernah dikarang di chart.</p>
+        <p style="margin:10px 0"><label class="meta"><input type="checkbox" id="anCalToggle"> Tampilkan penanda kalender di chart</label></p>
+        <p class="meta" id="anCalMeta">Memeriksa data kalender tersimpan&hellip;</p>
+        <p style="margin:8px 0 0"><a class="btn ghost small" href="journal.html">Buka Journal untuk memuat kalender</a></p>
+      </div>
+    </div>
   </section>
 
   <!-- PORTOFOLIO -->
@@ -359,12 +453,31 @@ function tickClock(){
 tickClock(); setInterval(tickClock,1000);
 
 /* ---- tab ---- */
+/* v54.28 perbaikan Quant->Chart: iframe chart eager sudah termuat sebelum
+   indikator dipasang dari Quant, jadi prefs baru tidak terbaca chart.
+   Saat tab Chart dibuka dan prefs berubah sejak terakhir diterapkan,
+   minta iframe menerapkan prefs terbaru (postMessage, tanpa reload).
+   Tanpa perubahan = tidak ada pesan, tidak ada reload berulang. */
+var chartPrefsSig=null;
+try{ chartPrefsSig=localStorage.getItem('fs_chart_prefs_v1')||''; }catch(e){}
+function syncChartPrefs(){
+  try{
+    var sig=localStorage.getItem('fs_chart_prefs_v1')||'';
+    if(sig===chartPrefsSig) return;
+    var fr=document.querySelector('.chart-frame iframe');
+    if(fr&&fr.contentWindow){
+      fr.contentWindow.postMessage({type:'fs-chart-prefs-apply'},location.origin);
+      chartPrefsSig=sig;
+    }
+  }catch(e){}
+}
 function showTab(name){
   var btns=document.querySelectorAll('.fstv-tabs button[data-tab]');
   var i;
   for(i=0;i<btns.length;i++){ btns[i].classList.toggle('active',btns[i].getAttribute('data-tab')===name); }
   var panels=document.querySelectorAll('main .panel');
   for(i=0;i<panels.length;i++){ panels[i].classList.toggle('active',panels[i].id==='tab-'+name); }
+  if(name==='chart') syncChartPrefs();
 }
 var tabBtns=document.querySelectorAll('.fstv-tabs button[data-tab]');
 for(var t=0;t<tabBtns.length;t++){
@@ -533,7 +646,7 @@ async function refreshWL(){
 }
 refreshWL(); setInterval(refreshWL,30000);
 
-/* ---- quant: 45 indikator sama dengan chart, status dari prefs chart ---- */
+/* ---- quant: 88 indikator sama dengan chart, status dari prefs chart ---- */
 var INDS=[
   ['ma','MA20','Rata-rata 20 candle'],['ma5','MA5','Rata-rata 5 candle'],['ma10','MA10','Rata-rata 10 candle'],
   ['ma30','MA30','Rata-rata 30 candle'],['ma60','MA60','Rata-rata 60 candle'],['ema','EMA50','EMA 50'],
@@ -542,15 +655,29 @@ var INDS=[
   ['macd','MACD','Moving Average Convergence Divergence'],['stoch','Stoch 14,3','Stochastic Oscillator'],
   ['vp','Volume Profile','Distribusi volume per harga'],['fp','Footprint','Alur order per candle'],
   ['wma','WMA 20','Tren'],['hma','HMA 20','Tren'],['dema','DEMA 20','Tren'],['tema','TEMA 20','Tren'],
-  ['ichimoku','Ichimoku','Tren'],['supertrend','Supertrend','Tren'],['psar','Parabolic SAR','Tren'],
-  ['donchian','Donchian 20','Volatilitas'],['keltner','Keltner','Volatilitas'],['pivot','Pivot Points','Struktur'],
-  ['fvg','FVG','Struktur'],['ob','Order Block','Struktur'],['bos','BOS / CHoCH','Struktur'],
-  ['atr','ATR 14','Volatilitas'],['adx','ADX 14','Tren'],['cci','CCI 20','Momentum'],['willr','Williams %R','Momentum'],
+  ['ichimoku','Ichimoku 9,26,52','Tren'],['supertrend','Supertrend 10,3','Tren'],['psar','Parabolic SAR','Tren'],
+  ['donchian','Donchian 20','Volatilitas'],['keltner','Keltner 20,2','Volatilitas'],['pivot','Pivot Points','Struktur'],
+  ['fvg','FVG (Fair Value Gap)','Struktur'],['ob','Order Block','Struktur'],['bos','BOS / CHoCH','Struktur'],
+  ['atr','ATR 14','Volatilitas'],['adx','ADX 14','Tren'],['cci','CCI 20','Momentum'],['willr','Williams %R 14','Momentum'],
   ['roc','ROC 12','Momentum'],['mom','Momentum 10','Momentum'],['mfi','MFI 14','Volume'],['obv','OBV','Volume'],
   ['cmf','CMF 20','Volume'],['aroon','Aroon 25','Tren'],['uo','Ultimate Oscillator','Momentum'],['trix','TRIX 15','Momentum'],
-  ['ppo','PPO','Momentum'],['kst','KST','Momentum'],['elder','Elder Ray','Momentum']
+  ['ppo','PPO 12,26,9','Momentum'],['kst','KST','Momentum'],  ['elder','Elder Ray 13','Momentum'],
+  ['vwma','VWMA 20','Volume'],['alma','ALMA 20','Tren'],['lsma','LSMA 25','Tren'],['smma','SMMA/RMA 20','Tren'],
+  ['mcginley','McGinley 14','Tren'],['kama','KAMA 10','Tren'],['zlema','ZLEMA 20','Tren'],['frama','FRAMA 16','Tren'],
+  ['supersmoother','Super Smoother 10','Tren'],['heikinsmooth','Heikin Ashi Halus 10','Tren'],
+  ['envelope','Envelope 20,2%','Volatilitas'],['starc','STARC 6','Volatilitas'],['alligator','Alligator','Tren'],
+  ['ssl','SSL Channel 10','Tren'],['gannhilo','Gann HiLo 10','Tren'],['zigzag','ZigZag 1%','Struktur'],
+  ['fractals','Fractals','Struktur'],['pivotfib','Pivot Fibonacci','Struktur'],['pivotcamarilla','Pivot Camarilla','Struktur'],
+  ['vwapbands','VWAP Bands','Volume'],['bbpctb','Bollinger %B 20','Volatilitas'],['bbbw','Bollinger Bandwidth 20','Volatilitas'],
+  ['stochrsi','Stochastic RSI 14','Momentum'],['tsi','TSI 25,13','Momentum'],['fisher','Fisher Transform 9','Momentum'],
+  ['dpo','DPO 20','Momentum'],['coppock','Coppock','Momentum'],['kdj','KDJ 9','Momentum'],['rvi','RVI 10','Momentum'],
+  ['vortex','Vortex 14','Tren'],['cmo','CMO 14','Momentum'],['choppiness','Choppiness 14','Volatilitas'],
+  ['massindex','Mass Index 25','Volatilitas'],['ulcer','Ulcer Index 14','Volatilitas'],['stddev','StdDev 20','Volatilitas'],
+  ['chaikinosc','Chaikin Oscillator','Volume'],['adl','Accum/Dist (ADL)','Volume'],['nvi','NVI','Volume'],['pvi','PVI','Volume'],
+  ['eom','Ease of Movement 14','Volume'],['forceindex','Force Index 13','Volume'],['ao','Awesome Oscillator','Momentum'],
+  ['demarker','DeMarker 14','Momentum']
 ];
-function loadChartPrefs(){ try{ return JSON.parse(localStorage.getItem('fs_chart_prefs_v1')||'{}'); }catch(e){ return {}; } }
+function loadChartPrefs(){ try{ var p=JSON.parse(localStorage.getItem('fs_chart_prefs_v1')||'{}'); return (p&&typeof p==='object'&&!Array.isArray(p))?p:{}; }catch(e){ return {}; } }
 function renderQuant(){
   var prefs=loadChartPrefs();
   var ind=(prefs&&prefs.ind)||{};
@@ -826,7 +953,7 @@ document.getElementById('tplForm').addEventListener('submit',function(e){
  save('fs_chart_templates_v1',a.slice(0,30));err.textContent='Template "'+name+'" tersimpan.';document.getElementById('tplName').value='';renderTpl();
 });
 renderTpl();
-var FAV_IND=[['ma','MA20'],['ema','EMA50'],['rsi','RSI 14'],['macd','MACD'],['bb','BB 20,2'],['vwap','VWAP'],['vol','Volume'],['vp','Volume Profile'],['fp','Footprint'],['ichimoku','Ichimoku'],['supertrend','Supertrend'],['atr','ATR 14'],['adx','ADX 14'],['fvg','FVG'],['ob','Order Block']];
+var FAV_IND=[['ma','MA20'],['ema','EMA50'],['rsi','RSI 14'],['macd','MACD'],['bb','BB 20,2'],['vwap','VWAP'],['vol','Volume'],['vp','Volume Profile'],['fp','Footprint'],['ichimoku','Ichimoku'],['supertrend','Supertrend'],['atr','ATR 14'],['adx','ADX 14'],['fvg','FVG'],['ob','Order Block'],['vwma','VWMA 20'],['alligator','Alligator'],['zigzag','ZigZag 1%'],['stochrsi','Stochastic RSI'],['ao','Awesome Oscillator']];
 var FAV_TOOLS=[['tl','Garis Tren'],['hl','Garis Horizontal'],['rc','Kotak'],['fb','Fib Retracement'],['sd','Supply'],['dm','Demand'],['pos','Posisi Long/Short'],['avwap','Anchored VWAP'],['fvrp','Volume Profile'],['chan','Kanal Paralel'],['pitch','Pitchfork'],['ruler','Penggaris'],['elliott','Elliott Wave'],['harmonic','Harmonic XABCD'],['arrow','Panah']];
 function renderFav(elId,items,key){
  var fav=ls(key,[]),el=document.getElementById(elId);
@@ -984,6 +1111,502 @@ document.getElementById('paperReset').addEventListener('click',function(){
  document.getElementById('paperMeta').textContent='Paper Trading direset: saldo virtual $10,000.00, posisi dan riwayat kosong.';
 });
 renderPaper();
+})();
+</script>
+<script>
+/* ===== v54.26 Bagian C: Analisis Lanjutan =====
+   Rating multi-TF + Bias terhitung, Pivot Klasik, Korelasi watchlist,
+   Order Book/Depth Binance, Sentimen Derivatif fapi, COT jujur,
+   status overlay kalender (penanda digambar fschart.js dari
+   fs_econ_events_v1 milik Journal). Semua angka dari feed nyata;
+   gagal = pesan jujur, tidak ada angka karangan. */
+(function(){
+'use strict';
+var FS_AI='https://fs-ai.sanlana1903.workers.dev';
+var SYMS={
+ XAUUSD:{ex:'XAUUSDc',td:'XAU/USD'},XAGUSD:{ex:'XAGUSDc',td:'XAG/USD'},
+ EURUSD:{ex:'EURUSDc',td:'EUR/USD'},GBPUSD:{ex:'GBPUSDc',td:'GBP/USD'},
+ USDJPY:{ex:'USDJPYc',td:'USD/JPY'},AUDUSD:{ex:'AUDUSDc',td:'AUD/USD'},
+ USDCAD:{ex:'USDCADc',td:'USD/CAD'},USDCHF:{ex:'USDCHFc',td:'USD/CHF'},
+ NZDUSD:{ex:'NZDUSDc',td:'NZD/USD'},EURJPY:{ex:'EURJPYc',td:'EUR/JPY'},
+ GBPJPY:{ex:'GBPJPYc',td:'GBP/JPY'},
+ BTC:{bn:'BTCUSDT'},ETH:{bn:'ETHUSDT'},SOL:{bn:'SOLUSDT'},
+ XRP:{bn:'XRPUSDT'},LTC:{bn:'LTCUSDT'},DOGE:{bn:'DOGEUSDT'}
+};
+var SYM_LIST=Object.keys(SYMS);
+var CRYPTOS=['BTC','ETH','SOL','XRP','LTC','DOGE'];
+var TD_IV={'15m':'15min','1h':'1h','4h':'4h','1d':'1day'};
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmtP(n){n=+n;if(!isFinite(n))return'—';return n>=1000?n.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1}):n>=1?n.toFixed(2):n.toFixed(5);}
+function fmtQ(n){n=+n;if(!isFinite(n))return'—';return n>=1000?n.toLocaleString('en-US',{maximumFractionDigits:1}):n>=1?n.toFixed(3):n.toFixed(5);}
+function wib(ms){try{return new Date(ms).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' WIB';}catch(e){return'';}}
+function $(id){return document.getElementById(id);}
+
+/* ---------- fungsi murni (diuji harness vs hitung manual) ---------- */
+function cleanCandles(D){
+ if(!Array.isArray(D))return[];
+ return D.filter(function(c){return c&&isFinite(c.time)&&isFinite(c.open)&&isFinite(c.high)&&isFinite(c.low)&&isFinite(c.close)&&c.close>0;})
+   .slice().sort(function(a,b){return a.time-b.time;});
+}
+function smaLast(vals,p){
+ if(vals.length<p)return null;
+ var s=0;for(var i=vals.length-p;i<vals.length;i++)s+=vals[i];
+ return s/p;
+}
+function emaArr(vals,p){
+ var k=2/(p+1),e=null,out=[];
+ for(var i=0;i<vals.length;i++){e=(e===null?vals[i]:vals[i]*k+e*(1-k));out.push(e);}
+ return out;
+}
+function rsiLast(C,p){
+ if(C.length<=p)return null;
+ var g=0,l=0,i,d;
+ for(i=1;i<=p;i++){d=C[i]-C[i-1];if(d>=0)g+=d;else l-=d;}
+ g/=p;l/=p;
+ var r=(l===0?(g===0?50:100):100-100/(1+g/l));
+ for(i=p+1;i<C.length;i++){d=C[i]-C[i-1];g=(g*(p-1)+Math.max(d,0))/p;l=(l*(p-1)+Math.max(-d,0))/p;r=(l===0?(g===0?50:100):100-100/(1+g/l));}
+ return r;
+}
+function macdLast(C){
+ if(C.length<35)return null;
+ var e12=emaArr(C,12),e26=emaArr(C,26),line=C.map(function(_,i){return e12[i]-e26[i];});
+ var sig=emaArr(line,9),n=C.length-1;
+ return{macd:line[n],signal:sig[n],hist:line[n]-sig[n]};
+}
+function adxLast(D,p){
+ p=p||14;
+ if(D.length<2*p+1)return null;
+ var tr=[],pdm=[],mdm=[],i;
+ for(i=1;i<D.length;i++){
+  var up=D[i].high-D[i-1].high,dn=D[i-1].low-D[i].low;
+  tr.push(Math.max(D[i].high-D[i].low,Math.abs(D[i].high-D[i-1].close),Math.abs(D[i].low-D[i-1].close)));
+  pdm.push(up>dn&&up>0?up:0);
+  mdm.push(dn>up&&dn>0?dn:0);
+ }
+ function wilderSum(a){
+  var s=0;for(var j=0;j<p;j++)s+=a[j];
+  var out=[s];
+  for(var j2=p;j2<a.length;j2++){s=s-s/p+a[j2];out.push(s);}
+  return out;
+ }
+ var sTR=wilderSum(tr),sP=wilderSum(pdm),sM=wilderSum(mdm),dx=[];
+ for(i=0;i<sTR.length;i++){
+  if(!sTR[i]){dx.push(0);continue;}
+  var pdi=100*sP[i]/sTR[i],mdi=100*sM[i]/sTR[i],sum=pdi+mdi;
+  dx.push(sum?100*Math.abs(pdi-mdi)/sum:0);
+ }
+ if(dx.length<p)return null;
+ var adx=0;for(i=0;i<p;i++)adx+=dx[i];adx/=p;
+ for(i=p;i<dx.length;i++)adx=(adx*(p-1)+dx[i])/p;
+ var last=sTR.length-1;
+ return{adx:adx,plusDI:sTR[last]?100*sP[last]/sTR[last]:0,minusDI:sTR[last]?100*sM[last]/sTR[last]:0};
+}
+function ratingLabel(score){
+ if(score>=50)return'Kuat Naik';
+ if(score>=20)return'Naik';
+ if(score>-20)return'Netral';
+ if(score>-50)return'Turun';
+ return'Kuat Turun';
+}
+/* Skor -100..+100; null bila candle < 60 (jujur tidak tersedia). */
+function ratingScore(rawD){
+ var D=cleanCandles(rawD);
+ if(D.length<60)return null;
+ var C=D.map(function(c){return c.close;}),close=C[C.length-1];
+ var sma20=smaLast(C,20),sma50=smaLast(C,50);
+ var ma=(close>sma20?15:close<sma20?-15:0)+(sma20>sma50?15:sma20<sma50?-15:0);
+ var rsi=rsiLast(C,14),rsiScore=(rsi-50)/50*20;
+ var m=macdLast(C),macdScore=(m.hist>0?15:m.hist<0?-15:0)+(m.macd>0?15:m.macd<0?-15:0);
+ var a=adxLast(D,14);
+ var adxScore=(a.plusDI>a.minusDI?1:a.plusDI<a.minusDI?-1:0)*Math.min(a.adx,50)/50*20;
+ var score=ma+rsiScore+macdScore+adxScore;
+ return{score:score,label:ratingLabel(score),candles:D.length,close:close,
+  parts:{ma:ma,rsi:rsiScore,macd:macdScore,adx:adxScore},
+  detail:{sma20:sma20,sma50:sma50,rsi:rsi,macd:m.macd,macdHist:m.hist,adx:a.adx,plusDI:a.plusDI,minusDI:a.minusDI}};
+}
+function pivotClassic(h,l,c){
+ if(![h,l,c].every(function(x){return isFinite(x)&&x>0;}))return null;
+ var pp=(h+l+c)/3;
+ return{pp:pp,r1:2*pp-l,s1:2*pp-h,r2:pp+(h-l),s2:pp-(h-l),r3:h+2*(pp-l),s3:l-2*(h-pp),h:h,l:l,c:c};
+}
+function pearson(xs,ys){
+ var n=Math.min(xs.length,ys.length);
+ if(n<3)return null;
+ var mx=0,my=0,i;
+ for(i=0;i<n;i++){mx+=xs[i];my+=ys[i];}
+ mx/=n;my/=n;
+ var sxy=0,sxx=0,syy=0;
+ for(i=0;i<n;i++){var dx=xs[i]-mx,dy=ys[i]-my;sxy+=dx*dy;sxx+=dx*dx;syy+=dy*dy;}
+ if(!sxx||!syy)return null;
+ return sxy/Math.sqrt(sxx*syy);
+}
+/* seriesMap: sym -> [{time,close}]. Return log sejajar timestamp. */
+function corrPair(a,b){
+ var mb={},i;
+ b.forEach(function(c){mb[c.time]=c.close;});
+ var common=[];
+ a.forEach(function(c){if(mb[c.time]!=null&&c.close>0&&mb[c.time]>0)common.push([c.time,c.close,mb[c.time]]);});
+ common.sort(function(x,y){return x[0]-y[0];});
+ var ra=[],rb=[];
+ for(i=1;i<common.length;i++){
+  ra.push(Math.log(common[i][1]/common[i-1][1]));
+  rb.push(Math.log(common[i][2]/common[i-1][2]));
+ }
+ return{n:ra.length,r:ra.length>=30?pearson(ra,rb):null};
+}
+function orderBookStats(depth){
+ if(!depth||!Array.isArray(depth.bids)||!Array.isArray(depth.asks))return null;
+ var bids=depth.bids.filter(function(x){return Array.isArray(x);}).map(function(x){return{p:+x[0],q:+x[1]};}).filter(function(x){return isFinite(x.p)&&isFinite(x.q)&&x.p>0&&x.q>=0;});
+ var asks=depth.asks.filter(function(x){return Array.isArray(x);}).map(function(x){return{p:+x[0],q:+x[1]};}).filter(function(x){return isFinite(x.p)&&isFinite(x.q)&&x.p>0&&x.q>=0;});
+ if(!bids.length||!asks.length)return null;
+ bids.sort(function(a,b){return b.p-a.p;});
+ asks.sort(function(a,b){return a.p-b.p;});
+ var bestBid=bids[0].p,bestAsk=asks[0].p,mid=(bestBid+bestAsk)/2;
+ var bidTotal=bids.reduce(function(s,x){return s+x.q;},0);
+ var askTotal=asks.reduce(function(s,x){return s+x.q;},0);
+ return{bids:bids,asks:asks,bestBid:bestBid,bestAsk:bestAsk,mid:mid,
+  spread:bestAsk-bestBid,spreadPct:mid?(bestAsk-bestBid)/mid*100:null,
+  bidTotal:bidTotal,askTotal:askTotal,ratio:askTotal?bidTotal/askTotal:null,
+  lastUpdateId:depth.lastUpdateId!=null?depth.lastUpdateId:null};
+}
+
+/* ---------- ambil candle feed yang sudah dipakai website ---------- */
+async function fetchCandles(sym,tf,limit){
+ var info=SYMS[sym];
+ if(!info)throw new Error('symbol tidak dikenal');
+ var errs=[];
+ if(info.bn){
+  var hosts=['https://data-api.binance.vision','https://api.binance.com'];
+  for(var hi=0;hi<hosts.length;hi++){
+   try{
+    var r=await fetch(hosts[hi]+'/api/v3/klines?symbol='+info.bn+'&interval='+tf+'&limit='+limit);
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    var j=await r.json();
+    if(!Array.isArray(j)||!j.length)throw new Error('data kosong');
+    return{candles:cleanCandles(j.map(function(k){return{time:Math.floor(k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]};})),src:'Binance'};
+   }catch(e){errs.push('Binance '+hosts[hi].replace('https://','')+': '+e.message);}
+  }
+  throw new Error(errs.join('; '));
+ }
+ try{
+  var r1=await fetch(FS_AI+'/ex/candles?symbol='+encodeURIComponent(info.ex)+'&interval='+tf+'&count='+limit);
+  var j1=await r1.json().catch(function(){return null;});
+  var arr=j1&&(j1.candles||j1.values);
+  if(!r1.ok||!Array.isArray(arr)||!arr.length)throw new Error('HTTP '+r1.status+((j1&&j1.error)?' '+j1.error:''));
+  return{candles:cleanCandles(arr.map(function(c){return{time:+c.time,open:+c.open,high:+c.high,low:+c.low,close:+c.close,volume:+(c.volume||0)};})),src:'Exness'};
+ }catch(e){errs.push('Exness: '+e.message);}
+ try{
+  var r2=await fetch(FS_AI+'/td/time_series?symbol='+encodeURIComponent(info.td)+'&interval='+TD_IV[tf]+'&outputsize='+limit);
+  var j2=await r2.json().catch(function(){return null;});
+  if(!r2.ok||!j2||!Array.isArray(j2.values)||!j2.values.length)throw new Error('HTTP '+r2.status+((j2&&j2.message)?' '+j2.message:''));
+  var tdTime=function(d){var s=String(d||'');var iso=s.length===10?s+'T00:00:00Z':s.replace(' ','T')+'Z';return Math.floor(new Date(iso).getTime()/1000);};
+  return{candles:cleanCandles(j2.values.slice().reverse().map(function(v){return{time:tdTime(v.datetime),open:+v.open,high:+v.high,low:+v.low,close:+v.close,volume:+v.volume||0};})),src:'Twelve Data'};
+ }catch(e){errs.push('Twelve Data: '+e.message);}
+ throw new Error(errs.join('; '));
+}
+
+/* ---------- kontrol ---------- */
+$('anSym').innerHTML=SYM_LIST.map(function(s){return'<option'+(s==='XAUUSD'?' selected':'')+'>'+s+'</option>';}).join('');
+$('anCrypto').innerHTML=CRYPTOS.map(function(s){return'<option'+(s==='BTC'?' selected':'')+'>'+s+'</option>';}).join('');
+$('anControlForm').addEventListener('submit',function(e){e.preventDefault();});
+
+/* ---------- 1. Rating multi-TF + Bias terhitung ---------- */
+var RATING_TFS=[['15m',1],['1h',2],['4h',3],['1d',4]];
+function scoreCls(s){return s>=20?'an-pos':s<=-20?'an-neg':'an-neu';}
+function fmtScore(s){return(s>=0?'+':'')+s.toFixed(1);}
+$('anRatingBtn').addEventListener('click',async function(){
+ var sym=$('anSym').value,btn=this,meta=$('anRatingMeta'),out=$('anRatingOut'),bias=$('anBiasOut');
+ btn.disabled=true;meta.textContent='Mengambil candle '+sym+' 15m/1h/4h/1d dari feed…';out.innerHTML='';bias.textContent='';
+ var rows=await Promise.all(RATING_TFS.map(async function(t){
+  try{
+   var res=await fetchCandles(sym,t[0],300);
+   var r=ratingScore(res.candles);
+   if(!r)return{tf:t[0],w:t[1],err:'candle kurang ('+res.candles.length+' dari minimal 60) — TF ini tidak tersedia'};
+   return{tf:t[0],w:t[1],src:res.src,r:r};
+  }catch(e){return{tf:t[0],w:t[1],err:'feed gagal ('+e.message+') — TF ini tidak tersedia'};}
+ }));
+ btn.disabled=false;
+ var ok=rows.filter(function(x){return x.r;});
+ var html='<div class="an-scroll"><table><thead><tr><th>TF</th><th>Skor</th><th>Rating</th><th>MA /30</th><th>RSI /20</th><th>MACD /30</th><th>ADX /20</th><th>Candle · Sumber</th></tr></thead><tbody>';
+ rows.forEach(function(x){
+  if(!x.r){html+='<tr><td class="sym">'+x.tf+'</td><td colspan="7" style="text-align:left" class="meta">'+esc(x.err)+'</td></tr>';return;}
+  var r=x.r;
+  html+='<tr><td class="sym">'+x.tf+'</td><td class="'+scoreCls(r.score)+'">'+fmtScore(r.score)+'</td><td>'+esc(r.label)+'</td>'
+   +'<td>'+fmtScore(r.parts.ma)+'</td><td>'+fmtScore(r.parts.rsi)+' <span class="meta">(RSI '+r.detail.rsi.toFixed(1)+')</span></td>'
+   +'<td>'+fmtScore(r.parts.macd)+'</td><td>'+fmtScore(r.parts.adx)+' <span class="meta">(ADX '+r.detail.adx.toFixed(1)+')</span></td>'
+   +'<td>'+r.candles+' · '+esc(x.src)+'</td></tr>';
+ });
+ html+='</tbody></table></div>';
+ out.innerHTML=html;
+ if(!ok.length){
+  meta.textContent='Rating '+sym+' tidak tersedia: semua TF gagal/kurang candle. Tidak ada skor karangan.';
+  bias.innerHTML='<b>Bias terhitung: tidak tersedia</b> — belum ada TF yang bisa dihitung untuk '+esc(sym)+' saat ini.';
+  return;
+ }
+ var wSum=ok.reduce(function(s,x){return s+x.w;},0);
+ var combined=ok.reduce(function(s,x){return s+x.r.score*x.w;},0)/wSum;
+ var pos=ok.filter(function(x){return x.r.score>=20;}).length;
+ var neg=ok.filter(function(x){return x.r.score<=-20;}).length;
+ meta.textContent='Dihitung '+wib(Date.now())+' · '+ok.length+' dari 4 TF tersedia.';
+ bias.innerHTML='<b>Bias terhitung: '+esc(ratingLabel(combined))+'</b> — skor gabungan <span class="'+scoreCls(combined)+'">'+fmtScore(combined)+'</span> dari '+ok.length+' TF ('+pos+' TF Naik/Kuat Naik, '+neg+' TF Turun/Kuat Turun). Ringkasan aturan MA/RSI/MACD/ADX di atas, <b>bukan model AI dan bukan sinyal pasti</b>.';
+});
+
+/* ---------- 2. Pivot Klasik ---------- */
+$('anPivotBtn').addEventListener('click',async function(){
+ var sym=$('anSym').value,btn=this,meta=$('anPivotMeta'),out=$('anPivotOut');
+ btn.disabled=true;meta.textContent='Mengambil candle harian '+sym+'…';out.innerHTML='';
+ try{
+  var res=await fetchCandles(sym,'1d',10);
+  var todayStart=Math.floor(Date.now()/86400000)*86400;
+  var prev=null;
+  res.candles.forEach(function(c){if(c.time<todayStart)prev=c;});
+  if(!prev)throw new Error('candle hari sebelumnya belum tersedia dari feed ('+res.candles.length+' candle harian)');
+  var pv=pivotClassic(prev.high,prev.low,prev.close);
+  if(!pv)throw new Error('H/L/C hari sebelumnya tidak valid');
+  var dateTxt=new Date(prev.time*1000).toISOString().slice(0,10);
+  meta.textContent=sym+' · hari sebelumnya '+dateTxt+' (UTC) · H '+fmtP(pv.h)+' · L '+fmtP(pv.l)+' · C '+fmtP(pv.c)+' · sumber '+res.src+' · dihitung '+wib(Date.now())+'.';
+  var cells=[['R3',pv.r3,'an-neg'],['R2',pv.r2,'an-neg'],['R1',pv.r1,'an-neg'],['PP',pv.pp,''],['S1',pv.s1,'an-pos'],['S2',pv.s2,'an-pos'],['S3',pv.s3,'an-pos']];
+  out.innerHTML='<div class="an-pivot-grid">'+cells.map(function(c){
+   return'<div class="ind"><b class="'+c[2]+'">'+c[0]+'</b><span style="font-size:16px;color:var(--fs-text)">'+fmtP(c[1])+'</span></div>';
+  }).join('')+'</div><p class="note">Pivot Klasik di atas berbeda dari Pivot Fibonacci/Camarilla di chart. Tombol “Pasang Pivot Klasik di Chart” memasang indikator Pivot Points klasik (PP/R1–R3/S1–S3) pada symbol ini.</p>';
+ }catch(e){
+  meta.textContent='Pivot Klasik '+sym+' belum tersedia: '+e.message+'. Tidak ada angka karangan.';
+ }
+ btn.disabled=false;
+});
+$('anPivotChartBtn').addEventListener('click',function(){
+ var sym=$('anSym').value;
+ try{
+  var p=JSON.parse(localStorage.getItem('fs_chart_prefs_v1')||'{}');
+  if(!p||typeof p!=='object'||Array.isArray(p))p={};
+  p.pair=sym;
+  if(!p.ind||typeof p.ind!=='object')p.ind={};
+  p.ind.pivot=true;p.indCleanV1=true;
+  localStorage.setItem('fs_chart_prefs_v1',JSON.stringify(p));
+  var fr=document.querySelector('.chart-frame iframe');
+  if(fr)fr.src='chart.html?pair='+encodeURIComponent(sym);
+ }catch(e){}
+ var b=document.querySelector('[data-tab="chart"]');if(b)b.click();
+ window.scrollTo(0,0);
+});
+
+/* ---------- 3. Korelasi watchlist ---------- */
+$('anCorrForm').addEventListener('submit',async function(e){
+ e.preventDefault();
+ var tf=$('anCorrTf').value,meta=$('anCorrMeta'),out=$('anCorrOut');
+ var btn=this.querySelector('button[type="submit"]');
+ btn.disabled=true;meta.textContent='Mengambil candle '+tf+' '+SYM_LIST.length+' symbol watchlist…';out.innerHTML='';
+ var series={},failed=[];
+ await Promise.all(SYM_LIST.map(async function(sym){
+  try{
+   var res=await fetchCandles(sym,tf,200);
+   if(res.candles.length<35)throw new Error('candle kurang ('+res.candles.length+')');
+   series[sym]=res.candles;
+  }catch(err){failed.push(sym+' ('+err.message+')');}
+ }));
+ btn.disabled=false;
+ var syms=SYM_LIST.filter(function(s){return series[s];});
+ if(syms.length<2){
+  meta.textContent='Korelasi belum tersedia: hanya '+syms.length+' symbol yang feed-nya berhasil. Tidak ada angka karangan.';
+  out.innerHTML=failed.length?'<p class="note">Gagal: '+esc(failed.join(' · '))+'</p>':'';
+  return;
+ }
+ var pairs=[],cell={};
+ syms.forEach(function(a){
+  cell[a]={};
+  syms.forEach(function(b){
+   if(a===b){cell[a][b]={r:1,n:null};return;}
+   var cp=corrPair(series[a],series[b]);
+   cell[a][b]=cp;
+   if(a<b&&cp.r!=null)pairs.push({a:a,b:b,r:cp.r,n:cp.n});
+  });
+ });
+ pairs.sort(function(x,y){return y.r-x.r;});
+ var candleCounts=syms.map(function(s){return series[s].length;});
+ meta.textContent='TF '+tf+' · '+syms.length+' symbol · '+Math.min.apply(null,candleCounts)+'–'+Math.max.apply(null,candleCounts)+' candle per symbol · return log sejajar waktu, minimal 30 · dihitung '+wib(Date.now())+'.';
+ var html='';
+ if(pairs.length){
+  var strong=pairs[0],weak=pairs[pairs.length-1];
+  html+='<p style="margin:8px 0">Pasangan terkuat: <b>'+strong.a+'–'+strong.b+' '+strong.r.toFixed(2)+'</b> ('+strong.n+' return) · terlemah/berlawanan: <b>'+weak.a+'–'+weak.b+' '+weak.r.toFixed(2)+'</b> ('+weak.n+' return).</p>';
+ }else{
+  html+='<p style="margin:8px 0">Belum ada pasangan dengan minimal 30 return sejajar — data kurang, korelasi tidak dikarang.</p>';
+ }
+ html+='<div class="an-scroll"><table><thead><tr><th></th>'+syms.map(function(s){return'<th>'+s+'</th>';}).join('')+'</tr></thead><tbody>';
+ syms.forEach(function(a){
+  html+='<tr><td class="sym">'+a+'</td>'+syms.map(function(b){
+   var c=cell[a][b];
+   if(c.r==null)return'<td class="meta" title="data kurang: '+c.n+' return sejajar">—</td>';
+   var cls=c.r>=0.5?'an-pos':c.r<=-0.5?'an-neg':'';
+   return'<td class="'+cls+'">'+c.r.toFixed(2)+'</td>';
+  }).join('')+'</tr>';
+ });
+ html+='</tbody></table></div>';
+ if(failed.length)html+='<p class="note">Symbol dikeluarkan (feed gagal/kurang): '+esc(failed.join(' · '))+'</p>';
+ out.innerHTML=html;
+});
+
+/* ---------- 4. Order Book + Depth ---------- */
+var bookTimer=null,bookBusy=false;
+function drawDepth(stats){
+ var cv=$('anDepthCanvas');
+ cv.style.display='block';
+ var W=cv.width,H=cv.height,g=cv.getContext('2d');
+ g.clearRect(0,0,W,H);
+ var lo=stats.bids[stats.bids.length-1].p,hi=stats.asks[stats.asks.length-1].p;
+ var maxCum=Math.max(stats.bidTotal,stats.askTotal)||1;
+ var pad=8;
+ function X(p){return hi>lo?pad+(p-lo)/(hi-lo)*(W-2*pad):W/2;}
+ function Y(cum){return H-18-(cum/maxCum)*(H-36);}
+ function line(levels,color,fill){
+  var cum=0;
+  g.beginPath();
+  levels.forEach(function(x,i){
+   cum+=x.q;
+   var px=X(x.p),py=Y(cum);
+   if(i===0)g.moveTo(px,H-18);
+   g.lineTo(px,py);
+  });
+  g.strokeStyle=color;g.lineWidth=2;g.stroke();
+  g.lineTo(X(levels[levels.length-1].p),H-18);g.closePath();
+  g.fillStyle=fill;g.fill();
+ }
+ line(stats.bids.slice().reverse(),'#22C55E','rgba(34,197,94,0.18)');
+ line(stats.asks,'#EF4444','rgba(239,68,68,0.18)');
+ g.fillStyle='#A8A29A';g.font='11px Poppins, sans-serif';
+ g.fillText('Depth kumulatif · bid '+fmtP(lo)+' → ask '+fmtP(hi),pad,14);
+}
+async function loadBook(){
+ if(bookBusy)return;
+ var sym=$('anCrypto').value,pair=SYMS[sym].bn;
+ var meta=$('anBookMeta'),out=$('anBookOut'),tables=$('anBookTables');
+ bookBusy=true;meta.textContent='Memuat order book '+pair+' dari Binance…';
+ var hosts=['https://data-api.binance.vision','https://api.binance.com'],errs=[],stats=null,usedHost='';
+ for(var hi=0;hi<hosts.length&&!stats;hi++){
+  try{
+   var r=await fetch(hosts[hi]+'/api/v3/depth?symbol='+pair+'&limit=100');
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   var j=await r.json();
+   stats=orderBookStats(j);
+   if(!stats)throw new Error('data depth kosong/tidak valid');
+   usedHost=hosts[hi].replace('https://','');
+  }catch(e){errs.push(hosts[hi].replace('https://','')+': '+e.message);}
+ }
+ bookBusy=false;
+ if(!stats){
+  meta.textContent='Order book '+pair+' belum tersedia.';
+  out.innerHTML='<p style="margin:0"><b>Sumber Binance tidak terjangkau dari jaringan ini</b> ('+esc(errs.join('; '))+'). Tidak ada order book karangan — coba lagi, atau periksa jaringan/VPN.</p>';
+  tables.innerHTML='';$('anDepthCanvas').style.display='none';
+  return;
+ }
+ meta.textContent=pair+' · sumber Binance '+usedHost+' /api/v3/depth · dimuat '+wib(Date.now())+(stats.lastUpdateId!=null?' · lastUpdateId '+stats.lastUpdateId:'')+'.';
+ out.innerHTML='<p style="margin:0">Best bid <b class="an-pos">'+fmtP(stats.bestBid)+'</b> · Best ask <b class="an-neg">'+fmtP(stats.bestAsk)+'</b>'
+  +' · Spread <b>'+fmtP(stats.spread)+'</b>'+(stats.spreadPct!=null?' ('+stats.spreadPct.toFixed(4)+'%)':'')
+  +' · Mid '+fmtP(stats.mid)+'<br>Total depth 100 level: bid <b>'+fmtQ(stats.bidTotal)+' '+sym+'</b> · ask <b>'+fmtQ(stats.askTotal)+' '+sym+'</b>'
+  +(stats.ratio!=null?' · rasio bid/ask <b>'+stats.ratio.toFixed(2)+'</b>':'')+'</p>';
+ drawDepth(stats);
+ function table(title,levels,cls){
+  var cum=0;
+  var rows=levels.slice(0,10).map(function(x){
+   cum+=x.q;
+   return'<tr><td class="'+cls+'">'+fmtP(x.p)+'</td><td>'+fmtQ(x.q)+'</td><td>'+fmtQ(cum)+'</td></tr>';
+  }).join('');
+  return'<div><p class="meta" style="margin:0 0 4px">'+title+' (10 teratas)</p><table><thead><tr><th>Harga</th><th>Qty</th><th>Kumulatif</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+ }
+ tables.innerHTML=table('Bids',stats.bids,'an-pos')+table('Asks',stats.asks,'an-neg');
+}
+$('anBookBtn').addEventListener('click',loadBook);
+$('anBookAuto').addEventListener('change',function(){
+ if(bookTimer){clearInterval(bookTimer);bookTimer=null;}
+ if(this.checked){loadBook();bookTimer=setInterval(loadBook,10000);}
+});
+
+/* ---------- 5. Sentimen Derivatif ---------- */
+async function fapi(path){
+ var r=await fetch('https://fapi.binance.com'+path);
+ if(!r.ok)throw new Error('HTTP '+r.status);
+ return r.json();
+}
+$('anSentBtn').addEventListener('click',async function(){
+ var sym=$('anCrypto').value,pair=SYMS[sym].bn;
+ var btn=this,meta=$('anSentMeta'),out=$('anSentOut');
+ btn.disabled=true;meta.textContent='Memuat sentimen derivatif '+pair+' dari Binance Futures…';out.innerHTML='';
+ var jobs=[
+  {key:'funding',label:'Funding rate',run:function(){return fapi('/fapi/v1/premiumIndex?symbol='+pair);}},
+  {key:'oi',label:'Open interest',run:function(){return fapi('/fapi/v1/openInterest?symbol='+pair);}},
+  {key:'ls',label:'Rasio long/short akun (1h)',run:function(){return fapi('/futures/data/globalLongShortAccountRatio?symbol='+pair+'&period=1h&limit=1');}}
+ ];
+ var res=await Promise.all(jobs.map(async function(j){
+  try{return{key:j.key,label:j.label,data:await j.run()};}
+  catch(e){return{key:j.key,label:j.label,err:e.message};}
+ }));
+ btn.disabled=false;
+ var byKey={};res.forEach(function(x){byKey[x.key]=x;});
+ var rows=[],okCount=0;
+ var f=byKey.funding;
+ if(f.data&&isFinite(+f.data.lastFundingRate)){
+  okCount++;
+  rows.push('<tr><td class="sym">Funding rate</td><td><b>'+(+f.data.lastFundingRate*100).toFixed(4)+'%</b>'
+   +(isFinite(+f.data.markPrice)?' · mark '+fmtP(+f.data.markPrice):'')
+   +(isFinite(+f.data.nextFundingTime)?'<br><span class="meta">funding berikutnya '+wib(+f.data.nextFundingTime)+'</span>':'')
+   +'</td><td class="meta">fapi premiumIndex · '+wib(isFinite(+f.data.time)?+f.data.time:Date.now())+'</td></tr>');
+ }else rows.push('<tr><td class="sym">Funding rate</td><td colspan="2" class="meta">belum tersedia'+(f.err?' ('+esc(f.err)+')':' (data tidak valid)')+'</td></tr>');
+ var oi=byKey.oi;
+ if(oi.data&&isFinite(+oi.data.openInterest)){
+  okCount++;
+  var notional=(f.data&&isFinite(+f.data.markPrice))?' · ± $'+Math.round(+oi.data.openInterest*+f.data.markPrice).toLocaleString('en-US')+' (OI × mark price)':'';
+  rows.push('<tr><td class="sym">Open interest</td><td><b>'+fmtQ(+oi.data.openInterest)+' '+sym+'</b>'+notional+'</td><td class="meta">fapi openInterest · '+wib(isFinite(+oi.data.time)?+oi.data.time:Date.now())+'</td></tr>');
+ }else rows.push('<tr><td class="sym">Open interest</td><td colspan="2" class="meta">belum tersedia'+(oi.err?' ('+esc(oi.err)+')':' (data tidak valid)')+'</td></tr>');
+ var ls=byKey.ls;
+ var lsRow=ls.data&&Array.isArray(ls.data)?ls.data[0]:null;
+ if(lsRow&&isFinite(+lsRow.longShortRatio)){
+  okCount++;
+  rows.push('<tr><td class="sym">Rasio long/short akun (1h)</td><td><b>'+(+lsRow.longShortRatio).toFixed(3)+'</b>'
+   +(isFinite(+lsRow.longAccount)?' · long '+(+lsRow.longAccount*100).toFixed(1)+'%':'')
+   +(isFinite(+lsRow.shortAccount)?' · short '+(+lsRow.shortAccount*100).toFixed(1)+'%':'')
+   +'</td><td class="meta">fapi globalLongShortAccountRatio · '+wib(isFinite(+lsRow.timestamp)?+lsRow.timestamp:Date.now())+'</td></tr>');
+ }else rows.push('<tr><td class="sym">Rasio long/short akun (1h)</td><td colspan="2" class="meta">belum tersedia'+(ls.err?' ('+esc(ls.err)+')':' (data tidak valid)')+'</td></tr>');
+ meta.textContent=okCount?('Sentimen '+pair+': '+okCount+' dari 3 angka termuat dari Binance Futures.'):'Sentimen derivatif '+pair+' belum tersedia — Binance Futures tidak terjangkau dari jaringan ini. Tidak ada angka contoh.';
+ out.innerHTML='<div class="an-scroll"><table><thead><tr><th>Angka</th><th>Nilai</th><th>Sumber · Jam</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
+});
+
+/* ---------- 7. Status + toggle overlay kalender ---------- */
+function renderCalStatus(){
+ var meta=$('anCalMeta'),toggle=$('anCalToggle');
+ try{toggle.checked=localStorage.getItem('fs_econ_overlay_v1')!=='0';}catch(e){toggle.checked=true;}
+ var raw=null;
+ try{raw=localStorage.getItem('fs_econ_events_v1');}catch(e){}
+ if(!raw){
+  meta.textContent='Belum ada data kalender tersimpan di perangkat ini — chart tidak menampilkan penanda. Buka Journal → Kalender Ekonomi untuk memuat event High, lalu kembali ke Chart.';
+  return;
+ }
+ try{
+  var j=JSON.parse(raw);
+  var evs=(j&&j.version===1&&Array.isArray(j.events))?j.events.filter(function(ev){return ev&&String(ev.impact||'').toLowerCase()==='high'&&isFinite(+ev.time);}):[];
+  if(!evs.length){
+   meta.textContent='Data kalender tersimpan tidak berisi event High yang valid — chart tidak menampilkan penanda. Muat ulang kalender dari Journal.';
+   return;
+  }
+  meta.textContent=evs.length+' event High tersimpan dari Journal'
+   +(j.source?' (sumber '+j.source+')':'')
+   +(isFinite(+j.savedAt)?' · dimuat '+wib(+j.savedAt):'')
+   +'. Penanda tampil di chart pada waktu event yang masuk rentang candle'+(toggle.checked?'.':' — saat ini dimatikan lewat toggle di atas.');
+ }catch(e){
+  meta.textContent='Data kalender tersimpan rusak/tidak terbaca — chart tidak menampilkan penanda. Muat ulang kalender dari Journal.';
+ }
+}
+$('anCalToggle').addEventListener('change',function(){
+ try{localStorage.setItem('fs_econ_overlay_v1',this.checked?'1':'0');}catch(e){}
+ renderCalStatus();
+});
+window.addEventListener('storage',function(e){
+ if(e.key==='fs_econ_events_v1'||e.key==='fs_econ_overlay_v1')renderCalStatus();
+});
+renderCalStatus();
+
+/* Diekspos untuk uji otomatis (fungsi murni + fetcher yang sama). */
+window.FSAnalisis={ratingScore:ratingScore,ratingLabel:ratingLabel,pivotClassic:pivotClassic,
+ pearson:pearson,corrPair:corrPair,orderBookStats:orderBookStats,fetchCandles:fetchCandles,
+ adxLast:adxLast,rsiLast:rsiLast,macdLast:macdLast,symbols:SYM_LIST.slice()};
 })();
 </script>
 <script src="fs-v6.js?v=3" defer></script>
