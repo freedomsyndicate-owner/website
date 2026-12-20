@@ -37,7 +37,9 @@
 // TRADEVIEW v54.28 20 Des 2026: fs-v37 -> fs-v38 (indikator 88, kalender ekonomi, analisis lanjutan, backtest 7 strategi, PIN journal; dibangun sebagai 54.26, dinomori ulang karena live sudah 54.27).
 // POPUP v54.31 20 Des 2026: fs-v40 -> fs-v41 (query fs-apk-popup.js seragam ?v=5 di ai/game/trading + shell, sama hiburan).
 // TV+FILM v54.32 20 Des 2026: fs-v41 -> fs-v42 (TV Nasional rantai putar, kartu bersih, season FS CINEMA).
-var FS_CACHE = 'fs-v42';
+// BROKER+KALENDER v54.33 20 Des 2026: fs-v42 -> fs-v43 (broker API terenkripsi lokal, kalender proxy /cal).
+// TV NASIONAL 1.0.21 v54.34 20 Des 2026: fs-v43 -> fs-v44 (25 channel sama APK FS TV 1.0.21, no-referrer, wrapper sindikasi iNews).
+var FS_CACHE = 'fs-v44';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=5', '/lainnya.html', '/garapan.html', '/journal.html',

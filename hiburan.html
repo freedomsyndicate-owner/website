@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FS"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=54.11"><link rel="icon" type="image/png" href="/icon-192.png?v=54.11">
     <meta name="theme-color" content="#070607">
     <link rel="manifest" href="/manifest.webmanifest">
@@ -476,9 +477,10 @@ document.addEventListener('DOMContentLoaded',function(){
 
 
                 <!-- Player -->
-                <div class="tv-iframe-wrap" id="tvPlayerWrap">
+                <div class="tv-iframe-wrap" id="tvPlayerWrap" style="position:relative;">
                     <iframe id="tvIframe" src="" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allowfullscreen allow="autoplay; encrypted-media; fullscreen" scrolling="no" style="display:none;"></iframe>
-                    <video id="tv1Video" controls playsinline style="width:100%;height:100%;background:#000;display:none;"></video>
+                    <video id="tv1Video" controls playsinline muted style="width:100%;height:100%;background:#000;display:none;"></video>
+                    <button id="tvSoundBtn" type="button" style="display:none;position:absolute;right:12px;bottom:52px;z-index:5;background:rgba(0,0,0,0.72);color:#fff;border:1px solid rgba(255,255,255,0.35);padding:9px 14px;border-radius:999px;font-weight:800;font-size:0.75rem;cursor:pointer;font-family:inherit;">Suara</button>
                     <div class="tv-iframe-overlay" id="tvOverlay">
                         <div style="font-size:2.2rem;margin-bottom:8px;"><i class="fs-ico fs-ico-tv" aria-hidden="true"></i></div>
                         <div style="font-size:0.8rem;color:var(--primary);letter-spacing:2px;font-weight:700;">PILIH CHANNEL</div>
@@ -488,6 +490,7 @@ document.addEventListener('DOMContentLoaded',function(){
 
                 <!-- Now Playing bar -->
                 <div id="tvNowBar" class="tv-now-bar" style="display:block;margin-top:8px;border-radius:14px;"><i class="fs-ico fs-ico-tv" aria-hidden="true"></i> Pilih channel di bawah</div>
+                <div id="tvOfficialBar" style="display:none;margin-top:8px;"><button id="tvOfficialBtn" type="button" style="width:100%;background:rgba(255,255,255,0.06);color:#fff;border:1px solid rgba(255,255,255,0.22);padding:11px;border-radius:12px;font-weight:800;font-size:0.8rem;cursor:pointer;font-family:inherit;">Buka di situs resmi</button></div>
                 <div style="font-size:0.6rem;color:#B3A9A6;margin-top:6px;line-height:1.6;"><i class="fs-ico fs-ico-info" aria-hidden="true"></i> Channel .m3u8 langsung diputar tanpa iklan player. Channel embed masih bisa menampilkan iklan dari platformnya — iklan siaran TV sendiri tidak bisa dihilangkan.</div>
 
                 <!-- Genre Selector -->
@@ -5763,9 +5766,9 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
         let tv1Hls = null;
         let tv1CurrentGenre = 'nasional';
 
-        // v54.26: 25 channel Nasional Indonesia sama persis FS TV 1.0.20 (nama/urutan/status/webType dari FS-APP).
+        // v54.34: 25 channel Nasional Indonesia sama persis FS TV 1.0.21 (nama/urutan/webType dari FS-APP, SUMBER-NASIONAL-FS-TV-1.0.21.json).
         // Browser tidak bisa menyet User-Agent/Referer: channel berheader khusus memakai embed/tautan resmi.
-        const TV1_NASIONAL = [{"no": 1, "name": "TVRI Nasional", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://ott-balancer.tvri.go.id/live/eds/Nasional/hls/Nasional.m3u8"}]}, {"no": 2, "name": "RCTI", "group": "Nasional Indonesia", "sources": [{"type": "page", "url": "https://www.rctiplus.com/tv/rcti"}]}, {"no": 3, "name": "SCTV", "group": "Nasional Indonesia", "sources": [{"type": "page", "url": "https://www.vidio.com/live/204-sctv-tv-stream"}]}, {"no": 4, "name": "MNCTV", "group": "Nasional Indonesia", "sources": [{"type": "iframe", "url": "https://embed.rctiplus.com/live/mnctv/inewsid"}, {"type": "page", "url": "https://www.rctiplus.com/tv/mnctv"}]}, {"no": 5, "name": "GTV (GlobalTV)", "group": "Nasional Indonesia", "sources": [{"type": "iframe", "url": "https://embed.rctiplus.com/live/gtv/inewsid"}, {"type": "page", "url": "https://www.rctiplus.com/tv/gtv"}]}, {"no": 6, "name": "Indosiar", "group": "Nasional Indonesia", "sources": [{"type": "page", "url": "https://www.vidio.com/live/205-indosiar-tv-stream"}]}, {"no": 7, "name": "Trans TV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://live.cnbcindonesia.com/transtv/smil:transtv.smil/chunklist_b544100_sleng.m3u8"}, {"type": "hls", "url": "https://live.cnnindonesia.com/transtv/smil:transtv/chunklist_w2685575259_b744100_sleng.m3u8"}]}, {"no": 8, "name": "Trans7", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://live.cnbcindonesia.com/trans7/smil:trans7.smil/chunklist_b544100_sleng.m3u8"}, {"type": "hls", "url": "https://live.cnnindonesia.com/trans7/smil:trans7/chunklist_w2685575259_b744100_sleng.m3u8"}]}, {"no": 9, "name": "ANTV", "group": "Nasional Indonesia", "sources": [{"type": "page", "url": "https://www.antvklik.com/"}]}, {"no": 10, "name": "Kompas TV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://op-flashcon-digdayahd-1.dens.tv/s/s104/index.m3u8"}, {"type": "iframe", "url": "https://geo.dailymotion.com/player.html?video=k46igSmSMGBIiWsXtWk"}]}, {"no": 11, "name": "Metro TV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://edge.medcom.id/live-edge/smil:metro.smil/playlist.m3u8"}, {"type": "page", "url": "https://www.metrotvnews.com/"}]}, {"no": 12, "name": "tvOne", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://op-group1-densxvisionhd-1.dens.tv/h/h40/01.m3u8"}]}, {"no": 13, "name": "iNews", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://cdn.pishow.tv/ott/live/411/master.m3u8"}, {"type": "iframe", "url": "https://embed.rctiplus.com/live/inews/inewsid"}]}, {"no": 14, "name": "RTV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://rtvstream.rtv.co.id:4555/hls/rtv.m3u8"}, {"type": "page", "url": "https://www.rtv.co.id/"}]}, {"no": 15, "name": "MDTV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://op-flashcon-digdayahd-1.dens.tv/h/h223/index.m3u8"}, {"type": "hls", "url": "https://op-flashcon-digdayahd-1.dens.tv/h/h223/02.m3u8"}]}, {"no": 16, "name": "MOJI", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://op-flashcon-digdayahd-1.dens.tv/h/h207/01.m3u8"}]}, {"no": 17, "name": "Nusantara TV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://nusantaratv.siar.us/nusantaratv/live/playlist.m3u8"}]}, {"no": 18, "name": "Garuda TV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://hgmtv.com:19360/garudatvlivestreaming/720p.m3u8"}, {"type": "page", "url": "https://garudatv.co.id/"}]}, {"no": 19, "name": "BTV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://lnd0t3b922.tenbytecdn.com/ta-sg1/90369cf5-6ac2-411d-b3d0-15fae10a2e2c/master.m3u8"}]}, {"no": 20, "name": "CNN Indonesia", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://video.detik.com/livecnn/smil:cnntv/chunklist_w268557525_b384000_sleng.m3u8"}]}, {"no": 21, "name": "CNBC Indonesia", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://video.detik.com/livecnbc/smil:cnbctv/chunklist_w1279679883_b384000_sleng.m3u8"}]}, {"no": 22, "name": "BeritaSatu", "group": "Nasional Indonesia", "sources": [{"type": "iframe", "url": "https://beritasatu.tv/playstream.php"}, {"type": "page", "url": "https://www.beritasatu.com/"}]}, {"no": 23, "name": "TVRI Sport", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://ott-balancer.tvri.go.id/live/eds/SportHD/hls/SportHD.m3u8"}]}, {"no": 24, "name": "TVRI World", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://ott-balancer.tvri.go.id/live/eds/TVRIWorld/hls/TVRIWorld.m3u8"}]}, {"no": 25, "name": "VTV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://flv.intechmedia.net/live/ch107.m3u8"}]}];
+        const TV1_NASIONAL = [{"no": 1, "name": "TVRI Nasional", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://ott-balancer.tvri.go.id/live/eds/Nasional/hls/Nasional.m3u8"}, {"type": "hls", "url": "https://op-group1-swiftservesd-1.dens.tv/s/s11/index.m3u8"}], "official": "", "officialLabel": "", "playerLabel": ""}, {"no": 2, "name": "RCTI", "group": "Nasional Indonesia", "sources": [{"type": "iframe", "url": "https://sindikasi.inews.id/embed/video/YWdlbnQ9ZGVza3RvcCZ1cmw9aHR0cHMlM0ElMkYlMkZlbWJlZC5yY3RpcGx1cy5jb20lMkZsaXZlJTJGcmN0aSUyRmluZXdzaWQmaGVpZ2h0PTEwMCUyNSZ3aWR0aD0xMDAlMjU="}, {"type": "page", "url": "https://www.rctiplus.com/tv/rcti"}], "official": "https://www.rctiplus.com/tv/rcti", "officialLabel": "Buka di RCTI+", "playerLabel": ""}, {"no": 3, "name": "SCTV", "group": "Nasional Indonesia", "sources": [{"type": "page", "url": "https://www.vidio.com/live/204-sctv-tv-stream"}], "official": "https://www.vidio.com/live/204-sctv-tv-stream", "officialLabel": "Buka di Vidio", "playerLabel": "Buka di Vidio"}, {"no": 4, "name": "MNCTV", "group": "Nasional Indonesia", "sources": [{"type": "iframe", "url": "https://sindikasi.inews.id/embed/video/YWdlbnQ9ZGVza3RvcCZ1cmw9aHR0cHMlM0ElMkYlMkZlbWJlZC5yY3RpcGx1cy5jb20lMkZsaXZlJTJGbW5jdHYlMkZpbmV3c2lkJmhlaWdodD0xMDAlMjUmd2lkdGg9MTAwJTI1"}, {"type": "page", "url": "https://www.rctiplus.com/tv/mnctv"}], "official": "https://www.rctiplus.com/tv/mnctv", "officialLabel": "Buka di situs resmi", "playerLabel": ""}, {"no": 5, "name": "GTV (GlobalTV)", "group": "Nasional Indonesia", "sources": [{"type": "iframe", "url": "https://sindikasi.inews.id/embed/video/YWdlbnQ9ZGVza3RvcCZ1cmw9aHR0cHMlM0ElMkYlMkZlbWJlZC5yY3RpcGx1cy5jb20lMkZsaXZlJTJGZ3R2JTJGaW5ld3NpZCZoZWlnaHQ9MTAwJTI1JndpZHRoPTEwMCUyNQ=="}, {"type": "page", "url": "https://www.rctiplus.com/tv/gtv"}], "official": "https://www.rctiplus.com/tv/gtv", "officialLabel": "Buka di situs resmi", "playerLabel": ""}, {"no": 6, "name": "Indosiar", "group": "Nasional Indonesia", "sources": [{"type": "page", "url": "https://www.vidio.com/live"}], "official": "https://www.vidio.com/live", "officialLabel": "Buka di Vidio", "playerLabel": "Buka di Vidio"}, {"no": 7, "name": "Trans TV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://live.cnbcindonesia.com/transtv/smil:transtv.smil/chunklist_b544100_sleng.m3u8"}, {"type": "hls", "url": "https://live.cnbcindonesia.com/transtv/smil:transtv.smil/playlist.m3u8"}, {"type": "hls", "url": "https://video.detik.com/transtv/smil:transtv.smil/index.m3u8"}], "official": "", "officialLabel": "", "playerLabel": ""}, {"no": 8, "name": "Trans7", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://live.cnbcindonesia.com/trans7/smil:trans7.smil/chunklist_b544100_sleng.m3u8"}, {"type": "hls", "url": "https://live.cnbcindonesia.com/trans7/smil:trans7.smil/playlist.m3u8"}, {"type": "hls", "url": "https://video.detik.com/trans7/smil:trans7.smil/index.m3u8"}], "official": "", "officialLabel": "", "playerLabel": ""}, {"no": 9, "name": "ANTV", "group": "Nasional Indonesia", "sources": [{"type": "page", "url": "https://www.antvklik.com/"}], "official": "https://www.antvklik.com/", "officialLabel": "Buka di situs resmi", "playerLabel": "Belum bisa diputar di browser"}, {"no": 10, "name": "Kompas TV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://op-flashcon-digdayahd-1.dens.tv/s/s104/index.m3u8"}, {"type": "hls", "url": "https://op-group1-densxvisionhd-1.dens.tv/s/s104/index.m3u8"}, {"type": "hls", "url": "https://op-group1-swiftservehd-1.dens.tv/h/h234/index.m3u8"}], "official": "", "officialLabel": "", "playerLabel": ""}, {"no": 11, "name": "Metro TV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://op-flashcon-digdayahd-1.dens.tv/h/h12/index.m3u8"}, {"type": "hls", "url": "https://op-group1-densxvisionhd-1.dens.tv/h/h12/01.m3u8"}, {"type": "hls", "url": "https://edge.medcom.id/live-edge/smil:metro.smil/playlist.m3u8"}, {"type": "page", "url": "https://www.metrotvnews.com/"}], "official": "https://www.metrotvnews.com/", "officialLabel": "Buka di situs resmi", "playerLabel": ""}, {"no": 12, "name": "tvOne", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://op-group1-densxvisionhd-1.dens.tv/h/h40/01.m3u8"}, {"type": "hls", "url": "https://op-group1-swiftservehd-1.dens.tv/h/h40/index.m3u8"}, {"type": "page", "url": "https://www.tvonenews.com/live"}], "official": "https://www.tvonenews.com/live", "officialLabel": "Buka di situs resmi", "playerLabel": ""}, {"no": 13, "name": "iNews", "group": "Nasional Indonesia", "sources": [{"type": "iframe", "url": "https://sindikasi.inews.id/embed/video/YWdlbnQ9ZGVza3RvcCZ1cmw9aHR0cHMlM0ElMkYlMkZlbWJlZC5yY3RpcGx1cy5jb20lMkZsaXZlJTJGaW5ld3MlMkZpbmV3c2lkJmhlaWdodD0xMDAlMjUmd2lkdGg9MTAwJTI1"}, {"type": "page", "url": "https://www.rctiplus.com/tv/inews"}], "official": "https://www.rctiplus.com/tv/inews", "officialLabel": "Buka di situs resmi", "playerLabel": ""}, {"no": 14, "name": "RTV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://rtvstream.rtv.co.id:4555/hls/rtv.m3u8"}, {"type": "page", "url": "https://www.rtv.co.id/"}], "official": "https://www.rtv.co.id/", "officialLabel": "Buka di situs resmi", "playerLabel": ""}, {"no": 15, "name": "MDTV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://op-flashcon-digdayahd-1.dens.tv/h/h223/index.m3u8"}], "official": "", "officialLabel": "", "playerLabel": ""}, {"no": 16, "name": "MOJI", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://op-flashcon-digdayahd-1.dens.tv/h/h207/01.m3u8"}, {"type": "hls", "url": "https://op-group1-densxvisionhd-1.dens.tv/h/h207/index.m3u8"}, {"type": "hls", "url": "https://op-group1-swiftservehd-1.dens.tv/h/h207/index.m3u8"}], "official": "", "officialLabel": "", "playerLabel": ""}, {"no": 17, "name": "Nusantara TV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://nusantaratv.siar.us/nusantaratv/live/playlist.m3u8"}, {"type": "hls", "url": "https://op-flashcon-digdayahd-1.dens.tv/h/h37/index.m3u8"}, {"type": "hls", "url": "https://op-group1-densxvisionhd-1.dens.tv/h/h37/index.m3u8"}], "official": "", "officialLabel": "", "playerLabel": ""}, {"no": 18, "name": "Garuda TV", "group": "Nasional Indonesia", "sources": [{"type": "unavailable", "url": ""}], "official": "", "officialLabel": "", "playerLabel": "Belum tersedia"}, {"no": 19, "name": "BTV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://lnd0t3b922.tenbytecdn.com/ta-sg1/90369cf5-6ac2-411d-b3d0-15fae10a2e2c/master.m3u8"}, {"type": "hls", "url": "https://op-group1-swiftservehd-1.dens.tv/h/h210/index.m3u8"}, {"type": "hls", "url": "https://op-group1-swiftservehd-1.dens.tv/h/h129/S4/mnf.m3u8"}], "official": "", "officialLabel": "", "playerLabel": ""}, {"no": 20, "name": "CNN Indonesia", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://video.detik.com/livecnn/smil:cnntv/chunklist_w268557525_b384000_sleng.m3u8"}, {"type": "hls", "url": "https://live.cnnindonesia.com/livecnn/smil:cnntv.smil/playlist.m3u8"}], "official": "", "officialLabel": "", "playerLabel": ""}, {"no": 21, "name": "CNBC Indonesia", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://video.detik.com/livecnbc/smil:cnbctv/chunklist_w1279679883_b384000_sleng.m3u8"}, {"type": "hls", "url": "https://live.cnbcindonesia.com/livecnbc/smil:cnbctv.smil/chunklist.m3u8"}], "official": "", "officialLabel": "", "playerLabel": ""}, {"no": 22, "name": "BeritaSatu", "group": "Nasional Indonesia", "sources": [{"type": "iframe", "url": "https://beritasatu.tv/playstream.php"}, {"type": "page", "url": "https://www.beritasatu.com/beritasatu-live-streaming"}], "official": "https://www.beritasatu.com/beritasatu-live-streaming", "officialLabel": "Buka di situs resmi", "playerLabel": ""}, {"no": 23, "name": "TVRI Sport", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://ott-balancer.tvri.go.id/live/eds/SportHD/hls/SportHD.m3u8"}, {"type": "hls", "url": "https://op-group1-swiftservesd-1.dens.tv/s/s107/index.m3u8"}], "official": "", "officialLabel": "", "playerLabel": ""}, {"no": 24, "name": "TVRI World", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://ott-balancer.tvri.go.id/live/eds/TVRIWorld/hls/TVRIWorld.m3u8"}], "official": "", "officialLabel": "", "playerLabel": ""}, {"no": 25, "name": "VTV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://flv.intechmedia.net/live/ch107.m3u8"}, {"type": "page", "url": "https://www.vtv.co.id/"}], "official": "https://www.vtv.co.id/", "officialLabel": "Buka di situs resmi", "playerLabel": ""}];
 
         // FS-TV-SPORT-FREE 23 Nov 2026 (perintah San: beIN + bola live gratis
         // tanpa login, seperti APK live bola). Daftar kurasi — BUKAN dari
@@ -5909,7 +5912,7 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
             tv1AllChannels = [];
 
             if (genre === 'nasional') {
-                tv1AllChannels = TV1_NASIONAL.map(ch => ({ no: ch.no, name: ch.name, group: ch.group, sources: ch.sources, url: (ch.sources[0]||{}).url || '', type: (ch.sources[0]||{}).type || 'hls' }));
+                tv1AllChannels = TV1_NASIONAL.map(ch => ({ no: ch.no, name: ch.name, group: ch.group, sources: ch.sources, official: ch.official || '', officialLabel: ch.officialLabel || '', playerLabel: ch.playerLabel || '', url: (ch.sources[0]||{}).url || '', type: (ch.sources[0]||{}).type || 'hls' }));
                 status.textContent = `${tv1AllChannels.length} channel` ;
                 renderTv1Groups(tv1AllChannels);
                 return;
@@ -6054,9 +6057,13 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
             const badge = document.getElementById('tvNowBadge');
             const badgeName = document.getElementById('tvBadgeName');
             const status = document.getElementById('tv1Status');
+            const soundBtn = document.getElementById('tvSoundBtn');
+            const officialBar = document.getElementById('tvOfficialBar');
+            const officialBtn = document.getElementById('tvOfficialBtn');
             var token = ++_tvPlayToken;
             var sources = (ch.sources && ch.sources.length) ? ch.sources.slice()
                 : [{ type: ch.type || (/\.m3u8(\?|$)/i.test(ch.url || '') ? 'hls' : 'iframe'), url: ch.url || '' }];
+            var lastError = '';
             overlay.classList.add('hidden'); overlay.classList.remove('clickable');
             if (badge) badge.style.display = 'block';
             if (badgeName) badgeName.textContent = ch.name;
@@ -6066,62 +6073,122 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
             if (itemEl) itemEl.classList.add('playing');
             if (tv1Hls) { tv1Hls.destroy(); tv1Hls = null; }
             video.onerror = null; video.onplaying = null;
+            if (soundBtn) {
+                soundBtn.style.display = 'none';
+                soundBtn.textContent = 'Suara';
+                soundBtn.onclick = function(){
+                    video.muted = !video.muted;
+                    soundBtn.textContent = video.muted ? 'Suara' : 'Bisukan';
+                    if (!video.muted) { var pr = video.play(); if (pr && pr.catch) pr.catch(function(){}); }
+                };
+            }
+            // Tombol fallback situs resmi: selalu tampil untuk channel embed/resmi.
+            if (officialBar && officialBtn) {
+                if (ch.official) {
+                    officialBtn.textContent = ch.officialLabel || 'Buka di situs resmi';
+                    officialBtn.onclick = function(){ window.open(ch.official, '_blank', 'noopener'); };
+                    officialBar.style.display = 'block';
+                } else officialBar.style.display = 'none';
+            }
             document.getElementById('tvPlayerWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
             if (status) status.textContent = 'Memuat ' + ch.name + '...';
             var idx = 0;
-            function showPage(url) {
+            function showOverlay(label, url, btnText) {
                 video.style.display = 'none'; if (video.pause) video.pause();
+                if (soundBtn) soundBtn.style.display = 'none';
                 iframe.style.display = 'none'; iframe.src = '';
                 overlay.classList.remove('hidden'); overlay.classList.add('clickable');
-                overlay.innerHTML = '<div style="font-size:0.85rem;color:#fff;font-weight:800;margin-bottom:12px;">' + esc(ch.name) + '</div>'
-                    + (url ? '<button id="tvOpenOfficial" style="background:var(--primary);color:#000;border:none;padding:12px 22px;border-radius:10px;font-weight:800;font-size:0.85rem;cursor:pointer;font-family:inherit;">Buka Streaming</button>'
-                           : '<div style="font-size:0.72rem;color:#B3A9A6;">Belum bisa diputar.</div>');
+                overlay.innerHTML = '<div style="font-size:0.85rem;color:#fff;font-weight:800;margin-bottom:8px;">' + esc(ch.name) + '</div>'
+                    + (label ? '<div style="font-size:0.75rem;color:#E8DEDA;margin-bottom:12px;">' + esc(label) + '</div>' : '')
+                    + (lastError ? '<div style="font-size:0.65rem;color:#B3A9A6;margin-bottom:12px;">' + esc(lastError) + '</div>' : '')
+                    + (url ? '<button id="tvOpenOfficial" style="background:var(--primary);color:#000;border:none;padding:12px 22px;border-radius:10px;font-weight:800;font-size:0.85rem;cursor:pointer;font-family:inherit;">' + esc(btnText || 'Buka Streaming') + '</button>' : '');
                 var b = document.getElementById('tvOpenOfficial');
                 if (b) b.onclick = function(){ window.open(url, '_blank', 'noopener'); };
                 if (status) status.textContent = ch.name;
             }
+            function showPage(url) {
+                showOverlay(ch.playerLabel || '', url, ch.officialLabel || 'Buka Streaming');
+            }
+            function showTapToPlay() {
+                overlay.classList.remove('hidden'); overlay.classList.add('clickable');
+                overlay.innerHTML = '<button id="tvTapPlay" style="background:var(--primary);color:#000;border:none;padding:14px 26px;border-radius:999px;font-weight:900;font-size:0.9rem;cursor:pointer;font-family:inherit;">Ketuk untuk memutar</button>';
+                var b = document.getElementById('tvTapPlay');
+                if (b) b.onclick = function(){
+                    overlay.classList.add('hidden'); overlay.classList.remove('clickable');
+                    var pr = video.play();
+                    if (pr && pr.catch) pr.catch(function(){ showTapToPlay(); });
+                };
+                if (status) status.textContent = ch.name;
+            }
+            function tryPlay() {
+                var pr = video.play();
+                if (pr && pr.catch) pr.catch(function(){ if (token === _tvPlayToken) showTapToPlay(); });
+            }
             function next() {
                 if (token !== _tvPlayToken) return;
-                if (idx >= sources.length) { showPage(''); return; }
+                if (idx >= sources.length) {
+                    showOverlay(ch.playerLabel || 'Belum bisa diputar.', ch.official || '', ch.officialLabel || 'Buka Streaming');
+                    return;
+                }
                 var src = sources[idx++];
+                if (src.type === 'unavailable') { showOverlay(ch.playerLabel || 'Belum tersedia', '', ''); return; }
                 if (!src.url) { next(); return; }
                 if (src.type === 'page') { showPage(src.url); return; }
                 if (src.type === 'iframe') {
                     video.style.display = 'none'; if (video.pause) video.pause();
+                    if (soundBtn) soundBtn.style.display = 'none';
                     iframe.style.display = 'block';
                     var loaded = false;
                     iframe.onload = function(){ loaded = true; if (status) status.textContent = 'Memutar: ' + ch.name; };
                     iframe.src = src.url;
-                    setTimeout(function(){ if (token === _tvPlayToken && !loaded) next(); }, 9000);
+                    setTimeout(function(){ if (token === _tvPlayToken && !loaded) { lastError = 'Embed tidak termuat.'; next(); } }, 9000);
                     return;
                 }
                 // HLS langsung, tanpa iklan sisipan player.
                 iframe.style.display = 'none'; iframe.src = '';
                 video.style.display = 'block';
                 video.muted = true; video.setAttribute('muted', '');
+                if (soundBtn) { soundBtn.style.display = 'block'; soundBtn.textContent = 'Suara'; }
                 var settled = false;
-                var fail = function(){ if (!settled && token === _tvPlayToken) { settled = true; if (tv1Hls) { tv1Hls.destroy(); tv1Hls = null; } next(); } };
-                var ok = function(){ if (token === _tvPlayToken) { settled = true; if (status) status.textContent = 'Memutar: ' + ch.name; } };
+                var fail = function(reason){
+                    if (!settled && token === _tvPlayToken) {
+                        settled = true;
+                        if (reason) lastError = reason;
+                        if (tv1Hls) { tv1Hls.destroy(); tv1Hls = null; }
+                        next();
+                    }
+                };
+                var ok = function(){ if (token === _tvPlayToken) { settled = true; overlay.classList.add('hidden'); overlay.classList.remove('clickable'); if (status) status.textContent = 'Memutar: ' + ch.name; } };
                 video.onplaying = ok;
-                setTimeout(function(){ if (!settled) fail(); }, 10000);
+                setTimeout(function(){ if (!settled) fail('Sumber tidak merespons.'); }, 10000);
                 var native = video.canPlayType('application/vnd.apple.mpegurl');
                 var startNative = function(){
-                    video.onerror = fail;
+                    video.onerror = function(){
+                        var code = (video.error && video.error.code) ? ' (kode ' + video.error.code + ')' : '';
+                        fail('Stream gagal dimuat' + code + '.');
+                    };
                     video.src = src.url;
-                    var pr = video.play(); if (pr && pr.catch) pr.catch(function(){});
+                    tryPlay();
                 };
                 if (native && /Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Android/.test(navigator.userAgent)) { startNative(); return; }
                 _tvEnsureHls(function(has){
                     if (token !== _tvPlayToken || settled) return;
-                    if (!has) { if (native) startNative(); else fail(); return; }
+                    if (!has) { if (native) startNative(); else fail('Pemutar HLS tidak tersedia.'); return; }
                     if (tv1Hls) { tv1Hls.destroy(); tv1Hls = null; }
-                    tv1Hls = new Hls({ enableWorker: true, lowLatencyMode: true, manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 8000, fragLoadingTimeOut: 10000 });
+                    // 403/404 jangan retry: semua retry loading = 0, langsung fallback sumber berikut.
+                    tv1Hls = new Hls({ enableWorker: true, lowLatencyMode: true,
+                        manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 8000, fragLoadingTimeOut: 10000,
+                        manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 0, fragLoadingMaxRetry: 0,
+                        manifestLoadingRetryDelay: 0, levelLoadingRetryDelay: 0, fragLoadingRetryDelay: 0 });
                     tv1Hls.loadSource(src.url);
                     tv1Hls.attachMedia(video);
-                    tv1Hls.on(Hls.Events.MANIFEST_PARSED, function(){
-                        var pr = video.play(); if (pr && pr.catch) pr.catch(function(){});
+                    tv1Hls.on(Hls.Events.MANIFEST_PARSED, function(){ tryPlay(); });
+                    tv1Hls.on(Hls.Events.ERROR, function(ev, data){
+                        if (data && data.fatal) {
+                            var code = (data.response && data.response.code) ? 'HTTP ' + data.response.code : (data.details || data.type || 'error');
+                            fail('Stream gagal: ' + code + '.');
+                        }
                     });
-                    tv1Hls.on(Hls.Events.ERROR, function(ev, data){ if (data && data.fatal) fail(); });
                 });
             }
             next();

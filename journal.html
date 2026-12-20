@@ -6905,7 +6905,9 @@ function wibDayKey(ms){try{return new Intl.DateTimeFormat('en-CA',{timeZone:WIB,
 function jamWIB(ms){return fmtWIB(ms,{hour:'2-digit',minute:'2-digit',hour12:false}).replace(':','.')+' WIB';}
 
 /* ================= 1. KALENDER EKONOMI ================= */
+var CAL_PROXY='https://fs-ai.sanlana1903.workers.dev/cal';
 var CAL_URL='https://nfs.faireconomy.media/ff_calendar_thisweek.json';
+var calVia='';
 var CAL_CACHE='fs_econ_cache_v1', CAL_SHARED='fs_econ_events_v1';
 var cal={events:null,savedAt:0,fromCache:false,error:'',loading:false,impact:'all',country:'all',started:false};
 function normImpact(v){var s=String(v||'').trim().toLowerCase();
@@ -6950,7 +6952,7 @@ function renderCal(){
   +'</select></div>'
   +'<button type="button" class="b26-btn pri" id="fs-cal-reload"'+(cal.loading?' disabled':'')+'>'+(cal.loading?'Memuat…':'Muat ulang')+'</button>'
   +'</div>';
- h+='<p class="b26-note" style="margin:10px 0 0">Jadwal rilis ekonomi minggu ini, jam ditampilkan dalam <b style="color:#F7F3F1">WIB</b>. Sumber data: Faireconomy / Forex Factory. Rilis besar seperti NFP, CPI, dan FOMC hanya tampil bila memang ada di data sumber.</p>';
+ h+='<p class="b26-note" style="margin:10px 0 0">Jadwal rilis ekonomi minggu ini, jam ditampilkan dalam <b style="color:#F7F3F1">WIB</b>. Sumber data: Faireconomy / Forex Factory lewat proxy Worker FS (/cal) bila sudah dipasang Owner, jatuh ke langsung bila belum. Rilis besar seperti NFP, CPI, dan FOMC hanya tampil bila memang ada di data sumber.</p>';
  if(cal.loading)h+='<p class="b26-note" role="status" style="margin-top:14px">Mengambil data kalender dari sumber…</p>';
  if(cal.error){
   h+='<div class="b26-warn" role="alert" style="margin-top:14px"><b>Sumber kalender belum bisa diakses langsung dari browser ini.</b><br>'
@@ -6959,7 +6961,7 @@ function renderCal(){
    +'<br><button type="button" class="b26-btn pri" id="fs-cal-retry" style="margin-top:10px">Coba lagi</button> '
    +'<a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:10px">Lihat kalender di sumber (Forex Factory)</a></div>';
  }else if(cal.events){
-  h+='<p class="b26-note" role="status" style="margin-top:12px">Data minggu ini dimuat jam '+esc(jamWIB(cal.savedAt))+' · '+cal.events.length+' event dari sumber.</p>';
+  h+='<p class="b26-note" role="status" style="margin-top:12px">Data minggu ini dimuat jam '+esc(jamWIB(cal.savedAt))+' · '+cal.events.length+' event dari sumber'+(calVia?' via '+esc(calVia):'')+'.</p>';
  }
  if(cal.events&&!cal.loading){
   var list=calFiltered(),today=wibDayKey(Date.now()),lastDay='';
@@ -6996,13 +6998,18 @@ function loadCal(force){
  cal.started=true;cal.loading=true;renderCal();
  var ctrl=('AbortController' in window)?new AbortController():null;
  var timer=ctrl?setTimeout(function(){ctrl.abort();},10000):null;
- return fetch(CAL_URL,ctrl?{signal:ctrl.signal}:{}).then(function(r){
-  if(timer)clearTimeout(timer);
+ function tryUrl(u){return fetch(u,ctrl?{signal:ctrl.signal}:{}).then(function(r){
   if(!r.ok)throw new Error('HTTP '+r.status);
   return r.json();
  }).then(function(json){
-  var events=normEvents(json);
-  if(!events||!events.length)throw new Error('Data sumber kosong/tidak dikenal');
+  var ev=normEvents(Array.isArray(json)?json:(json&&json.events));
+  if(!ev||!ev.length)throw new Error('Data sumber kosong/tidak dikenal');
+  return ev;
+ });}
+ return tryUrl(CAL_PROXY).then(function(ev){calVia='proxy Worker FS (/cal)';return ev;})
+ .catch(function(){return tryUrl(CAL_URL).then(function(ev){calVia='langsung Faireconomy';return ev;});})
+ .then(function(events){
+  if(timer)clearTimeout(timer);
   cal.events=events;cal.savedAt=Date.now();cal.fromCache=false;cal.error='';cal.loading=false;
   lsSet(CAL_CACHE,{savedAt:cal.savedAt,source:'faireconomy',events:events});
   saveShared(events,cal.savedAt);

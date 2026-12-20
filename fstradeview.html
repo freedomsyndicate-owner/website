@@ -216,6 +216,10 @@ footer{border-top:1px solid var(--fs-line);padding:14px 16px;font-size:12px;colo
       <p class="meta" style="margin-top:6px">Ringkasan terhitung dari perubahan harga symbol Daftar Pantau yang sudah termuat di perangkat ini. Website belum punya sumber Fear &amp; Greed nyata, jadi tidak ada angka Fear &amp; Greed yang ditampilkan.</p>
     </div>
 
+    <div class="card" id="widgetHarga" style="margin:12px 0;padding:12px 16px">
+      <b>Widget Harga</b> <span class="meta">padanan web widget HP &mdash; harga dari Daftar Pantau di bawah, bukan data karangan</span>
+      <div id="widgetHargaOut" class="chiprow" style="margin:8px 0 0"><span class="meta">Menunggu harga termuat&hellip;</span></div>
+    </div>
     <div class="panel-head"><h2>Daftar Pantau</h2><span id="wlUpdated" class="meta">Memuat harga&hellip;</span></div>
     <div class="card" style="padding:4px 12px">
       <table>
@@ -537,15 +541,61 @@ footer{border-top:1px solid var(--fs-line);padding:14px 16px;font-size:12px;colo
     <ul class="menu-rows">
       <li><b class="t">Akun FS</b><p>Login Google / email &middot; keluar akun &mdash; di halaman Journal website.</p><div class="rowbtns"><a class="btn ghost small" href="journal.html">Buka Akun FS di Journal</a></div></li>
       <li><b class="t">Alert</b><p>Harga, garis tren, indikator + Voice Alert &mdash; formulir Alert lengkap ada di bawah, di tab Menu ini.</p><div class="rowbtns"><button type="button" class="btn ghost small" data-scrollto="alertCard">Ke Alert</button></div></li>
-      <li id="brokerCard"><b class="t">Broker &amp; Paper</b><p>Paper Trading saldo virtual $10.000 ada di tab Journal. API broker/exchange resmi belum tersedia di website &mdash; belum ada koneksi broker live dan halaman ini tidak mengeksekusi trading.</p><div class="rowbtns"><button type="button" class="btn ghost small" data-goto-anchor="journal:paperCard">Buka Paper Trading</button></div></li>
-      <li><b class="t">Edukasi</b><p>Materi trading termasuk ICT/SMC ada di Journal website (tab Materi / Video Edukasi).</p><div class="rowbtns"><a class="btn ghost small" href="journal.html">Buka Edukasi di Journal</a></div></li>
-      <li><b class="t">Widget Harga</b><p>Widget layar utama khusus HP (aplikasi Android) &mdash; di website belum tersedia. Pasang aplikasi FS TradeView untuk widget harga di layar utama HP.</p><div class="rowbtns"><a class="btn ghost small" href="tools.html#download-tradeview">Download App FS TradeView</a></div></li>
-      <li><b class="t">Keamanan</b><p>PIN perangkat Journal diatur di halaman Journal website. Biometrik khusus aplikasi HP, belum di website.</p><div class="rowbtns"><a class="btn ghost small" href="journal.html">Atur PIN di Journal</a></div></li>
+      <li id="brokerCard"><b class="t">Broker &amp; Paper</b><p>Koneksi API resmi Binance/Bybit/OKX ada di kartu Broker API di bawah: kunci terenkripsi hanya di browser ini, tidak pernah dikirim ke server FS. Paper Trading saldo virtual $10.000 ada di tab Journal.</p><div class="rowbtns"><button type="button" class="btn ghost small" data-scrollto="brokerApiCard">Broker API</button><button type="button" class="btn ghost small" data-goto-anchor="journal:paperCard">Buka Paper Trading</button></div></li>
+      <li><b class="t">Edukasi</b><p>Materi trading termasuk ICT/SMC ada di Journal website (tab Materi / Video Edukasi). Simpan halaman Journal ke cache perangkat supaya materi yang sudah termuat bisa dibuka offline.</p><div class="rowbtns"><a class="btn ghost small" href="journal.html">Buka Edukasi di Journal</a><button type="button" class="btn ghost small" id="eduOfflineBtn">Simpan Edukasi Offline</button></div><p class="meta" id="eduOfflineMeta"></p></li>
+      <li><b class="t">Widget Harga</b><p>Padanan web ada di tab Pantau (Widget Harga dari Daftar Pantau). Widget layar utama HP tetap khusus aplikasi Android.</p><div class="rowbtns"><button type="button" class="btn ghost small" data-goto="pantau">Buka Widget Harga</button><a class="btn ghost small" href="tools.html#download-tradeview">Download App FS TradeView</a></div></li>
+      <li><b class="t">Keamanan</b><p>PIN perangkat Journal diatur di halaman Journal website. Biometrik web (WebAuthn) opsional untuk membuka panel Broker API ada di kartu Broker API di bawah, bisa direset kapan saja.</p><div class="rowbtns"><a class="btn ghost small" href="journal.html">Atur PIN di Journal</a><button type="button" class="btn ghost small" data-scrollto="brokerApiCard">Biometrik Web</button></div></li>
       <li><b class="t">Bahasa</b><p>Bahasa aktif: <b>Indonesia</b>. English belum tersedia di website, jadi belum ada pilihan yang bisa diganti.</p></li>
       <li><b class="t">Tampilan</b><p>Grid chart, tema, dan layout diatur di dalam Chart (termasuk Multi-Chart 1/2/4 di tab Jelajahi).</p><div class="rowbtns"><button type="button" class="btn ghost small" data-goto="chart">Buka Chart</button><button type="button" class="btn ghost small" data-goto-anchor="jelajahi:multiCard">Multi-Chart</button></div></li>
       <li><b class="t">Periksa pembaruan</b><p>Info update FS TradeView dari config resmi ada di kartu versi di bawah.</p><div class="rowbtns"><a class="btn ghost small" href="update.html?app=tradeview">Periksa pembaruan</a></div></li>
       <li><b class="t">Tentang FS TradeView</b><p>Freedom Syndicate &middot; Beyond the Limits. Chart, Daftar Pantau, Jelajahi, Komunitas, Journal, Pro, dan Menu dalam satu tampilan &mdash; bukan saran investasi.</p></li>
     </ul>
+
+    <div class="card plus-card" id="brokerApiCard" style="border:2px solid var(--fs-accent)">
+      <h2>Broker API &mdash; Kunci Hanya di Browser Ini</h2>
+      <p class="note" style="margin-top:0">Keputusan Owner: koneksi API resmi exchange boleh dari website. API key + secret dienkripsi <b>AES-GCM</b> dengan kunci turunan passphrase kamu dan hanya tersimpan di <b>localStorage browser ini</b> &mdash; tidak pernah dikirim atau disimpan di server FS, tidak masuk log. Koneksi dan saldo bersifat <b>read-only</b>; <b>eksekusi order live terkunci menunggu konfirmasi Owner</b>, jadi order tidak dikirim dari halaman ini. <b>Tidak ada form password MT5.</b> Pakai kunci izin <b>trade-only, tanpa withdraw</b>, batasi IP bila exchange mendukung. Exness/MT5 dan broker tanpa API browser resmi: belum bisa dari website, tidak diproxy lewat server FS.</p>
+      <p class="meta" id="brokerState">Memeriksa kunci tersimpan&hellip;</p>
+      <p id="brokerLiveLock" role="status" style="border:1px solid var(--fs-accent);border-radius:12px;padding:10px 12px;background:var(--fs-surface-2)"><b>Eksekusi order live terkunci — menunggu konfirmasi Owner.</b> Tombol dan konfirmasi order hanya pratinjau; pengiriman order tidak aktif walaupun kotak konfirmasi dicentang. Koneksi dan pemeriksaan saldo read-only tetap bisa dipakai.</p>
+      <form class="plus-form" id="brokerSaveForm" autocomplete="off">
+        <select id="brokerEx" aria-label="Exchange resmi"><option value="binance">Binance</option><option value="bybit">Bybit</option><option value="okx">OKX</option></select>
+        <input id="brokerKey" type="password" placeholder="API key" aria-label="API key" autocomplete="off">
+        <input id="brokerSecret" type="password" placeholder="API secret" aria-label="API secret" autocomplete="off">
+        <input id="brokerPassApi" type="password" placeholder="Passphrase API (khusus OKX)" aria-label="Passphrase API OKX" autocomplete="off">
+        <input id="brokerPass" type="password" placeholder="Passphrase enkripsi kamu (min. 8)" aria-label="Passphrase enkripsi" autocomplete="new-password">
+        <button type="submit" class="btn">Simpan Terenkripsi</button>
+      </form>
+      <form class="plus-form" id="brokerUnlockForm" autocomplete="off">
+        <input id="brokerUnlockPass" type="password" placeholder="Passphrase untuk membuka kunci sesi ini" aria-label="Passphrase buka kunci" autocomplete="current-password">
+        <button type="submit" class="btn ghost">Buka Kunci Sesi</button>
+        <button type="button" class="btn ghost" id="brokerLockBtn">Kunci Lagi</button>
+        <button type="button" class="btn ghost" id="brokerDeleteBtn">Hapus Kunci</button>
+      </form>
+      <div class="chiprow">
+        <button type="button" class="chipbtn" id="brokerBalanceBtn">Periksa Koneksi &amp; Saldo (read-only)</button>
+        <span class="meta" id="brokerBalanceOut" role="status"></span>
+      </div>
+      <div class="chiprow">
+        <button type="button" class="chipbtn" id="webauthnRegBtn">Daftarkan Biometrik Web (opsional)</button>
+        <button type="button" class="chipbtn" id="webauthnResetBtn">Reset Biometrik</button>
+        <span class="meta" id="webauthnMeta"></span>
+      </div>
+      <form class="plus-form" id="brokerOrderForm" autocomplete="off">
+        <select id="boMarket" aria-label="Pasar"><option value="spot">Spot</option><option value="futures">Futures</option></select>
+        <input id="boSymbol" type="text" placeholder="Symbol, mis. BTCUSDT / BTC-USDT" aria-label="Symbol order">
+        <select id="boSide" aria-label="Sisi order"><option value="BUY">BUY</option><option value="SELL">SELL</option></select>
+        <input id="boQty" type="number" step="any" min="0" placeholder="Jumlah (qty)" aria-label="Jumlah order">
+        <input id="boPrice" type="number" step="any" min="0" placeholder="Harga acuan (untuk konfirmasi)" aria-label="Harga acuan">
+        <button type="submit" class="btn">Siapkan Order Market</button>
+      </form>
+      <div id="brokerConfirm" hidden style="border:1px solid var(--fs-accent);border-radius:12px;padding:14px;margin:12px 0;background:var(--fs-surface-2)">
+        <b>Konfirmasi order uang asli</b>
+        <p id="brokerConfirmText" style="margin:8px 0"></p>
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px"><input type="checkbox" id="brokerConfirmCheck" style="margin-top:4px"> Saya paham ini pratinjau order uang asli. Eksekusi live masih terkunci menunggu konfirmasi Owner, jadi mencentang kotak ini tidak mengirim order.</label>
+        <div class="chiprow"><button type="button" class="btn" id="brokerSendBtn" disabled aria-disabled="true" title="Eksekusi order live terkunci menunggu konfirmasi Owner">Kirim Order (Terkunci)</button><button type="button" class="btn ghost" id="brokerCancelBtn">Batal</button></div>
+      </div>
+      <p class="err" id="brokerErr" role="alert"></p>
+      <p class="meta" id="brokerMeta" role="status"></p>
+    </div>
     <div class="card plus-card" id="alertCard">
 
     <h2>Alert &mdash; Peringatan Harga</h2>
@@ -2050,6 +2100,214 @@ document.addEventListener('fs-tv-rows',function(e){
   renderWawasan(); renderHeat(); renderKom();
 });
 renderWawasan(); renderHeat(); renderKom();
+})();
+</script>
+
+<script>
+/* ===== v54.33 Broker API terenkripsi lokal + widget + edukasi offline + WebAuthn =====
+   Kunci TIDAK pernah ke server FS: enkripsi AES-GCM (PBKDF2 passphrase)
+   di localStorage, dekripsi hanya memori sesi. Eksekusi order live DIKUNCI
+   menunggu konfirmasi Owner; koneksi/saldo read-only saja. */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var BK='fs_broker_key_v1', WA='fs_webauthn_cred_v1';
+var session=null, pendingOrder=null;
+var LIVE_ORDER_ENABLED=false; // kunci keras: ubah hanya sesudah konfirmasi Owner
+function b64(buf){var b=new Uint8Array(buf),s='';for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s);}
+function ub64(s){var bin=atob(s),b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b;}
+function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');}
+async function derive(pass,salt){
+ var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:210000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+function stored(){try{var v=localStorage.getItem(BK);return v?JSON.parse(v):null;}catch(e){return null;}}
+function renderState(){
+ var s=stored(),el=$('brokerState');if(!el)return;
+ el.textContent=s?('Kunci tersimpan terenkripsi: '+s.exchange.toUpperCase()+' '+s.masked+' · sesi '+(session?'terbuka (memori saja)':'terkunci')+'. Plaintext tidak ada di storage.')
+  :'Belum ada kunci tersimpan di browser ini.';
+ var wm=$('webauthnMeta');
+ if(wm)wm.textContent=localStorage.getItem(WA)?'Biometrik web terdaftar di perangkat ini.':'Biometrik web belum didaftarkan (opsional).';
+}
+async function hmacHex(secret,msg){
+ var k=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ return hex(await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(msg)));
+}
+async function hmacB64(secret,msg){
+ var k=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ return b64(await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(msg)));
+}
+$('brokerSaveForm').addEventListener('submit',async function(e){
+ e.preventDefault();
+ var err=$('brokerErr'),meta=$('brokerMeta');err.textContent='';meta.textContent='';
+ var ex=$('brokerEx').value,key=$('brokerKey').value.trim(),sec=$('brokerSecret').value.trim(),
+     papi=$('brokerPassApi').value,pass=$('brokerPass').value;
+ try{
+  if(!window.crypto||!crypto.subtle)throw new Error('Browser ini tidak mendukung WebCrypto, kunci tidak disimpan.');
+  if(key.length<8||sec.length<8)throw new Error('API key dan secret wajib diisi.');
+  if(ex==='okx'&&!papi)throw new Error('OKX wajib passphrase API.');
+  if(pass.length<8)throw new Error('Passphrase enkripsi minimal 8 karakter.');
+  var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  var dk=await derive(pass,salt);
+  var plain=JSON.stringify({exchange:ex,key:key,secret:sec,apiPass:papi||''});
+  var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},dk,new TextEncoder().encode(plain));
+  var rec={v:1,exchange:ex,masked:key.slice(0,4)+'…'+key.slice(-4),salt:b64(salt),iv:b64(iv),ct:b64(ct),savedAt:Date.now()};
+  localStorage.setItem(BK,JSON.stringify(rec));
+  $('brokerKey').value='';$('brokerSecret').value='';$('brokerPassApi').value='';$('brokerPass').value='';
+  session=null;renderState();
+  meta.textContent='Kunci '+ex.toUpperCase()+' tersimpan terenkripsi di browser ini saja. Buka kunci sesi untuk koneksi/saldo read-only; eksekusi order live terkunci menunggu konfirmasi Owner.';
+ }catch(ex2){err.textContent=String(ex2&&ex2.message||ex2);}
+});
+$('brokerUnlockForm').addEventListener('submit',async function(e){
+ e.preventDefault();
+ var err=$('brokerErr'),meta=$('brokerMeta');err.textContent='';
+ var s=stored();if(!s){err.textContent='Belum ada kunci tersimpan.';return;}
+ try{
+  if(localStorage.getItem(WA))await webauthnVerify();
+  var dk=await derive($('brokerUnlockPass').value,ub64(s.salt));
+  var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(s.iv)},dk,ub64(s.ct));
+  session=JSON.parse(new TextDecoder().decode(pt));
+  $('brokerUnlockPass').value='';renderState();
+  meta.textContent='Sesi terbuka untuk '+session.exchange.toUpperCase()+' (memori saja, hilang saat halaman ditutup).';
+ }catch(ex2){session=null;renderState();err.textContent='Buka kunci gagal: passphrase salah atau biometrik ditolak. Kunci tetap terkunci.';}
+});
+$('brokerLockBtn').addEventListener('click',function(){session=null;pendingOrder=null;$('brokerConfirm').hidden=true;renderState();$('brokerMeta').textContent='Sesi dikunci.';});
+$('brokerDeleteBtn').addEventListener('click',function(){
+ if(!confirm('Hapus kunci terenkripsi dari browser ini?'))return;
+ localStorage.removeItem(BK);session=null;pendingOrder=null;$('brokerConfirm').hidden=true;renderState();
+ $('brokerMeta').textContent='Kunci dihapus bersih dari browser ini.';
+});
+
+async function readOnlyBalance(){
+ if(!session)throw new Error('Buka kunci sesi dulu untuk memeriksa koneksi/saldo read-only.');
+ var ts=Date.now(),r,txt,j;
+ if(session.exchange==='binance'){
+  var futures=$('boMarket')&&$('boMarket').value==='futures';
+  var qs='timestamp='+ts+'&recvWindow=5000';
+  var sig=await hmacHex(session.secret,qs);
+  r=await fetch((futures?'https://fapi.binance.com/fapi/v2/account?':'https://api.binance.com/api/v3/account?')+qs+'&signature='+sig,{method:'GET',headers:{'X-MBX-APIKEY':session.key}});
+ }else if(session.exchange==='bybit'){
+  var q='accountType=UNIFIED';
+  var sig2=await hmacHex(session.secret,String(ts)+session.key+'5000'+q);
+  r=await fetch('https://api.bybit.com/v5/account/wallet-balance?'+q,{method:'GET',headers:{'X-BAPI-API-KEY':session.key,'X-BAPI-TIMESTAMP':String(ts),'X-BAPI-RECV-WINDOW':'5000','X-BAPI-SIGN':sig2}});
+ }else{
+  var path='/api/v5/account/balance',iso=new Date(ts).toISOString();
+  var sig3=await hmacB64(session.secret,iso+'GET'+path);
+  r=await fetch('https://www.okx.com'+path,{method:'GET',headers:{'OK-ACCESS-KEY':session.key,'OK-ACCESS-SIGN':sig3,'OK-ACCESS-TIMESTAMP':iso,'OK-ACCESS-PASSPHRASE':session.apiPass}});
+ }
+ txt=await r.text();try{j=JSON.parse(txt);}catch(e){}
+ if(!r.ok)throw new Error('Exchange menolak pemeriksaan read-only (HTTP '+r.status+'): '+txt.slice(0,200));
+ var rows=[];
+ if(session.exchange==='binance'){
+  rows=(j&&(j.balances||j.assets)||[]).map(function(x){return [x.asset,+(x.free!=null?x.free:(x.availableBalance!=null?x.availableBalance:x.walletBalance))];});
+ }else if(session.exchange==='bybit'){
+  var coins=j&&j.result&&j.result.list&&j.result.list[0]&&j.result.list[0].coin||[];
+  rows=coins.map(function(x){return [x.coin,+(x.walletBalance!=null?x.walletBalance:x.equity)];});
+ }else{
+  var details=j&&j.data&&j.data[0]&&j.data[0].details||[];
+  rows=details.map(function(x){return [x.ccy,+(x.availBal!=null?x.availBal:x.eq)];});
+ }
+ rows=rows.filter(function(x){return x[0]&&isFinite(x[1])&&x[1]!==0;}).slice(0,12);
+ return session.exchange.toUpperCase()+' terhubung read-only'+(rows.length?': '+rows.map(function(x){return x[0]+' '+x[1];}).join(' · '):' · tidak ada saldo nonzero terbaca')+'.';
+}
+$('brokerBalanceBtn').addEventListener('click',async function(){
+ var out=$('brokerBalanceOut'),err=$('brokerErr');err.textContent='';out.textContent='Memeriksa koneksi/saldo read-only…';
+ try{out.textContent=await readOnlyBalance();}
+ catch(ex2){out.textContent='';err.textContent='Pemeriksaan read-only gagal: '+String(ex2&&ex2.message||ex2);}
+});
+$('brokerOrderForm').addEventListener('submit',function(e){
+ e.preventDefault();
+ var err=$('brokerErr');err.textContent='';
+ if(!session){err.textContent='Buka kunci sesi dulu. Order tidak disiapkan.';return;}
+ var sym=$('boSymbol').value.trim().toUpperCase(),qty=+$('boQty').value,price=+$('boPrice').value;
+ if(!sym||!(qty>0)||!(price>0)){err.textContent='Symbol, jumlah, dan harga acuan wajib valid.';return;}
+ pendingOrder={exchange:session.exchange,market:$('boMarket').value,symbol:sym,side:$('boSide').value,qty:qty,price:price};
+ $('brokerConfirmText').textContent=pendingOrder.exchange.toUpperCase()+' · '+pendingOrder.market.toUpperCase()+' · '+pendingOrder.side+' '+qty+' '+sym+' · order MARKET, harga acuan konfirmasi '+price+' (harga isi mengikuti pasar exchange).';
+ $('brokerConfirmCheck').checked=false;$('brokerSendBtn').disabled=true;
+ $('brokerConfirm').hidden=false;
+ $('brokerMeta').textContent='Pratinjau order belum terkirim. Eksekusi live terkunci menunggu konfirmasi Owner; mencentang konfirmasi tidak mengaktifkan pengiriman.';
+});
+$('brokerConfirmCheck').addEventListener('change',function(){$('brokerSendBtn').disabled=true;$('brokerSendBtn').setAttribute('aria-disabled','true');$('brokerMeta').textContent='Eksekusi order live terkunci menunggu konfirmasi Owner. Order tidak terkirim.';});
+$('brokerCancelBtn').addEventListener('click',function(){pendingOrder=null;$('brokerConfirm').hidden=true;$('brokerMeta').textContent='Order dibatalkan, tidak terkirim.';});
+async function sendOrder(o){
+ if(!LIVE_ORDER_ENABLED)throw new Error('Eksekusi order live terkunci menunggu konfirmasi Owner. Order tidak terkirim.');
+ var ts=Date.now();
+ if(o.exchange==='binance'){
+  var base=o.market==='futures'?'https://fapi.binance.com/fapi/v1/order':'https://api.binance.com/api/v3/order';
+  var qs='symbol='+encodeURIComponent(o.symbol.replace('-',''))+'&side='+o.side+'&type=MARKET&quantity='+o.qty+'&timestamp='+ts+'&recvWindow=5000';
+  var sig=await hmacHex(session.secret,qs);
+  return fetch(base,{method:'POST',headers:{'X-MBX-APIKEY':session.key,'Content-Type':'application/x-www-form-urlencoded'},body:qs+'&signature='+sig});
+ }
+ if(o.exchange==='bybit'){
+  var body=JSON.stringify({category:o.market==='futures'?'linear':'spot',symbol:o.symbol.replace('-',''),side:o.side==='BUY'?'Buy':'Sell',orderType:'Market',qty:String(o.qty)});
+  var sig2=await hmacHex(session.secret,String(ts)+session.key+'5000'+body);
+  return fetch('https://api.bybit.com/v5/order/create',{method:'POST',headers:{'Content-Type':'application/json','X-BAPI-API-KEY':session.key,'X-BAPI-TIMESTAMP':String(ts),'X-BAPI-RECV-WINDOW':'5000','X-BAPI-SIGN':sig2},body:body});
+ }
+ var path='/api/v5/trade/order';
+ var body3=JSON.stringify({instId:o.symbol.indexOf('-')>=0?o.symbol:o.symbol.replace(/USDT$/,'-USDT'),tdMode:o.market==='futures'?'cross':'cash',side:o.side.toLowerCase(),ordType:'market',sz:String(o.qty)});
+ var iso=new Date(ts).toISOString();
+ var sig3=await hmacB64(session.secret,iso+'POST'+path+body3);
+ return fetch('https://www.okx.com'+path,{method:'POST',headers:{'Content-Type':'application/json','OK-ACCESS-KEY':session.key,'OK-ACCESS-SIGN':sig3,'OK-ACCESS-TIMESTAMP':iso,'OK-ACCESS-PASSPHRASE':session.apiPass},body:body3});
+}
+$('brokerSendBtn').addEventListener('click',async function(){
+ var err=$('brokerErr'),meta=$('brokerMeta');err.textContent='';
+ if(!LIVE_ORDER_ENABLED){err.textContent='Eksekusi order live terkunci menunggu konfirmasi Owner. Order tidak terkirim.';meta.textContent='Koneksi dan saldo read-only tetap bisa dipakai.';return;}
+ if(!pendingOrder||!$('brokerConfirmCheck').checked){err.textContent='Konfirmasi belum dicentang. Order tidak terkirim.';return;}
+ if(!session){err.textContent='Sesi terkunci. Order tidak terkirim.';return;}
+ var o=pendingOrder;pendingOrder=null;$('brokerConfirm').hidden=true;
+ meta.textContent='Mengirim order ke '+o.exchange.toUpperCase()+' resmi…';
+ try{
+  var r=await sendOrder(o),txt=await r.text(),j=null;try{j=JSON.parse(txt);}catch(e){}
+  if(!r.ok)throw new Error('Exchange menolak (HTTP '+r.status+'): '+txt.slice(0,240));
+  meta.textContent='Order terkirim ke '+o.exchange.toUpperCase()+'. Respons exchange: '+txt.slice(0,240);
+ }catch(ex2){err.textContent='Order gagal / belum terbukti terkirim: '+String(ex2&&ex2.message||ex2)+' Periksa riwayat order di exchange sebelum mengulang.';meta.textContent='';}
+});
+async function webauthnVerify(){
+ var id=localStorage.getItem(WA);if(!id)return true;
+ if(!window.PublicKeyCredential)throw new Error('WebAuthn tidak didukung browser ini.');
+ await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
+  allowCredentials:[{type:'public-key',id:ub64(id)}],userVerification:'required',timeout:60000}});
+ return true;
+}
+$('webauthnRegBtn').addEventListener('click',async function(){
+ var err=$('brokerErr');err.textContent='';
+ try{
+  if(!window.PublicKeyCredential)throw new Error('WebAuthn/biometrik web tidak didukung browser/perangkat ini.');
+  var cred=await navigator.credentials.create({publicKey:{
+   challenge:crypto.getRandomValues(new Uint8Array(32)),
+   rp:{name:'Freedom Syndicate',id:location.hostname},
+   user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'fs-tradeview-lokal',displayName:'FS TradeView lokal'},
+   pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+   authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},
+   timeout:60000}});
+  localStorage.setItem(WA,b64(cred.rawId));renderState();
+  $('brokerMeta').textContent='Biometrik web terdaftar. Buka kunci sesi kini meminta biometrik + passphrase.';
+ }catch(ex2){err.textContent='Daftar biometrik gagal: '+String(ex2&&ex2.message||ex2);}
+});
+$('webauthnResetBtn').addEventListener('click',function(){
+ localStorage.removeItem(WA);renderState();
+ $('brokerMeta').textContent='Biometrik web direset. Passphrase tetap jadi kunci utama.';
+});
+var eduBtn=$('eduOfflineBtn');
+if(eduBtn)eduBtn.addEventListener('click',async function(){
+ var m=$('eduOfflineMeta');
+ try{
+  if(!('caches' in window))throw new Error('Cache offline tidak didukung browser ini.');
+  var c=await caches.open('fs-edukasi-offline-v1');
+  await c.addAll(['journal.html','fstradeview.html']);
+  m.textContent='Edukasi tersimpan offline di perangkat ini jam '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+' WIB. Materi yang butuh login/data live tetap butuh internet.';
+ }catch(e){m.textContent='Simpan offline gagal: '+String(e&&e.message||e);}
+});
+document.addEventListener('fs-tv-rows',function(e){
+ var out=$('widgetHargaOut');if(!out)return;
+ var rows=(Array.isArray(e.detail)?e.detail:[]).filter(function(r){return r&&r.p!=null&&isFinite(+r.p);}).slice(0,6);
+ out.innerHTML=rows.length?rows.map(function(r){
+  return '<span class="chipbtn" style="cursor:default"><b>'+esc(r.sym)+'</b> '+esc(Number(r.p).toLocaleString('en-US',{maximumFractionDigits:6}))+'</span>';
+ }).join(''):'<span class="meta">Harga belum termuat dari Daftar Pantau.</span>';
+});
+renderState();
+window.__fsBroker33={state:function(){return{stored:!!stored(),unlocked:!!session,pending:!!pendingOrder,liveOrderEnabled:LIVE_ORDER_ENABLED};}};
 })();
 </script>
 <script src="fs-v6.js?v=3" defer></script>
