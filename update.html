@@ -97,6 +97,7 @@ body{margin:0;background:#070607;color:#fff;font-family:'Plus Jakarta Sans',syst
   function head(cfg){
     return '<span class="fs-up-ver">v'+esc(cfg.latestVersion)+'</span>'+
       (app.ownerOnly?'<span class="fs-up-badge">KHUSUS OWNER</span>':'')+
+      (typeof cfg.announcement==='string'&&cfg.announcement.trim()?'<p class="fs-up-notes"><b>PENGUMUMAN RESMI</b><br>'+esc(cfg.announcement.trim())+'</p>':'')+
       (cfg.updateNotes?'<p class="fs-up-notes">'+esc(cfg.updateNotes)+'</p>':'');
   }
   function bindDonation(){

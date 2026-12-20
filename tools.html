@@ -1373,6 +1373,8 @@ fsIpCheck();
             .fs-apk-desc{color:rgba(255,255,255,.78);font-size:13.5px;line-height:1.6;margin:12px 0 0}
             .fs-apk-status{color:rgba(255,255,255,.62);font-size:12.5px;line-height:1.6;margin:10px 0 0;overflow-wrap:anywhere}
             .fs-apk-status b{color:#fff}
+            .fs-apk-announce{margin:10px 0 0;padding:10px 12px;border-radius:12px;font-size:12.5px;line-height:1.6;color:#fff;background:rgba(225,29,46,.14);border:1px solid rgba(225,29,46,.45);overflow-wrap:anywhere}
+            .fs-apk-announce b{color:#ff8b96;letter-spacing:.6px}
             .fs-apk-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
             .fs-apk-btn{flex:1 1 160px;text-align:center;background:linear-gradient(90deg,#E11D2E,#c40f22);color:#fff;font-weight:800;text-decoration:none;
               padding:13px 16px;border-radius:13px;font-size:15px;border:0;cursor:pointer;font-family:inherit;
@@ -1418,6 +1420,7 @@ fsIpCheck();
                   (app.ownerOnly?'<span class="fs-apk-badge">KHUSUS OWNER</span>':'')+'</div></div>'+
                   '<p class="fs-apk-desc">'+esc(app.desc)+'</p>'+
                   '<p class="fs-apk-status" data-status>Memeriksa config resmi&hellip;</p>'+
+                  '<p class="fs-apk-announce" data-announce hidden></p>'+
                   '<div class="fs-apk-actions" data-actions></div>';
                 grid.appendChild(el); return el;
               }
@@ -1431,7 +1434,8 @@ fsIpCheck();
               }
               APPS.forEach(function(app){
                 var el=card(app);
-                var verEl=el.querySelector('[data-ver]'), stEl=el.querySelector('[data-status]'), actEl=el.querySelector('[data-actions]');
+                var verEl=el.querySelector('[data-ver]'), stEl=el.querySelector('[data-status]'), actEl=el.querySelector('[data-actions]'), annEl=el.querySelector('[data-announce]');
+                function showAnnounce(cfg){ var a=cfg&&typeof cfg.announcement==='string'?cfg.announcement.trim():''; if(a&&annEl){ annEl.innerHTML='<b>PENGUMUMAN RESMI</b><br>'+esc(a); annEl.hidden=false; } }
                 fetchConfig(app.key).then(function(cfg){
                   var valid=cfg && typeof cfg==='object' && typeof cfg.latestVersion==='string' && cfg.latestVersion &&
                             typeof cfg.apkUrl==='string' && cfg.apkUrl.indexOf('https://')===0;
@@ -1441,7 +1445,7 @@ fsIpCheck();
                     if(!app.ownerOnly) actEl.innerHTML='<span class="fs-apk-btn" aria-disabled="true">Belum tersedia</span>';
                     return;
                   }
-                  verEl.textContent='v'+cfg.latestVersion;
+                  verEl.textContent='v'+cfg.latestVersion; showAnnounce(cfg);
                   if(cfg.maintenance===true){
                     stEl.innerHTML='<b>Sedang perawatan.</b> '+esc(cfg.maintenanceMessage||'Unduhan ditutup sementara, silakan coba lagi nanti.');
                     if(!app.ownerOnly) actEl.innerHTML='<span class="fs-apk-btn" aria-disabled="true">Unduhan ditutup</span>';
@@ -1556,6 +1560,17 @@ fsIpCheck();
         document.addEventListener('DOMContentLoaded', function(){
             fsThemeRender();
             var h = (location.hash || '').replace('#', '');
+            if (h.indexOf('download-') === 0) {
+                var btnDl = document.querySelector('.sidebar-menu button[onclick*="\'download\'"]');
+                openTab('download', btnDl);
+                var cardEl = document.getElementById('fs-apk-' + h.slice(9));
+                if (cardEl) setTimeout(function(){
+                    cardEl.scrollIntoView({behavior:'smooth', block:'center'});
+                    cardEl.style.outline = '2px solid rgba(225,29,46,.85)';
+                    cardEl.style.outlineOffset = '3px';
+                }, 350);
+                return;
+            }
             if (typeof FS_TOOLS !== 'undefined' && FS_TOOLS.indexOf(h) !== -1) {
                 fsToolOpen(h);
                 return;
