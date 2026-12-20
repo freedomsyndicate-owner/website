@@ -338,7 +338,9 @@ body .fs-footer{margin-bottom:0}
         <p class="fsa-note" id="fsaEmbedNote"></p>
       </div>
       <div class="fsa-actions"><button class="fsa-btn red" id="fsaOpenOfficial" disabled>Buka halaman login resmi</button>
-      <span class="fsa-note">Provider yang mengunci tampilan di dalam tab dibuka di jendela resmi dari tombol ini.</span></div>
+      <div class="fsa-actions"><a class="fsa-btn" href="fs-agent-extension.zip" download style="text-decoration:none">Unduh extension FS Agent</a>
+      <span class="fsa-note">Pasang di Chrome/Edge desktop: unzip, buka chrome://extensions, nyalakan Developer mode, Load unpacked, pilih folder hasil unzip. Di HP tidak bisa extension — pakai aplikasi FS AGENT.</span></div>
+      <span class="fsa-note" id="fsaExtNote">Provider yang mengunci tampilan di dalam tab dibuka di jendela resmi dari tombol ini. Bila extension pendamping FS Agent terpasang, tombol membuka hub extension.</span></div>
       <div id="fsaApiChat" style="display:none;margin-top:14px">
         <b>Chat akun API saya</b>
         <div class="fsa-chat" id="fsaChat" aria-live="polite"></div>
@@ -427,8 +429,8 @@ body .fs-footer{margin-bottom:0}
 var PROVIDERS=[
 ['Muse','chat','https://muse.ai'],['Claude','chat','https://claude.ai'],['Gemini','chat','https://gemini.google.com'],
 ['ChatGPT','chat','https://chatgpt.com'],['Copilot','chat','https://copilot.microsoft.com'],['DeepSeek','chat','https://chat.deepseek.com'],
-['Grok','chat','https://grok.com'],['Perplexity','chat','https://www.perplexity.ai'],['Today','chat','https://today.com'],
-['Meta AI','chat','https://www.meta.ai'],['Qwen','chat','https://chat.qwen.ai'],['Kimi','chat','https://www.kimi.com'],
+['Grok','chat','https://grok.com'],['Perplexity','chat','https://www.perplexity.ai'],['Today','chat','https://today.ai/login'],
+['Meta AI','chat','https://meta.ai'],['Qwen','chat','https://chat.qwen.ai'],['Kimi','chat','https://www.kimi.com'],
 ['Z.ai','chat','https://chat.z.ai'],['Mistral Le Chat','chat','https://chat.mistral.ai'],['Poe','chat','https://poe.com'],
 ['HuggingChat','chat','https://huggingface.co/chat'],['NotebookLM','chat','https://notebooklm.google.com'],['Manus','chat','https://manus.im'],
 ['Genspark','chat','https://www.genspark.ai'],['Character.AI','chat','https://character.ai'],
@@ -505,16 +507,19 @@ function renderAccounts(){var el=$('fsaAccounts');
  el.querySelectorAll('[data-use]').forEach(function(b){b.onclick=function(){activeId=b.dataset.use;
   localStorage.setItem('fsAgentActive',activeId);renderAll()}});
  el.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){var a=accounts.filter(function(x){return x.id===b.dataset.open})[0];
-  a.lastUsed=Date.now();save('fsAgentAccounts',accounts);window.open(a.url,'_blank','noopener');renderAll()}});
+  bukaProvider(a)}});
  el.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){accounts=accounts.filter(function(x){return x.id!==b.dataset.del});
   if(activeId===b.dataset.del)activeId='';save('fsAgentAccounts',accounts);renderAll()}});
- var a=active();$('fsaActiveLabel').textContent=a?('Aktif: '+a.label):'Belum ada akun aktif';
+ tandaiExtension();var a=active();$('fsaActiveLabel').textContent=a?('Aktif: '+a.label):'Belum ada akun aktif';
  $('fsaApiChat').style.display=a&&a.mode==='api'?'block':'none';
  $('fsaOpenOfficial').disabled=!(a&&a.url);
  $('fsaStageTitle').textContent=a?('Login '+a.provider+' — '+a.label):'Pilih akun AI untuk login';
- if(a&&a.mode==='web'&&a.url){$('fsaEmbedWrap').style.display='block';
+ var EMBED_OK={'Kimi':1,'Kling AI':1,'Agen Kustom':1};
+ if(a&&a.mode==='web'&&a.url&&EMBED_OK[a.provider]){$('fsaEmbedWrap').style.display='block';
   if($('fsaEmbed').dataset.src!==a.url){$('fsaEmbed').dataset.src=a.url;$('fsaEmbed').src=a.url;
-   $('fsaEmbedNote').textContent='Mencoba tampil di dalam tab. Bila layar kosong/ditolak provider, tekan Buka halaman login resmi.';}}
+   $('fsaEmbedNote').textContent='Provider ini mengizinkan tampil di dalam tab. Bila login pihak ketiga ditolak, tekan Buka halaman login resmi.';}}
+ else if(a&&a.mode==='web'&&a.url){$('fsaEmbedWrap').style.display='none';$('fsaEmbed').removeAttribute('src');$('fsaEmbed').dataset.src='';
+  $('fsaStageNote').textContent=a.provider+' mengunci tampilan di dalam tab website (atau belum terverifikasi bisa ditampilkan), jadi login dibuka di jendela resmi provider dari tombol di bawah. Sesi loginmu tersimpan di browser ini.';}
  else{$('fsaEmbedWrap').style.display='none';$('fsaEmbed').removeAttribute('src');$('fsaEmbed').dataset.src='';}}
 async function callApi(a,messages){
  var pass=sessionPass||prompt('Passphrase enkripsi kunci untuk '+a.label);
@@ -656,7 +661,18 @@ fetch('https://freedomsyndicatecloud-default-rtdb.firebaseio.com/config/panel/ag
    '. Semua fitur Agent Ai di website ini bisa dipakai.'):'Info FS AGENT resmi belum tersedia.';})
  .catch(function(){$('fsaPro').textContent='Info FS AGENT resmi belum bisa dibaca.';});
 function renderAll(){renderAccounts();renderMonitor();renderMemory();renderSessions()}
-$('fsaOpenOfficial').onclick=function(){var a=active();if(a&&a.url){a.lastUsed=Date.now();save('fsAgentAccounts',accounts);window.open(a.url,'_blank','noopener');renderAll()}};
+var EXT_ID={'Muse':'muse','Claude':'claude','Gemini':'gemini','ChatGPT':'chatgpt','Copilot':'copilot','DeepSeek':'deepseek','Grok':'grok','Perplexity':'perplexity','Today':'today','Meta AI':'meta-ai','Qwen':'qwen','Kimi':'kimi','Z.ai':'zai','Mistral Le Chat':'mistral','Poe':'poe','HuggingChat':'huggingchat','NotebookLM':'notebooklm','Manus':'manus','Genspark':'genspark','Character.AI':'character','Dream Render':'dream-render','Google Flow':'google-flow','Kling AI':'kling','Runway':'runway','Pika':'pika','Hailuo AI':'hailuo','Dreamina':'dreamina','Leonardo':'leonardo','Krea':'krea','Suno':'suno','ElevenLabs':'elevenlabs'};
+function fsAgentExtensionAda(){return !!document.documentElement.getAttribute('data-fs-agent-extension')}
+function tandaiExtension(){var ada=fsAgentExtensionAda();
+ $('fsaOpenOfficial').textContent=ada?'Buka di hub FS Agent':'Buka halaman login resmi';
+ $('fsaExtNote').textContent=ada?'Extension pendamping FS Agent terdeteksi — tombol membuka hub extension, login akunmu tampil di dalam hub.':'Provider yang mengunci tampilan di dalam tab dibuka di jendela resmi dari tombol ini. Bila extension pendamping FS Agent terpasang, tombol membuka hub extension.';}
+window.addEventListener('fs-agent-extension-ready',tandaiExtension);
+function bukaProvider(a){a.lastUsed=Date.now();save('fsAgentAccounts',accounts);
+ var pid=EXT_ID[a.provider];
+ if(fsAgentExtensionAda()&&pid){window.postMessage({type:'fs-agent-open',provider:pid},'https://freedomsyndicate.my.id');}
+ else if(a.url){window.open(a.url,'_blank','noopener');}
+ renderAll();}
+$('fsaOpenOfficial').onclick=function(){var a=active();if(a)bukaProvider(a)};
 $('fsaWake2').onclick=function(){$('fsaWake').click();$('fsaWakeOut2').textContent=$('fsaWakeOut').textContent};
 renderProviders();renderChat();renderAll();
 if(localStorage.getItem('fsAgentPinHash'))$('fsaLock').classList.add('on');
