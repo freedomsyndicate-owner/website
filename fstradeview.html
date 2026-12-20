@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#070607"><link rel="manifest" href="/manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FS"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=54.11"><link rel="icon" type="image/png" href="/icon-192.png?v=54.11">
 <title>FS TradeView — Freedom Syndicate</title>
-<meta name="description" content="FS TradeView — chart live, watchlist, quant, peringatan, dan portofolio dalam satu tampilan terpadu.">
+<meta name="description" content="FS TradeView — Pantau, Chart, Jelajahi, Komunitas, Journal, Pro, dan Menu dalam satu tampilan terpadu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -127,6 +127,54 @@ footer{border-top:1px solid var(--fs-line);padding:14px 16px;font-size:12px;colo
   .chart-frame{height:68vh;min-height:420px}
   th:nth-child(4),td:nth-child(4){display:none}
 }
+
+/* ---- v54.30 Bagian B: tab persis APK ---- */
+.fstv-tabs button{flex:1 1 0;text-align:center;padding:10px 4px}
+@media (max-width:640px){.fstv-tabs{padding:8px 4px 0}.fstv-tabs button{font-size:11.5px;padding:10px 1px}.badge{min-width:15px;padding:0 4px;font-size:10px}}
+.sesi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.sesi{background:var(--fs-surface);border:1px solid var(--fs-line);border-radius:14px;padding:10px 6px;text-align:center}
+.sesi b{display:block;font-size:13px;letter-spacing:.6px}
+.sesi span{font-size:11px;color:var(--fs-muted)}
+.sesi.on{background:linear-gradient(160deg,#E11D2E,#7f0d18);border-color:transparent;color:#fff}
+.sesi.on span{color:rgba(255,255,255,.85)}
+@media (max-width:480px){.sesi b{font-size:11.5px}.sesi span{font-size:10px}}
+.wawasan{background:var(--fs-surface);border:1px solid var(--fs-line);border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.wawasan h3{margin:0 0 6px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--fs-muted)}
+.wawasan p{margin:0;font-size:14px}
+.explore-list{list-style:none;margin:14px 0;padding:0;display:grid;gap:10px}
+.explore-list button,.explore-list a{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--fs-surface);border:1px solid var(--fs-line);border-radius:16px;padding:14px 16px;color:var(--fs-text);font-size:15px}
+.explore-list button:hover,.explore-list a:hover{border-color:var(--fs-accent);text-decoration:none}
+.explore-list .grow{flex:1;min-width:0}
+.explore-list b{display:block;font-size:15px}
+.explore-list small{color:var(--fs-muted);font-size:12.5px}
+.pro-tag{color:#F5C542;font-weight:700;font-size:13px;flex:none}
+.quick3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 4px}
+.quick3 a,.quick3 button{background:var(--fs-surface);border:1px solid var(--fs-line);border-radius:16px;padding:16px 8px;text-align:center;color:var(--fs-text);font-size:14px;font-weight:600}
+.quick3 a:hover,.quick3 button:hover{border-color:var(--fs-accent);text-decoration:none}
+.mom-card{background:var(--fs-surface);border:1px solid var(--fs-line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.mom-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mom-badge{border-radius:8px;padding:4px 14px;font-weight:700;font-size:13px;color:#fff}
+.mom-badge.long{background:#0d9488}.mom-badge.short{background:#E11D2E}
+.mom-sym{font-weight:700;font-size:16px}
+.mom-chg{margin-left:auto;font-weight:700}
+.note-form textarea{width:100%;background:var(--fs-surface-2);color:var(--fs-text);border:1px solid var(--fs-line);border-radius:12px;padding:10px;font-family:var(--fs-font);font-size:14px;min-height:76px;resize:vertical}
+.heat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:12px}
+.heat{border:1px solid var(--fs-line);border-radius:12px;padding:10px 8px;text-align:center;color:var(--fs-text);font-size:13px}
+.heat b{display:block}
+.price-grid{display:grid;gap:10px;margin:14px 0}
+.price-row{display:flex;align-items:center;gap:12px;background:var(--fs-surface);border:1px solid var(--fs-line);border-radius:16px;padding:14px 16px;flex-wrap:wrap}
+.price-row .grow{flex:1;min-width:140px}
+.price-row b{font-size:16px}.price-row small{display:block;color:var(--fs-muted);font-size:12.5px}
+.price-val{font-size:18px;font-weight:700;white-space:nowrap}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--fs-surface-2);border:1px solid var(--fs-line);border-radius:14px;padding:12px}
+.stat small{display:block;color:var(--fs-muted);font-size:12px}
+.stat b{font-size:20px}
+.menu-rows{list-style:none;margin:14px 0;padding:0;display:grid;gap:10px}
+.menu-rows>li{background:var(--fs-surface);border:1px solid var(--fs-line);border-radius:16px;padding:14px 16px}
+.menu-rows b.t{display:block;font-size:15px}
+.menu-rows p{margin:4px 0 0;color:var(--fs-muted);font-size:13px}
+.menu-rows .rowbtns{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fs-v6.css?v=6">
@@ -142,24 +190,33 @@ footer{border-top:1px solid var(--fs-line);padding:14px 16px;font-size:12px;colo
 </header>
 
 <nav class="fstv-tabs" role="tablist" aria-label="FS TradeView">
-  <button type="button" data-tab="watchlist" role="tab">Watchlist</button>
-  <button type="button" data-tab="chart" role="tab" class="active">Chart</button>
-  <button type="button" data-tab="quant" role="tab">Quant</button>
-  <button type="button" data-tab="peringatan" role="tab">Peringatan <span id="alertCount" class="badge">0</span></button>
-  <button type="button" data-tab="menu" role="tab">Menu</button>
-  <button type="button" data-tab="portofolio" role="tab">Portofolio</button>
+  <button type="button" data-tab="pantau" role="tab" class="active">Pantau</button>
+  <button type="button" data-tab="chart" role="tab">Chart</button>
+  <button type="button" data-tab="jelajahi" role="tab">Jelajahi</button>
+  <button type="button" data-tab="komunitas" role="tab">Komunitas</button>
+  <button type="button" data-tab="journal" role="tab">Journal</button>
+  <button type="button" data-tab="pro" role="tab">Pro</button>
+  <button type="button" data-tab="menu" role="tab">Menu <span id="alertCount" class="badge">0</span></button>
 </nav>
 
 <main>
-  <!-- CHART -->
-  <section id="tab-chart" class="panel active">
-    <div class="chart-frame"><iframe src="chart.html" title="FS TradeView — Chart live" loading="eager"></iframe></div>
-    <p class="note">Chart live dari mesin chart FS TradeView &mdash; sama seperti halaman Chart. Pilih pair, timeframe, dan indikator di dalam chart.</p>
-  </section>
+  <!-- PANTAU -->
+  <section id="tab-pantau" class="panel active">
 
-  <!-- WATCHLIST -->
-  <section id="tab-watchlist" class="panel">
-    <div class="panel-head"><h2>Watchlist</h2><span id="wlUpdated" class="meta">Memuat harga&hellip;</span></div>
+    <p class="meta" id="sesiAktif" style="margin:2px 0 0">Sesi aktif: memeriksa jam WIB&hellip;</p>
+    <div class="sesi-strip" id="sesiStrip" aria-label="Sesi trading WIB">
+      <div class="sesi" data-sesi="asia"><b>ASIA</b><span>04:00&ndash;11:00 WIB</span></div>
+      <div class="sesi" data-sesi="london"><b>LONDON</b><span>14:00&ndash;19:00 WIB</span></div>
+      <div class="sesi" data-sesi="nyam"><b>NY AM</b><span>19:00&ndash;00:00 WIB</span></div>
+      <div class="sesi" data-sesi="nypm"><b>NY PM</b><span>01:00&ndash;05:00 WIB</span></div>
+    </div>
+    <div class="wawasan" id="wawasanCard">
+      <h3>Wawasan Pasar</h3>
+      <p id="wawasanOut">Menunggu data Daftar Pantau termuat&hellip;</p>
+      <p class="meta" style="margin-top:6px">Ringkasan terhitung dari perubahan harga symbol Daftar Pantau yang sudah termuat di perangkat ini. Website belum punya sumber Fear &amp; Greed nyata, jadi tidak ada angka Fear &amp; Greed yang ditampilkan.</p>
+    </div>
+
+    <div class="panel-head"><h2>Daftar Pantau</h2><span id="wlUpdated" class="meta">Memuat harga&hellip;</span></div>
     <div class="card" style="padding:4px 12px">
       <table>
         <thead><tr><th>Simbol</th><th>Harga</th><th>24 jam</th><th>Sumber</th></tr></thead>
@@ -181,7 +238,61 @@ footer{border-top:1px solid var(--fs-line);padding:14px 16px;font-size:12px;colo
     <p class="meta" id="symMeta">Memuat daftar crypto Binance&hellip;</p>
     <ul class="plus-list" id="symResults"></ul>
   </div>
-  <div class="card plus-card" id="screenerCard">
+  </section>
+  <!-- CHART -->
+  <section id="tab-chart" class="panel">
+    <div class="chart-frame"><iframe src="chart.html" title="FS TradeView — Chart live" loading="eager"></iframe></div>
+    <p class="note">Chart live dari mesin chart FS TradeView &mdash; sama seperti halaman Chart. Pilih pair, timeframe, dan indikator di dalam chart.</p>
+  </section>
+
+
+  <!-- JELAJAHI -->
+  <section id="tab-jelajahi" class="panel">
+    <h2>Jelajahi</h2>
+    <p class="note" style="margin-top:0">Pasar dunia, sesi trading, dan kalender ekonomi</p>
+    <div class="quick3">
+      <a href="journal.html">Berita</a>
+      <button type="button" data-scrollto="anCalCard">Kalender</button>
+      <button type="button" data-goto-anchor="menu:brokerCard">Broker</button>
+    </div>
+    <div class="chiprow" id="jelCatChips" aria-label="Kategori symbol">
+      <button type="button" class="chipbtn on" data-jelcat="">Semua</button>
+      <button type="button" class="chipbtn" data-jelcat="Forex">Forex</button>
+      <button type="button" class="chipbtn" data-jelcat="Crypto">Crypto</button>
+      <button type="button" class="chipbtn" data-jelcat="Saham">Saham</button>
+      <button type="button" class="chipbtn" data-jelcat="Indeks">Indeks</button>
+      <button type="button" class="chipbtn" data-jelcat="Metal">Metal</button>
+    </div>
+    <p class="meta">Ketuk kategori untuk membuka Pencarian Symbol di tab Pantau dengan kategori itu terpilih.</p>
+    <ul class="explore-list">
+      <li><button type="button" data-scrollto="anRatingCard"><span class="grow"><b>Rating Teknikal</b><small>Multi-timeframe + bias terhitung (bukan model AI)</small></span><span class="pro-tag">Pro</span></button></li>
+      <li><button type="button" data-scrollto="screenerCard"><span class="grow"><b>Screener</b><small>Saring symbol per kondisi pasar (crypto Binance)</small></span></button></li>
+      <li><button type="button" data-scrollto="heatmapCard"><span class="grow"><b>Heatmap</b><small>Peta panas dari perubahan harga Daftar Pantau termuat</small></span></button></li>
+      <li><button type="button" data-scrollto="multiCard"><span class="grow"><b>Multi-Chart</b><small>1 / 2 / 4 chart sekaligus</small></span><span class="pro-tag">Pro</span></button></li>
+      <li><button type="button" data-scrollto="anCalCard"><span class="grow"><b>Kalender Ekonomi</b><small>Jadwal rilis waktu WIB + berita (di Journal)</small></span></button></li>
+      <li><button type="button" data-scrollto="anSentCard"><span class="grow"><b>Sentimen Derivatif</b><small>Funding, OI, long/short</small></span><span class="pro-tag">Pro</span></button></li>
+      <li><button type="button" data-scrollto="anBookCard"><span class="grow"><b>Depth &amp; Footprint</b><small>Kedalaman order &amp; footprint</small></span><span class="pro-tag">Pro</span></button></li>
+      <li><button type="button" data-scrollto="anCorrCard"><span class="grow"><b>Korelasi &amp; Seasonality</b><small>Korelasi antar symbol di sini; seasonality (musiman) di Journal</small></span></button></li>
+      <li><button type="button" data-scrollto="anCotCard"><span class="grow"><b>COT</b><small>Commitment of Traders</small></span></button></li>
+      <li><button type="button" data-scrollto="tplCard"><span class="grow"><b>Template</b><small>Simpan susunan indikator &amp; layout</small></span></button></li>
+      <li><button type="button" data-scrollto="quantCard"><span class="grow"><b>Quant &mdash; 109 Indikator</b><small>Cari, saring kategori, pasang/lepas indikator chart</small></span></button></li>
+    </ul>
+    <div class="card plus-card" id="heatmapCard">
+      <h2>Heatmap</h2>
+      <p class="note" style="margin-top:0">Ubin berwarna dari perubahan harga symbol Daftar Pantau yang sudah termuat (hijau naik, merah turun, makin pekat makin besar geraknya). Ketuk ubin untuk membuka symbol itu di Chart. Bila feed belum termuat, ubin belum ditampilkan &mdash; tidak ada angka contoh.</p>
+      <div class="heat-grid" id="heatGrid"><p class="empty">Menunggu data Daftar Pantau&hellip;</p></div>
+    </div>
+    <div class="card plus-card" id="multiCard">
+      <h2>Multi-Chart <span class="pro-tag">Pro</span></h2>
+      <p class="note" style="margin-top:0">Pilih jumlah chart sekaligus, lalu tab Chart dibuka dengan layout itu (pengaturan layout yang sama dengan di dalam chart).</p>
+      <div class="chiprow">
+        <button type="button" class="chipbtn" data-layout="1">1 chart</button>
+        <button type="button" class="chipbtn" data-layout="2">2 chart</button>
+        <button type="button" class="chipbtn" data-layout="4">4 chart</button>
+      </div>
+      <p class="meta" id="multiMeta"></p>
+    </div>
+    <div class="card plus-card" id="screenerCard">
     <h2>Screener</h2>
     <p class="note" style="margin-top:0">Screener crypto nyata dari ticker 24 jam Binance: filter perubahan dan volume, urutkan, rating momentum dihitung dari perubahan 24 jam + posisi harga dalam rentang 24 jam. Ini bukan Rating multi-timeframe APK.</p>
     <form class="plus-form" id="scrForm">
@@ -192,82 +303,7 @@ footer{border-top:1px solid var(--fs-line);padding:14px 16px;font-size:12px;colo
     <p class="meta" id="scrMeta">Belum dimuat.</p>
     <ul class="plus-list" id="scrResults"></ul>
   </div>
-  </section>
-
-  <!-- QUANT -->
-  <section id="tab-quant" class="panel">
-    <h2>Quant &mdash; Indikator</h2>
-    <p style="margin:0 0 4px">88 indikator yang sama dengan mesin chart FS TradeView. Status di bawah dibaca dari pengaturan chart yang sebenarnya di perangkat ini &mdash; ketuk Pasang/Lepas untuk mengubahnya, lalu buka Chart untuk melihatnya.</p>
-    <p class="meta" id="quantMeta">Membaca status indikator&hellip;</p>
-    <div class="ind-grid" id="indGrid"></div>
-
-    <div class="card plus-card"><h2>Template Indikator &amp; Layout</h2>
-      <p class="note" style="margin-top:0">Simpan gabungan indikator aktif + tipe chart + timeframe + layout chart saat ini, lalu muat lagi kapan pun di perangkat ini.</p>
-      <form class="plus-form" id="tplForm"><input id="tplName" type="text" maxlength="40" placeholder="Nama template" aria-label="Nama template"><button type="submit" class="btn">Simpan Template</button></form>
-      <p class="err" id="tplErr"></p><ul class="plus-list" id="tplList"></ul>
-    </div>
-    <div class="card plus-card"><h2>Favorit</h2>
-      <p class="note" style="margin-top:0">Ketuk untuk menandai favorit indikator dan alat gambar. Tersimpan di perangkat ini.</p>
-      <p class="meta">Indikator favorit</p><div class="chiprow" id="favInd"></div>
-      <p class="meta">Alat gambar favorit</p><div class="chiprow" id="favTools"></div>
-    </div>
-    <p style="margin-top:16px"><button type="button" class="btn" data-goto="chart">Buka Chart untuk mengatur indikator</button></p>
-  </section>
-
-  <!-- PERINGATAN -->
-  <section id="tab-peringatan" class="panel">
-    <h2>Peringatan Harga</h2>
-    <p style="margin:0">Buat peringatan harga untuk simbol di Watchlist. Daftar yang sama dipakai di chart &mdash; peringatan yang dibuat di sini tampil di chart dan sebaliknya. Dicek tiap 15 detik terhadap harga live selama halaman terbuka.</p>
-    <p style="margin:10px 0 0"><button type="button" class="btn ghost small" id="notifBtn">Aktifkan notifikasi browser</button> <span class="meta" id="notifState"></span></p>
-    <p style="margin:8px 0 0"><button type="button" class="btn ghost small" id="voiceAlertBtn" aria-pressed="false">Voice Alert: Nonaktif</button> <span class="meta">Suara dibacakan saat peringatan kena selama halaman/chart terbuka &mdash; bukan notifikasi push saat halaman tertutup. Pilihan tersimpan di perangkat (dibaca chart).</span></p>
-    <form id="alertForm" class="alert-form">
-      <select id="alSym" aria-label="Simbol"></select>
-      <select id="alCond" aria-label="Kondisi">
-        <option value="above">Naik ke atas</option>
-        <option value="below">Turun ke bawah</option>
-      </select>
-      <input id="alPrice" type="number" step="any" min="0" placeholder="Harga target" required aria-label="Harga target">
-      <button type="submit" class="btn">Tambah peringatan</button>
-    </form>
-    <ul id="alertList" class="alert-list"></ul>
-    <p class="note">Peringatan tersimpan di perangkat ini dan menyatu dengan alert chart &mdash; bukan notifikasi push saat halaman tertutup. Peringatan yang sudah kena ditandai &ldquo;KENA&rdquo;, berbunyi, dan bisa dihapus.</p>
-  </section>
-
-  <!-- MENU -->
-  <section id="tab-menu" class="panel">
-    <h2>Menu</h2>
-<style>
-.fs-sync{margin:14px auto;max-width:980px;padding:14px 16px;border-radius:18px;color:#fff;
-background:linear-gradient(165deg,rgba(255,255,255,.08),rgba(16,10,11,.72) 50%,rgba(225,29,46,.10));
-border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
-.fs-sync b{display:block;font-size:14px;letter-spacing:.3px;margin-bottom:4px}
-.fs-sync p{margin:0 0 10px;font-size:12.5px;line-height:1.6;color:rgba(255,255,255,.72)}
-.fs-sync nav{display:flex;gap:8px;flex-wrap:wrap}
-.fs-sync a{flex:1 1 140px;text-align:center;text-decoration:none;font-weight:800;font-size:13px;color:#fff;
-padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
-.fs-sync a.fs-sync-main{background:linear-gradient(90deg,#E11D2E,#c40f22);border-color:transparent;
-box-shadow:0 8px 22px rgba(225,29,46,.35)}
-</style>
-<aside class="fs-sync" aria-label="Terhubung dengan FS TradeView"><b>Terhubung dengan FS TradeView</b><p>FS TradeView di website dan aplikasinya terhubung ke daftar aplikasi dan info update yang sama dari config resmi.</p><nav><a class="fs-sync-main" href="tools.html#download-tradeview">Download App &mdash; FS TradeView</a><a href="update.html?app=tradeview">Info update FS TradeView</a><a href="chart.html">Chart</a><a href="journal.html">Journal</a><a href="trading.html">Trading</a></nav></aside>
-
-    <div class="card" style="margin-bottom:12px">
-      <p style="margin:0"><b>FS TradeView <span id="tvVersion">memuat versi&hellip;</span></b></p>
-      <p class="note" id="tvWhatsNew" style="margin-top:6px">Membaca catatan update dari config resmi&hellip;</p>
-      <p style="margin:12px 0 0"><a class="btn" href="update.html?app=tradeview">Periksa pembaruan</a></p>
-    </div>
-    <ul class="menu-list">
-      <li><a href="index.html"><b>Beranda</b><span>Halaman utama Freedom Syndicate</span></a></li>
-      <li><a href="trading.html"><b>Trading</b><span>Market Hub &amp; info garapan</span></a></li>
-      <li><a href="chart.html"><b>Chart</b><span>FS TradeView &mdash; Chart layar penuh</span></a></li>
-      <li><a href="journal.html"><b>Journal</b><span>Catatan trading &amp; backtest</span></a></li>
-      <li><a href="hiburan.html"><b>Hiburan</b><span>Live TV &amp; lainnya</span></a></li>
-      <li><a href="tools.html"><b>Tools</b><span>Perkakas FS</span></a></li>
-      <li><a href="tools.html#download-tradeview"><b>Download App</b><span>FS TradeView dan aplikasi FS lainnya</span></a></li>
-      <li><a href="update.html?app=tradeview"><b>Info update</b><span>Update FS TradeView dari config resmi</span></a></li>
-      <li><a href="garapan.html"><b>Garapan</b><span>Game &amp; garapan FS</span></a></li>
-      <li><a href="lainnya.html"><b>Lainnya</b><span>Halaman lain</span></a></li>
-    </ul>
-
+  
     <!-- ANALISIS LANJUTAN (v54.26 Bagian C) -->
     <div id="analisis-lanjutan" style="margin-top:22px">
       <h2>Analisis Lanjutan</h2>
@@ -351,11 +387,75 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
         <p style="margin:8px 0 0"><a class="btn ghost small" href="journal.html">Buka Journal untuk memuat kalender</a></p>
       </div>
     </div>
+  
+    <div class="card plus-card" id="quantCard">
+
+    <h2>Quant &mdash; Indikator</h2>
+    <p style="margin:0 0 4px">109 indikator yang sama dengan mesin chart FS TradeView. Status di bawah dibaca dari pengaturan chart yang sebenarnya di perangkat ini &mdash; ketuk Pasang/Lepas untuk mengubahnya, lalu buka Chart untuk melihatnya.</p>
+    <p class="meta" id="quantMeta">Membaca status indikator&hellip;</p>
+    <form class="plus-form" id="quantSearchForm"><input id="quantQ" type="search" placeholder="Cari indikator, mis. RSI, FVG, VIDYA" aria-label="Cari indikator"></form>
+    <div class="chiprow" id="quantCats" aria-label="Kategori indikator"><button type="button" class="chipbtn on" data-qcat="">Semua</button><button type="button" class="chipbtn" data-qcat="Tren">Tren</button><button type="button" class="chipbtn" data-qcat="Momentum">Momentum</button><button type="button" class="chipbtn" data-qcat="Volatilitas">Volatilitas</button><button type="button" class="chipbtn" data-qcat="Volume">Volume</button><button type="button" class="chipbtn" data-qcat="ICT/SMC">ICT/SMC</button><button type="button" class="chipbtn" data-qcat="Struktur">Struktur</button></div>
+    <p class="meta" id="quantShowMeta"></p>
+    <div class="ind-grid" id="indGrid"></div>
+
+    <div class="card plus-card" id="tplCard"><h2>Template Indikator &amp; Layout</h2>
+      <p class="note" style="margin-top:0">Simpan gabungan indikator aktif + tipe chart + timeframe + layout chart saat ini, lalu muat lagi kapan pun di perangkat ini.</p>
+      <form class="plus-form" id="tplForm"><input id="tplName" type="text" maxlength="40" placeholder="Nama template" aria-label="Nama template"><button type="submit" class="btn">Simpan Template</button></form>
+      <p class="err" id="tplErr"></p><ul class="plus-list" id="tplList"></ul>
+    </div>
+    <div class="card plus-card"><h2>Favorit</h2>
+      <p class="note" style="margin-top:0">Ketuk untuk menandai favorit indikator dan alat gambar. Tersimpan di perangkat ini.</p>
+      <p class="meta">Indikator favorit</p><div class="chiprow" id="favInd"></div>
+      <p class="meta">Alat gambar favorit</p><div class="chiprow" id="favTools"></div>
+    </div>
+    <p style="margin-top:16px"><button type="button" class="btn" data-goto="chart">Buka Chart untuk mengatur indikator</button></p>
+      </div>
   </section>
 
-  <!-- PORTOFOLIO -->
-  <section id="tab-portofolio" class="panel">
-    <h2>Portofolio</h2>
+  <!-- KOMUNITAS -->
+  <section id="tab-komunitas" class="panel">
+    <h2>Komunitas</h2>
+    <p class="note" style="margin-top:0">Sinyal momentum dan ide trader FS</p>
+    <div class="chiprow" id="komFilter" aria-label="Filter komunitas">
+      <button type="button" class="chipbtn on" data-komfilter="anda">Untuk Anda</button>
+      <button type="button" class="chipbtn" data-komfilter="editor">Pilihan Editor</button>
+      <button type="button" class="chipbtn" data-komfilter="mengikuti">Mengikuti</button>
+    </div>
+    <h3 style="font-size:13px;letter-spacing:1px;color:var(--fs-muted)">SINYAL MOMENTUM</h3>
+    <p class="meta" id="komMeta">Menunggu data Daftar Pantau termuat&hellip;</p>
+    <div id="komList"></div>
+    <p class="note">Momentum dihitung dari tanda perubahan harga Daftar Pantau yang termuat di perangkat ini (LONG bila naik, SHORT bila turun). Ini bahan analisa sendiri, <b>bukan sinyal pasti</b> dan bukan saran investasi &mdash; buka chart untuk analisa sendiri sebelum entry.</p>
+    <div class="card plus-card">
+      <h2>Ide &amp; catatan trader</h2>
+      <p class="note" style="margin-top:0">Komunitas di website (seperti APK 3.2.30) masih lokal di perangkat ini: belum feed publik, follow publik, atau komentar. Catatanmu tersimpan hanya di perangkat ini.</p>
+      <form class="note-form" id="komNoteForm">
+        <textarea id="komNoteText" maxlength="500" placeholder="Tulis ide tradingmu dan simpan di perangkat&hellip;" aria-label="Ide dan catatan trader"></textarea>
+        <p style="margin:10px 0 0"><button type="submit" class="btn">Simpan catatan</button> <span class="meta" id="komNoteMeta"></span></p>
+      </form>
+      <ul class="plus-list" id="komNotes" style="margin-top:12px"></ul>
+    </div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section id="tab-journal" class="panel">
+    <h2>Journal</h2>
+    <p class="note" style="margin-top:0">Catat trade, pantau posisi, ukur performa. Data akun dan fitur lengkapnya ada di halaman Journal website (login Google di sana); ringkasan di bawah hanya dari data perangkat ini yang terbaca tanpa login.</p>
+    <div class="chiprow">
+      <a class="chipbtn" href="journal.html">Catat Trade</a>
+      <a class="chipbtn" href="journal.html">Kalkulator Lot</a>
+      <a class="chipbtn" href="journal.html">Monitor</a>
+      <a class="chipbtn" href="journal.html">Backtest</a>
+      <a class="chipbtn" href="journal.html">Unduh</a>
+    </div>
+    <p class="meta">Tombol di atas membuka Journal website &mdash; pilih tab Catat Trade / Kalkulator Lot / Monitor / Backtest / Unduh Journal di sana. Unduh tersedia PDF &middot; Word &middot; Excel &middot; CSV &middot; JSON, termasuk foto Screenshot Before / After yang dilampirkan di Journal.</p>
+    <div class="card plus-card" id="monitorCard">
+      <h2>Monitor</h2>
+      <p class="note" style="margin-top:0">Performa trading dari data Journal di perangkat ini (antre trade, entry terbuka, posisi FS TradeView). Trade akun Firebase tidak terbaca dari halaman ini tanpa login, jadi angka akun lengkap ada di Monitor Journal setelah login.</p>
+      <div id="monitorOut"><p class="empty">Memeriksa data perangkat&hellip;</p></div>
+      <p style="margin:12px 0 0"><a class="btn ghost small" href="journal.html">Buka Monitor di Journal</a></p>
+    </div>
+
+    <h2>Portofolio (dari tab lama)</h2>
     <div class="card">
       <p style="margin-top:0"><b>Belum terhubung ke MT5.</b></p>
       <p>Hubungkan akun MT5 untuk melihat posisi terbuka, saldo, dan riwayat order di sini. Sampai terhubung, tidak ada angka portofolio yang ditampilkan &mdash; halaman ini tidak memakai data contoh.</p>
@@ -397,6 +497,106 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
       <p class="meta" style="margin:10px 0 6px">Riwayat paper (sudah ditutup)</p>
       <ul class="plus-list" id="paperHistory"></ul>
     </div>
+    </section>
+
+  <!-- PRO -->
+  <section id="tab-pro" class="panel">
+    <h2>FS Pro</h2>
+    <p class="note" style="margin-top:0">Harga Pro di website sama dengan harga VIP website. Trial 30 hari berjalan di Journal website setelah login &mdash; status trial/VIP akunmu hanya terbaca di Journal, tidak dikarang di halaman ini.</p>
+    <div class="card">
+      <p style="margin:0"><b>Trial 30 hari</b></p>
+      <p class="note">Login Google di Journal untuk memulai/melihat sisa trial 30 hari dan status VIP akunmu. Halaman ini tidak menampilkan hitung mundur karena statusnya milik akun, bukan perangkat ini.</p>
+      <p style="margin:12px 0 0"><a class="btn" href="journal.html">Lihat trial &amp; VIP di Journal</a></p>
+      <ul style="margin:14px 0 0;padding-left:20px;line-height:1.9">
+        <li>Histori chart 10 tahun</li>
+        <li>Backtest 3/5/10 tahun</li>
+        <li>Depth &amp; footprint</li>
+        <li>Multi-chart 2/4 &amp; broker live</li>
+        <li>Sinkron antar HP</li>
+      </ul>
+    </div>
+    <h3 style="font-size:13px;letter-spacing:1px;color:var(--fs-muted);margin-top:20px">PAKET PRO / VIP WEBSITE</h3>
+    <div class="price-grid">
+      <div class="price-row"><span class="grow"><b>1 Bulan</b><small>VIP website</small></span><span class="price-val">Rp9.000</span><a class="btn small" href="journal.html">Ambil di Journal</a></div>
+      <div class="price-row"><span class="grow"><b>3 Bulan</b><small>VIP website</small></span><span class="price-val">Rp27.000</span><a class="btn small" href="journal.html">Ambil di Journal</a></div>
+      <div class="price-row"><span class="grow"><b>6 Bulan</b><small>VIP website</small></span><span class="price-val">Rp50.000</span><a class="btn small" href="journal.html">Ambil di Journal</a></div>
+      <div class="price-row"><span class="grow"><b>12 Bulan</b><small>VIP website</small></span><span class="price-val">Rp80.000</span><a class="btn small" href="journal.html">Ambil di Journal</a></div>
+      <div class="price-row"><span class="grow"><b>Lifetime</b><small>VIP website &middot; sekali bayar</small></span><span class="price-val">Rp160.000</span><a class="btn small" href="journal.html">Ambil di Journal</a></div>
+    </div>
+    <div class="card">
+      <p style="margin:0"><b>Bayar QRIS Freedom Syndicate</b></p>
+      <p class="note">Alur bayar QRIS dan unggah bukti pembayaran ada di tab VIP Journal website, sama seperti paket di atas. Owner menyetujui setelah bukti terverifikasi, lalu akses VIP/Pro akunmu aktif.</p>
+      <p style="margin:12px 0 0"><a class="btn" href="journal.html">Bayar QRIS di Journal</a></p>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section id="tab-menu" class="panel">
+    <h2>Menu</h2>
+    <p class="note" style="margin-top:0">Akun, alat, dan pengaturan FS TradeView</p>
+    <ul class="menu-rows">
+      <li><b class="t">Akun FS</b><p>Login Google / email &middot; keluar akun &mdash; di halaman Journal website.</p><div class="rowbtns"><a class="btn ghost small" href="journal.html">Buka Akun FS di Journal</a></div></li>
+      <li><b class="t">Alert</b><p>Harga, garis tren, indikator + Voice Alert &mdash; formulir Alert lengkap ada di bawah, di tab Menu ini.</p><div class="rowbtns"><button type="button" class="btn ghost small" data-scrollto="alertCard">Ke Alert</button></div></li>
+      <li id="brokerCard"><b class="t">Broker &amp; Paper</b><p>Paper Trading saldo virtual $10.000 ada di tab Journal. API broker/exchange resmi belum tersedia di website &mdash; belum ada koneksi broker live dan halaman ini tidak mengeksekusi trading.</p><div class="rowbtns"><button type="button" class="btn ghost small" data-goto-anchor="journal:paperCard">Buka Paper Trading</button></div></li>
+      <li><b class="t">Edukasi</b><p>Materi trading termasuk ICT/SMC ada di Journal website (tab Materi / Video Edukasi).</p><div class="rowbtns"><a class="btn ghost small" href="journal.html">Buka Edukasi di Journal</a></div></li>
+      <li><b class="t">Widget Harga</b><p>Widget layar utama khusus HP (aplikasi Android) &mdash; di website belum tersedia. Pasang aplikasi FS TradeView untuk widget harga di layar utama HP.</p><div class="rowbtns"><a class="btn ghost small" href="tools.html#download-tradeview">Download App FS TradeView</a></div></li>
+      <li><b class="t">Keamanan</b><p>PIN perangkat Journal diatur di halaman Journal website. Biometrik khusus aplikasi HP, belum di website.</p><div class="rowbtns"><a class="btn ghost small" href="journal.html">Atur PIN di Journal</a></div></li>
+      <li><b class="t">Bahasa</b><p>Bahasa aktif: <b>Indonesia</b>. English belum tersedia di website, jadi belum ada pilihan yang bisa diganti.</p></li>
+      <li><b class="t">Tampilan</b><p>Grid chart, tema, dan layout diatur di dalam Chart (termasuk Multi-Chart 1/2/4 di tab Jelajahi).</p><div class="rowbtns"><button type="button" class="btn ghost small" data-goto="chart">Buka Chart</button><button type="button" class="btn ghost small" data-goto-anchor="jelajahi:multiCard">Multi-Chart</button></div></li>
+      <li><b class="t">Periksa pembaruan</b><p>Info update FS TradeView dari config resmi ada di kartu versi di bawah.</p><div class="rowbtns"><a class="btn ghost small" href="update.html?app=tradeview">Periksa pembaruan</a></div></li>
+      <li><b class="t">Tentang FS TradeView</b><p>Freedom Syndicate &middot; Beyond the Limits. Chart, Daftar Pantau, Jelajahi, Komunitas, Journal, Pro, dan Menu dalam satu tampilan &mdash; bukan saran investasi.</p></li>
+    </ul>
+    <div class="card plus-card" id="alertCard">
+
+    <h2>Alert &mdash; Peringatan Harga</h2>
+    <p style="margin:0">Buat peringatan harga untuk simbol di Daftar Pantau. Daftar yang sama dipakai di chart &mdash; peringatan yang dibuat di sini tampil di chart dan sebaliknya. Dicek tiap 15 detik terhadap harga live selama halaman terbuka.</p>
+    <p style="margin:10px 0 0"><button type="button" class="btn ghost small" id="notifBtn">Aktifkan notifikasi browser</button> <span class="meta" id="notifState"></span></p>
+    <p style="margin:8px 0 0"><button type="button" class="btn ghost small" id="voiceAlertBtn" aria-pressed="false">Voice Alert: Nonaktif</button> <span class="meta">Suara dibacakan saat peringatan kena selama halaman/chart terbuka &mdash; bukan notifikasi push saat halaman tertutup. Pilihan tersimpan di perangkat (dibaca chart).</span></p>
+    <form id="alertForm" class="alert-form">
+      <select id="alSym" aria-label="Simbol"></select>
+      <select id="alCond" aria-label="Kondisi">
+        <option value="above">Naik ke atas</option>
+        <option value="below">Turun ke bawah</option>
+      </select>
+      <input id="alPrice" type="number" step="any" min="0" placeholder="Harga target" required aria-label="Harga target">
+      <button type="submit" class="btn">Tambah peringatan</button>
+    </form>
+    <ul id="alertList" class="alert-list"></ul>
+    <p class="note">Peringatan tersimpan di perangkat ini dan menyatu dengan alert chart &mdash; bukan notifikasi push saat halaman tertutup. Peringatan yang sudah kena ditandai &ldquo;KENA&rdquo;, berbunyi, dan bisa dihapus.</p>
+      </div>
+
+<style>
+.fs-sync{margin:14px auto;max-width:980px;padding:14px 16px;border-radius:18px;color:#fff;
+background:linear-gradient(165deg,rgba(255,255,255,.08),rgba(16,10,11,.72) 50%,rgba(225,29,46,.10));
+border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.fs-sync b{display:block;font-size:14px;letter-spacing:.3px;margin-bottom:4px}
+.fs-sync p{margin:0 0 10px;font-size:12.5px;line-height:1.6;color:rgba(255,255,255,.72)}
+.fs-sync nav{display:flex;gap:8px;flex-wrap:wrap}
+.fs-sync a{flex:1 1 140px;text-align:center;text-decoration:none;font-weight:800;font-size:13px;color:#fff;
+padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
+.fs-sync a.fs-sync-main{background:linear-gradient(90deg,#E11D2E,#c40f22);border-color:transparent;
+box-shadow:0 8px 22px rgba(225,29,46,.35)}
+</style>
+<aside class="fs-sync" aria-label="Terhubung dengan FS TradeView"><b>Terhubung dengan FS TradeView</b><p>FS TradeView di website dan aplikasinya terhubung ke daftar aplikasi dan info update yang sama dari config resmi.</p><nav><a class="fs-sync-main" href="tools.html#download-tradeview">Download App &mdash; FS TradeView</a><a href="update.html?app=tradeview">Info update FS TradeView</a><a href="chart.html">Chart</a><a href="journal.html">Journal</a><a href="trading.html">Trading</a></nav></aside>
+
+    <div class="card" style="margin-bottom:12px">
+      <p style="margin:0"><b>FS TradeView <span id="tvVersion">memuat versi&hellip;</span></b></p>
+      <p class="note" id="tvWhatsNew" style="margin-top:6px">Membaca catatan update dari config resmi&hellip;</p>
+      <p style="margin:12px 0 0"><a class="btn" href="update.html?app=tradeview">Periksa pembaruan</a></p>
+    </div>
+    <ul class="menu-list">
+      <li><a href="index.html"><b>Beranda</b><span>Halaman utama Freedom Syndicate</span></a></li>
+      <li><a href="trading.html"><b>Trading</b><span>Market Hub &amp; info garapan</span></a></li>
+      <li><a href="chart.html"><b>Chart</b><span>FS TradeView &mdash; Chart layar penuh</span></a></li>
+      <li><a href="journal.html"><b>Journal</b><span>Catatan trading &amp; backtest</span></a></li>
+      <li><a href="hiburan.html"><b>Hiburan</b><span>Live TV &amp; lainnya</span></a></li>
+      <li><a href="tools.html"><b>Tools</b><span>Perkakas FS</span></a></li>
+      <li><a href="tools.html#download-tradeview"><b>Download App</b><span>FS TradeView dan aplikasi FS lainnya</span></a></li>
+      <li><a href="update.html?app=tradeview"><b>Info update</b><span>Update FS TradeView dari config resmi</span></a></li>
+      <li><a href="garapan.html"><b>Garapan</b><span>Game &amp; garapan FS</span></a></li>
+      <li><a href="lainnya.html"><b>Lainnya</b><span>Halaman lain</span></a></li>
+    </ul>
+
   </section>
 </main>
 
@@ -445,9 +645,8 @@ var FS_AI='https://fs-ai.sanlana1903.workers.dev';
 /* ---- jam WIB ---- */
 function tickClock(){
   try{
-    var d=new Date();
-    var p=function(n){return (n<10?'0':'')+n;};
-    document.getElementById('clock').textContent=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+' WIB';
+    var t=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date());
+    document.getElementById('clock').textContent=t+' WIB';
   }catch(e){}
 }
 tickClock(); setInterval(tickClock,1000);
@@ -543,6 +742,7 @@ function renderWL(rows){
       +'<td>'+src+'</td></tr>';
   }
   wlBody.innerHTML=html;
+  try{ document.dispatchEvent(new CustomEvent('fs-tv-rows',{detail:rows})); }catch(e){}
   var rowsEl=wlBody.querySelectorAll('tr[data-sym]');
   for(var j=0;j<rowsEl.length;j++){
     rowsEl[j].addEventListener('click',function(){
@@ -646,7 +846,7 @@ async function refreshWL(){
 }
 refreshWL(); setInterval(refreshWL,30000);
 
-/* ---- quant: 88 indikator sama dengan chart, status dari prefs chart ---- */
+/* ---- quant: 109 indikator sama dengan chart, status dari prefs chart ---- */
 var INDS=[
   ['ma','MA20','Rata-rata 20 candle'],['ma5','MA5','Rata-rata 5 candle'],['ma10','MA10','Rata-rata 10 candle'],
   ['ma30','MA30','Rata-rata 30 candle'],['ma60','MA60','Rata-rata 60 candle'],['ema','EMA50','EMA 50'],
@@ -657,7 +857,7 @@ var INDS=[
   ['wma','WMA 20','Tren'],['hma','HMA 20','Tren'],['dema','DEMA 20','Tren'],['tema','TEMA 20','Tren'],
   ['ichimoku','Ichimoku 9,26,52','Tren'],['supertrend','Supertrend 10,3','Tren'],['psar','Parabolic SAR','Tren'],
   ['donchian','Donchian 20','Volatilitas'],['keltner','Keltner 20,2','Volatilitas'],['pivot','Pivot Points','Struktur'],
-  ['fvg','FVG (Fair Value Gap)','Struktur'],['ob','Order Block','Struktur'],['bos','BOS / CHoCH','Struktur'],
+  ['fvg','FVG (Fair Value Gap)','ICT/SMC'],['ob','Order Block','ICT/SMC'],['bos','BOS / CHoCH','ICT/SMC'],
   ['atr','ATR 14','Volatilitas'],['adx','ADX 14','Tren'],['cci','CCI 20','Momentum'],['willr','Williams %R 14','Momentum'],
   ['roc','ROC 12','Momentum'],['mom','Momentum 10','Momentum'],['mfi','MFI 14','Volume'],['obv','OBV','Volume'],
   ['cmf','CMF 20','Volume'],['aroon','Aroon 25','Tren'],['uo','Ultimate Oscillator','Momentum'],['trix','TRIX 15','Momentum'],
@@ -675,23 +875,39 @@ var INDS=[
   ['massindex','Mass Index 25','Volatilitas'],['ulcer','Ulcer Index 14','Volatilitas'],['stddev','StdDev 20','Volatilitas'],
   ['chaikinosc','Chaikin Oscillator','Volume'],['adl','Accum/Dist (ADL)','Volume'],['nvi','NVI','Volume'],['pvi','PVI','Volume'],
   ['eom','Ease of Movement 14','Volume'],['forceindex','Force Index 13','Volume'],['ao','Awesome Oscillator','Momentum'],
-  ['demarker','DeMarker 14','Momentum']
+  ['demarker','DeMarker 14','Momentum'],
+  ['vidya','VIDYA 9','Tren'],['halftrend','HalfTrend','Tren'],['murray','Murray Math Lines','Volatilitas'],
+  ['pivotwoodie','Pivot Woodie','ICT/SMC'],['pivotdemark','Pivot DeMark','ICT/SMC'],
+  ['po3','PO3 (Power of Three)','ICT/SMC'],['quarterly','Quarterly Theory','ICT/SMC'],
+  ['silverbullet','Silver Bullet','ICT/SMC · garis muncul saat jendela NY ada di candle'],['mss','MSS (Market Structure Shift)','ICT/SMC'],
+  ['liqsweep','Liquidity Sweep','ICT/SMC'],['premdiscount','Premium / Discount','ICT/SMC'],
+  ['killzone','Killzone Sessions','ICT/SMC'],['schaff','Schaff Trend Cycle','Momentum'],
+  ['smi','SMI (Stochastic Momentum)','Momentum'],['qqe','QQE','Momentum'],['wavetrend','WaveTrend','Momentum'],
+  ['squeeze','Squeeze Momentum','Momentum'],['laguerre','Laguerre RSI','Momentum'],
+  ['connors','Connors RSI','Momentum'],['rmi','RMI','Momentum'],['qstick','Qstick 14','Momentum']
 ];
 function loadChartPrefs(){ try{ var p=JSON.parse(localStorage.getItem('fs_chart_prefs_v1')||'{}'); return (p&&typeof p==='object'&&!Array.isArray(p))?p:{}; }catch(e){ return {}; } }
+var IND_CAT_MAP={ma:'Tren',ma5:'Tren',ma10:'Tren',ma30:'Tren',ma60:'Tren',ema:'Tren',ema21:'Tren',sma100:'Tren',sma200:'Tren',bb:'Volatilitas',vwap:'Volume',vol:'Volume',rsi:'Momentum',macd:'Momentum',stoch:'Momentum',vp:'Volume',fp:'Volume'};
+function indCat(it){ return IND_CAT_MAP[it[0]]||it[2]; }
+var quantQ='', quantCat='';
 function renderQuant(){
   var prefs=loadChartPrefs();
   var ind=(prefs&&prefs.ind)||{};
   var hidden=(prefs&&prefs.indHidden)||{};
-  var activeN=0, html='';
+  var activeN=0, shown=0, html='';
   for(var i=0;i<INDS.length;i++){
     var key=INDS[i][0], on=!!ind[key], hid=on&&!!hidden[key];
     if(on) activeN++;
-    html+='<div class="ind'+(on?' active':'')+'"><b>'+INDS[i][1]+'</b><span>'+INDS[i][2]+'</span>'
+    if(quantCat && indCat(INDS[i])!==quantCat) continue;
+    if(quantQ && (INDS[i][1]+' '+key+' '+indCat(INDS[i])).toLowerCase().indexOf(quantQ)<0) continue;
+    shown++;
+    html+='<div class="ind'+(on?' active':'')+'"><b>'+INDS[i][1]+'</b><span>'+indCat(INDS[i])+'</span>'
       +'<span class="st '+(on?'on':'off')+'">'+(on?(hid?'Aktif (tersembunyi di chart)':'Aktif'):'Nonaktif')+'</span>'
       +'<button type="button" class="btn ghost small" data-ind-toggle="'+key+'">'+(on?'Lepas':'Pasang')+'</button></div>';
   }
-  document.getElementById('indGrid').innerHTML=html;
+  document.getElementById('indGrid').innerHTML=html||'<p class="empty">Tidak ada indikator yang cocok dengan pencarian/filter ini.</p>';
   document.getElementById('quantMeta').textContent=activeN+' dari '+INDS.length+' indikator aktif di chart perangkat ini.';
+  var qsm=document.getElementById('quantShowMeta'); if(qsm) qsm.textContent='Menampilkan '+shown+' dari '+INDS.length+' indikator'+(quantCat?' kategori '+quantCat:'')+(quantQ?' untuk pencarian "'+quantQ+'"':'')+'.';
   var btns=document.querySelectorAll('[data-ind-toggle]');
   for(var j=0;j<btns.length;j++){
     btns[j].addEventListener('click',function(){
@@ -706,6 +922,7 @@ function renderQuant(){
   }
 }
 renderQuant();
+window.__fsQuantFilter=function(q,c){quantQ=q||'';quantCat=c||'';renderQuant();};
 window.addEventListener('storage',function(e){ if(e.key==='fs_chart_prefs_v1') renderQuant(); });
 
 /* ---- peringatan harga menyatu dengan chart (fs_alerts_v1) ---- */
@@ -893,7 +1110,7 @@ window.addEventListener('storage',function(e){ if(e.key===LS_KEY) renderAlerts()
 (function(){
 'use strict';
 function ls(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
-function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
 function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function fmtP(n){n=+n;if(!isFinite(n))return'—';return n>=1000?n.toFixed(1):n>=1?n.toFixed(2):n.toFixed(5);}
 function openChart(sym){try{var p=ls('fs_chart_prefs_v1',{});p.pair=sym;save('fs_chart_prefs_v1',p);var fr=document.querySelector('.chart-frame iframe');if(fr)fr.src='chart.html?pair='+encodeURIComponent(sym);}catch(e){}var b=document.querySelector('[data-tab="chart"]');if(b)b.click();window.scrollTo(0,0);}
@@ -1607,6 +1824,232 @@ renderCalStatus();
 window.FSAnalisis={ratingScore:ratingScore,ratingLabel:ratingLabel,pivotClassic:pivotClassic,
  pearson:pearson,corrPair:corrPair,orderBookStats:orderBookStats,fetchCandles:fetchCandles,
  adxLast:adxLast,rsiLast:rsiLast,macdLast:macdLast,symbols:SYM_LIST.slice()};
+})();
+</script>
+<script>
+/* ===== v54.30 Bagian B: tab persis APK (Pantau|Chart|Jelajahi|Komunitas|Journal|Pro|Menu) ===== */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id);}
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function ls(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+function gotoTab(name){var b=document.querySelector('.fstv-tabs button[data-tab="'+name+'"]');if(b)b.click();}
+function scrollToId(id){var el=$(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+document.querySelectorAll('[data-scrollto]').forEach(function(b){
+  b.addEventListener('click',function(){scrollToId(b.getAttribute('data-scrollto'));});
+});
+document.querySelectorAll('[data-goto-anchor]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var p=b.getAttribute('data-goto-anchor').split(':');
+    gotoTab(p[0]); setTimeout(function(){scrollToId(p[1]);},60);
+  });
+});
+/* kategori Jelajahi -> Pencarian Symbol di Pantau */
+document.querySelectorAll('[data-jelcat]').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('[data-jelcat]').forEach(function(x){x.classList.toggle('on',x===b);});
+    var sel=$('symCat'); if(sel){sel.value=b.getAttribute('data-jelcat'); sel.dispatchEvent(new Event('change'));}
+    gotoTab('pantau'); setTimeout(function(){scrollToId('symbolSearchCard');},60);
+  });
+});
+/* Multi-Chart 1/2/4: layout prefs yang sama dengan chart */
+document.querySelectorAll('[data-layout]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var n=+b.getAttribute('data-layout');
+    var p=ls('fs_chart_prefs_v1',{}); if(!p||typeof p!=='object'||Array.isArray(p))p={};
+    p.layout=n; save('fs_chart_prefs_v1',p);
+    var fr=document.querySelector('.chart-frame iframe'); if(fr)fr.src='chart.html';
+    if($('multiMeta'))$('multiMeta').textContent='Layout '+n+' chart dipilih — membuka tab Chart.';
+    gotoTab('chart'); window.scrollTo(0,0);
+  });
+});
+/* Quant: cari + filter kategori */
+var qForm=$('quantSearchForm'); if(qForm)qForm.addEventListener('submit',function(e){e.preventDefault();});
+var qInput=$('quantQ');
+var qState={q:'',c:''};
+function applyQuant(){if(window.__fsQuantFilter)window.__fsQuantFilter(qState.q,qState.c);}
+if(qInput)qInput.addEventListener('input',function(){qState.q=qInput.value.trim().toLowerCase(); applyQuant();});
+document.querySelectorAll('[data-qcat]').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('[data-qcat]').forEach(function(x){x.classList.toggle('on',x===b);});
+    qState.c=b.getAttribute('data-qcat'); applyQuant();
+  });
+});
+/* ---- Sesi trading WIB dari jam nyata ---- */
+function wibHour(){
+  try{return +new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',hour:'2-digit',hourCycle:'h23'}).format(new Date());}
+  catch(e){return (new Date().getUTCHours()+7)%24;}
+}
+function renderSesi(){
+  var h=wibHour();
+  var active=[];
+  if(h>=4&&h<11)active.push('asia');
+  if(h>=14&&h<19)active.push('london');
+  if(h>=19)active.push('nyam');
+  if(h>=1&&h<5)active.push('nypm');
+  var names={asia:'ASIA',london:'LONDON',nyam:'NY AM',nypm:'NY PM'};
+  document.querySelectorAll('#sesiStrip .sesi').forEach(function(el){
+    el.classList.toggle('on',active.indexOf(el.getAttribute('data-sesi'))>=0);
+  });
+  var out=$('sesiAktif');
+  if(out)out.textContent=active.length?('Sesi aktif: '+active.map(function(a){return names[a];}).join(' + ')+' (WIB)')
+    :'Di luar sesi utama saat ini (WIB) — sesi berikutnya mengikuti strip di bawah.';
+}
+renderSesi(); setInterval(renderSesi,60000);
+/* ---- Data Daftar Pantau termuat -> Wawasan, Heatmap, Komunitas ---- */
+var lastRows=[];
+function chgOf(r){return (r&&r.p!=null&&r.pc!=null&&r.pc!==0)?(r.p-r.pc)/r.pc*100:null;}
+function fmtChg(d){return (d>=0?'+':'')+d.toFixed(2)+'%';}
+function renderWawasan(){
+  var out=$('wawasanOut'); if(!out)return;
+  var rows=lastRows.map(function(r){return{sym:r.sym,d:chgOf(r)};}).filter(function(x){return x.d!=null&&isFinite(x.d);});
+  if(!rows.length){out.textContent='Data harga belum termuat — wawasan belum bisa dihitung. Tunggu feed Daftar Pantau, atau periksa koneksi.';return;}
+  var up=rows.filter(function(x){return x.d>0;}).length;
+  var down=rows.filter(function(x){return x.d<0;}).length;
+  var flat=rows.length-up-down;
+  var avg=rows.reduce(function(a,x){return a+x.d;},0)/rows.length;
+  var sorted=rows.slice().sort(function(a,b){return b.d-a.d;});
+  var top=sorted[0], bot=sorted[sorted.length-1];
+  out.innerHTML='<b>'+up+' naik</b> &middot; <b>'+down+' turun</b>'+(flat?' &middot; '+flat+' datar':'')
+    +' dari '+rows.length+' symbol termuat &middot; rata-rata perubahan <span class="'+(avg>=0?'up':'down')+'">'+fmtChg(avg)+'</span>'
+    +'<br>Terkuat: <b>'+esc(top.sym)+'</b> <span class="up">'+fmtChg(top.d)+'</span>'
+    +' &middot; Terlemah: <b>'+esc(bot.sym)+'</b> <span class="down">'+fmtChg(bot.d)+'</span>';
+}
+function renderHeat(){
+  var grid=$('heatGrid'); if(!grid)return;
+  var rows=lastRows.map(function(r){return{sym:r.sym,d:chgOf(r)};}).filter(function(x){return x.d!=null&&isFinite(x.d);});
+  if(!rows.length){grid.innerHTML='<p class="empty">Data harga belum termuat — heatmap belum bisa digambar.</p>';return;}
+  grid.innerHTML=rows.map(function(x){
+    var a=Math.min(Math.abs(x.d)/2,1)*0.55+0.08;
+    var bg=x.d>=0?('rgba(34,197,94,'+a.toFixed(2)+')'):('rgba(239,68,68,'+a.toFixed(2)+')');
+    return '<button type="button" class="heat" style="background:'+bg+'" data-heat-sym="'+esc(x.sym)+'"><b>'+esc(x.sym)+'</b><span class="'+(x.d>=0?'up':'down')+'">'+fmtChg(x.d)+'</span></button>';
+  }).join('');
+  grid.querySelectorAll('[data-heat-sym]').forEach(function(b){
+    b.addEventListener('click',function(){openChartSym(b.getAttribute('data-heat-sym'));});
+  });
+}
+function openChartSym(sym){
+  var p=ls('fs_chart_prefs_v1',{}); if(!p||typeof p!=='object'||Array.isArray(p))p={};
+  p.pair=sym; save('fs_chart_prefs_v1',p);
+  var fr=document.querySelector('.chart-frame iframe'); if(fr)fr.src='chart.html?pair='+encodeURIComponent(sym);
+  gotoTab('chart'); window.scrollTo(0,0);
+}
+/* ---- Komunitas: momentum + mengikuti + catatan lokal ---- */
+var komFilter='anda';
+function followList(){var a=ls('fs_tv_follow_v1',[]);return Array.isArray(a)?a:[];}
+function renderKom(){
+  var list=$('komList'), meta=$('komMeta'); if(!list)return;
+  var rows=lastRows.map(function(r){return{sym:r.sym,label:r.label,d:chgOf(r)};})
+    .filter(function(x){return x.d!=null&&isFinite(x.d)&&x.d!==0;});
+  if(!rows.length){
+    if(meta)meta.textContent='Data harga belum termuat — sinyal momentum belum bisa dihitung.';
+    list.innerHTML=''; return;
+  }
+  var follow=followList();
+  var view=rows;
+  if(komFilter==='editor')view=rows.slice().sort(function(a,b){return Math.abs(b.d)-Math.abs(a.d);}).slice(0,5);
+  if(komFilter==='mengikuti')view=rows.filter(function(x){return follow.indexOf(x.sym)>=0;});
+  if(meta)meta.textContent=komFilter==='editor'?'Pilihan Editor: 5 symbol dengan |perubahan| terbesar dari data termuat.'
+    :komFilter==='mengikuti'?(follow.length?'Mengikuti: '+follow.length+' symbol favorit perangkat ini.':'Mengikuti: belum ada symbol yang kamu ikuti di perangkat ini.')
+    :'Untuk Anda: semua symbol Daftar Pantau yang termuat, urutan daftar pantau.';
+  if(!view.length){
+    list.innerHTML='<p class="empty">Belum ada symbol yang diikuti. Ketuk <b>Ikuti</b> pada kartu momentum di filter Untuk Anda untuk menambahkannya di perangkat ini.</p>';
+    return;
+  }
+  list.innerHTML=view.map(function(x){
+    var long=x.d>0, on=follow.indexOf(x.sym)>=0;
+    return '<div class="mom-card"><div class="mom-head">'
+      +'<span class="mom-badge '+(long?'long':'short')+'">'+(long?'LONG':'SHORT')+'</span>'
+      +'<span class="mom-sym">'+esc(x.sym)+'</span>'
+      +'<span class="mom-chg '+(long?'up':'down')+'">'+fmtChg(x.d)+'</span></div>'
+      +'<p class="note">Momentum dari perubahan harga termuat di perangkat ini'+(x.label?' ('+esc(x.label)+')':'')+'. Buka chart untuk analisa sendiri sebelum entry — bukan sinyal pasti.</p>'
+      +'<p style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap">'
+      +'<button type="button" class="btn ghost small" data-kom-chart="'+esc(x.sym)+'">Buka Chart</button>'
+      +'<button type="button" class="btn ghost small" data-kom-follow="'+esc(x.sym)+'" aria-pressed="'+on+'">'+(on?'Berhenti mengikuti':'Ikuti')+'</button></p></div>';
+  }).join('');
+  list.querySelectorAll('[data-kom-chart]').forEach(function(b){
+    b.addEventListener('click',function(){openChartSym(b.getAttribute('data-kom-chart'));});
+  });
+  list.querySelectorAll('[data-kom-follow]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var sym=b.getAttribute('data-kom-follow'), a=followList(), i=a.indexOf(sym);
+      if(i>=0)a.splice(i,1); else a.push(sym);
+      save('fs_tv_follow_v1',a); renderKom();
+    });
+  });
+}
+document.querySelectorAll('[data-komfilter]').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('[data-komfilter]').forEach(function(x){x.classList.toggle('on',x===b);});
+    komFilter=b.getAttribute('data-komfilter'); renderKom();
+  });
+});
+var NOTES_KEY='fs_komunitas_notes_v1';
+function notes(){var a=ls(NOTES_KEY,[]);return Array.isArray(a)?a.filter(function(x){return x&&typeof x.text==='string';}):[];}
+function renderNotes(){
+  var el=$('komNotes'); if(!el)return;
+  var a=notes();
+  el.innerHTML=a.length?a.map(function(x,i){
+    var when=x.at?new Date(x.at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+    return '<li><span class="grow">'+esc(x.text)+(when?'<br><span class="meta">'+esc(when)+' WIB &middot; lokal perangkat</span>':'')+'</span>'
+      +'<button type="button" class="btn ghost small" data-note-del="'+i+'">Hapus</button></li>';
+  }).join(''):'<li><span class="grow">Belum ada catatan. Tulis ide pertamamu di atas.</span></li>';
+  el.querySelectorAll('[data-note-del]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var a2=notes(); a2.splice(+b.getAttribute('data-note-del'),1); var okDel=save(NOTES_KEY,a2); renderNotes(); if(!okDel){if($('komNoteMeta'))$('komNoteMeta').textContent='Gagal menghapus: penyimpanan perangkat penuh.';return;}
+      if($('komNoteMeta'))$('komNoteMeta').textContent='Catatan dihapus dari perangkat ini.';
+    });
+  });
+}
+var noteForm=$('komNoteForm');
+if(noteForm)noteForm.addEventListener('submit',function(e){
+  e.preventDefault();
+  var t=($('komNoteText').value||'').trim();
+  if(!t){if($('komNoteMeta'))$('komNoteMeta').textContent='Tulis catatannya dulu.';return;}
+  var a=notes(); a.unshift({text:t.slice(0,500),at:Date.now()});
+  if(!save(NOTES_KEY,a.slice(0,100))){ if($('komNoteMeta'))$('komNoteMeta').textContent='Gagal menyimpan: penyimpanan perangkat penuh. Catatan TIDAK tersimpan — hapus catatan lama atau kosongkan penyimpanan, lalu coba lagi.'; return; }
+  $('komNoteText').value=''; renderNotes();
+  if($('komNoteMeta'))$('komNoteMeta').textContent='Tersimpan lokal di perangkat ini.';
+});
+renderNotes();
+/* ---- Monitor Journal dari data perangkat ---- */
+function renderMonitor(){
+  var out=$('monitorOut'); if(!out)return;
+  var queue=ls('fs_trades_queue',[]); if(!Array.isArray(queue))queue=[];
+  var open=ls('fs_open_entries',{}); if(!open||typeof open!=='object'||Array.isArray(open))open={};
+  var pos=ls('fs_journal_pos_v1',[]); if(!Array.isArray(pos))pos=[];
+  var openN=Object.keys(open).length;
+  var closed=queue.filter(function(t){return t&&typeof t==='object'&&isFinite(+t.pnl);});
+  if(!queue.length&&!openN&&!pos.length){
+    out.innerHTML='<p class="empty">Belum ada data Journal di perangkat ini (antre trade, entry terbuka, dan posisi FS TradeView kosong). '
+      +'Data akun tidak terbaca dari halaman ini tanpa login — login di Journal untuk melihat Monitor akunmu. Tidak ada angka yang dikarang di sini.</p>';
+    return;
+  }
+  var net=closed.reduce(function(a,t){return a+(+t.pnl);},0);
+  var wins=closed.filter(function(t){return /win/i.test(String(t.res||''))||(+t.pnl)>0;}).length;
+  var winPct=closed.length?Math.round(wins/closed.length*100):null;
+  function money(n){return (n>=0?'+$':'-$')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  out.innerHTML='<div class="stat-grid">'
+    +'<div class="stat"><small>Net P&amp;L (antre perangkat)</small><b class="'+(net>=0?'up':'down')+'">'+(closed.length?money(net):'—')+'</b></div>'
+    +'<div class="stat"><small>Win% (antre perangkat)</small><b>'+(winPct==null?'—':winPct+'%')+'</b></div>'
+    +'<div class="stat"><small>Trade antre perangkat</small><b>'+queue.length+'</b></div>'
+    +'<div class="stat"><small>Entry terbuka</small><b>'+openN+'</b></div>'
+    +'<div class="stat"><small>Posisi FS TradeView</small><b>'+pos.length+'</b></div>'
+    +'</div><p class="meta">Dihitung dari kunci data Journal yang sama di perangkat ini (fs_trades_queue, fs_open_entries, fs_journal_pos_v1). '
+    +'Equity curve, kalender harian, streaks, dan hourly performance lengkap ada di Monitor Journal setelah login.</p>';
+}
+renderMonitor();
+window.addEventListener('storage',function(e){
+  if(['fs_trades_queue','fs_open_entries','fs_journal_pos_v1'].indexOf(e.key)>=0)renderMonitor();
+  if(e.key==='fs_tv_follow_v1')renderKom();
+  if(e.key===NOTES_KEY)renderNotes();
+});
+document.addEventListener('fs-tv-rows',function(e){
+  lastRows=Array.isArray(e.detail)?e.detail:[];
+  renderWawasan(); renderHeat(); renderKom();
+});
+renderWawasan(); renderHeat(); renderKom();
 })();
 </script>
 <script src="fs-v6.js?v=3" defer></script>
