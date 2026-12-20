@@ -43,7 +43,8 @@
 // FS CLOUD v54.36 20 Des 2026: fs-v49 -> fs-v49 (FS CLOUD tampil di daftar APK, popup, update).
 // IPHONE v54.41 21 Des 2026: fs-v50 -> fs-v51 (versi iPhone Safari Tambah ke Layar Utama, iOS tanpa tombol APK).
 // BERANDA v54.42 21 Des 2026: fs-v51 -> fs-v52 (dashboard fs-dash dibuang dari Beranda saja, hero manifesto paling atas).
-var FS_CACHE = 'fs-v52';
+// TICKER v54.43 21 Des 2026: fs-v52 -> fs-v53 (tulisan berjalan pengumuman Beranda).
+var FS_CACHE = 'fs-v53';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=6', '/lainnya.html', '/garapan.html', '/journal.html',
