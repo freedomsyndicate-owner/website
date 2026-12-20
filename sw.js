@@ -40,7 +40,8 @@
 // BROKER+KALENDER v54.33 20 Des 2026: fs-v42 -> fs-v43 (broker API terenkripsi lokal, kalender proxy /cal).
 // TV NASIONAL 1.0.21 v54.34 20 Des 2026: fs-v43 -> fs-v44 (25 channel sama APK FS TV 1.0.21, no-referrer, wrapper sindikasi iNews).
 // BROKER ORDER LIVE v54.35 20 Des 2026: fs-v44 -> fs-v45 (order live uang asli + konfirmasi eksplisit).
-var FS_CACHE = 'fs-v45';
+// FS CLOUD v54.36 20 Des 2026: fs-v45 -> fs-v46 (FS CLOUD tampil di daftar APK, popup, update).
+var FS_CACHE = 'fs-v46';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=5', '/lainnya.html', '/garapan.html', '/journal.html',

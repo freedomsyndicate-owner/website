@@ -1406,14 +1406,15 @@ fsIpCheck();
                 {key:'music',name:'FS MUSIC',icon:'fs-ico-music',desc:'Musik favorit, playlist, dan unduhan offline dari HP.'},
                 {key:'tv',name:'FS TV',icon:'fs-ico-tv',desc:'Nonton TV Indonesia dan dunia langsung dari HP, ringan dan cepat.'},
                 {key:'agent',name:'FS AGENT',icon:'fs-ico-robot',desc:'Agen AI Freedom Syndicate dalam satu aplikasi Android.'},
-                {key:'game',name:'FS GAME',icon:'fs-ico-gamepad',desc:'Game Freedom Syndicate langsung dari HP.'}
+                {key:'game',name:'FS GAME',icon:'fs-ico-gamepad',desc:'Game Freedom Syndicate langsung dari HP.'},
+                {key:'cloud',name:'FS CLOUD',svg:"<svg viewBox='0 0 48 48' width='30' height='30' aria-hidden='true'><g fill='none' stroke='#E11D2E' stroke-width='4' stroke-linecap='round'><path d='M24 4a20 20 0 0 1 17.3 10'/><path d='M44 24a20 20 0 0 1-10 17.3'/><path d='M24 44A20 20 0 0 1 6.7 34'/><path d='M4 24A20 20 0 0 1 14 6.7'/></g><path d='M17 33h15a6 6 0 0 0 .8-11.9A9 9 0 0 0 15.4 24 5.5 5.5 0 0 0 17 33z' fill='#fff'/></svg>",desc:'Foto, video, dan dokumen tersimpan di Telegram kamu sendiri. Folder jadi galeri, Brankas terenkripsi, kunci PIN.'}
               ];
               var grid=document.getElementById('fsApkGrid');
               if(!grid) return;
               function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
               function card(app){
                 var el=document.createElement('article'); el.className='fs-apk-card'; el.id='fs-apk-'+app.key;
-                el.innerHTML='<span id="download-'+app.key+'" style="display:block;scroll-margin-top:90px"></span><div class="fs-apk-top"><div class="fs-apk-ico"><i class="fs-ico '+app.icon+'" aria-hidden="true"></i></div>'+
+                el.innerHTML='<span id="download-'+app.key+'" style="display:block;scroll-margin-top:90px"></span><div class="fs-apk-top"><div class="fs-apk-ico">'+(app.svg||'<i class="fs-ico '+app.icon+'" aria-hidden="true"></i>')+'</div>'+
                   '<div style="flex:1;min-width:0"><div class="fs-apk-name">'+esc(app.name)+'</div>'+
                   '<span class="fs-apk-ver" data-ver>Memuat versi&hellip;</span>'+
                   '</div></div>'+
@@ -1664,5 +1665,6 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ 
 </script>
     <script src="tv.js"></script>
 <script src="fs-v6.js?v=3" defer></script>
+<script src="fs-apk-popup.js?v=5" defer></script>
 </body>
 </html>

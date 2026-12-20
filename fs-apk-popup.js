@@ -1,4 +1,4 @@
-/* FS APK install popup v54.29 dua jalan — muncul sesuai halaman website.
+/* FS APK install popup v54.36 FS CLOUD tampil; v54.29 dua jalan — muncul sesuai halaman website.
    Versi/tautan HANYA dari config resmi per aplikasi; tidak ada fallback basi.
    Config gagal/kosong -> popup tidak menawarkan unduhan.
    Pasang: <script src="fs-apk-popup.js?v=5" defer></script> sebelum </body>. */
@@ -10,7 +10,8 @@
     music:     { name: 'FS MUSIC',     desc: 'Dengarkan musik favorit, playlist, dan unduhan offline dari HP.' },
     tv:        { name: 'FS TV',        desc: 'Nonton TV Indonesia dan dunia langsung dari HP, ringan dan cepat.' },
     agent:     { name: 'FS AGENT',     desc: 'Agen AI Freedom Syndicate dalam satu aplikasi Android.' },
-    game:      { name: 'FS GAME',      desc: 'Game Freedom Syndicate langsung dari HP.' }
+    game:      { name: 'FS GAME',      desc: 'Game Freedom Syndicate langsung dari HP.' },
+    cloud:     { name: 'FS CLOUD',     desc: 'Foto, video, dan dokumen tersimpan di Telegram kamu sendiri. Brankas terenkripsi, kunci PIN.' }
   };
 
   function appForPage(pathname, hash) {
@@ -24,6 +25,7 @@
     if (path.indexOf('trading') !== -1 || path.indexOf('chart') !== -1) return 'tradeview';
     if (path.indexOf('ai.html') !== -1) return 'agent';
     if (path.indexOf('game.html') !== -1) return 'game';
+    if (path.indexOf('tools') !== -1 && h.indexOf('cloud') !== -1) return 'cloud';
     return null;
   }
 
