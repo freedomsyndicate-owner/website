@@ -1353,40 +1353,117 @@ fsIpCheck();
         </div>
 
 <div id="download" class="tab-content">
-            <div class="tab-head fsb-section"><div class="tab-kicker">Freedom Syndicate</div><h3>DOWNLOAD APP</h3><p>Aplikasi resmi Freedom Syndicate, lebih cepat dan stabil di HP.</p></div>
-            <div class="content-box fsb-card" style="text-align:center;">
-                <div style="font-size:3rem; margin-bottom:6px; animation: float 3s infinite ease-in-out;"><i class="fs-ico fs-ico-phone" aria-hidden="true"></i></div>
-                <h3 style="margin-top:0; color: var(--primary); font-size:1.3rem; letter-spacing:2px;">FREEDOM SYNDICATE APP</h3>
-                <p style="color:#B3A9A6; font-size:0.95rem; line-height:1.7; margin-bottom: 8px;">
-                    Aplikasi resmi <b style="color:#fff;">FREEDOM SYNDICATE</b> — trading, garapan, hiburan, dan komunitas, semua dalam satu aplikasi.
-                </p>
-                <p style="color:#B3A9A6; font-size:0.78rem; letter-spacing:1px; margin-bottom: 28px;">GRATIS • RINGAN</p>
-
-                <a href="https://freedomsyndicate.my.id/freedom-syndicate.apk" target="_blank" rel="noopener noreferrer" class="mod-btn mod-btn-app">
-                    <span class="mod-btn-icon"><i class="fs-ico fs-ico-download" aria-hidden="true"></i></span>
-                    <span class="mod-btn-text">
-                        <span class="mod-btn-title">DOWNLOAD SEKARANG</span>
-                        <span class="mod-btn-sub">Freedom Syndicate App v1.1.4 (.apk)</span>
-                    </span>
-                    <span class="mod-btn-arrow">→</span>
-                </a>
-                <button id="fsPwaInstallBtn" type="button" class="mod-btn mod-btn-app" style="margin-top:12px; width:100%; font-family:inherit; cursor:pointer; text-align:left;">
+            <div class="tab-head fsb-section"><div class="tab-kicker">Freedom Syndicate</div><h3>DOWNLOAD APP</h3><p>Aplikasi resmi Freedom Syndicate untuk Android. Versi dan tautan unduh dibaca langsung dari config resmi, jadi selalu mengikuti rilis terbaru.</p></div>
+            <style>
+            .fs-apk-grid{display:grid;grid-template-columns:1fr;gap:14px;max-width:980px;margin:0 auto;padding:0 2px}
+            @media(min-width:760px){.fs-apk-grid{grid-template-columns:1fr 1fr}}
+            .fs-apk-card{position:relative;border-radius:22px;padding:20px;text-align:left;color:#fff;overflow:hidden;
+              background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(16,10,11,.72) 48%,rgba(225,29,46,.10));
+              border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);
+              box-shadow:0 22px 54px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.16)}
+            .fs-apk-top{display:flex;gap:14px;align-items:flex-start}
+            .fs-apk-ico{flex:0 0 auto;width:52px;height:52px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;
+              background:linear-gradient(150deg,rgba(225,29,46,.34),rgba(225,29,46,.08));border:1px solid rgba(255,90,105,.45);
+              box-shadow:0 10px 24px rgba(225,29,46,.28),inset 0 1px 0 rgba(255,255,255,.25)}
+            .fs-apk-name{font-weight:800;font-size:18px;line-height:1.25;letter-spacing:.2px;overflow-wrap:anywhere}
+            .fs-apk-ver{display:inline-block;margin-top:5px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#ff8b96;
+              border:1px solid rgba(255,90,105,.5);background:rgba(225,29,46,.12)}
+            .fs-apk-badge{display:inline-block;margin-top:5px;margin-left:6px;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:1px;color:#fff;
+              border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.10)}
+            .fs-apk-desc{color:rgba(255,255,255,.78);font-size:13.5px;line-height:1.6;margin:12px 0 0}
+            .fs-apk-status{color:rgba(255,255,255,.62);font-size:12.5px;line-height:1.6;margin:10px 0 0;overflow-wrap:anywhere}
+            .fs-apk-status b{color:#fff}
+            .fs-apk-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+            .fs-apk-btn{flex:1 1 160px;text-align:center;background:linear-gradient(90deg,#E11D2E,#c40f22);color:#fff;font-weight:800;text-decoration:none;
+              padding:13px 16px;border-radius:13px;font-size:15px;border:0;cursor:pointer;font-family:inherit;
+              box-shadow:0 10px 26px rgba(225,29,46,.4),inset 0 1px 0 rgba(255,255,255,.28)}
+            .fs-apk-btn[aria-disabled="true"]{background:rgba(255,255,255,.10);color:rgba(255,255,255,.55);box-shadow:none;cursor:not-allowed;pointer-events:none}
+            .fs-apk-link{flex:0 1 auto;text-align:center;color:#fff;font-weight:700;text-decoration:none;padding:13px 16px;border-radius:13px;font-size:14px;
+              border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06)}
+            .fs-apk-note{max-width:980px;margin:18px auto 0;color:rgba(255,255,255,.6);font-size:12.5px;line-height:1.7;text-align:center;padding:0 8px}
+            </style>
+            <div class="fs-apk-grid" id="fsApkGrid" aria-live="polite"></div>
+            <p class="fs-apk-note">Unduhan pertama gratis untuk pengguna baru. Bila sebuah aplikasi memakai gerbang donasi update, update berikutnya mengikuti alur donasi seikhlasnya di halaman update. Kalau muncul peringatan &quot;Install dari sumber tidak dikenal&quot;, izinkan di pengaturan HP.</p>
+            <div class="content-box fsb-card" style="text-align:center;margin-top:18px;">
+                <button id="fsPwaInstallBtn" type="button" class="mod-btn mod-btn-app" style="width:100%; font-family:inherit; cursor:pointer; text-align:left;">
                     <span class="mod-btn-icon"><i class="fs-ico fs-ico-phone" aria-hidden="true"></i></span>
                     <span class="mod-btn-text">
                         <span class="mod-btn-title">INSTAL DARI CHROME</span>
                         <span class="mod-btn-sub">Instal langsung dari Chrome (PWA)</span>
                     </span>
-                    <span class="mod-btn-arrow">→</span>
+                    <span class="mod-btn-arrow">&rarr;</span>
                 </button>
-
-                <p style="color:#B3A9A6; font-size:0.78rem; line-height:1.7; margin-top:14px;">Baru di v1.1.4: widget jadwal sholat, tekan lama layar utama → Widget → Freedom Syndicate.</p>
-
-                <p style="color:#B3A9A6; font-size:0.75rem; line-height:1.6; margin-top:20px;">
-                    Kalau muncul peringatan "Install dari sumber tidak dikenal", izinkan di pengaturan HP.
-                </p>
-                    <p id="fsPwaHint" style="color:#B3A9A6; font-size:0.78rem; line-height:1.7; margin-top:14px;"><i class="fs-ico fs-ico-phone" aria-hidden="true"></i> Tanpa APK juga bisa: buka situs ini di Chrome → titik tiga → <b style="color:#fff;">Instal aplikasi</b>, langsung jadi aplikasi di HP.</p>
-
+                <p id="fsPwaHint" style="color:#B3A9A6; font-size:0.78rem; line-height:1.7; margin-top:14px;">Tanpa APK juga bisa: buka situs ini di Chrome, titik tiga, <b style="color:#fff;">Instal aplikasi</b>, langsung jadi aplikasi di HP.</p>
             </div>
+            <script>
+            (function(){
+              'use strict';
+              var CONFIG_BASE='https://freedomsyndicatecloud-default-rtdb.firebaseio.com/config/panel/';
+              var APPS=[
+                {key:'tradeview',name:'FS TradeView',icon:'fs-ico-trending-up',desc:'Chart, watchlist, dan analisa trading langsung dari HP.'},
+                {key:'music',name:'FS MUSIC',icon:'fs-ico-music',desc:'Musik favorit, playlist, dan unduhan offline dari HP.'},
+                {key:'tv',name:'FS TV',icon:'fs-ico-tv',desc:'Nonton TV Indonesia dan dunia langsung dari HP, ringan dan cepat.'},
+                {key:'agent',name:'FS AGENT',icon:'fs-ico-robot',desc:'Agen AI Freedom Syndicate dalam satu aplikasi Android.'},
+                {key:'game',name:'FS GAME',icon:'fs-ico-gamepad',desc:'Game Freedom Syndicate langsung dari HP.'},
+                {key:'panel',name:'FS PANEL',icon:'fs-ico-shield',desc:'Panel khusus Owner. Tidak ada unduhan publik untuk aplikasi ini.',ownerOnly:true}
+              ];
+              var grid=document.getElementById('fsApkGrid');
+              if(!grid) return;
+              function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+              function card(app){
+                var el=document.createElement('article'); el.className='fs-apk-card'; el.id='fs-apk-'+app.key;
+                el.innerHTML='<div class="fs-apk-top"><div class="fs-apk-ico"><i class="fs-ico '+app.icon+'" aria-hidden="true"></i></div>'+
+                  '<div style="flex:1;min-width:0"><div class="fs-apk-name">'+esc(app.name)+'</div>'+
+                  '<span class="fs-apk-ver" data-ver>Memuat versi&hellip;</span>'+
+                  (app.ownerOnly?'<span class="fs-apk-badge">KHUSUS OWNER</span>':'')+'</div></div>'+
+                  '<p class="fs-apk-desc">'+esc(app.desc)+'</p>'+
+                  '<p class="fs-apk-status" data-status>Memeriksa config resmi&hellip;</p>'+
+                  '<div class="fs-apk-actions" data-actions></div>';
+                grid.appendChild(el); return el;
+              }
+              function fetchConfig(key){
+                var opts={cache:'no-store'}; var timer=null;
+                if(window.AbortController){var c=new AbortController();opts.signal=c.signal;timer=setTimeout(function(){c.abort();},6000);}
+                return fetch(CONFIG_BASE+key+'.json',opts).then(function(r){
+                  if(!r.ok) throw new Error('config'); return r.json();
+                }).then(function(cfg){ if(timer)clearTimeout(timer); return cfg; },
+                        function(e){ if(timer)clearTimeout(timer); throw e; });
+              }
+              APPS.forEach(function(app){
+                var el=card(app);
+                var verEl=el.querySelector('[data-ver]'), stEl=el.querySelector('[data-status]'), actEl=el.querySelector('[data-actions]');
+                fetchConfig(app.key).then(function(cfg){
+                  var valid=cfg && typeof cfg==='object' && typeof cfg.latestVersion==='string' && cfg.latestVersion &&
+                            typeof cfg.apkUrl==='string' && cfg.apkUrl.indexOf('https://')===0;
+                  if(!valid){
+                    verEl.textContent='Versi terbaru belum diumumkan';
+                    stEl.textContent='Config resmi belum mengumumkan versi untuk aplikasi ini.';
+                    if(!app.ownerOnly) actEl.innerHTML='<span class="fs-apk-btn" aria-disabled="true">Belum tersedia</span>';
+                    return;
+                  }
+                  verEl.textContent='v'+cfg.latestVersion;
+                  if(cfg.maintenance===true){
+                    stEl.innerHTML='<b>Sedang perawatan.</b> '+esc(cfg.maintenanceMessage||'Unduhan ditutup sementara, silakan coba lagi nanti.');
+                    if(!app.ownerOnly) actEl.innerHTML='<span class="fs-apk-btn" aria-disabled="true">Unduhan ditutup</span>';
+                    return;
+                  }
+                  if(app.ownerOnly){
+                    stEl.textContent='Khusus Owner, tanpa unduhan publik.';
+                    return;
+                  }
+                  stEl.innerHTML=cfg.updateDonationRequired===true
+                    ? 'Unduhan pertama gratis. <b>Update berikutnya</b> mengikuti gerbang donasi seikhlasnya di halaman update.'
+                    : 'Android. Update langsung dari dalam aplikasi.';
+                  actEl.innerHTML='<a class="fs-apk-btn" href="'+esc(cfg.apkUrl)+'" rel="noopener">Unduh APK</a>'+
+                    '<a class="fs-apk-link" href="update.html?app='+app.key+'">Info update</a>';
+                }).catch(function(){
+                  verEl.textContent='Versi terbaru belum diumumkan';
+                  stEl.textContent='Config resmi gagal dimuat. Coba muat ulang halaman ini.';
+                  if(!app.ownerOnly) actEl.innerHTML='<span class="fs-apk-btn" aria-disabled="true">Belum tersedia</span>';
+                });
+              });
+            })();
+            </script>
         </div>
             <footer class="fs-footer">
   <div class="fs-footer__wrap">
