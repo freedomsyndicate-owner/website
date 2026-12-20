@@ -187,7 +187,7 @@ footer{border-top:1px solid var(--fs-line);padding:14px 16px;font-size:12px;colo
   <!-- QUANT -->
   <section id="tab-quant" class="panel">
     <h2>Quant &mdash; Indikator</h2>
-    <p style="margin:0 0 4px">17 indikator yang sama dengan mesin chart FS TradeView. Status di bawah dibaca dari pengaturan chart yang sebenarnya di perangkat ini &mdash; ketuk Pasang/Lepas untuk mengubahnya, lalu buka Chart untuk melihatnya.</p>
+    <p style="margin:0 0 4px">45 indikator yang sama dengan mesin chart FS TradeView. Status di bawah dibaca dari pengaturan chart yang sebenarnya di perangkat ini &mdash; ketuk Pasang/Lepas untuk mengubahnya, lalu buka Chart untuk melihatnya.</p>
     <p class="meta" id="quantMeta">Membaca status indikator&hellip;</p>
     <div class="ind-grid" id="indGrid"></div>
 
@@ -209,6 +209,7 @@ footer{border-top:1px solid var(--fs-line);padding:14px 16px;font-size:12px;colo
     <h2>Peringatan Harga</h2>
     <p style="margin:0">Buat peringatan harga untuk simbol di Watchlist. Daftar yang sama dipakai di chart &mdash; peringatan yang dibuat di sini tampil di chart dan sebaliknya. Dicek tiap 15 detik terhadap harga live selama halaman terbuka.</p>
     <p style="margin:10px 0 0"><button type="button" class="btn ghost small" id="notifBtn">Aktifkan notifikasi browser</button> <span class="meta" id="notifState"></span></p>
+    <p style="margin:8px 0 0"><button type="button" class="btn ghost small" id="voiceAlertBtn" aria-pressed="false">Voice Alert: Nonaktif</button> <span class="meta">Suara dibacakan saat peringatan kena selama halaman/chart terbuka &mdash; bukan notifikasi push saat halaman tertutup. Pilihan tersimpan di perangkat (dibaca chart).</span></p>
     <form id="alertForm" class="alert-form">
       <select id="alSym" aria-label="Simbol"></select>
       <select id="alCond" aria-label="Kondisi">
@@ -282,6 +283,25 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
       <p class="err" id="posErr"></p>
       <p style="margin:0 0 10px"><button type="button" class="btn ghost small" id="posCheck">Periksa status dari harga feed</button> <span class="meta" id="posMeta"></span></p>
       <ul class="plus-list" id="posList"></ul>
+    </div>
+
+    <div class="card plus-card" id="paperCard" style="border:2px dashed var(--fs-accent)">
+      <h2>Paper Trading <span style="background:var(--fs-accent);color:#fff;border-radius:8px;padding:2px 10px;font-size:13px;vertical-align:2px">PAPER &mdash; BUKAN UANG ASLI</span></h2>
+      <p class="note" style="margin-top:0">Latihan dengan saldo virtual $10.000. <b>Bukan eksekusi broker, bukan order MT5, tidak ada uang asli yang bergerak.</b> Harga masuk/keluar hanya dari harga feed segar saat tombol ditekan &mdash; bila feed gagal, buka/tutup ditolak (harga cache tidak dipakai untuk transaksi).</p>
+      <p class="note" style="margin-top:6px">Aturan margin sederhana: nilai posisi (qty &times; harga masuk) tidak boleh melebihi saldo bebas. Saldo bebas = saldo &minus; nilai posisi paper yang sedang terbuka. P&amp;L LONG = (harga kini &minus; harga masuk) &times; qty; SHORT kebalikannya. Tutup posisi: saldo berubah sebesar P&amp;L.</p>
+      <p style="margin:12px 0 4px;font-size:16px">Saldo virtual: <b id="paperBalance">$10,000.00</b> <span class="meta" id="paperSummary"></span></p>
+      <form class="plus-form" id="paperForm">
+        <select id="paperSym" aria-label="Symbol paper trading"></select>
+        <select id="paperSide" aria-label="Arah paper"><option>LONG</option><option>SHORT</option></select>
+        <input id="paperQty" type="number" step="any" min="0" placeholder="Qty (unit)" aria-label="Qty unit">
+        <button type="submit" class="btn" id="paperOpen">Buka Posisi Paper</button>
+      </form>
+      <p class="err" id="paperErr"></p>
+      <p style="margin:0 0 10px"><button type="button" class="btn ghost small" id="paperCheck">Periksa P&amp;L dari harga feed segar</button> <button type="button" class="btn ghost small" id="paperReset">Reset saldo ke $10.000</button> <span class="meta" id="paperMeta"></span></p>
+      <p class="meta" style="margin:0 0 6px">Posisi paper terbuka</p>
+      <ul class="plus-list" id="paperList"></ul>
+      <p class="meta" style="margin:10px 0 6px">Riwayat paper (sudah ditutup)</p>
+      <ul class="plus-list" id="paperHistory"></ul>
     </div>
   </section>
 </main>
@@ -513,14 +533,22 @@ async function refreshWL(){
 }
 refreshWL(); setInterval(refreshWL,30000);
 
-/* ---- quant: 17 indikator sama dengan chart, status dari prefs chart ---- */
+/* ---- quant: 45 indikator sama dengan chart, status dari prefs chart ---- */
 var INDS=[
   ['ma','MA20','Rata-rata 20 candle'],['ma5','MA5','Rata-rata 5 candle'],['ma10','MA10','Rata-rata 10 candle'],
   ['ma30','MA30','Rata-rata 30 candle'],['ma60','MA60','Rata-rata 60 candle'],['ema','EMA50','EMA 50'],
   ['ema21','EMA21','EMA 21'],['sma100','SMA100','SMA 100'],['sma200','SMA200','SMA 200'],['bb','BB 20,2','Bollinger Bands'],
   ['vwap','VWAP','Volume Weighted Avg Price'],['vol','Volume','Volume candle'],['rsi','RSI 14','Relative Strength Index'],
   ['macd','MACD','Moving Average Convergence Divergence'],['stoch','Stoch 14,3','Stochastic Oscillator'],
-  ['vp','Volume Profile','Distribusi volume per harga'],['fp','Footprint','Alur order per candle']
+  ['vp','Volume Profile','Distribusi volume per harga'],['fp','Footprint','Alur order per candle'],
+  ['wma','WMA 20','Tren'],['hma','HMA 20','Tren'],['dema','DEMA 20','Tren'],['tema','TEMA 20','Tren'],
+  ['ichimoku','Ichimoku','Tren'],['supertrend','Supertrend','Tren'],['psar','Parabolic SAR','Tren'],
+  ['donchian','Donchian 20','Volatilitas'],['keltner','Keltner','Volatilitas'],['pivot','Pivot Points','Struktur'],
+  ['fvg','FVG','Struktur'],['ob','Order Block','Struktur'],['bos','BOS / CHoCH','Struktur'],
+  ['atr','ATR 14','Volatilitas'],['adx','ADX 14','Tren'],['cci','CCI 20','Momentum'],['willr','Williams %R','Momentum'],
+  ['roc','ROC 12','Momentum'],['mom','Momentum 10','Momentum'],['mfi','MFI 14','Volume'],['obv','OBV','Volume'],
+  ['cmf','CMF 20','Volume'],['aroon','Aroon 25','Tren'],['uo','Ultimate Oscillator','Momentum'],['trix','TRIX 15','Momentum'],
+  ['ppo','PPO','Momentum'],['kst','KST','Momentum'],['elder','Elder Ray','Momentum']
 ];
 function loadChartPrefs(){ try{ return JSON.parse(localStorage.getItem('fs_chart_prefs_v1')||'{}'); }catch(e){ return {}; } }
 function renderQuant(){
@@ -536,7 +564,7 @@ function renderQuant(){
       +'<button type="button" class="btn ghost small" data-ind-toggle="'+key+'">'+(on?'Lepas':'Pasang')+'</button></div>';
   }
   document.getElementById('indGrid').innerHTML=html;
-  document.getElementById('quantMeta').textContent=activeN+' dari 17 indikator aktif di chart perangkat ini.';
+  document.getElementById('quantMeta').textContent=activeN+' dari '+INDS.length+' indikator aktif di chart perangkat ini.';
   var btns=document.querySelectorAll('[data-ind-toggle]');
   for(var j=0;j<btns.length;j++){
     btns[j].addEventListener('click',function(){
@@ -613,17 +641,43 @@ function notifyAlert(it,cur){
     }
   }catch(e){}
 }
+function escA(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+/* Label terbaca untuk semua tipe alert fs_alerts_v1: harga (dibuat di sini),
+   garis tren & indikator (dibuat bagian chart). Field dibaca toleran. */
+function alertTypeLabel(it){
+  var t=String(it.type||it.kind||it.alertType||'').toLowerCase();
+  if(t.indexOf('trend')>=0||t.indexOf('garis')>=0||it.lineId||it.trendId||it.drawingId) return 'Garis tren';
+  if(t.indexOf('ind')>=0||it.indicator||it.ind) return 'Indikator'+((it.indicator||it.ind)?' '+String(it.indicator||it.ind).toUpperCase():'');
+  return 'Harga';
+}
+function alertDetail(it){
+  var cond=String(it.cond||it.condition||'').replace(/_/g,' ').trim();
+  var dirTxt=it.dir>=0?'naik ke atas':'turun ke bawah';
+  var priceTxt=isFinite(+it.price)&&+it.price>0?fmt(+it.price,2):'';
+  var base=cond?cond+(priceTxt?' '+priceTxt:''):dirTxt+(priceTxt?' '+priceTxt:'');
+  var extra=it.label||it.name||it.note||'';
+  return base+(extra?' · '+extra:'');
+}
+function voiceAlertOn(){ try{ var v=localStorage.getItem('fs_voice_alert_v1'),w=localStorage.getItem('fs_alert_voice_v1'); return v==='1'||v==='true'||w==='1'; }catch(e){ return false; } }
+function speakAlert(it,cur){
+  if(!voiceAlertOn()) return;
+  try{
+    if(!window.speechSynthesis) return;
+    var u=new SpeechSynthesisUtterance('Peringatan '+alertTypeLabel(it)+' '+normSym(it.sym)+' kena'+(cur!=null?', harga '+fmt(cur,2):''));
+    u.lang='id-ID'; window.speechSynthesis.speak(u);
+  }catch(e){}
+}
 function renderAlerts(){
   var a=loadAlerts();
   document.getElementById('alertCount').textContent=String(a.length);
   var list=document.getElementById('alertList');
-  if(!a.length){ list.innerHTML='<li class="empty">Belum ada peringatan. Tambahkan satu di atas.</li>'; return; }
+  if(!a.length){ list.innerHTML='<li class="empty">Belum ada peringatan. Tambahkan satu di atas, atau buat alert garis tren/indikator di chart.</li>'; return; }
   var html='';
   for(var i=0;i<a.length;i++){
     var it=a[i];
     var cur=latest[normSym(it.sym)]?latest[normSym(it.sym)].p:null;
     var hit=!!it.hitAt||alertHit(it,cur);
-    html+='<li class="'+(hit?'triggered':'')+'"><b>'+normSym(it.sym)+'</b><span>'+(it.dir>=0?'naik ke atas':'turun ke bawah')+' '+fmt(it.price,2)+'</span>'
+    html+='<li class="'+(hit?'triggered':'')+'"><b>'+escA(normSym(it.sym))+'</b><span class="pill">'+escA(alertTypeLabel(it))+'</span><span>'+escA(alertDetail(it))+'</span>'
       +'<span class="st'+(hit?' hit':'')+'">'+(hit?'KENA':(cur!=null?'harga kini '+fmt(cur,2):'menunggu harga'))+'</span>'
       +'<button type="button" class="btn ghost small" data-del="'+i+'">Hapus</button></li>';
   }
@@ -639,7 +693,7 @@ function checkAlerts(){
   var a=loadAlerts(), changed=false;
   a.forEach(function(it){
     var cur=latest[normSym(it.sym)]?latest[normSym(it.sym)].p:null;
-    if(!it.hitAt&&alertHit(it,cur)){ it.hitAt=Date.now(); changed=true; beepAlert(); notifyAlert(it,cur); }
+    if(!it.hitAt&&alertHit(it,cur)){ it.hitAt=Date.now(); changed=true; beepAlert(); notifyAlert(it,cur); speakAlert(it,cur); }
   });
   if(changed) saveAlerts(a);
   renderAlerts();
@@ -667,6 +721,17 @@ document.getElementById('alertForm').addEventListener('submit',function(ev){
   show();
 })();
 renderAlerts();
+(function(){
+  var btn=document.getElementById('voiceAlertBtn'); if(!btn) return;
+  function show(){ var on=voiceAlertOn(); btn.textContent='Voice Alert: '+(on?'Aktif':'Nonaktif'); btn.setAttribute('aria-pressed',String(on)); }
+  btn.addEventListener('click',function(){
+    var on=!voiceAlertOn();
+    try{ localStorage.setItem('fs_voice_alert_v1',on?'1':'0');localStorage.setItem('fs_alert_voice_v1',on?'1':'0'); }catch(e){}
+    show();
+    if(on){ try{ if(window.speechSynthesis){ var u=new SpeechSynthesisUtterance('Voice Alert aktif'); u.lang='id-ID'; window.speechSynthesis.speak(u); } }catch(e){} }
+  });
+  show();
+})();
 setInterval(checkAlerts,15000);
 window.addEventListener('storage',function(e){ if(e.key===LS_KEY) renderAlerts(); });
 
@@ -761,8 +826,8 @@ document.getElementById('tplForm').addEventListener('submit',function(e){
  save('fs_chart_templates_v1',a.slice(0,30));err.textContent='Template "'+name+'" tersimpan.';document.getElementById('tplName').value='';renderTpl();
 });
 renderTpl();
-var FAV_IND=[['ma','MA20'],['ema','EMA50'],['rsi','RSI 14'],['macd','MACD'],['bb','BB 20,2'],['vwap','VWAP'],['vol','Volume'],['vp','Volume Profile'],['fp','Footprint']];
-var FAV_TOOLS=[['tl','Garis Tren'],['hl','Garis Horizontal'],['rc','Kotak'],['fb','Fib Retracement'],['sd','Supply'],['dm','Demand'],['pos','Posisi Long/Short'],['avwap','Anchored VWAP'],['fvrp','Volume Profile']];
+var FAV_IND=[['ma','MA20'],['ema','EMA50'],['rsi','RSI 14'],['macd','MACD'],['bb','BB 20,2'],['vwap','VWAP'],['vol','Volume'],['vp','Volume Profile'],['fp','Footprint'],['ichimoku','Ichimoku'],['supertrend','Supertrend'],['atr','ATR 14'],['adx','ADX 14'],['fvg','FVG'],['ob','Order Block']];
+var FAV_TOOLS=[['tl','Garis Tren'],['hl','Garis Horizontal'],['rc','Kotak'],['fb','Fib Retracement'],['sd','Supply'],['dm','Demand'],['pos','Posisi Long/Short'],['avwap','Anchored VWAP'],['fvrp','Volume Profile'],['chan','Kanal Paralel'],['pitch','Pitchfork'],['ruler','Penggaris'],['elliott','Elliott Wave'],['harmonic','Harmonic XABCD'],['arrow','Panah']];
 function renderFav(elId,items,key){
  var fav=ls(key,[]),el=document.getElementById(elId);
  el.innerHTML=items.map(function(x){return '<button type="button" class="chipbtn'+(fav.indexOf(x[0])>=0?' on':'')+'" data-fav="'+esc(x[0])+'" aria-pressed="'+(fav.indexOf(x[0])>=0)+'">'+(fav.indexOf(x[0])>=0?'★ ':'☆ ')+esc(x[1])+'</button>';}).join('');
@@ -818,7 +883,107 @@ document.getElementById('posCheck').addEventListener('click',async function(){
  meta.textContent=checked+' posisi diperiksa dari harga feed segar'+(staleN?' · '+staleN+' memakai '+staleLbl+' — status tidak diubah dari harga lama':'')+(unknown?' · '+unknown+' belum ada harga (feed mati)':'')+'.';
 });
 renderPos();
-window.addEventListener('storage',function(e){if(e.key==='fs_positions_v1')renderPos();if(e.key==='fs_chart_templates_v1')renderTpl();});
+window.addEventListener('storage',function(e){if(e.key==='fs_positions_v1')renderPos();if(e.key==='fs_chart_templates_v1')renderTpl();if(e.key==='fs_paper_v1')renderPaper();});
+
+/* ---- Paper Trading $10.000 (PAPER — BUKAN UANG ASLI, bukan eksekusi) ----
+   Transaksi HANYA memakai quote segar window.fsTvFreshQuote. Cache
+   fs_tv_last tidak pernah dipakai untuk buka/tutup/P&L transaksi. */
+var PAPER_KEY='fs_paper_v1',PAPER_START=10000;
+function paperState(){
+ var s=ls(PAPER_KEY,null);
+ if(!s||typeof s!=='object'||!isFinite(+s.balance))s={balance:PAPER_START,positions:[],history:[]};
+ if(!Array.isArray(s.positions))s.positions=[];
+ if(!Array.isArray(s.history))s.history=[];
+ s.balance=+s.balance;
+ s.positions=s.positions.filter(function(x){return x&&x.sym&&isFinite(+x.qty)&&+x.qty>0&&isFinite(+x.entry)&&+x.entry>0;});
+ return s;
+}
+function paperSave(s){save(PAPER_KEY,s);}
+function money(n){n=+n;var sign=n<0?'-':'';return sign+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function paperPnl(x,price){return (x.side==='SHORT'?(x.entry-price):(price-x.entry))*x.qty;}
+async function paperFresh(sym){
+ /* Hanya feed segar; gagal = null (penolakan jujur di pemanggil). */
+ try{
+  if(!window.fsTvFreshQuote)return null;
+  var q=await window.fsTvFreshQuote(sym);
+  if(q&&isFinite(+q.p)&&+q.p>0)return{p:+q.p,src:q.src||'feed'};
+ }catch(e){}
+ return null;
+}
+document.getElementById('paperSym').innerHTML=POS_SYMS.map(function(x){return '<option>'+x+'</option>';}).join('');
+function renderPaper(){
+ var s=paperState();
+ var used=s.positions.reduce(function(a,x){return a+x.qty*x.entry;},0);
+ var runPnl=0,runN=0;
+ s.positions.forEach(function(x){if(x.last!=null&&isFinite(+x.last)){runPnl+=paperPnl(x,+x.last);runN++;}});
+ document.getElementById('paperBalance').textContent=money(s.balance);
+ document.getElementById('paperSummary').textContent='· terpakai '+money(used)+' · bebas '+money(s.balance-used)+(runN?' · P&L berjalan '+money(runPnl)+' ('+runN+' posisi dari harga segar terakhir diperiksa)':' · P&L berjalan belum diperiksa');
+ document.getElementById('paperList').innerHTML=s.positions.length?s.positions.map(function(x,i){
+  var pnlTxt=(x.last!=null&&isFinite(+x.last))?(' · harga segar terakhir '+fmtP(x.last)+' ('+esc(x.lastSrc||'feed')+' '+esc(x.lastAt?new Date(x.lastAt).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'')+' WIB'+(x.lastStale?' — feed gagal saat periksa terakhir, P&L tidak diperbarui':'')+') · P&L <b class="'+(paperPnl(x,+x.last)>=0?'up':'down')+'">'+money(paperPnl(x,+x.last))+'</b>'):' · P&L belum diperiksa — tekan Periksa';
+  return '<li><span class="grow"><b>'+esc(x.side)+' '+esc(x.sym)+'</b> · qty '+esc(x.qty)+' · masuk '+fmtP(x.entry)+' ('+esc(x.src||'feed segar')+') · nilai '+money(x.qty*x.entry)+pnlTxt+'<br><span class="meta">PAPER — bukan uang asli, bukan eksekusi broker</span></span><button type="button" class="btn ghost small" data-paper-close="'+i+'">Tutup posisi</button></li>';
+ }).join(''):'<li><span class="grow">Belum ada posisi paper terbuka.</span></li>';
+ document.getElementById('paperHistory').innerHTML=s.history.length?s.history.slice(0,20).map(function(x){
+  return '<li><span class="grow"><b>'+esc(x.side)+' '+esc(x.sym)+'</b> · qty '+esc(x.qty)+' · masuk '+fmtP(x.entry)+' → keluar '+fmtP(x.exit)+' · P&L <b class="'+(x.pnl>=0?'up':'down')+'">'+money(x.pnl)+'</b><br><span class="meta">Ditutup '+esc(new Date(x.closedAt).toLocaleString('id-ID'))+' WIB · PAPER</span></span></li>';
+ }).join(''):'<li><span class="grow">Riwayat paper masih kosong.</span></li>';
+ document.querySelectorAll('[data-paper-close]').forEach(function(b){b.addEventListener('click',function(){closePaper(+b.getAttribute('data-paper-close'),b);});});
+}
+document.getElementById('paperForm').addEventListener('submit',async function(e){
+ e.preventDefault();
+ var err=document.getElementById('paperErr'),meta=document.getElementById('paperMeta'),btn=document.getElementById('paperOpen');
+ var sym=document.getElementById('paperSym').value,side=document.getElementById('paperSide').value,qty=+document.getElementById('paperQty').value;
+ err.textContent='';
+ if(!isFinite(qty)||qty<=0){err.textContent='Qty harus angka di atas 0.';return;}
+ btn.disabled=true;meta.textContent='Mengambil harga feed segar '+sym+'…';
+ var q=await paperFresh(sym);
+ btn.disabled=false;
+ if(!q){err.textContent='Feed '+sym+' gagal — posisi paper TIDAK dibuka. Harga cache tidak dipakai untuk transaksi. Coba lagi saat feed hidup.';meta.textContent='';return;}
+ var s=paperState();
+ var used=s.positions.reduce(function(a,x){return a+x.qty*x.entry;},0);
+ var free=s.balance-used,notional=qty*q.p;
+ if(notional>free){err.textContent='Saldo bebas tidak cukup: nilai posisi '+money(notional)+' (qty '+qty+' × '+fmtP(q.p)+') melebihi saldo bebas '+money(free)+'. Kecilkan qty.';meta.textContent='';return;}
+ s.positions.unshift({id:Math.random().toString(36).slice(2,9),sym:sym,side:side,qty:qty,entry:q.p,src:q.src+' segar',at:Date.now(),last:q.p,lastSrc:q.src,lastAt:Date.now(),lastStale:false});
+ paperSave(s);renderPaper();
+ meta.textContent='Posisi paper '+side+' '+sym+' dibuka di '+fmtP(q.p)+' ('+q.src+' segar). PAPER — bukan uang asli.';
+});
+async function closePaper(i,btn){
+ var err=document.getElementById('paperErr'),meta=document.getElementById('paperMeta');
+ var s=paperState(),x=s.positions[i];if(!x)return;
+ err.textContent='';if(btn)btn.disabled=true;
+ meta.textContent='Mengambil harga feed segar '+x.sym+' untuk menutup…';
+ var q=await paperFresh(x.sym);
+ if(btn)btn.disabled=false;
+ if(!q){err.textContent='Feed '+x.sym+' gagal — posisi paper TIDAK ditutup dan saldo tidak berubah. Harga cache tidak dipakai untuk transaksi.';meta.textContent='';return;}
+ s=paperState();x=s.positions[i];if(!x)return;
+ var pnl=paperPnl(x,q.p);
+ s.balance=Math.round((s.balance+pnl)*100)/100;
+ s.positions.splice(i,1);
+ s.history.unshift({sym:x.sym,side:x.side,qty:x.qty,entry:x.entry,exit:q.p,pnl:Math.round(pnl*100)/100,src:q.src,at:x.at,closedAt:Date.now()});
+ s.history=s.history.slice(0,100);
+ paperSave(s);renderPaper();
+ meta.textContent='Posisi paper '+x.side+' '+x.sym+' ditutup di '+fmtP(q.p)+' ('+q.src+' segar), P&L '+money(pnl)+'. Saldo virtual kini '+money(s.balance)+'.';
+}
+document.getElementById('paperCheck').addEventListener('click',async function(){
+ var meta=document.getElementById('paperMeta'),err=document.getElementById('paperErr');err.textContent='';
+ var s=paperState();
+ if(!s.positions.length){meta.textContent='Tidak ada posisi paper terbuka untuk diperiksa.';return;}
+ meta.textContent='Memeriksa harga feed segar…';
+ var ok=0,fail=0;
+ for(var i=0;i<s.positions.length;i++){
+  var x=s.positions[i],q=await paperFresh(x.sym);
+  if(q){x.last=q.p;x.lastSrc=q.src;x.lastAt=Date.now();x.lastStale=false;ok++;}
+  else{x.lastStale=true;fail++;}
+ }
+ paperSave(s);renderPaper();
+ meta.textContent=ok+' posisi diperbarui dari harga feed segar'+(fail?' · '+fail+' feed gagal — P&L-nya tidak diperbarui dari harga lama/cache':'')+'.';
+});
+document.getElementById('paperReset').addEventListener('click',function(){
+ if(!window.confirm('Reset Paper Trading ke saldo virtual $10.000? Posisi paper terbuka dan riwayat paper di perangkat ini akan dihapus. Ini bukan uang asli.'))return;
+ paperSave({balance:PAPER_START,positions:[],history:[]});
+ renderPaper();
+ document.getElementById('paperErr').textContent='';
+ document.getElementById('paperMeta').textContent='Paper Trading direset: saldo virtual $10,000.00, posisi dan riwayat kosong.';
+});
+renderPaper();
 })();
 </script>
 <script src="fs-v6.js?v=3" defer></script>

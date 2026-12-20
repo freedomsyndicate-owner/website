@@ -300,9 +300,32 @@
         // aktif — MA20/Volume tidak lagi menyala sendiri. Yang mau pakai tinggal
         // klik tombol Indikator lalu pilih. Migrasi sekali di bawah membersihkan
         // pilihan lama yang tersimpan (localStorage + RTDB) supaya semua bersih.
+        // v54.25 Bagian A: indikator tambahan, semua dihitung dari candle
+        // termuat (indCalc). kind: overlay = di chart utama, osc = panel
+        // osilator sendiri (bertumpuk, tidak saling menghapus).
+        // param = periode bawaan; overlay ber-param bisa dipasang >1 instans.
+        const IND_NEW = [
+            ['wma','WMA 20','Tren','overlay','#facc15',20],['hma','HMA 20','Tren','overlay','#4ade80',20],
+            ['dema','DEMA 20','Tren','overlay','#f472b6',20],['tema','TEMA 20','Tren','overlay','#c084fc',20],
+            ['ichimoku','Ichimoku 9,26,52','Tren','overlay','#e5e7eb',0],['supertrend','Supertrend 10,3','Tren','overlay','#22c55e',10],
+            ['psar','Parabolic SAR','Tren','overlay','#f5c542',0],['donchian','Donchian 20','Volatilitas','overlay','#38bdf8',20],
+            ['keltner','Keltner 20,2','Volatilitas','overlay','#fb923c',20],['pivot','Pivot Points','Struktur','overlay','#f5c542',0],
+            ['fvg','FVG (Fair Value Gap)','Struktur','overlay','#4ade80',0],['ob','Order Block','Struktur','overlay','#f472b6',0],
+            ['bos','BOS / CHoCH','Struktur','overlay','#ffffff',0],
+            ['atr','ATR 14','Volatilitas','osc','#fb923c',14],['adx','ADX 14','Tren','osc','#f5c542',14],
+            ['cci','CCI 20','Momentum','osc','#38bdf8',20],['willr','Williams %R 14','Momentum','osc','#c084fc',14],
+            ['roc','ROC 12','Momentum','osc','#4ade80',12],['mom','Momentum 10','Momentum','osc','#f472b6',10],
+            ['mfi','MFI 14','Volume','osc','#facc15',14],['obv','OBV','Volume','osc','#38bdf8',0],
+            ['cmf','CMF 20','Volume','osc','#4ade80',20],['aroon','Aroon 25','Tren','osc','#22c55e',25],
+            ['uo','Ultimate Oscillator','Momentum','osc','#e5e7eb',0],['trix','TRIX 15','Momentum','osc','#fb923c',15],
+            ['ppo','PPO 12,26,9','Momentum','osc','#2962ff',0],['kst','KST','Momentum','osc','#f472b6',0],
+            ['elder','Elder Ray 13','Momentum','osc','#22c55e',13]
+        ];
+        const IND_NEW_MAP = {}; IND_NEW.forEach(x => { IND_NEW_MAP[x[0]] = { label: x[1], cat: x[2], kind: x[3], color: x[4], param: x[5] }; });
         const DEFIND = { ma: false, ema: false, rsi: false, vol: false, ema21: false, sma100: false, sma200: false, bb: false, macd: false, stoch: false, vwap: false, vp: false, ma5: false, ma10: false, ma30: false, ma60: false, fp: false };
+        IND_NEW.forEach(x => { DEFIND[x[0]] = false; });
         const prefs = Object.assign({ mode: 'mine', tf: '15', pair: 'XAUUSD', chartType: 'candle', layout: 1, theme: 'dark', src: 'ex', ind: Object.assign({}, DEFIND) }, lsGet(PK, {}));
-        function normInd() { if (!prefs.ind) prefs.ind = {}; if (!prefs.indHidden || typeof prefs.indHidden !== 'object') prefs.indHidden = {}; Object.keys(DEFIND).forEach(k => { if (typeof prefs.ind[k] !== 'boolean') prefs.ind[k] = DEFIND[k]; }); if ([1, 2, 4].indexOf(prefs.layout) < 0) prefs.layout = 1; if (prefs.theme !== 'light') prefs.theme = 'dark'; if (['candle','heikin','hollow','line','area','baseline','bars','renko','kagi','linebreak','pf'].indexOf(prefs.chartType) < 0) prefs.chartType = 'candle'; if (['td', 'ex', 'bin', 'cb', 'kr'].indexOf(prefs.src) < 0) prefs.src = 'td'; }
+        function normInd() { if (!prefs.ind) prefs.ind = {}; if (!prefs.indHidden || typeof prefs.indHidden !== 'object') prefs.indHidden = {}; Object.keys(DEFIND).forEach(k => { if (typeof prefs.ind[k] !== 'boolean') prefs.ind[k] = DEFIND[k]; }); if ([1, 2, 4].indexOf(prefs.layout) < 0) prefs.layout = 1; if (prefs.theme !== 'light') prefs.theme = 'dark'; if (['candle','heikin','hollow','line','area','baseline','bars','renko','kagi','linebreak','pf'].indexOf(prefs.chartType) < 0) prefs.chartType = 'candle'; if (['td', 'ex', 'bin', 'cb', 'kr'].indexOf(prefs.src) < 0) prefs.src = 'td'; if (!Array.isArray(prefs.indExtra)) prefs.indExtra = []; prefs.indExtra = prefs.indExtra.filter(x => x && IND_NEW_MAP[x.key] && IND_NEW_MAP[x.key].kind === 'overlay' && IND_NEW_MAP[x.key].param > 0 && isFinite(+x.period) && +x.period >= 2 && +x.period <= 500).slice(0, 12); }
         normInd();
         prefs.mode = 'mine';
         if (!prefs.ind) prefs.ind = Object.assign({}, DEFIND); normInd();
@@ -371,7 +394,7 @@
         function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = () => no(new Error('x')); document.head.appendChild(s); }); }
         async function ensureLWC() { if (window.LightweightCharts) return true; for (const u of LWC_URLS) { try { await loadScript(u); if (window.LightweightCharts) return true; } catch (e) {} } return false; }
 
-        const S = { id: 0, alive: false, tool: 'hand', dr: [], D: [], first: null, prev: null, fresh: false, down: null, color: '#38bdf8', sig: '', saveT: null, maS: null, emaS: null, volS: null, bbU: null, bbM: null, bbL: null, ema21S: null, sma100S: null, sma200S: null, ma5S: null, ma10S: null, ma30S: null, ma60S: null, vwapS: null, vpLines: [], rsiChart: null, rsiS: null, rsiEl: null, oscChart: null, oscS: null, oscS2: null, oscH: null, oscEl: null, oscKind: null, head: null, tick: null, bsEl: null, fpEl: null, ex: null, cb: null, kr: null, vsrc: null, yh: false, alerts: [], redo: [], replay: null, fullD: null, multi: [], multiPoll: null, liqCache: null, liqAt: 0 };
+        const S = { id: 0, alive: false, tool: 'hand', dr: [], D: [], first: null, prev: null, fresh: false, down: null, color: '#38bdf8', sig: '', saveT: null, maS: null, emaS: null, volS: null, bbU: null, bbM: null, bbL: null, ema21S: null, sma100S: null, sma200S: null, ma5S: null, ma10S: null, ma30S: null, ma60S: null, vwapS: null, vpLines: [], rsiChart: null, rsiS: null, rsiEl: null, oscChart: null, oscS: null, oscS2: null, oscH: null, oscEl: null, oscKind: null, head: null, tick: null, bsEl: null, fpEl: null, ex: null, cb: null, kr: null, vsrc: null, yh: false, alerts: [], undoStack: [], redoStack: [], replay: null, fullD: null, multi: [], multiPoll: null, liqCache: null, liqAt: 0 };
         const dkey = sym => 'fs_draw_' + (me() ? me().uid : 'anon') + '_' + sym;
         const rpath = sym => { const u = me(); return u ? 'users/' + u.uid + '/chartDrawings/' + clean(sym) : null; };
         const status = (t, c) => { const e = $('#fsc-status'); if (e) { try { clearTimeout(status._t); } catch (x) {} e.textContent = t; e.style.color = c || '#9ca3af'; const row = e.closest('.statusrow'); if (row) row.style.display = t ? 'flex' : 'none'; if (t) { status._t = setTimeout(() => { try { e.textContent = ''; const r2 = e.closest('.statusrow'); if (r2) r2.style.display = 'none'; } catch (x) {} }, 3000); } } };
@@ -460,9 +483,15 @@
             for (let s = 0; s <= 140; s++) { const th = s / 140 * turns * Math.PI * 2; const r = Math.max(2, r0 * 0.12 * Math.pow(PHI, th / Math.PI)); pts.push({ x: A.x + r * Math.cos(th), y: A.y + r * Math.sin(th) }); }
             return pts;
         }
+        // v54.25: 26 alat gambar (17 lama + 9 baru). Alat multi-titik
+        // menyimpan pts[]; a/b tetap titik pertama/kedua demi kompatibilitas.
+        const TOOL_LABELS = { hand:'Geser', tl:'Garis Tren', hl:'Garis Horizontal', vl:'Garis Vertikal', rc:'Kotak', sd:'Supply', dm:'Demand', tx:'Teks', fb:'Fib Retracement', fbe:'Fib Extension', fbf:'Fib Fan', fbt:'Fib Time Zone', fbc:'Fib Circles', fbs:'Fib Spiral', fbw:'Fib Wedge', avwap:'Anchored VWAP', fvrp:'Volume Profile', pos:'Posisi Long/Short', chan:'Kanal Paralel', pitch:'Pitchfork', ruler:'Penggaris', elliott:'Elliott Wave', harmonic:'Harmonic XABCD', tri:'Motif Segitiga', arc:'Busur', path:'Kurva Bebas', arrow:'Panah', erase:'Hapus' };
+        const DRAW_TOOLS = ['tl','hl','vl','rc','sd','dm','tx','fb','fbe','fbf','fbt','fbc','fbs','fbw','avwap','fvrp','pos','chan','pitch','ruler','elliott','harmonic','tri','arc','path','arrow'];
+        const MULTI_PTS = { chan:3, pitch:3, tri:3, elliott:6, harmonic:5 };
+        const ptsOf = d => (d.pts && d.pts.length ? d.pts : [d.a, d.b].filter(Boolean));
         function drawOne(g, d, pw) {
             const A = toPx(d.a), B = d.b ? toPx(d.b) : null; if (!A) return;
-            g.strokeStyle = g.fillStyle = d.c || '#38bdf8'; g.lineWidth = 1.6; if (S.drag && S.drag.d === d) g.lineWidth = 3; g.setLineDash([]); g.font = '10px Poppins, sans-serif'; g.textBaseline = 'middle';
+            g.strokeStyle = g.fillStyle = d.c || '#38bdf8'; g.lineWidth = d.w || 1.6; if ((S.drag && S.drag.d === d) || S.sel === d.id) g.lineWidth = (d.w || 1.6) + 1.4; g.setLineDash([]); g.font = '10px Poppins, sans-serif'; g.textBaseline = 'middle';
             if (d.t === 'hl') {
                 g.beginPath(); g.moveTo(0, A.y); g.lineTo(pw, A.y); g.stroke();
                 const tx = fmtP(d.a.price), tw = g.measureText(tx).width + 8; g.fillRect(pw - tw, A.y - 8, tw, 16); g.fillStyle = '#000'; g.fillText(tx, pw - tw + 4, A.y);
@@ -565,6 +594,68 @@
                 if (yS != null) { g.strokeStyle = '#ef5350'; g.beginPath(); g.moveTo(x1, yS); g.lineTo(x2, yS); g.stroke(); }
                 const rr = Math.abs(entry - sl) > 0 ? Math.abs(tp - entry) / Math.abs(entry - sl) : 0;
                 g.fillStyle = '#ffffff'; g.fillText((long ? 'LONG' : 'SHORT') + ' Entry ' + fmtP(entry) + ' · TP ' + fmtP(tp) + ' · SL ' + fmtP(sl) + ' · RR 1:' + rr.toFixed(2) + (d.status ? ' · ' + d.status : ''), x1 + 4, yE - 8);
+            } else if (['chan','pitch','ruler','elliott','harmonic','tri','arc','path','arrow'].indexOf(d.t) >= 0) {
+                const P = ptsOf(d).map(toPx).filter(Boolean); if (!P.length) return;
+                const line = (x1,y1,x2,y2) => { g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke(); };
+                const poly = pts => { g.beginPath(); pts.forEach((q,i) => { if (i===0) g.moveTo(q.x,q.y); else g.lineTo(q.x,q.y); }); g.stroke(); };
+                const dots = pts => pts.forEach(q => { g.beginPath(); g.arc(q.x,q.y,3,0,7); g.fill(); });
+                if (d.t === 'chan' && P.length >= 2) { // A-B garis utama, C menentukan lebar kanal
+                    const C = P[2] || { x:P[0].x, y:P[0].y + 40 };
+                    const dx = C.x - P[0].x, dy = C.y - P[0].y;
+                    g.globalAlpha = 0.12; g.beginPath(); g.moveTo(P[0].x,P[0].y); g.lineTo(P[1].x,P[1].y); g.lineTo(P[1].x+dx,P[1].y+dy); g.lineTo(P[0].x+dx,P[0].y+dy); g.closePath(); g.fill(); g.globalAlpha = 1;
+                    line(P[0].x,P[0].y,P[1].x,P[1].y); line(P[0].x+dx,P[0].y+dy,P[1].x+dx,P[1].y+dy);
+                    g.setLineDash([4,4]); line(P[0].x+dx/2,P[0].y+dy/2,P[1].x+dx/2,P[1].y+dy/2); g.setLineDash([]);
+                    g.fillText('Kanal Paralel', P[0].x+6, P[0].y-8); dots(P);
+                } else if (d.t === 'pitch' && P.length >= 2) { // A gagang, B-C dua jangkar; median + paralel lewat B/C
+                    const B2 = P[1], C2 = P[2] || { x:P[1].x+40, y:P[1].y };
+                    const M = { x:(B2.x+C2.x)/2, y:(B2.y+C2.y)/2 };
+                    const vx = M.x-P[0].x, vy = M.y-P[0].y;
+                    line(P[0].x,P[0].y,M.x+vx,M.y+vy);
+                    line(B2.x,B2.y,B2.x+2*vx,B2.y+2*vy); line(C2.x,C2.y,C2.x+2*vx,C2.y+2*vy);
+                    line(B2.x,B2.y,C2.x,C2.y);
+                    g.fillText('Pitchfork', P[0].x+6, P[0].y-8); dots(P);
+                } else if (d.t === 'ruler' && P.length >= 2) {
+                    const a = d.a, b = d.b || ptsOf(d)[1];
+                    g.setLineDash([5,4]); line(P[0].x,P[0].y,P[1].x,P[1].y); g.setLineDash([]);
+                    line(P[0].x,P[0].y,P[1].x,P[0].y); line(P[1].x,P[0].y,P[1].x,P[1].y);
+                    const dp = b.price - a.price, pct = a.price ? dp/Math.abs(a.price)*100 : 0;
+                    const bars = Math.round(Math.abs(tIdx(b.time) - tIdx(a.time)));
+                    const lbl = 'Penggaris ' + (dp>=0?'+':'') + fmtP(dp) + ' (' + (pct>=0?'+':'') + pct.toFixed(2) + '%) · ' + bars + ' candle';
+                    const tw = g.measureText(lbl).width + 10;
+                    g.fillStyle = 'rgba(7,6,7,0.9)'; g.fillRect(Math.min(P[1].x+8, Math.max(pw-tw,0)), P[1].y-20, tw, 18);
+                    g.strokeStyle = d.c || '#38bdf8'; g.strokeRect(Math.min(P[1].x+8, Math.max(pw-tw,0)), P[1].y-20, tw, 18);
+                    g.fillStyle = '#e5e7eb'; g.fillText(lbl, Math.min(P[1].x+13, Math.max(pw-tw,0)+5), P[1].y-11);
+                    g.fillStyle = d.c || '#38bdf8'; dots(P);
+                } else if (d.t === 'elliott') {
+                    poly(P); const names = ['0','1','2','3','4','5'];
+                    P.forEach((q,i) => g.fillText(names[i] || String(i), q.x+5, q.y-8)); dots(P);
+                    if (P.length > 1) g.fillText('Elliott Wave', P[0].x+6, P[0].y+14);
+                } else if (d.t === 'harmonic') {
+                    poly(P); const names = ['X','A','B','C','D'];
+                    if (P.length >= 4) { g.setLineDash([4,4]); line(P[0].x,P[0].y,P[2].x,P[2].y); line(P[1].x,P[1].y,P[3].x,P[3].y); g.setLineDash([]); }
+                    P.forEach((q,i) => g.fillText(names[i] || String(i), q.x+5, q.y-8)); dots(P);
+                    if (P.length > 1) g.fillText('Harmonic XABCD', P[0].x+6, P[0].y+14);
+                } else if (d.t === 'tri' && P.length >= 2) {
+                    const C = P[2] || P[1];
+                    g.globalAlpha = 0.12; g.beginPath(); g.moveTo(P[0].x,P[0].y); g.lineTo(P[1].x,P[1].y); g.lineTo(C.x,C.y); g.closePath(); g.fill(); g.globalAlpha = 1;
+                    poly([P[0],P[1],C,P[0]]); g.fillText('Motif Segitiga', P[0].x+6, P[0].y-8); dots(P);
+                } else if (d.t === 'arc' && P.length >= 2) { // busur setengah elips A-B
+                    const cx = (P[0].x+P[1].x)/2, cy = (P[0].y+P[1].y)/2;
+                    const rx = Math.max(4, Math.abs(P[1].x-P[0].x)/2), ry = Math.max(4, Math.abs(P[1].y-P[0].y)/2 || rx*0.5);
+                    g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, Math.PI, 0); g.stroke();
+                    g.setLineDash([4,4]); line(P[0].x,P[0].y,P[1].x,P[1].y); g.setLineDash([]);
+                    g.fillText('Busur', cx+6, cy-ry-8); dots(P);
+                } else if (d.t === 'path') {
+                    if (P.length > 1) { g.lineJoin = 'round'; g.lineCap = 'round'; poly(P); }
+                    else dots(P);
+                } else if (d.t === 'arrow' && P.length >= 2) {
+                    line(P[0].x,P[0].y,P[1].x,P[1].y);
+                    const ang = Math.atan2(P[1].y-P[0].y, P[1].x-P[0].x), hl = 14;
+                    g.beginPath(); g.moveTo(P[1].x,P[1].y);
+                    g.lineTo(P[1].x-hl*Math.cos(ang-0.45), P[1].y-hl*Math.sin(ang-0.45));
+                    g.lineTo(P[1].x-hl*Math.cos(ang+0.45), P[1].y-hl*Math.sin(ang+0.45));
+                    g.closePath(); g.fill(); dots([P[0]]);
+                }
             } else if (d.t === 'tx') {
                 const label = d.txt || '';
                 if (!label) { g.beginPath(); g.arc(A.x, A.y, 3, 0, 7); g.fill(); }
@@ -840,6 +931,293 @@
                 }).join('');
             const mir = document.getElementById('fsc-fp-mirror'); if (mir) { mir.innerHTML = el.innerHTML; mir.style.display = el.style.display; }
         }
+        // ---- v54.25: mesin indikator tambahan (semua dari candle S.D) ----
+        const IND_CAT = { ma5:'Tren', ma10:'Tren', ma30:'Tren', ma60:'Tren', ma:'Tren', ema:'Tren', ema21:'Tren', sma100:'Tren', sma200:'Tren', bb:'Volatilitas', vwap:'Volume', vol:'Volume', rsi:'Momentum', macd:'Momentum', stoch:'Momentum', vp:'Volume', fp:'Volume' };
+        IND_NEW.forEach(x => { IND_CAT[x[0]] = x[2]; });
+        const VOL_IND = ['mfi','obv','cmf'];
+        function smaArr(vals, p) { const out = new Array(vals.length).fill(null); let s = 0, n = 0; for (let i = 0; i < vals.length; i++) { if (vals[i] != null) { s += vals[i]; n++; } if (i >= p && vals[i - p] != null) { s -= vals[i - p]; n--; } if (i >= p - 1 && n === p) out[i] = s / p; } return out; }
+        function wmaArr(vals, p) { const out = new Array(vals.length).fill(null); const den = p * (p + 1) / 2; for (let i = p - 1; i < vals.length; i++) { let s = 0, ok = true; for (let j = 0; j < p; j++) { const v = vals[i - p + 1 + j]; if (v == null) { ok = false; break; } s += v * (j + 1); } if (ok) out[i] = s / den; } return out; }
+        function trArr(D) { return D.map((c, i) => i === 0 ? c.high - c.low : Math.max(c.high - c.low, Math.abs(c.high - D[i - 1].close), Math.abs(c.low - D[i - 1].close))); }
+        function atrArr(D, p) { const tr = trArr(D), out = new Array(D.length).fill(null); if (D.length <= p) return out; let a = 0; for (let i = 1; i <= p; i++) a += tr[i]; a /= p; out[p] = a; for (let i = p + 1; i < D.length; i++) { a = (a * (p - 1) + tr[i]) / p; out[i] = a; } return out; }
+        function toPts(D, vals, shift) { const out = []; const step = D.length > 1 ? (D[D.length - 1].time - D[D.length - 2].time) : iv(); for (let i = 0; i < D.length; i++) { if (vals[i] == null || !isFinite(vals[i])) continue; const j = i + (shift || 0); const t = j >= 0 && j < D.length ? D[j].time : D[i].time + (shift || 0) * step; out.push({ time: t, value: vals[i] }); } return out; }
+        function lastVal(vals) { for (let i = vals.length - 1; i >= 0; i--) if (vals[i] != null && isFinite(vals[i])) return vals[i]; return null; }
+        // Mengembalikan {lines:[{data,color,width,style}], hist:[], priceLines:[{price,color,title}], value}
+        function indCalc(k, D, period) {
+            D = D || S.D; const empty = { lines: [], hist: [], priceLines: [], value: null };
+            if (!D || D.length < 3) return empty;
+            const C = D.map(c => c.close), H = D.map(c => c.high), L = D.map(c => c.low), V = D.map(c => c.volume || 0);
+            const meta = IND_NEW_MAP[k]; const p = period && +period >= 2 ? Math.round(+period) : (meta ? meta.param : 0);
+            const line = (vals, color, width, style, shift) => ({ data: toPts(D, vals, shift), color: color || (meta && meta.color) || '#38bdf8', width: width || 1, style: style || 0 });
+            const one = vals => ({ lines: [line(vals)], hist: [], priceLines: [], value: lastVal(vals) });
+            const totalVol = V.reduce((a, b) => a + b, 0);
+            try {
+                if (k === 'ma' || k === 'ma5' || k === 'ma10' || k === 'ma30' || k === 'ma60' || k === 'sma100' || k === 'sma200') return one(smaArr(C, { ma:20, ma5:5, ma10:10, ma30:30, ma60:60, sma100:100, sma200:200 }[k]));
+                if (k === 'ema' || k === 'ema21') return one(calcEMAArr(C, k === 'ema' ? 50 : 21));
+                if (k === 'rsi') { const r = rsiData(14); return { lines: [{ data: r, color: '#d4af37', width: 1 }], hist: [], priceLines: [], value: r.length ? r[r.length - 1].value : null }; }
+                if (k === 'macd') { const m = calcMACD(D); return { lines: [{ data: m.line, color: '#2962ff', width: 2 }, { data: m.signal, color: '#ff6d00', width: 1 }], hist: m.hist, priceLines: [], value: m.line.length ? m.line[m.line.length - 1].value : null }; }
+                if (k === 'stoch') { const st = calcStoch(D, 14, 3); return { lines: [{ data: st.k, color: '#2962ff', width: 2 }, { data: st.d, color: '#ff6d00', width: 1 }], hist: [], priceLines: [], value: st.k.length ? st.k[st.k.length - 1].value : null }; }
+                if (k === 'bb') { const bb = calcBB(D, 20, 2); return { lines: [{ data: bb.up, color: 'rgba(126,87,194,0.75)' }, { data: bb.mid, color: 'rgba(126,87,194,0.45)', style: 2 }, { data: bb.low, color: 'rgba(126,87,194,0.75)' }], hist: [], priceLines: [], value: bb.mid.length ? bb.mid[bb.mid.length - 1].value : null }; }
+                if (k === 'vwap') { const v = calcVWAP(D); return { lines: [{ data: v, color: '#ff9800', width: 2, style: 2 }], hist: [], priceLines: [], value: v.length ? v[v.length - 1].value : null }; }
+                if (k === 'vol') return { lines: [], hist: D.map(c => ({ time: c.time, value: c.volume || 0, color: c.close >= c.open ? 'rgba(38,166,154,0.5)' : 'rgba(239,83,80,0.5)' })), priceLines: [], value: V[V.length - 1] };
+                if (k === 'vp') { const vp = calcVP(D); return vp ? { lines: [], hist: [], priceLines: [{ price: vp.poc, color: '#f5c542', title: 'POC' }, { price: vp.vah, color: '#38bdf8', title: 'VAH' }, { price: vp.val, color: '#38bdf8', title: 'VAL' }], value: vp.poc } : empty; }
+                if (k === 'fp') { const last = D[D.length - 1]; if (last.takerBuyVol == null) return empty; const d = 2 * (+last.takerBuyVol || 0) - (+last.volume || 0); return { lines: [], hist: [], priceLines: [], value: d }; }
+                if (VOL_IND.indexOf(k) >= 0 && !totalVol) return empty; // volume 0 (mis. Twelve Data): jujur kosong
+                if (k === 'wma') return one(wmaArr(C, p));
+                if (k === 'hma') { const half = Math.max(2, Math.round(p / 2)), sq = Math.max(2, Math.round(Math.sqrt(p))); const wHalf = wmaArr(C, half), wFull = wmaArr(C, p); const raw = C.map((_, i) => (wHalf[i] == null || wFull[i] == null) ? null : 2 * wHalf[i] - wFull[i]); return one(wmaArr(raw, sq)); }
+                if (k === 'dema') { const e1 = calcEMAArr(C, p), e2 = calcEMAArr(e1, p); return one(C.map((_, i) => 2 * e1[i] - e2[i])); }
+                if (k === 'tema') { const e1 = calcEMAArr(C, p), e2 = calcEMAArr(e1, p), e3 = calcEMAArr(e2, p); return one(C.map((_, i) => 3 * e1[i] - 3 * e2[i] + e3[i])); }
+                if (k === 'ichimoku') {
+                    const mid = (arrH, arrL, pp) => D.map((_, i) => { if (i < pp - 1) return null; let hh = -Infinity, ll = Infinity; for (let j = 0; j < pp; j++) { hh = Math.max(hh, H[i - j]); ll = Math.min(ll, L[i - j]); } return (hh + ll) / 2; });
+                    const ten = mid(H, L, 9), kij = mid(H, L, 26), senB = mid(H, L, 52);
+                    const senA = D.map((_, i) => (ten[i] == null || kij[i] == null) ? null : (ten[i] + kij[i]) / 2);
+                    return { lines: [line(ten, '#2962ff'), line(kij, '#ef5350'), line(senA, 'rgba(38,166,154,0.8)', 1, 0, 26), line(senB, 'rgba(239,83,80,0.8)', 1, 0, 26), line(C, 'rgba(229,231,235,0.55)', 1, 2, -26)], hist: [], priceLines: [], value: lastVal(kij) };
+                }
+                if (k === 'supertrend') {
+                    const atr = atrArr(D, p), mult = 3, up = new Array(D.length).fill(null), dn = new Array(D.length).fill(null);
+                    let fUp = null, fDn = null, dir = 1;
+                    for (let i = 0; i < D.length; i++) { if (atr[i] == null) continue; const hl2 = (H[i] + L[i]) / 2; let bUp = hl2 + mult * atr[i], bDn = hl2 - mult * atr[i];
+                        if (fUp == null) { fUp = bUp; fDn = bDn; }
+                        fUp = (bUp < fUp || C[i - 1] > fUp) ? bUp : fUp;
+                        fDn = (bDn > fDn || C[i - 1] < fDn) ? bDn : fDn;
+                        if (dir === 1 && C[i] < fDn) dir = -1; else if (dir === -1 && C[i] > fUp) dir = 1;
+                        if (dir === 1) up[i] = fDn; else dn[i] = fUp; }
+                    const vals = D.map((_, i) => up[i] != null ? up[i] : dn[i]);
+                    return { lines: [line(up, '#22c55e', 2), line(dn, '#ef5350', 2)], hist: [], priceLines: [], value: lastVal(vals) };
+                }
+                if (k === 'psar') {
+                    const out = new Array(D.length).fill(null); let upTrend = C[1] >= C[0], sar = upTrend ? L[0] : H[0], ep = upTrend ? H[0] : L[0], af = 0.02;
+                    for (let i = 1; i < D.length; i++) {
+                        sar = sar + af * (ep - sar);
+                        if (upTrend) { sar = Math.min(sar, L[i - 1], i > 1 ? L[i - 2] : L[i - 1]); if (L[i] < sar) { upTrend = false; sar = ep; ep = L[i]; af = 0.02; } else if (H[i] > ep) { ep = H[i]; af = Math.min(0.2, af + 0.02); } }
+                        else { sar = Math.max(sar, H[i - 1], i > 1 ? H[i - 2] : H[i - 1]); if (H[i] > sar) { upTrend = true; sar = ep; ep = H[i]; af = 0.02; } else if (L[i] < ep) { ep = L[i]; af = Math.min(0.2, af + 0.02); } }
+                        out[i] = sar;
+                    }
+                    return one(out);
+                }
+                if (k === 'donchian') {
+                    const up = [], dn = [], md = [];
+                    for (let i = 0; i < D.length; i++) { if (i < p - 1) { up.push(null); dn.push(null); md.push(null); continue; } let hh = -Infinity, ll = Infinity; for (let j = 0; j < p; j++) { hh = Math.max(hh, H[i - j]); ll = Math.min(ll, L[i - j]); } up.push(hh); dn.push(ll); md.push((hh + ll) / 2); }
+                    return { lines: [line(up, '#38bdf8'), line(md, 'rgba(56,189,248,0.45)', 1, 2), line(dn, '#38bdf8')], hist: [], priceLines: [], value: lastVal(md) };
+                }
+                if (k === 'keltner') {
+                    const ema = calcEMAArr(C, p), atr = atrArr(D, 10);
+                    const up = D.map((_, i) => atr[i] == null ? null : ema[i] + 2 * atr[i]);
+                    const dn = D.map((_, i) => atr[i] == null ? null : ema[i] - 2 * atr[i]);
+                    return { lines: [line(up, '#fb923c'), line(ema, 'rgba(251,146,60,0.5)', 1, 2), line(dn, '#fb923c')], hist: [], priceLines: [], value: lastVal(ema) };
+                }
+                if (k === 'pivot') {
+                    const days = {}; D.forEach(c => { const d = new Date(c.time * 1000).toISOString().slice(0, 10); if (!days[d]) days[d] = { h: c.high, l: c.low, c: c.close }; const x = days[d]; x.h = Math.max(x.h, c.high); x.l = Math.min(x.l, c.low); x.c = c.close; });
+                    const keys = Object.keys(days).sort(); if (keys.length < 2) return empty;
+                    const pv = days[keys[keys.length - 2]], P = (pv.h + pv.l + pv.c) / 3, R1 = 2 * P - pv.l, S1 = 2 * P - pv.h, R2 = P + (pv.h - pv.l), S2 = P - (pv.h - pv.l);
+                    return { lines: [], hist: [], priceLines: [{ price: P, color: '#f5c542', title: 'Pivot' }, { price: R1, color: '#ef5350', title: 'R1' }, { price: R2, color: '#ef5350', title: 'R2' }, { price: S1, color: '#22c55e', title: 'S1' }, { price: S2, color: '#22c55e', title: 'S2' }], value: P };
+                }
+                if (k === 'fvg') {
+                    let zone = null;
+                    for (let i = 2; i < D.length; i++) {
+                        if (L[i] > H[i - 2]) zone = { lo: H[i - 2], hi: L[i], bull: true };
+                        else if (H[i] < L[i - 2]) zone = { lo: H[i], hi: L[i - 2], bull: false };
+                    }
+                    if (!zone) return empty;
+                    const col = zone.bull ? '#22c55e' : '#ef5350';
+                    return { lines: [], hist: [], priceLines: [{ price: zone.hi, color: col, title: 'FVG ' + (zone.bull ? 'Bull' : 'Bear') }, { price: zone.lo, color: col, title: 'FVG' }], value: (zone.hi + zone.lo) / 2 };
+                }
+                if (k === 'ob') {
+                    // Order Block sederhana terdefinisi: candle berlawanan terakhir
+                    // sebelum close menembus high/low 10 candle sebelumnya (BOS).
+                    let zone = null;
+                    for (let i = 10; i < D.length; i++) {
+                        let hh = -Infinity, ll = Infinity; for (let j = 1; j <= 10; j++) { hh = Math.max(hh, H[i - j]); ll = Math.min(ll, L[i - j]); }
+                        if (C[i] > hh) { for (let j = i - 1; j >= Math.max(0, i - 10); j--) if (C[j] < D[j].open) { zone = { lo: L[j], hi: H[j], bull: true }; break; } }
+                        else if (C[i] < ll) { for (let j = i - 1; j >= Math.max(0, i - 10); j--) if (C[j] > D[j].open) { zone = { lo: L[j], hi: H[j], bull: false }; break; } }
+                    }
+                    if (!zone) return empty;
+                    const col = zone.bull ? '#22c55e' : '#ef5350';
+                    return { lines: [], hist: [], priceLines: [{ price: zone.hi, color: col, title: 'OB ' + (zone.bull ? 'Bull' : 'Bear') }, { price: zone.lo, color: col, title: 'OB' }], value: (zone.hi + zone.lo) / 2 };
+                }
+                if (k === 'bos') {
+                    let lastSH = null, lastSL = null, dir = 0, ev = null;
+                    for (let i = 2; i < D.length; i++) {
+                        const j = i - 2;
+                        if (j >= 2 && H[j] > H[j - 1] && H[j] > H[j - 2] && H[j] > H[j + 1] && H[j] > H[j + 2]) lastSH = H[j];
+                        if (j >= 2 && L[j] < L[j - 1] && L[j] < L[j - 2] && L[j] < L[j + 1] && L[j] < L[j + 2]) lastSL = L[j];
+                        if (lastSH != null && C[i] > lastSH) { ev = { level: lastSH, type: dir === -1 ? 'CHoCH' : 'BOS', bull: true }; dir = 1; lastSH = null; }
+                        else if (lastSL != null && C[i] < lastSL) { ev = { level: lastSL, type: dir === 1 ? 'CHoCH' : 'BOS', bull: false }; dir = -1; lastSL = null; }
+                    }
+                    if (!ev) return empty;
+                    return { lines: [], hist: [], priceLines: [{ price: ev.level, color: ev.bull ? '#22c55e' : '#ef5350', title: ev.type + (ev.bull ? ' ↑' : ' ↓') }], value: ev.level };
+                }
+                if (k === 'atr') return one(atrArr(D, p));
+                if (k === 'adx') {
+                    const tr = trArr(D), pdm = new Array(D.length).fill(0), mdm = new Array(D.length).fill(0);
+                    for (let i = 1; i < D.length; i++) { const up = H[i] - H[i - 1], dn = L[i - 1] - L[i]; pdm[i] = (up > dn && up > 0) ? up : 0; mdm[i] = (dn > up && dn > 0) ? dn : 0; }
+                    const smooth = arr => { const out = new Array(D.length).fill(null); if (D.length <= p) return out; let s = 0; for (let i = 1; i <= p; i++) s += arr[i]; out[p] = s; for (let i = p + 1; i < D.length; i++) { s = s - s / p + arr[i]; out[i] = s; } return out; };
+                    const sTr = smooth(tr), sP = smooth(pdm), sM = smooth(mdm);
+                    const pdi = D.map((_, i) => (sTr[i] && sP[i] != null) ? 100 * sP[i] / sTr[i] : null);
+                    const mdi = D.map((_, i) => (sTr[i] && sM[i] != null) ? 100 * sM[i] / sTr[i] : null);
+                    const dx = D.map((_, i) => (pdi[i] == null || mdi[i] == null || (pdi[i] + mdi[i]) === 0) ? null : 100 * Math.abs(pdi[i] - mdi[i]) / (pdi[i] + mdi[i]));
+                    const adx = new Array(D.length).fill(null); let seed = [];
+                    for (let i = 0; i < D.length; i++) { if (dx[i] == null) continue; if (adx[i - 1] == null) { seed.push(dx[i]); if (seed.length === p) adx[i] = seed.reduce((a, b) => a + b, 0) / p; } else adx[i] = (adx[i - 1] * (p - 1) + dx[i]) / p; }
+                    return { lines: [line(adx, '#f5c542', 2), line(pdi, '#22c55e'), line(mdi, '#ef5350')], hist: [], priceLines: [], value: lastVal(adx) };
+                }
+                if (k === 'cci') {
+                    const tp = D.map(c => (c.high + c.low + c.close) / 3), ma = smaArr(tp, p);
+                    const out = D.map((_, i) => { if (ma[i] == null) return null; let md = 0; for (let j = 0; j < p; j++) md += Math.abs(tp[i - j] - ma[i]); md /= p; return md === 0 ? 0 : (tp[i] - ma[i]) / (0.015 * md); });
+                    return one(out);
+                }
+                if (k === 'willr') {
+                    const out = D.map((_, i) => { if (i < p - 1) return null; let hh = -Infinity, ll = Infinity; for (let j = 0; j < p; j++) { hh = Math.max(hh, H[i - j]); ll = Math.min(ll, L[i - j]); } return hh === ll ? -50 : -100 * (hh - C[i]) / (hh - ll); });
+                    return one(out);
+                }
+                if (k === 'roc') return one(D.map((_, i) => i < p || !C[i - p] ? null : (C[i] / C[i - p] - 1) * 100));
+                if (k === 'mom') return one(D.map((_, i) => i < p ? null : C[i] - C[i - p]));
+                if (k === 'mfi') {
+                    const tp = D.map(c => (c.high + c.low + c.close) / 3);
+                    const out = D.map((_, i) => { if (i < p) return null; let pos = 0, neg = 0; for (let j = i - p + 1; j <= i; j++) { const mf = tp[j] * V[j]; if (tp[j] > tp[j - 1]) pos += mf; else if (tp[j] < tp[j - 1]) neg += mf; } return neg === 0 ? 100 : 100 - 100 / (1 + pos / neg); });
+                    return one(out);
+                }
+                if (k === 'obv') { let s = 0; return one(D.map((c, i) => { if (i > 0) s += C[i] > C[i - 1] ? V[i] : C[i] < C[i - 1] ? -V[i] : 0; return s; })); }
+                if (k === 'cmf') {
+                    const out = D.map((_, i) => { if (i < p - 1) return null; let mf = 0, vv = 0; for (let j = 0; j < p; j++) { const x = i - j, rng = H[x] - L[x]; const mfm = rng === 0 ? 0 : ((C[x] - L[x]) - (H[x] - C[x])) / rng; mf += mfm * V[x]; vv += V[x]; } return vv ? mf / vv : null; });
+                    return one(out);
+                }
+                if (k === 'aroon') {
+                    const up = [], dn = [];
+                    for (let i = 0; i < D.length; i++) { if (i < p) { up.push(null); dn.push(null); continue; } let hiI = i, loI = i; for (let j = i - p; j <= i; j++) { if (H[j] >= H[hiI]) hiI = j; if (L[j] <= L[loI]) loI = j; } up.push(100 * (p - (i - hiI)) / p); dn.push(100 * (p - (i - loI)) / p); }
+                    return { lines: [line(up, '#22c55e', 2), line(dn, '#ef5350')], hist: [], priceLines: [], value: lastVal(up) };
+                }
+                if (k === 'uo') {
+                    const bp = D.map((c, i) => i === 0 ? 0 : c.close - Math.min(c.low, D[i - 1].close));
+                    const tr = trArr(D);
+                    const avg = pp => D.map((_, i) => { if (i < pp) return null; let b = 0, t = 0; for (let j = 0; j < pp; j++) { b += bp[i - j]; t += tr[i - j]; } return t ? b / t : null; });
+                    const a7 = avg(7), a14 = avg(14), a28 = avg(28);
+                    return one(D.map((_, i) => (a7[i] == null || a14[i] == null || a28[i] == null) ? null : 100 * (4 * a7[i] + 2 * a14[i] + a28[i]) / 7));
+                }
+                if (k === 'trix') { const e1 = calcEMAArr(C, p), e2 = calcEMAArr(e1, p), e3 = calcEMAArr(e2, p); return one(D.map((_, i) => i === 0 || !e3[i - 1] ? null : (e3[i] / e3[i - 1] - 1) * 100)); }
+                if (k === 'ppo') {
+                    const e12 = calcEMAArr(C, 12), e26 = calcEMAArr(C, 26);
+                    const ppo = D.map((_, i) => e26[i] ? (e12[i] - e26[i]) / e26[i] * 100 : null);
+                    const sig = calcEMAArr(ppo.map(v => v == null ? 0 : v), 9);
+                    const hist = D.map((c, i) => i < 25 ? null : ppo[i] - sig[i]);
+                    return { lines: [line(ppo.map((v, i) => i < 25 ? null : v), '#2962ff', 2), line(sig.map((v, i) => i < 25 ? null : v), '#ff6d00')], hist: toPts(D, hist).map(q => ({ time: q.time, value: q.value, color: q.value >= 0 ? 'rgba(38,166,154,0.55)' : 'rgba(239,83,80,0.55)' })), priceLines: [], value: lastVal(ppo) };
+                }
+                if (k === 'kst') {
+                    const rocS = (pp, sm) => smaArr(D.map((_, i) => i < pp || !C[i - pp] ? null : (C[i] / C[i - pp] - 1) * 100), sm);
+                    const r1 = rocS(10, 10), r2 = rocS(15, 10), r3 = rocS(20, 10), r4 = rocS(30, 15);
+                    const kst = D.map((_, i) => (r1[i] == null || r2[i] == null || r3[i] == null || r4[i] == null) ? null : r1[i] + 2 * r2[i] + 3 * r3[i] + 4 * r4[i]);
+                    const sig = smaArr(kst, 9);
+                    return { lines: [line(kst, '#f472b6', 2), line(sig, '#38bdf8')], hist: [], priceLines: [], value: lastVal(kst) };
+                }
+                if (k === 'elder') {
+                    const ema = calcEMAArr(C, p);
+                    const bull = D.map((_, i) => H[i] - ema[i]), bear = D.map((_, i) => L[i] - ema[i]);
+                    return { lines: [line(bull, '#22c55e'), line(bear, '#ef5350')], hist: [], priceLines: [], value: lastVal(bull) };
+                }
+            } catch (e) { return empty; }
+            return empty;
+        }
+        function indLastNum(k, period) { const r = indCalc(k, S.D, period); return r && isFinite(r.value) ? r.value : null; }
+        function indValuesAll() { const out = {}; Object.keys(DEFIND).forEach(k => { out[k] = indLastNum(k); }); return out; }
+        // Gambar indikator baru: overlay di chart utama, osilator di panel
+        // sendiri-sendiri bertumpuk (tidak saling menghapus), instans tambahan
+        // overlay berperiode lain dari prefs.indExtra.
+        function applyExtraIndicators() {
+            if (!S.chart) return;
+            S.indSeries = S.indSeries || {}; S.instSeries = S.instSeries || {}; S.indPriceLines = S.indPriceLines || {}; S.oscPanes = S.oscPanes || {};
+            if (S._indLineSeries !== S.series) { S.indPriceLines = {}; S._indLineSeries = S.series; }
+            const setLines = (store, id, calc) => {
+                const cur = store[id] || [];
+                calc.lines.forEach((ln, i) => {
+                    if (!cur[i]) cur[i] = S.chart.addLineSeries({ color: ln.color, lineWidth: ln.width || 1, lineStyle: ln.style || 0, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+                    else { try { cur[i].applyOptions({ color: ln.color, lineWidth: ln.width || 1, lineStyle: ln.style || 0 }); } catch (e) {} }
+                    try { cur[i].setData(ln.data); } catch (e) {}
+                });
+                for (let i = calc.lines.length; i < cur.length; i++) { try { S.chart.removeSeries(cur[i]); } catch (e) {} }
+                store[id] = cur.slice(0, calc.lines.length);
+            };
+            const clearLines = (store, id) => { (store[id] || []).forEach(s2 => { try { S.chart.removeSeries(s2); } catch (e) {} }); delete store[id]; };
+            IND_NEW.filter(x => x[3] === 'overlay').forEach(x => {
+                const k = x[0], on = prefs.ind[k] && !isIndHidden(k);
+                if (!on) { clearLines(S.indSeries, k); (S.indPriceLines[k] || []).forEach(l => { try { S.series.removePriceLine(l); } catch (e) {} }); delete S.indPriceLines[k]; return; }
+                const calc = indCalc(k, S.D);
+                setLines(S.indSeries, k, calc);
+                (S.indPriceLines[k] || []).forEach(l => { try { S.series.removePriceLine(l); } catch (e) {} });
+                S.indPriceLines[k] = [];
+                calc.priceLines.forEach(pl => { try { S.indPriceLines[k].push(S.series.createPriceLine({ price: pl.price, color: pl.color, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: pl.title })); } catch (e) {} });
+            });
+            const instIds = new Set();
+            (prefs.indExtra || []).forEach(inst => {
+                instIds.add(inst.id);
+                if (inst.hidden) { clearLines(S.instSeries, inst.id); return; }
+                setLines(S.instSeries, inst.id, indCalc(inst.key, S.D, inst.period));
+            });
+            Object.keys(S.instSeries).forEach(id => { if (!instIds.has(id)) clearLines(S.instSeries, id); });
+            // Panel osilator bertumpuk: MACD/Stoch lama + osilator baru.
+            const oscKeys = ['macd', 'stoch'].concat(IND_NEW.filter(x => x[3] === 'osc').map(x => x[0]))
+                .filter(k => prefs.ind[k] && !isIndHidden(k));
+            let stack = document.querySelector('.fsc-oscstack');
+            if (!stack && S.oscEl && S.oscEl.parentNode) {
+                stack = document.createElement('div'); stack.className = 'fsc-oscstack';
+                stack.style.cssText = 'flex:none;max-height:34vh;overflow-y:auto;background:#070607';
+                S.oscEl.parentNode.insertBefore(stack, S.oscEl.nextSibling);
+            }
+            Object.keys(S.oscPanes).forEach(k => {
+                if (oscKeys.indexOf(k) >= 0) return;
+                const pane = S.oscPanes[k];
+                const deadChart = pane.chart; pane.chart = null;
+                try { if (deadChart) deadChart.remove(); } catch (e) {}
+                if (pane.el) pane.el.remove();
+                delete S.oscPanes[k];
+            });
+            oscKeys.forEach(k => {
+                if (!stack) return;
+                let pane = S.oscPanes[k];
+                if (!pane || !pane.el.isConnected) {
+                    const el = document.createElement('div');
+                    el.className = 'fsc-oscpane'; el.dataset.osc = k;
+                    el.style.cssText = 'border-top:1px solid #2E2822;background:#070607';
+                    el.innerHTML = '<div style="display:flex;justify-content:space-between;padding:3px 10px 0;font-size:12px;color:#9ca3af;font-family:Poppins,sans-serif"><b style="color:#FAF7F2">' + (IND_LABELS[k] || k) + '</b><span data-oscval></span></div><div data-oscchart style="height:88px"></div>';
+                    stack.appendChild(el);
+                    const chartEl = el.querySelector('[data-oscchart]');
+                    const chart = LightweightCharts.createChart(chartEl, { width: chartEl.clientWidth || 300, height: 88, layout: { background: { color: '#070607' }, textColor: '#9ca3af' }, grid: { vertLines: { color: '#1C1714' }, horzLines: { color: '#1C1714' } }, rightPriceScale: { borderColor: '#2E2822' }, timeScale: { borderColor: '#2E2822', timeVisible: false } });
+                    pane = S.oscPanes[k] = { el, chart, series: [], hist: null };
+                    try { S.chart.timeScale().subscribeVisibleLogicalRangeChange(r => { try { if (r && pane.chart) pane.chart.timeScale().setVisibleLogicalRange(r); } catch (e) {} }); } catch (e) {}
+                }
+                const calc = indCalc(k, S.D);
+                calc.lines.forEach((ln, i) => {
+                    if (!pane.series[i]) {
+                        pane.series[i] = pane.chart.addLineSeries({ color: ln.color, lineWidth: ln.width || 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+                        const guides = { cci: [100, -100], willr: [-20, -80], mfi: [80, 20], uo: [70, 30], aroon: [70, 30], stoch: [80, 20] }[k];
+                        if (i === 0 && guides) guides.forEach(gv => { try { pane.series[i].createPriceLine({ price: gv, color: '#4b5563', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: String(gv) }); } catch (e) {} });
+                    }
+                    try { pane.series[i].setData(ln.data); } catch (e) {}
+                });
+                for (let i = calc.lines.length; i < pane.series.length; i++) { try { pane.chart.removeSeries(pane.series[i]); } catch (e) {} }
+                pane.series = pane.series.slice(0, calc.lines.length);
+                if (calc.hist && calc.hist.length) {
+                    if (!pane.hist) pane.hist = pane.chart.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false });
+                    try { pane.hist.setData(calc.hist); } catch (e) {}
+                } else if (pane.hist) { try { pane.chart.removeSeries(pane.hist); } catch (e) {} pane.hist = null; }
+                const vEl = pane.el.querySelector('[data-oscval]');
+                if (vEl) vEl.textContent = calc.value == null ? 'data kurang / volume 0' : (+calc.value).toFixed(2);
+                try { const r = S.chart.timeScale().getVisibleLogicalRange(); if (r) pane.chart.timeScale().setVisibleLogicalRange(r); } catch (e) {}
+                try { pane.chart.resize(pane.el.clientWidth || 300, 88); } catch (e) {}
+            });
+            if (S.oscEl) S.oscEl.style.display = 'none';
+            if (S.oscChart) { try { S.oscChart.remove(); } catch (e) {} S.oscChart = null; S.oscS = S.oscS2 = S.oscH = null; S.oscKind = null; }
+        }
+        function addIndInstance(key, period) {
+            const meta = IND_NEW_MAP[key];
+            if (!meta || meta.kind !== 'overlay' || !meta.param) { status('Instans tambahan hanya untuk indikator overlay berperiode.', '#eab308'); return null; }
+            const pp = Math.round(+period);
+            if (!isFinite(pp) || pp < 2 || pp > 500) { status('Periode instans harus 2-500.', '#eab308'); return null; }
+            if ((prefs.indExtra || []).length >= 12) { status('Maksimal 12 instans tambahan.', '#eab308'); return null; }
+            if ((prefs.indExtra || []).some(x => x.key === key && +x.period === pp)) { status('Instans ' + meta.label.replace(/ \d+.*$/, '') + ' periode ' + pp + ' sudah terpasang.', '#eab308'); return null; }
+            const inst = { id: uid8(), key, period: pp, hidden: false };
+            prefs.indExtra.push(inst); savePrefs({}); sync();
+            if (S.alive) applyIndicators();
+            status('Instans ' + meta.label.replace(/ \d+.*$/, '') + ' periode ' + pp + ' dipasang.', '#4ade80');
+            return inst;
+        }
         function applyIndicators() {
             if (!S.chart || !S.D.length) return;
             const rm = s2 => { if (s2) { try { S.chart.removeSeries(s2); } catch (e) {} } };
@@ -865,7 +1243,7 @@
                     S.rsiChart = LightweightCharts.createChart(S.rsiEl, { width: S.rsiEl.clientWidth, height: 96, layout: { background: { color: '#070607' }, textColor: '#9ca3af' }, grid: { vertLines: { color: '#1C1714' }, horzLines: { color: '#1C1714' } }, rightPriceScale: { borderColor: '#2E2822' }, timeScale: { borderColor: '#2E2822', timeVisible: false } });
                     S.rsiS = S.rsiChart.addLineSeries({ color: '#d4af37', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
                     try { S.rsiS.createPriceLine({ price: 70, color: '#ef5350', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '70' }); S.rsiS.createPriceLine({ price: 30, color: '#22c55e', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '30' }); } catch (e) {}
-                    try { S.chart.timeScale().subscribeVisibleLogicalRangeChange(r => { try { if (r) S.rsiChart.timeScale().setVisibleLogicalRange(r); } catch (e) {} }); } catch (e) {}
+                    try { S.chart.timeScale().subscribeVisibleLogicalRangeChange(r => { try { if (r && S.rsiChart) S.rsiChart.timeScale().setVisibleLogicalRange(r); } catch (e) {} }); } catch (e) {}
                 }
                 S.rsiS.setData(rsiData(14));
                 try { const r = S.chart.timeScale().getVisibleLogicalRange(); if (r) S.rsiChart.timeScale().setVisibleLogicalRange(r); } catch (e) {}
@@ -873,23 +1251,7 @@
                 S.rsiEl.style.display = 'none';
                 if (S.rsiChart) { try { S.rsiChart.remove(); } catch (e) {} S.rsiChart = null; S.rsiS = null; }
             }
-            const oscOn = ((prefs.ind.macd && !isIndHidden('macd')) || (prefs.ind.stoch && !isIndHidden('stoch'))) && !(prefs.ind.rsi && !isIndHidden('rsi'));
-            if (oscOn && S.oscEl) {
-                S.oscEl.style.display = 'block';
-                if (!S.oscChart) {
-                    S.oscChart = LightweightCharts.createChart(S.oscEl, { width: S.oscEl.clientWidth, height: 110, layout: { background: { color: '#070607' }, textColor: '#9ca3af' }, grid: { vertLines: { color: '#1C1714' }, horzLines: { color: '#1C1714' } }, rightPriceScale: { borderColor: '#2E2822' }, timeScale: { borderColor: '#2E2822', timeVisible: false } });
-                    S.oscS = S.oscChart.addLineSeries({ color: '#2962ff', lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-                    S.oscS2 = S.oscChart.addLineSeries({ color: '#ff6d00', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-                    S.oscH = S.oscChart.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false });
-                    try { S.chart.timeScale().subscribeVisibleLogicalRangeChange(r => { try { if (r && S.oscChart) S.oscChart.timeScale().setVisibleLogicalRange(r); } catch (e) {} }); } catch (e) {}
-                }
-                if (prefs.ind.macd && !isIndHidden('macd')) { const m = calcMACD(S.D); S.oscS.setData(m.line); S.oscS2.setData(m.signal); S.oscH.setData(m.hist); }
-                else { const s = calcStoch(S.D, 14, 3); S.oscS.setData(s.k); S.oscS2.setData(s.d); S.oscH.setData([]); }
-                try { const r = S.chart.timeScale().getVisibleLogicalRange(); if (r) S.oscChart.timeScale().setVisibleLogicalRange(r); } catch (e) {}
-            } else if (S.oscEl) {
-                S.oscEl.style.display = 'none';
-                if (S.oscChart) { try { S.oscChart.remove(); } catch (e) {} S.oscChart = null; S.oscS = S.oscS2 = S.oscH = null; S.oscKind = null; }
-            }
+            applyExtraIndicators();
             S.vpLines.forEach(l => { try { S.series.removePriceLine(l); } catch (e) {} }); S.vpLines = [];
             if (prefs.ind.vp && !isIndHidden('vp') && !S.td && S.series) {
                 const vp = calcVP(S.D);
@@ -914,13 +1276,13 @@
         function toggleInd(k) {
             if (!prefs.ind || !(k in prefs.ind)) return;
             prefs.ind[k] = !prefs.ind[k];
-            if (prefs.ind[k] && (k === 'rsi' || k === 'macd' || k === 'stoch')) { ['rsi', 'macd', 'stoch'].forEach(o => { if (o !== k) prefs.ind[o] = false; }); }
             savePrefs({}); sync();
             if (prefs.ind[k] && k === 'vwap' && S.td) status('VWAP hanya untuk crypto — volume Twelve Data = 0, jadi VWAP tidak ditampilkan untuk pair ini.', '#eab308');
             if (prefs.ind[k] && k === 'vp' && S.td) status('Volume Profile hanya untuk crypto — volume Twelve Data = 0.', '#eab308');
             if (prefs.ind[k] && k === 'fp' && S.td) status('Footprint hanya untuk crypto — volume Twelve Data = 0, jadi tidak ada delta taker.', '#eab308');
             if (prefs.ind[k] && k === 'fp' && S.yh) status('Footprint hanya untuk crypto — IHSG tidak punya volume taker Binance.', '#eab308');
             if (prefs.ind[k] && k === 'fp' && S.ex) status('Footprint hanya untuk crypto Binance — feed Exness tidak memberi volume taker.', '#eab308');
+            if (prefs.ind[k] && VOL_IND.indexOf(k) >= 0 && (S.td || !S.D.some(c => (c.volume || 0) > 0))) status((IND_LABELS[k] || k) + ' butuh volume — feed ini volume 0, panel jujur kosong.', '#eab308');
             if (S.alive) applyIndicators();
         }
 
@@ -930,6 +1292,7 @@
         // dan mata kedua mengembalikannya. Hapus = toggleInd (tersimpan).
         const IND_LABELS = { ma: 'MA20', ma5: 'MA5', ma10: 'MA10', ma30: 'MA30', ma60: 'MA60', ema: 'EMA50', ema21: 'EMA21', sma100: 'SMA100', sma200: 'SMA200', bb: 'BB 20,2', vwap: 'VWAP', vol: 'Volume', rsi: 'RSI 14', macd: 'MACD', stoch: 'Stoch 14,3', vp: 'Volume Profile', fp: 'Footprint' };
         const IND_ORDER = ['ma5', 'ma10', 'ma30', 'ma60', 'ma', 'ema', 'ema21', 'sma100', 'sma200', 'bb', 'vwap', 'vol', 'rsi', 'macd', 'stoch', 'vp', 'fp'];
+        IND_NEW.forEach(x => { IND_LABELS[x[0]] = x[1]; IND_ORDER.push(x[0]); });
         function isIndHidden(k) { return !!(prefs.indHidden && prefs.indHidden[k]); }
         function toggleIndHidden(k) {
             if (!prefs.ind || !(k in prefs.ind)) return;
@@ -943,6 +1306,7 @@
                 if (!S.D.length) return '';
                 const L = S.D[S.D.length - 1];
                 const last = arr => { const v = arr && arr.length ? arr[arr.length - 1].value : null; return (v == null || !isFinite(v)) ? '' : fmtP(v); };
+                if (IND_NEW_MAP[k]) { const v = indLastNum(k); if (v == null) return ''; return IND_NEW_MAP[k].kind === 'osc' ? v.toFixed(2) : fmtP(v); }
                 if (k === 'ma') return last(smaData(20));
                 if (k === 'ma5') return last(smaData(5));
                 if (k === 'ma10') return last(smaData(10));
@@ -967,16 +1331,20 @@
             const el = document.getElementById('fsc-indlabels'); if (!el) return;
             if (!S.alive || !S.D.length) { el.innerHTML = ''; el.dataset.sig = ''; el.style.display = 'none'; return; }
             const active = IND_ORDER.filter(k => prefs.ind && prefs.ind[k]);
-            if (!active.length) { el.innerHTML = ''; el.dataset.sig = ''; el.style.display = 'none'; return; }
+            const insts = prefs.indExtra || [];
+            if (!active.length && !insts.length) { el.innerHTML = ''; el.dataset.sig = ''; el.style.display = 'none'; return; }
             // v53.8: baris header = tombol lipat SELURUH label. Satu ketuk
             // menyembunyikan semua label (garis indikator TETAP tampil);
             // saat terlipat hanya chip "Indikator (n)" yang tampil.
             // Pilihan tersimpan di prefs.legHidden (ikut savePrefs).
             const collapsed = !!prefs.legHidden;
-            const head = '<div class="fsc-indlab-h"><span>Indikator (' + active.length + ')</span><button type="button" data-legact="collapse" title="' + (collapsed ? 'Tampilkan label indikator' : 'Sembunyikan semua label') + '">' + (collapsed ? '›' : '‹') + '</button></div>';
+            const head = '<div class="fsc-indlab-h"><span>Indikator (' + (active.length + insts.length) + ')</span><button type="button" data-legact="collapse" title="' + (collapsed ? 'Tampilkan label indikator' : 'Sembunyikan semua label') + '">' + (collapsed ? '›' : '‹') + '</button></div>';
             const html = collapsed ? head : head + active.map(k => {
                 const hid = isIndHidden(k);
                 return '<div class="fsc-indlab' + (hid ? ' hid' : '') + '" data-k="' + k + '"><span class="fsc-indlab-nm">' + IND_LABELS[k] + '</span><span class="fsc-indlab-vl">' + indLastValue(k) + '</span><button type="button" data-indact="hide" data-k="' + k + '" title="' + (hid ? 'Tampilkan garis' : 'Sembunyikan garis') + '">' + (hid ? '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M4 4l16 16"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-2.7 3.4M6.6 8A16.9 16.9 0 0 0 2.5 12S6 18 12 18c1.5 0 2.9-.4 4.1-1"/></svg>' : '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>') + '</button><button type="button" data-indact="del" data-k="' + k + '" title="Hapus indikator">✕</button></div>';
+            }).join('') + insts.map(inst => {
+                const v = indLastNum(inst.key, inst.period);
+                return '<div class="fsc-indlab' + (inst.hidden ? ' hid' : '') + '"><span class="fsc-indlab-nm">' + (IND_LABELS[inst.key] || inst.key).replace(/ \d+.*$/, '') + ' ' + inst.period + '</span><span class="fsc-indlab-vl">' + (v == null ? '' : fmtP(v)) + '</span><button type="button" data-instact="hide" data-id="' + inst.id + '" title="' + (inst.hidden ? 'Tampilkan garis' : 'Sembunyikan garis') + '">' + (inst.hidden ? '◌' : '◉') + '</button><button type="button" data-instact="del" data-id="' + inst.id + '" title="Hapus instans">✕</button></div>';
             }).join('');
             if (el.dataset.sig === html) return;
             el.dataset.sig = html; el.innerHTML = html; el.style.display = 'flex';
@@ -985,6 +1353,95 @@
         // ---- interaksi menggambar ----
         const uid8 = () => Math.random().toString(36).slice(2, 9);
         const mk = (a, b) => ({ id: uid8(), t: S.tool, a, b: (S.tool === 'hl' || S.tool === 'vl' || S.tool === 'tx' || S.tool === 'avwap') ? null : b, c: S.color });
+        const mkPts = (t, pts) => ({ id: uid8(), t, a: pts[0], b: pts[1] || null, pts: pts.map(q => ({ time: q.time, price: q.price })), c: S.color });
+        // Riwayat undo/redo drawing sungguhan (snapshot sebelum mutasi):
+        // tambah/hapus/geser/ubah/clear semua tercatat. Undo sesudah hapus
+        // mengembalikan objek terhapus di posisi semula; Redo menghapus lagi.
+        const cloneDr = () => JSON.parse(JSON.stringify(S.dr || []));
+        function pushHist(snap) { S.undoStack.push(snap || cloneDr()); if (S.undoStack.length > 50) S.undoStack.shift(); S.redoStack = []; }
+        function restoreDr(snap) { S.dr = snap; if (!selectedDrawing()) S.sel = null; persist(); S.sig = ''; draw(); renderObjBar(); }
+        function undoDrawing() { if (!S.undoStack.length) { status('Tidak ada yang bisa di-undo.', '#eab308'); return false; } S.redoStack.push(cloneDr()); restoreDr(S.undoStack.pop()); status('Undo gambar — Redo untuk mengembalikan.', '#38bdf8'); return true; }
+        function redoDrawing() { if (!S.redoStack.length) { status('Tidak ada yang bisa di-redo.', '#eab308'); return false; } S.undoStack.push(cloneDr()); restoreDr(S.redoStack.pop()); status('Redo gambar.', '#38bdf8'); return true; }
+        // Snapshot keadaan sebelum geser: salinan dr dengan geometri asal dg.orig.
+        function preDragSnap(dg) { const snap = cloneDr(); const ix = snap.findIndex(d => d.id === dg.d.id); if (ix >= 0) { snap[ix].a = JSON.parse(JSON.stringify(dg.orig.a)); snap[ix].b = dg.orig.b ? JSON.parse(JSON.stringify(dg.orig.b)) : null; if (dg.orig.pts) snap[ix].pts = JSON.parse(JSON.stringify(dg.orig.pts)); else delete snap[ix].pts; if (dg.orig.sl != null) snap[ix].sl = dg.orig.sl; } return snap; }
+        // Selesai menggambar satu objek: catat riwayat, simpan, pilih objek.
+        function finishDrawing(nd) {
+            if (nd.t === 'pos') { nd.sl = nd.a.price - (nd.b.price - nd.a.price) / 2; nd.sym = prefs.pair; nd.status = 'TERBUKA'; try { const arr = lsGet('fs_positions_v1', []); arr.unshift({ id: nd.id, sym: prefs.pair, side: nd.b.price >= nd.a.price ? 'LONG' : 'SHORT', entry: nd.a.price, tp: nd.b.price, sl: nd.sl, status: 'TERBUKA', at: Date.now(), journaled: false }); lsSet('fs_positions_v1', arr.slice(0, 100)); } catch (e) {} }
+            pushHist(); S.dr.push(nd); persist(); S.sel = nd.id; renderObjBar();
+            const lb = nd.t === 'hl' ? 'Harga ' + fmtP(nd.a.price) : nd.t === 'vl' ? 'Waktu ' + fmtT(nd.a.time) : (TOOL_LABELS[nd.t] || 'Gambar');
+            entryToast('Garis ditandai', lb + ' · tersimpan di akun.', { onUndo: () => { const ix = S.dr.indexOf(nd); if (ix >= 0) { pushHist(); S.dr.splice(ix, 1); if (S.sel === nd.id) S.sel = null; persist(); S.sig = ''; draw(); renderObjBar(); } } });
+            return nd;
+        }
+        function addDrawing(t, pts, opts) {
+            if (DRAW_TOOLS.indexOf(t) < 0 || !Array.isArray(pts) || !pts.length) return null;
+            const cleanPts = pts.filter(q => q && isFinite(+q.time) && isFinite(+q.price)).map(q => ({ time: +q.time, price: +q.price }));
+            const need = MULTI_PTS[t] || ((t === 'hl' || t === 'vl' || t === 'tx' || t === 'avwap') ? 1 : 2);
+            if (cleanPts.length < need) { status('Titik kurang untuk ' + (TOOL_LABELS[t] || t) + ' (butuh ' + need + ').', '#eab308'); return null; }
+            const nd = mkPts(t, cleanPts.slice(0, t === 'path' ? 500 : Math.max(need, cleanPts.length)));
+            if (need === 1) { nd.b = null; delete nd.pts; }
+            if (opts && opts.c) nd.c = opts.c;
+            if (opts && isFinite(+opts.w)) nd.w = Math.min(6, Math.max(0.5, +opts.w));
+            if (opts && opts.txt) nd.txt = String(opts.txt).slice(0, 60);
+            finishDrawing(nd); S.sig = ''; draw();
+            return nd;
+        }
+        function selectedDrawing() { return S.dr.find(d => d.id === S.sel) || null; }
+        function selectDrawing(id) { S.sel = id || null; S.sig = ''; draw(); renderObjBar(); return selectedDrawing(); }
+        function deleteDrawing(id) {
+            const ix = S.dr.findIndex(d => d.id === id); if (ix < 0) return false;
+            const gone = S.dr[ix]; pushHist(); S.dr.splice(ix, 1); if (S.sel === id) S.sel = null;
+            persist(); S.sig = ''; draw(); renderObjBar();
+            entryToast('Gambar dihapus', (TOOL_LABELS[gone.t] || 'Gambar') + ' dihapus. Ketuk Urungkan untuk mengembalikan.', { onUndo: () => { pushHist(); S.dr.splice(Math.min(ix, S.dr.length), 0, gone); persist(); S.sig = ''; draw(); } });
+            return true;
+        }
+        // Bar per-objek: warna, tebal, alert garis tren, hapus. Muncul saat
+        // objek dipilih (ketuk objek di mode Geser / selesai menggambar).
+        function renderObjBar() {
+            const wrap = document.querySelector('.fsc-wrap'); if (!wrap) return;
+            let bar = document.getElementById('fsc-objbar');
+            if (!bar || !bar.isConnected || bar.parentNode !== wrap) {
+                bar = document.createElement('div'); bar.id = 'fsc-objbar';
+                bar.style.cssText = 'position:absolute;top:8px;right:8px;z-index:8;display:none;align-items:center;gap:6px;flex-wrap:wrap;max-width:calc(100% - 16px);background:rgba(7,6,7,.94);border:1px solid #2E2822;border-radius:10px;padding:5px 7px;font-size:12px;color:#e5e7eb;font-family:Poppins,sans-serif';
+                bar.innerHTML = '<b id="fsc-obj-name" style="color:#FAF7F2"></b>' +
+                    '<label title="Warna objek"><input type="color" id="fsc-obj-color" style="width:34px;height:28px;padding:0;border:1px solid #2E2822;background:#141110;border-radius:6px;vertical-align:middle"></label>' +
+                    '<label title="Ketebalan garis"><select id="fsc-obj-width" style="background:#141110;color:#e5e7eb;border:1px solid #2E2822;border-radius:6px;min-height:28px"><option value="1">Tipis</option><option value="1.6">Sedang</option><option value="3">Tebal</option><option value="5">Sangat tebal</option></select></label>' +
+                    '<button type="button" data-objact="alert" style="background:#141110;border:1px solid #E11D2E;color:#FAF7F2;border-radius:8px;padding:5px 9px;min-height:32px;cursor:pointer">Alert garis</button>' +
+                    '<button type="button" data-objact="del" style="background:#141110;border:1px solid #ef5350;color:#fca5a5;border-radius:8px;padding:5px 9px;min-height:32px;cursor:pointer">Hapus</button>' +
+                    '<button type="button" data-objact="close" aria-label="Tutup pilihan objek" style="background:none;border:none;color:#9ca3af;font-size:15px;cursor:pointer;min-width:32px;min-height:32px">✕</button>';
+                wrap.appendChild(bar);
+                bar.addEventListener('click', e => {
+                    const b = e.target.closest('[data-objact]'); if (!b) return;
+                    const d = selectedDrawing(); if (!d) { renderObjBar(); return; }
+                    if (b.dataset.objact === 'del') deleteDrawing(d.id);
+                    else if (b.dataset.objact === 'close') selectDrawing(null);
+                    else if (b.dataset.objact === 'alert') { if (d.t === 'tl') createTrendAlert(d.id); else status('Alert garis hanya untuk Garis Tren.', '#eab308'); }
+                });
+                bar.addEventListener('input', e => { const d = selectedDrawing(); if (!d) return; if (e.target.id === 'fsc-obj-color') { if (bar._histC !== d.id) { pushHist(); bar._histC = d.id; } d.c = e.target.value; persist(); S.sig = ''; draw(); } });
+                bar.addEventListener('change', e => { const d = selectedDrawing(); if (!d) return; if (e.target.id === 'fsc-obj-color') bar._histC = null; if (e.target.id === 'fsc-obj-width' && d.w !== +e.target.value) { pushHist(); d.w = +e.target.value; persist(); S.sig = ''; draw(); } });
+            }
+            const d = selectedDrawing();
+            if (!d) { bar.style.display = 'none'; return; }
+            bar.style.display = 'flex';
+            bar.querySelector('#fsc-obj-name').textContent = TOOL_LABELS[d.t] || d.t;
+            const col = bar.querySelector('#fsc-obj-color'); if (/^#[0-9a-fA-F]{6}$/.test(d.c || '')) col.value = d.c;
+            bar.querySelector('#fsc-obj-width').value = String(d.w || 1.6);
+            bar.querySelector('[data-objact="alert"]').style.display = d.t === 'tl' ? '' : 'none';
+        }
+        // Geser objek apa pun: snapshot titik asal, gerak = delta waktu/harga.
+        function startDrag(best, dp0) {
+            S.sel = best.id; renderObjBar();
+            return { d: best, moved: 0, start: { time: dp0.time, price: dp0.price }, orig: JSON.parse(JSON.stringify({ a: best.a, b: best.b, pts: best.pts || null, sl: best.sl == null ? null : best.sl })) };
+        }
+        function moveDrag(dp) {
+            const dg = S.drag; if (!dg) return;
+            const dt = dp.time - dg.start.time, dpr = dp.price - dg.start.price, o = dg.orig, d = dg.d;
+            if (d.t === 'hl') { d.a = { time: o.a.time, price: o.a.price + dpr }; return; }
+            if (d.t === 'vl') { d.a = { time: o.a.time + dt, price: o.a.price }; return; }
+            const shift = q => q ? { time: q.time + dt, price: q.price + dpr } : null;
+            d.a = shift(o.a); d.b = shift(o.b);
+            if (o.pts) d.pts = o.pts.map(shift);
+            if (o.sl != null) d.sl = o.sl + dpr;
+        }
         function segDist(p, a, b) { const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy; let t = l2 ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2 : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy)); }
         function dist(d, p) {
             const A = toPx(d.a), B = d.b ? toPx(d.b) : null; if (!A) return 1e9;
@@ -1003,6 +1460,18 @@
             if (d.t === 'fbc') { const r0 = Math.hypot(B.x - A.x, B.y - A.y), rr = Math.hypot(p.x - A.x, p.y - A.y); let m = 1e9; FIB_CIR.forEach(l => { m = Math.min(m, Math.abs(rr - r0 * l)); }); return m; }
             if (d.t === 'fbs') { const pts = spiralPts(d.a, d.b); let m = 1e9; for (let i = 1; i < pts.length; i++) m = Math.min(m, segDist(p, pts[i - 1], pts[i])); return m; }
             if (d.t === 'fbw') { const B2 = { x: B.x, y: 2 * A.y - B.y }; return Math.min(segDist(p, A, B), segDist(p, A, B2)); }
+            if (['chan','pitch','ruler','elliott','harmonic','tri','arc','path','arrow'].indexOf(d.t) >= 0) {
+                const P = ptsOf(d).map(toPx).filter(Boolean); if (!P.length) return 1e9;
+                let m = 1e9;
+                const seg = (x1,y1,x2,y2) => { m = Math.min(m, segDist(p,{x:x1,y:y1},{x:x2,y:y2})); };
+                if (d.t === 'chan' && P.length >= 2) { const C = P[2] || {x:P[0].x,y:P[0].y+40}; const dx=C.x-P[0].x, dy=C.y-P[0].y; seg(P[0].x,P[0].y,P[1].x,P[1].y); seg(P[0].x+dx,P[0].y+dy,P[1].x+dx,P[1].y+dy); seg(P[0].x+dx/2,P[0].y+dy/2,P[1].x+dx/2,P[1].y+dy/2); return m; }
+                if (d.t === 'pitch' && P.length >= 2) { const C = P[2] || {x:P[1].x+40,y:P[1].y}; const M={x:(P[1].x+C.x)/2,y:(P[1].y+C.y)/2}; const vx=M.x-P[0].x, vy=M.y-P[0].y; seg(P[0].x,P[0].y,M.x+vx,M.y+vy); seg(P[1].x,P[1].y,P[1].x+2*vx,P[1].y+2*vy); seg(C.x,C.y,C.x+2*vx,C.y+2*vy); return m; }
+                if (d.t === 'arc' && P.length >= 2) { const cx=(P[0].x+P[1].x)/2, cy=(P[0].y+P[1].y)/2; const rx=Math.max(4,Math.abs(P[1].x-P[0].x)/2), ry=Math.max(4,Math.abs(P[1].y-P[0].y)/2||rx*0.5); let prev=null; for (let i=0;i<=24;i++){ const th=Math.PI-(i/24)*Math.PI; const q={x:cx+rx*Math.cos(th),y:cy-ry*Math.sin(th)}; if(prev) seg(prev.x,prev.y,q.x,q.y); prev=q; } return m; }
+                for (let i=1;i<P.length;i++) seg(P[i-1].x,P[i-1].y,P[i].x,P[i].y);
+                if (d.t === 'tri' && P.length >= 3) seg(P[2].x,P[2].y,P[0].x,P[0].y);
+                if (P.length === 1) m = Math.hypot(p.x-P[0].x, p.y-P[0].y);
+                return m;
+            }
             if (d.t === 'fvrp') { const vp = vrpBins(d.a, d.b); if (!vp) return 1e9; const x1 = Math.min(A.x, B.x), x2 = Math.max(A.x, B.x); if (p.x < x1 - 8 || p.x > x2 + 8) return 1e9; let m = 1e9; vp.vol.forEach((v, i) => { if (!v) return; const y = S.series.priceToCoordinate(vp.lo + (i + 0.5) * vp.step); if (y != null) m = Math.min(m, Math.abs(p.y - y)); }); return m; }
             return 1e9;
         }
@@ -1014,11 +1483,11 @@
             el.classList.toggle('open', willOpen);
         }
         function setTool(t) {
-            S.tool = t; S.first = null; S.prev = null; S.sig = '';
+            S.tool = t; S.first = null; S.prev = null; S.pts = null; S.sig = '';
             if (S.cv) { S.cv.style.pointerEvents = t === 'hand' ? 'none' : 'auto'; S.cv.style.cursor = t === 'erase' ? 'not-allowed' : 'crosshair'; }
             document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
             const db = $('#fsc-drawbtn'); if (db) db.classList.toggle('on', t !== 'hand');
-            const hints = { hand: '', tl: 'Seret garis, atau tap 2 titik', hl: 'Tap/seret ke level harga — sentuh garis untuk menggeser', vl: 'Tap/seret ke waktu — sentuh garis untuk menggeser', rc: 'Seret kotak, atau tap 2 sudut', sd: 'Seret zona Supply, atau tap 2 sudut (atas & bawah)', dm: 'Seret zona Demand, atau tap 2 sudut (atas & bawah)', tx: 'Tap di chart, lalu tulis catatan', fb: 'Seret dari swing awal ke akhir', fbe: 'Seret dari swing awal ke akhir — level extension di luar', fbf: 'Seret dari titik awal ke akhir — kipas dari titik awal', fbt: 'Seret untuk lebar zona waktu — garis vertikal kelipatan Fib', fbc: 'Seret dari pusat ke tepi — lingkaran konsentris Fib', fbs: 'Seret dari pusat — spiral Fibonacci (perkiraan)', fbw: 'Seret dari titik awal — baji menyebar dari titik awal', avwap: 'Tap titik jangkar — VWAP dari titik itu (butuh volume, crypto)', fvrp: 'Seret rentang waktu — profil volume pada rentang itu (butuh volume, crypto)', pos: 'Seret dari Entry ke Target (TP) — arah Long/Short otomatis, SL awal RR 1:2, analisa saja bukan eksekusi', erase: 'Tap gambar untuk menghapus' };
+            const hints = { hand: '', tl: 'Seret garis, atau tap 2 titik', hl: 'Tap/seret ke level harga — sentuh garis untuk menggeser', vl: 'Tap/seret ke waktu — sentuh garis untuk menggeser', rc: 'Seret kotak, atau tap 2 sudut', sd: 'Seret zona Supply, atau tap 2 sudut (atas & bawah)', dm: 'Seret zona Demand, atau tap 2 sudut (atas & bawah)', tx: 'Tap di chart, lalu tulis catatan', fb: 'Seret dari swing awal ke akhir', fbe: 'Seret dari swing awal ke akhir — level extension di luar', fbf: 'Seret dari titik awal ke akhir — kipas dari titik awal', fbt: 'Seret untuk lebar zona waktu — garis vertikal kelipatan Fib', fbc: 'Seret dari pusat ke tepi — lingkaran konsentris Fib', fbs: 'Seret dari pusat — spiral Fibonacci (perkiraan)', fbw: 'Seret dari titik awal — baji menyebar dari titik awal', avwap: 'Tap titik jangkar — VWAP dari titik itu (butuh volume, crypto)', fvrp: 'Seret rentang waktu — profil volume pada rentang itu (butuh volume, crypto)', pos: 'Seret dari Entry ke Target (TP) — arah Long/Short otomatis, SL awal RR 1:2, analisa saja bukan eksekusi', chan: 'Tap 3 titik: garis utama A-B, lalu C untuk lebar kanal', pitch: 'Tap 3 titik: gagang, lalu dua jangkar', ruler: 'Seret dari titik awal ke akhir — selisih harga, %, dan candle', elliott: 'Tap 6 titik gelombang 0-1-2-3-4-5', harmonic: 'Tap 5 titik X-A-B-C-D', tri: 'Tap 3 sudut segitiga', arc: 'Seret diameter busur', path: 'Seret bebas mengikuti jari/mouse', arrow: 'Seret dari pangkal ke ujung panah', erase: 'Tap gambar untuk menghapus' };
             const FG = { fib: ['fb', 'fbe', 'fbf', 'fbt', 'fbc', 'fbs', 'fbw'], vol: ['avwap', 'fvrp'] };
             document.querySelectorAll('[data-fly]').forEach(b => b.classList.toggle('on', (FG[b.dataset.fly] || []).indexOf(t) >= 0));
             closeFlyouts();
@@ -1078,28 +1547,26 @@
             if (wrap && !wrap._fsDragBound) {
                 wrap._fsDragBound = true;
                 wrap.addEventListener('pointerdown', e => {
-                    if (!S.alive || !S.chart || !S.series || S.tool === 'erase' || S.first) return;
+                    if (!S.alive || !S.chart || !S.series || S.tool === 'erase' || S.tool === 'path' || MULTI_PTS[S.tool] || S.first || (S.pts && S.pts.length)) return;
                     if (e.target.closest && e.target.closest('button, .fsc-entry-card, .fsc-replaybar, #fsc-indlabels, .fsc-msg, input, select, textarea')) return;
                     if (!e.target.closest || !e.target.closest('.fsc-chart, .fsc-cv')) return;
                     const r = cv.getBoundingClientRect(); const q = { x: e.clientX - r.left, y: e.clientY - r.top };
                     let best = null, bd = 14;
-                    S.dr.forEach(dd => { if (dd.t !== 'hl' && dd.t !== 'vl' && dd.t !== 'tl') return; const k = dist(dd, q); if (k < bd) { bd = k; best = dd; } });
+                    S.dr.forEach(dd => { if (S.tool !== 'hand' && dd.t !== S.tool) return; const k = dist(dd, q); if (k < bd) { bd = k; best = dd; } });
                     if (!best) return;
                     const dp0 = fromPx(q.x, q.y); if (!dp0) return;
                     e.preventDefault(); e.stopPropagation();
                     S.down = { x: e.clientX, y: e.clientY };
-                    S.drag = { d: best, moved: 0, offT: dp0.time - best.a.time, offP: dp0.price - best.a.price, dT: best.b ? best.b.time - best.a.time : 0, dP: best.b ? best.b.price - best.a.price : 0 };
+                    S.drag = startDrag(best, dp0);
                     S.sig = ''; draw(); showTapCrosshair(dp0);
-                    status(best.t === 'hl' ? 'Geser garis ke level baru…' : best.t === 'vl' ? 'Geser garis ke waktu baru…' : 'Geser garis tren…', '#38bdf8');
+                    status('Objek dipilih: ' + (TOOL_LABELS[best.t] || best.t) + ' — seret untuk menggeser, atur warna/tebal di bar objek.', '#38bdf8');
                     const mv = ev => {
                         if (!S.drag) return;
                         const dg = S.drag;
                         const rr = cv.getBoundingClientRect(); const qq = { x: ev.clientX - rr.left, y: ev.clientY - rr.top };
                         const dp = fromPx(qq.x, qq.y); if (!dp) return;
                         if (S.down) dg.moved = Math.max(dg.moved, Math.hypot(ev.clientX - S.down.x, ev.clientY - S.down.y));
-                        if (dg.d.t === 'hl') dg.d.a.price = dp.price;
-                        else if (dg.d.t === 'vl') dg.d.a.time = dp.time;
-                        else if (dg.d.t === 'tl') { dg.d.a = { time: dp.time - dg.offT, price: dp.price - dg.offP }; if (dg.d.b) dg.d.b = { time: dg.d.a.time + dg.dT, price: dg.d.a.price + dg.dP }; }
+                        moveDrag(dp);
                         // v4.6-anim: gambar ulang dicoalesce ke 1x per frame —
                         // garis + label harga bergerak mulus mengikuti jari.
                         if (!S._dragRaf) { S._dragRaf = requestAnimationFrame(() => { S._dragRaf = 0; S.sig = ''; draw(); }); }
@@ -1114,7 +1581,7 @@
                         if (S._dragRaf) { cancelAnimationFrame(S._dragRaf); S._dragRaf = 0; }
                         const mvv = S.down ? Math.hypot(ev.clientX - S.down.x, ev.clientY - S.down.y) : 0; S.down = null;
                         S.sig = ''; draw();
-                        if (Math.max(dg.moved, mvv) >= 8) persist();
+                        if (Math.max(dg.moved, mvv) >= 8) { pushHist(preDragSnap(dg)); persist(); }
                         clearTapCrosshairSoon();
                     };
                     window.addEventListener('pointermove', mv, true);
@@ -1145,6 +1612,7 @@
                     if (e.target.closest && e.target.closest('button, .fsc-entry-card, .fsc-replaybar, #fsc-indlabels, .fsc-msg, input, select, textarea')) return;
                     if (!e.target.closest || !e.target.closest('.fsc-chart, .fsc-cv')) return;
                     const r = cv.getBoundingClientRect(); const dp = fromPx(e.clientX - r.left, e.clientY - r.top); if (!dp) return;
+                    if (S.sel) { S.sel = null; renderObjBar(); S.sig = ''; draw(); }
                     showTapCrosshair(dp);
                 });
             }
@@ -1154,27 +1622,34 @@
                 const q = pt(e);
                 if (S.tool === 'erase') {
                     let best = null, bd = 16; S.dr.forEach(d => { const k = dist(d, q); if (k < bd) { bd = k; best = d; } });
-                    if (best) { const _ix = S.dr.indexOf(best); S.dr = S.dr.filter(d => d !== best); persist(); S.sig = ''; draw(); entryToast('Garis dihapus', 'Ketuk Urungkan untuk mengembalikan garis.', { onUndo: () => { S.dr.splice(Math.min(_ix, S.dr.length), 0, best); persist(); S.sig = ''; draw(); } }); }
+                    if (best) { const _ix = S.dr.indexOf(best); pushHist(); S.dr = S.dr.filter(d => d !== best); if (S.sel === best.id) { S.sel = null; renderObjBar(); } persist(); S.sig = ''; draw(); entryToast('Garis dihapus', 'Ketuk Urungkan untuk mengembalikan garis.', { onUndo: () => { pushHist(); S.dr.splice(Math.min(_ix, S.dr.length), 0, best); persist(); S.sig = ''; draw(); } }); }
                     return;
                 }
                 // v4.5 drag: sentuh TEPAT pada garis hl/vl/tl yang sudah ada
                 // (<=14px via dist(), tool sama, bukan alur 2-tap) lalu seret
                 // -> garis ikut pindah. Jauh dari garis -> pasang baru di bawah.
-                if (!S.first && (S.tool === 'hl' || S.tool === 'vl' || S.tool === 'tl')) {
+                if (!S.first && !MULTI_PTS[S.tool] && S.tool !== 'path') {
                     const dp0 = fromPx(q.x, q.y);
                     if (dp0) {
                         let best = null, bd = 14; S.dr.forEach(dd => { if (dd.t !== S.tool) return; const k = dist(dd, q); if (k < bd) { bd = k; best = dd; } });
                         if (best) {
                             S.down = { x: e.clientX, y: e.clientY };
-                            S.drag = { d: best, moved: 0, offT: dp0.time - best.a.time, offP: dp0.price - best.a.price, dT: best.b ? best.b.time - best.a.time : 0, dP: best.b ? best.b.price - best.a.price : 0 };
+                            S.drag = startDrag(best, dp0);
                             S.sig = ''; draw(); showTapCrosshair(dp0);
-                            status(best.t === 'hl' ? 'Geser garis ke level baru…' : best.t === 'vl' ? 'Geser garis ke waktu baru…' : 'Geser garis tren…', '#38bdf8');
+                            status('Objek dipilih: ' + (TOOL_LABELS[best.t] || best.t) + ' — seret untuk menggeser.', '#38bdf8');
                             return;
                         }
                     }
                 }
                 const dp = fromPx(q.x, q.y); if (!dp) return;
                 S.down = { x: e.clientX, y: e.clientY };
+                if (MULTI_PTS[S.tool]) {
+                    S.pts = (S.pts || []).concat([dp]);
+                    if (S.pts.length >= MULTI_PTS[S.tool]) { const nd = mkPts(S.tool, S.pts); S.pts = null; S.prev = null; finishDrawing(nd); setTool('hand'); }
+                    else { S.prev = mkPts(S.tool, S.pts); status((TOOL_LABELS[S.tool] || S.tool) + ': titik ' + S.pts.length + '/' + MULTI_PTS[S.tool] + ' — tap titik berikutnya.', '#38bdf8'); draw(); }
+                    showTapCrosshair(dp); return;
+                }
+                if (S.tool === 'path') { S.pts = [dp]; S._pathPx = q; S.prev = mkPts('path', S.pts); draw(); showTapCrosshair(dp); return; }
                 if (!S.first) { S.first = dp; S.fresh = true; } else S.fresh = false;
                 S.prev = mk(S.first, dp); draw(); showTapCrosshair(dp);
             });
@@ -1184,11 +1659,14 @@
                 if (S.drag) {
                     const dg = S.drag;
                     if (S.down) dg.moved = Math.max(dg.moved, Math.hypot(e.clientX - S.down.x, e.clientY - S.down.y));
-                    if (dg.d.t === 'hl') dg.d.a.price = dp.price;
-                    else if (dg.d.t === 'vl') dg.d.a.time = dp.time;
-                    else if (dg.d.t === 'tl') { dg.d.a = { time: dp.time - dg.offT, price: dp.price - dg.offP }; if (dg.d.b) dg.d.b = { time: dg.d.a.time + dg.dT, price: dg.d.a.price + dg.dP }; }
+                    moveDrag(dp);
                     S.sig = ''; draw(); showTapCrosshair(dp); return;
                 }
+                if (S.tool === 'path' && S.pts && S.pts.length) {
+                    if (!S._pathPx || Math.hypot(q.x - S._pathPx.x, q.y - S._pathPx.y) > 4) { S.pts.push(dp); S._pathPx = q; S.prev = mkPts('path', S.pts); draw(); }
+                    return;
+                }
+                if (MULTI_PTS[S.tool] && S.pts && S.pts.length) { S.prev = mkPts(S.tool, S.pts.concat([dp])); draw(); return; }
                 if (!S.first) return; S.prev = mk(S.first, dp); draw();
             });
             cv.addEventListener('pointerup', e => {
@@ -1196,18 +1674,24 @@
                     const dg = S.drag; S.drag = null;
                     const mv = S.down ? Math.hypot(e.clientX - S.down.x, e.clientY - S.down.y) : 0; S.down = null;
                     S.sig = ''; draw();
-                    if (Math.max(dg.moved, mv) >= 8) persist();
+                    if (Math.max(dg.moved, mv) >= 8) { pushHist(preDragSnap(dg)); persist(); }
                     clearTapCrosshairSoon(); return;
                 }
+                if (S.tool === 'path' && S.pts) {
+                    const pts = S.pts; S.pts = null; S.prev = null; S.down = null;
+                    if (pts.length >= 3) finishDrawing(mkPts('path', pts)); else status('Kurva terlalu pendek — seret lebih jauh.', '#eab308');
+                    setTool('hand'); clearTapCrosshairSoon(); return;
+                }
+                if (MULTI_PTS[S.tool]) { S.down = null; return; }
                 if (S.tool === 'hand' || S.tool === 'erase' || !S.first || !S.down) return;
                 const moved = Math.hypot(e.clientX - S.down.x, e.clientY - S.down.y), q = pt(e), dp = fromPx(q.x, q.y);
                 S.down = null;
                 if (S.tool === 'tx') {
-                    if (dp) { const txt = prompt('Catatan di chart:', ''); if (txt) { const d = mk(S.first, dp); d.txt = String(txt).slice(0, 60); S.dr.push(d); persist(); } }
+                    if (dp) { const txt = prompt('Catatan di chart:', ''); if (txt) { const d = mk(S.first, dp); d.txt = String(txt).slice(0, 60); finishDrawing(d); } }
                     S.first = null; S.prev = null; S.sig = ''; setTool('hand'); clearTapCrosshairSoon(); return;
                 }
                 if (S.tool !== 'hl' && S.tool !== 'vl' && S.tool !== 'avwap' && S.fresh && moved < 8) { S.prev = null; draw(); status('Tap titik kedua…', '#38bdf8'); return; }
-                if (dp) { const _nd = mk(S.first, dp); if (_nd.t === 'pos') { _nd.sl = _nd.a.price - (_nd.b.price - _nd.a.price) / 2; _nd.sym = prefs.pair; _nd.status = 'TERBUKA'; try { const arr = lsGet('fs_positions_v1', []); arr.unshift({ id: _nd.id, sym: prefs.pair, side: _nd.b.price >= _nd.a.price ? 'LONG' : 'SHORT', entry: _nd.a.price, tp: _nd.b.price, sl: _nd.sl, status: 'TERBUKA', at: Date.now(), journaled: false }); lsSet('fs_positions_v1', arr.slice(0, 100)); } catch (e) {} } S.redo = []; S.dr.push(_nd); persist(); const _lb = _nd.t === 'hl' ? 'Harga ' + fmtP(_nd.a.price) : _nd.t === 'vl' ? 'Waktu ' + fmtT(_nd.a.time) : (_nd.t === 'tl' ? 'Garis tren' : 'Gambar'); entryToast('Garis ditandai', _lb + ' · tersimpan di akun.', { onUndo: () => { const _ix = S.dr.indexOf(_nd); if (_ix >= 0) { S.dr.splice(_ix, 1); persist(); S.sig = ''; draw(); } } }); }
+                if (dp) finishDrawing(mk(S.first, dp));
                 S.first = null; S.prev = null; S.sig = '';
                 // v4.6: tool garis horizontal/vertikal TETAP AKTIF setelah 1
                 // garis terpasang — ketuk berikutnya langsung menandai level
@@ -1217,7 +1701,7 @@
                 if (S.tool === 'hl' || S.tool === 'vl' || S.tool === 'avwap') { draw(); } else { setTool('hand'); }
                 clearTapCrosshairSoon();
             });
-            cv.addEventListener('pointercancel', () => { S.first = null; S.prev = null; S.down = null; S.drag = null; draw(); clearTapCrosshairNow(); });
+            cv.addEventListener('pointercancel', () => { S.first = null; S.prev = null; S.pts = null; S.down = null; S.drag = null; draw(); clearTapCrosshairNow(); });
         }
 
         // ---- Sanity guard quote live (anti "batang raksasa") ----
@@ -1282,6 +1766,7 @@
             if (S.chart) { try { S.chart.remove(); } catch (e) {} S.chart = null; }
             if (S.rsiChart) { try { S.rsiChart.remove(); } catch (e) {} S.rsiChart = null; }
             if (S.oscChart) { try { S.oscChart.remove(); } catch (e) {} S.oscChart = null; }
+            if (S.oscPanes) Object.keys(S.oscPanes).forEach(k => { try { if (S.oscPanes[k].chart) S.oscPanes[k].chart.remove(); } catch (e) {} }); S.oscPanes = {}; S.indSeries = {}; S.instSeries = {}; S.indPriceLines = {}; S.sel = null;
             if (S.multi) S.multi.forEach(m => { try { if (m.chart) m.chart.remove(); } catch (e) {} if (m.el) m.el.remove(); }); S.multi = [];
             const area = document.getElementById('fsc-chartarea'); if (area) area.classList.remove('fsc-l2', 'fsc-l4');
             S.maS = S.emaS = S.volS = S.rsiS = null; S.bbU = S.bbM = S.bbL = S.ema21S = S.sma100S = S.sma200S = S.vwapS = null; S.ma5S = S.ma10S = S.ma30S = S.ma60S = null; S.vpLines = []; S.oscS = S.oscS2 = S.oscH = null; S.oscKind = null; S.rsiEl = null; S.oscEl = null; S.head = null; S.tick = null; S.td = null; S.ex = null; S.cb = null; S.kr = null; S.vsrc = null; S.yh = false; S._feedFallback = null; S._feedSrcLabel = null; S._feedFbDetail = null; S.bsEl = null; S.fpEl = null; S.disp = null; S.proxy = null; S.srcLabel = null; S._updAt = null; S._clamped = false; S._xhManual = false; S._stale = false; S._staleAge = 0;
@@ -1409,7 +1894,7 @@
                 if (feedFallback) FSFeed.setStatus('chart', 'fallback', feedFallback, S._feedFbDetail, pair);
                 else if (S._stale) FSFeed.setStatus('chart', 'fallback', 'Exness', 'candle tertinggal — menunggu Worker v52.1', pair);
                 else FSFeed.setStatus('chart', 'ok', _srcLabel, '', pair);
-                S.D = data; S.dr = dr; S.tick = tk; S.td = td; S.ex = exSym; S.cb = cbP; S.kr = krP; S.vsrc = variantSrc(pair); S.yh = yh; S.disp = ihsg ? 'IHSG' : dispOfPair(pair); S.proxy = (!td && !exSym && !cbP && !krP && !yh && !!tdSym(pair)) ? 'via PAXG · Binance' : null; S.srcLabel = td ? 'Twelve Data' : exSym ? 'Exness' : cbP ? 'Coinbase' : krP ? 'Kraken' : yh ? 'Yahoo Finance' : 'Binance'; S._updAt = Date.now(); S.el = $('.fsc-chart', box); S.cv = $('.fsc-cv', box); S.head = $('.fsc-head', box); S.bsEl = $('.fsc-bs', box); S.fpEl = $('.fsc-fp', box); S.rsiEl = $('.fsc-rsi', box); S.oscEl = $('.fsc-osc', box);
+                S.D = data; S.dr = dr; S.undoStack = []; S.redoStack = []; S.tick = tk; S.td = td; S.ex = exSym; S.cb = cbP; S.kr = krP; S.vsrc = variantSrc(pair); S.yh = yh; S.disp = ihsg ? 'IHSG' : dispOfPair(pair); S.proxy = (!td && !exSym && !cbP && !krP && !yh && !!tdSym(pair)) ? 'via PAXG · Binance' : null; S.srcLabel = td ? 'Twelve Data' : exSym ? 'Exness' : cbP ? 'Coinbase' : krP ? 'Kraken' : yh ? 'Yahoo Finance' : 'Binance'; S._updAt = Date.now(); S.el = $('.fsc-chart', box); S.cv = $('.fsc-cv', box); S.head = $('.fsc-head', box); S.bsEl = $('.fsc-bs', box); S.fpEl = $('.fsc-fp', box); S.rsiEl = $('.fsc-rsi', box); S.oscEl = $('.fsc-osc', box);
                 S.chart = LightweightCharts.createChart(S.el, { width: S.el.clientWidth, height: S.el.clientHeight, layout: { background: { color: '#070607' }, textColor: '#9ca3af' }, grid: { vertLines: { color: '#1C1714' }, horzLines: { color: '#1C1714' } }, rightPriceScale: { borderColor: '#2E2822' }, timeScale: { borderColor: '#2E2822', timeVisible: true, rightOffset: 10, tickMarkFormatter: fmtTick }, crosshair: { mode: 0, vertLine: { color: 'rgba(250,247,242,0.4)', labelBackgroundColor: '#A8121F' }, horzLine: { color: 'rgba(250,247,242,0.4)', labelBackgroundColor: '#A8121F' } } });
                 makeMainSeries(); applyIndicators(); S._xhBound = false; bindXhOhlc();
                 fitMainRange();
@@ -1535,9 +2020,9 @@
             if (b.dataset.src) { setSrc(b.dataset.src); return true; }
             if (b.dataset.tf) { savePrefs({ tf: b.dataset.tf }); sync(); updateChart(true); closeSheets(); return true; }
             if (b.dataset.tool) { setTool(S.tool === b.dataset.tool && b.dataset.tool !== 'hand' ? 'hand' : b.dataset.tool); closeDrawSheet(); return true; }
-            if (b.dataset.act === 'undo') { if (S.dr.length) { S.redo.push(S.dr.pop()); persist(); S.sig = ''; draw(); status('Undo gambar — Redo untuk mengembalikan.','#38bdf8'); } closeDrawSheet(); return true; }
-            if (b.dataset.act === 'redo') { if (S.redo.length) { S.dr.push(S.redo.pop()); persist(); S.sig = ''; draw(); status('Redo gambar.','#38bdf8'); } closeDrawSheet(); return true; }
-            if (b.dataset.act === 'clear') { if (S.dr.length && confirm('Hapus SEMUA gambar di ' + S.sym + '?')) { S.dr = []; persist(); S.sig = ''; draw(); } closeDrawSheet(); return true; }
+            if (b.dataset.act === 'undo') { undoDrawing(); closeDrawSheet(); return true; }
+            if (b.dataset.act === 'redo') { redoDrawing(); closeDrawSheet(); return true; }
+            if (b.dataset.act === 'clear') { if (S.dr.length && confirm('Hapus SEMUA gambar di ' + S.sym + '?')) { pushHist(); S.dr = []; S.sel = null; renderObjBar(); persist(); S.sig = ''; draw(); } closeDrawSheet(); return true; }
             return false;
         }
 
@@ -1726,27 +2211,107 @@
             } catch (e) {}
         }
         function saveAlerts() { lsSet('fs_alerts_v1', S.alerts); }
+        const voiceOn = () => { try { return localStorage.getItem('fs_alert_voice_v1') === '1' || localStorage.getItem('fs_voice_alert_v1') === '1'; } catch (e) { return false; } };
+        function setVoice(on, silent) {
+            try { localStorage.setItem('fs_alert_voice_v1', on ? '1' : '0'); localStorage.setItem('fs_voice_alert_v1', on ? '1' : '0'); } catch (e) {}
+            const b = document.getElementById('fsc-alert-voice');
+            if (b) { b.textContent = on ? 'Voice: Nyala' : 'Voice: Mati'; b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+            if (on && !silent) speakAlert('Voice alert nyala. Alert akan diucapkan di perangkat ini saat halaman terbuka.');
+            return !!on;
+        }
+        function speakAlert(msg) {
+            if (!voiceOn()) return false;
+            try {
+                if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { status('Voice tidak didukung browser ini.', '#eab308'); return false; }
+                const u = new SpeechSynthesisUtterance(msg); u.lang = 'id-ID'; u.rate = 1;
+                window.speechSynthesis.speak(u); return true;
+            } catch (e) { return false; }
+        }
+        function trendLinePrice(a, t) {
+            const A = a.a, B = a.b; if (!A || !B || B.time === A.time) return null;
+            return A.price + (B.price - A.price) * ((t - A.time) / (B.time - A.time));
+        }
+        function createTrendAlert(drawId) {
+            const d = S.dr.find(x => x.id === drawId && x.t === 'tl');
+            if (!d) { status('Pilih Garis Tren dulu untuk alert garis.', '#eab308'); return null; }
+            const last = S.D && S.D.length ? S.D[S.D.length - 1] : null;
+            if (!last) { status('Feed belum ada — alert garis belum bisa dipasang.', '#eab308'); return null; }
+            const lineNow = trendLinePrice({ a: d.a, b: d.b }, last.time);
+            if (lineNow == null || !isFinite(lineNow)) { status('Garis tren vertikal tidak bisa jadi alert sentuh.', '#eab308'); return null; }
+            const al = { type: 'trend', sym: S.sym || toBin(prefs.pair || 'XAUUSD'), drawId: d.id, a: { time: d.a.time, price: d.a.price }, b: { time: d.b.time, price: d.b.price }, dir: last.close >= lineNow ? -1 : 1, at: Date.now() };
+            S.alerts.push(al); saveAlerts(); renderAlerts();
+            status('Alert garis tren dipasang: kena saat harga menyentuh garis (sekarang garis di ' + fmtP(lineNow) + ').', '#4ade80');
+            return al;
+        }
+        function createIndAlert(key, thr, dir) {
+            if (!key || !(key in DEFIND)) { status('Pilih indikator aktif dulu.', '#eab308'); return null; }
+            const v = indLastNum(key);
+            if (v == null) { status('Nilai ' + (IND_LABELS[key] || key) + ' belum tersedia (data kurang / volume 0) — alert belum dipasang.', '#eab308'); return null; }
+            const t = +thr;
+            if (!isFinite(t)) { status('Masukkan ambang angka yang benar.', '#eab308'); return null; }
+            const dd = dir < 0 ? -1 : 1;
+            const al = { type: 'ind', sym: S.sym || toBin(prefs.pair || 'XAUUSD'), ind: key, thr: t, dir: dd, armed: dd > 0 ? v < t : v > t, at: Date.now() };
+            S.alerts.push(al); saveAlerts(); renderAlerts();
+            status('Alert indikator dipasang: ' + (IND_LABELS[key] || key) + (dd > 0 ? ' naik melewati ' : ' turun melewati ') + t + ' (sekarang ' + v.toFixed(2) + ')' + (al.armed ? '.' : ' — sudah melewati ambang, menunggu kembali lalu melewati lagi.'), '#4ade80');
+            return al;
+        }
+        function alertLabel(a) {
+            if (a.type === 'trend') { const lp = trendLinePrice(a, Math.floor(Date.now() / 1000)); return a.sym + ' Garis Tren' + (lp != null && isFinite(lp) ? ' @ ' + fmtP(lp) : ''); }
+            if (a.type === 'ind') return a.sym + ' ' + (IND_LABELS[a.ind] || a.ind) + (a.dir >= 0 ? ' ▲ ≥ ' : ' ▼ ≤ ') + a.thr;
+            return a.sym + ' ' + (a.dir >= 0 ? '▲ ≥' : '▼ ≤') + ' <b style="color:#FAF7F2">' + fmtP(a.price) + '</b>';
+        }
         function renderAlerts() {
             const el = document.getElementById('fsc-alert-list'); if (!el) return;
             if (!S.alerts || !S.alerts.length) { el.innerHTML = '<div class="fsc-note">Belum ada alert terpasang.</div>'; return; }
-            el.innerHTML = S.alerts.map((a, i) => '<div class="fsc-arow" style="cursor:default">' + a.sym + ' ' + (a.dir >= 0 ? '▲ ≥' : '▼ ≤') + ' <b style="color:#FAF7F2">' + fmtP(a.price) + '</b>' + (a.hitAt ? ' <span style="color:#E11D2E;font-weight:700">KENA</span>' : '') + '<button type="button" data-ai="' + i + '" aria-label="Hapus peringatan" style="background:none;border:none;color:#ef4444;font-size:14px;cursor:pointer">✕</button></div>').join('');
+            el.innerHTML = S.alerts.map((a, i) => '<div class="fsc-arow" style="cursor:default"><span style="color:#e5e7eb;font-size:12px">' + alertLabel(a) + (a.hitAt ? ' <span style="color:#E11D2E;font-weight:700">KENA</span>' : '') + '</span><button type="button" data-ai="' + i + '" aria-label="Hapus peringatan" style="background:none;border:none;color:#ef4444;font-size:14px;cursor:pointer">✕</button></div>').join('');
         }
-        function openAlertSheet() { renderAlerts(); const inp = document.getElementById('fsc-alert-price'); if (inp && S.D && S.D.length) inp.placeholder = 'Harga target… (terakhir ' + fmtP(S.D[S.D.length - 1].close) + ')'; openSheet('fsc-alertsheet'); }
-        function checkAlerts(p) {
+        function refreshAlertForm() {
+            const tsel = document.getElementById('fsc-alert-trend');
+            if (tsel) {
+                const tls = S.dr.filter(d => d.t === 'tl');
+                tsel.innerHTML = tls.length ? tls.map((d, i) => '<option value="' + d.id + '">Garis Tren ' + (i + 1) + ' (' + fmtP(d.a.price) + ' → ' + fmtP(d.b.price) + ')</option>').join('') : '<option value="">Belum ada Garis Tren — gambar dulu</option>';
+                if (S.sel && tls.some(d => d.id === S.sel)) tsel.value = S.sel;
+            }
+            const isel = document.getElementById('fsc-alert-ind');
+            if (isel) {
+                const act = IND_ORDER.filter(k => prefs.ind && prefs.ind[k] && indLastNum(k) != null);
+                isel.innerHTML = act.length ? act.map(k => '<option value="' + k + '">' + (IND_LABELS[k] || k) + ' (' + indLastNum(k).toFixed(2) + ')</option>').join('') : '<option value="">Belum ada indikator aktif bernilai</option>';
+            }
+            setVoice(voiceOn(), true);
+        }
+        function openAlertSheet() { renderAlerts(); refreshAlertForm(); const inp = document.getElementById('fsc-alert-price'); if (inp && S.D && S.D.length) inp.placeholder = 'Harga target… (terakhir ' + fmtP(S.D[S.D.length - 1].close) + ')'; openSheet('fsc-alertsheet'); }
+        function checkAlerts(p, indVals) {
             try { let _chg=false; S.dr.forEach(d=>{ if(d.t!=='pos'||d.status==='WIN'||d.status==='LOSS')return; const long=d.b.price>=d.a.price; if(long?p>=d.b.price:p<=d.b.price){d.status='WIN';_chg=true;} else if(long?p<=d.sl:p>=d.sl){d.status='LOSS';_chg=true;} if(_chg){const arr=lsGet('fs_positions_v1',[]);arr.forEach(x=>{if(x.id===d.id)x.status=d.status;});lsSet('fs_positions_v1',arr); status('Posisi '+(long?'LONG':'SHORT')+' '+d.status+' — catat ke Journal dari tab Quant/Portofolio FS TradeView.', d.status==='WIN'?'#22c55e':'#ef4444');} }); if(_chg){persist();S.sig='';draw();} } catch(e) {}
             if (!S.alerts || !S.alerts.length || !isFinite(p)) return;
             const sym = S.sym;
+            const nowT = (S.D && S.D.length) ? S.D[S.D.length - 1].time : Math.floor(Date.now() / 1000);
             let changed = false;
             S.alerts.forEach(a => {
                 if (a.sym !== sym || a.hitAt) return;
-                const hit = a.dir >= 0 ? p >= a.price : p <= a.price;
+                let hit = false, msg = '';
+                if (a.type === 'trend') {
+                    const live = S.dr.find(d => d.id === a.drawId && d.t === 'tl');
+                    const src = live ? { a: live.a, b: live.b } : a;
+                    const lp = trendLinePrice(src, nowT);
+                    if (lp == null || !isFinite(lp)) return;
+                    hit = a.dir >= 0 ? p >= lp : p <= lp;
+                    msg = 'Alert garis tren ' + sym + ' menyentuh garis di ' + fmtP(lp) + ' (harga ' + fmtP(p) + ')';
+                } else if (a.type === 'ind') {
+                    const v = (indVals && isFinite(+indVals[a.ind])) ? +indVals[a.ind] : indLastNum(a.ind);
+                    if (v == null || !isFinite(v)) return;
+                    if (!a.armed) { if (a.dir >= 0 ? v < a.thr : v > a.thr) { a.armed = true; changed = true; } return; }
+                    hit = a.dir >= 0 ? v >= a.thr : v <= a.thr;
+                    msg = 'Alert indikator ' + (IND_LABELS[a.ind] || a.ind) + ' ' + sym + ' melewati ' + a.thr + ' (sekarang ' + v.toFixed(2) + ')';
+                } else {
+                    hit = a.dir >= 0 ? p >= a.price : p <= a.price;
+                    msg = 'Alert ' + sym + ' menyentuh ' + fmtP(a.price) + ' (harga ' + fmtP(p) + ')';
+                }
                 if (!hit) return;
                 a.hitAt = Date.now(); changed = true;
-                beep();
-                const msg = 'Alert ' + sym + ' menyentuh ' + fmtP(a.price) + ' (harga ' + fmtP(p) + ')';
+                beep(); speakAlert(msg);
                 status(msg, '#FAF7F2');
-                try { if (window.showToast) window.showToast('Alert harga', msg, 'ok'); } catch (e) {}
-                try { if (window.Notification && Notification.permission === 'granted') new Notification('Peringatan harga FS TradeView', { body: msg }); } catch (e) {}
+                try { if (window.showToast) window.showToast('Alert FS TradeView', msg, 'ok'); } catch (e) {}
+                try { if (window.Notification && Notification.permission === 'granted') new Notification('Peringatan FS TradeView', { body: msg }); } catch (e) {}
             });
             if (changed) { saveAlerts(); renderAlerts(); }
         }
@@ -2558,6 +3123,42 @@
             }
         }
 
+        // ---- favorit (kunci sama dengan tab Quant FS TradeView) ----
+        const favList = key => { const a = lsGet(key, []); return Array.isArray(a) ? a : []; };
+        function toggleFav(key, id) { const a = favList(key), i = a.indexOf(id); if (i >= 0) a.splice(i, 1); else a.push(id); lsSet(key, a); return a; }
+        function refreshFavStars() {
+            const ft = favList('fs_fav_tools_v1'), fi = favList('fs_fav_ind_v1');
+            document.querySelectorAll('[data-favtool]').forEach(el => { const on = ft.indexOf(el.dataset.favtool) >= 0; el.textContent = on ? '★' : '☆'; el.style.color = on ? '#f5c542' : '#6b7280'; el.title = on ? 'Hapus dari favorit' : 'Tandai favorit'; });
+            document.querySelectorAll('[data-favind]').forEach(el => { const on = fi.indexOf(el.dataset.favind) >= 0; el.textContent = on ? '★' : '☆'; el.style.color = on ? '#f5c542' : '#6b7280'; el.title = on ? 'Hapus dari favorit' : 'Tandai favorit'; });
+        }
+        function renderFavTools() {
+            const el = document.getElementById('fsc-favtools'); if (!el) return;
+            const fav = favList('fs_fav_tools_v1').filter(t => DRAW_TOOLS.indexOf(t) >= 0);
+            el.innerHTML = fav.length ? fav.map(t => '<button class="fsc-b" data-tool="' + t + '"><span class="ti">★</span>' + TOOL_LABELS[t] + '<span data-favtool="' + t + '" style="font-size:14px"></span></button>').join('')
+                : '<div class="fsc-note" style="grid-column:1/-1">Belum ada alat favorit — ketuk ☆ pada alat untuk menandai.</div>';
+            refreshFavStars();
+        }
+        function renderIndPop() {
+            const list = document.getElementById('fsc-indlist'); if (!list) return;
+            list.style.cssText = 'max-height:calc(100vh - 300px);overflow-y:auto;min-height:120px';
+            const pop = document.getElementById('fsc-indpop');
+            const q = ((document.getElementById('fsc-ind-search') || {}).value || '').toLowerCase().trim();
+            const cat = pop && pop.dataset.cat ? pop.dataset.cat : 'all';
+            const fav = favList('fs_fav_ind_v1');
+            const keys = IND_ORDER.filter(k => {
+                if (cat === 'fav' && fav.indexOf(k) < 0) return false;
+                if (cat !== 'all' && cat !== 'fav' && IND_CAT[k] !== cat) return false;
+                if (q && (IND_LABELS[k] || k).toLowerCase().indexOf(q) < 0 && k.indexOf(q) < 0) return false;
+                return true;
+            });
+            list.innerHTML = keys.length ? keys.map(k => {
+                const meta = IND_NEW_MAP[k];
+                const plus = meta && meta.kind === 'overlay' && meta.param ? '<button type="button" data-indplus="' + k + '" title="Pasang instans tambahan dengan periode di atas" style="flex:none;background:#141110;border:1px solid #2E2822;color:#FAF7F2;border-radius:8px;min-width:40px;min-height:40px;cursor:pointer;font-size:16px">+</button>' : '';
+                return '<div style="display:flex;gap:4px;align-items:stretch;margin:2px 0"><button class="fsc-b gold" data-ind="' + k + '" style="flex:1;margin:0">' + IND_LABELS[k] + ' <span style="color:#6b7280;font-size:11px">' + (IND_CAT[k] || '') + '</span> <span class="ck">✓</span></button><button type="button" data-favind="' + k + '" aria-label="Favorit ' + IND_LABELS[k] + '" style="flex:none;background:#141110;border:1px solid #2E2822;border-radius:8px;min-width:40px;min-height:40px;cursor:pointer;font-size:16px">☆</button>' + plus + '</div>';
+            }).join('') : '<div class="fsc-note" style="text-align:center;padding:12px 0">' + (cat === 'fav' ? 'Belum ada indikator favorit — ketuk ☆ untuk menandai.' : 'Tidak ada indikator yang cocok.') + '</div>';
+            list.querySelectorAll('[data-ind]').forEach(b => { b.classList.toggle('on', !!(prefs.ind && prefs.ind[b.dataset.ind])); b.classList.toggle('hid', isIndHidden(b.dataset.ind)); });
+            refreshFavStars();
+        }
         // ---- toolbar ----
         function buildBar() {
             const tv = document.getElementById('tv_v60'); if (!tv || $('#fsc-bar')) return;
@@ -2606,13 +3207,20 @@
             // v53.8: header + tombol ✕ (sebelumnya panel tidak bisa ditutup:
             // tanpa ✕, dan ketuk-di-luar tidak sampai di HP karena canvas
             // menahan sentuhan — lihat pointerdown di bawah).
-            pop.innerHTML = '<div class="fsc-pop-h"><span>Indikator</span><button type="button" data-indclose="1" title="Tutup" aria-label="Tutup panel indikator">✕</button></div><button class="fsc-b gold" data-ind="ma">MA20 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="ma5">MA5 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="ma10">MA10 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="ma30">MA30 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="ma60">MA60 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="ema">EMA50 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="ema21">EMA21 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="sma100">SMA100 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="sma200">SMA200 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="bb">Bollinger 20,2 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="rsi">RSI14 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="macd">MACD 12,26,9 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="stoch">Stochastic 14,3 <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="vwap">VWAP (crypto) <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="vp">Volume Profile (crypto) <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="fp">Footprint (crypto) <span class="ck">✓</span></button><button class="fsc-b gold" data-ind="vol">Volume <span class="ck">✓</span></button>';
+            pop.style.width = 'min(92vw,360px)';
+            pop.innerHTML = '<div class="fsc-pop-h"><span>Indikator (' + IND_ORDER.length + ')</span><button type="button" data-indclose="1" title="Tutup" aria-label="Tutup panel indikator">✕</button></div>' +
+                '<input class="fsc-search" id="fsc-ind-search" placeholder="Cari indikator…" autocomplete="off" style="margin:6px 2px 4px;width:calc(100% - 4px)">' +
+                '<div class="fsc-tabs" id="fsc-ind-tabs">' + [['all','Semua'],['fav','Favorit'],['Tren','Tren'],['Volatilitas','Volatilitas'],['Momentum','Momentum'],['Volume','Volume'],['Struktur','Struktur']].map(x => '<button type="button" class="fsc-tab' + (x[0] === 'all' ? ' on' : '') + '" data-icat="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
+                '<div style="display:flex;gap:6px;align-items:center;margin:2px"><label style="font-size:12px;color:#9ca3af;flex:1">Periode instans + <input id="fsc-ind-period" type="number" min="2" max="500" placeholder="mis. 50" style="width:76px;background:#0F0D0B;border:1px solid #30363d;color:#e5e7eb;border-radius:8px;padding:7px 8px;font-size:12px"></label></div>' +
+                '<div class="fsc-note" style="margin:0 2px 4px">★ favorit · + pasang instans overlay kedua dengan periode di atas · osilator tampil di panel sendiri-sendiri.</div>' +
+                '<div id="fsc-indlist"></div>';
             document.body.appendChild(pop);
             const bd = document.createElement('div'); bd.className = 'fsc-backdrop'; bd.id = 'fsc-backdrop'; document.body.appendChild(bd);
             const sh = document.createElement('div'); sh.className = 'fsc-sheet'; sh.id = 'fsc-sheet';
             sh.innerHTML = '<div class="grab"></div><h3>✏️ Gambar <button type="button" id="fsc-sheet-close" aria-label="Tutup">✕</button></h3>' +
                 '<input class="fsc-search" id="fsc-draw-search" placeholder="Cari alat gambar…" autocomplete="off">' +
-                '<div class="fsc-tabs" id="fsc-draw-tabs"><button class="fsc-tab on" data-dtab="all">Semua</button><button class="fsc-tab" data-dtab="tren">Tren</button><button class="fsc-tab" data-dtab="fib">Gann dan Fibonacci</button><button class="fsc-tab" data-dtab="vol">Volume</button><button class="fsc-tab" data-dtab="motif">Motif</button><button class="fsc-tab" data-dtab="proyeksi">Proyeksi</button><button class="fsc-tab" data-dtab="aksi">Aksi</button></div>' +
+                '<div class="fsc-tabs" id="fsc-draw-tabs"><button class="fsc-tab on" data-dtab="all">Semua</button><button class="fsc-tab" data-dtab="fav">Favorit</button><button class="fsc-tab" data-dtab="tren">Tren</button><button class="fsc-tab" data-dtab="fib">Gann dan Fibonacci</button><button class="fsc-tab" data-dtab="motif">Motif</button><button class="fsc-tab" data-dtab="posgrp">Posisi Long/Short + Penggaris</button><button class="fsc-tab" data-dtab="ell">Elliott dan Harmonic</button><button class="fsc-tab" data-dtab="vol">Volume</button><button class="fsc-tab" data-dtab="aksi">Aksi</button></div>' +
+                '<div class="fsc-grp" data-dgrp="fav"><h4>FAVORIT</h4><div class="fsc-grid" id="fsc-favtools"></div></div>' +
                 '<div id="fsc-draw-empty" style="display:none;color:#9ca3af;font-size:12px;text-align:center;padding:14px 0">Belum ada alat di kategori ini.</div>' +
                 '<div class="fsc-grp" data-dgrp="tren"><h4>TREN</h4><div class="fsc-grid">' +
                 '<button class="fsc-b" data-tool="hand"><span class="ti">✋</span>Geser</button>' +
@@ -2623,6 +3231,9 @@
                 '<button class="fsc-b" data-tool="sd"><span class="ti">🟥</span>Supply</button>' +
                 '<button class="fsc-b" data-tool="dm"><span class="ti">🟦</span>Demand</button>' +
                 '<button class="fsc-b" data-tool="tx"><span class="ti"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></span>Teks</button>' +
+                '<button class="fsc-b" data-tool="chan"><span class="ti">⫽</span>Kanal Paralel</button>' +
+                '<button class="fsc-b" data-tool="pitch"><span class="ti">⑂</span>Pitchfork</button>' +
+                '<button class="fsc-b" data-tool="arrow"><span class="ti">↗</span>Panah</button>' +
                 '</div></div>' +
                 '<div class="fsc-grp" data-dgrp="fib"><h4>GANN DAN FIBONACCI</h4><div class="fsc-grid">' +
                 '<button class="fsc-b" data-tool="fb"><span class="ti"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>Fib Retracement</button>' +
@@ -2633,19 +3244,33 @@
                 '<button class="fsc-b" data-tool="fbs"><span class="ti"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M12 12a2 2 0 1 1 2 2 4 4 0 1 1-4-4 6.5 6.5 0 1 1 6.5 6.5"/></svg></span>Fib Spiral</button>' +
                 '<button class="fsc-b" data-tool="fbw"><span class="ti"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M5 5l7 14 7-14M8.5 12h7"/></svg></span>Fib Wedge</button>' +
                 '</div></div>' +
+                '<div class="fsc-grp" data-dgrp="motif"><h4>MOTIF</h4><div class="fsc-grid">' +
+                '<button class="fsc-b" data-tool="tri"><span class="ti">△</span>Motif Segitiga</button>' +
+                '<button class="fsc-b" data-tool="arc"><span class="ti">◠</span>Busur</button>' +
+                '<button class="fsc-b" data-tool="path"><span class="ti">∿</span>Kurva Bebas</button>' +
+                '</div></div>' +
+                '<div class="fsc-grp" data-dgrp="posgrp"><h4>POSISI LONG/SHORT + PENGGARIS</h4><div class="fsc-grid">' +
+                '<button class="fsc-b" data-tool="pos"><span class="ti">⇅</span>Posisi Long/Short</button>' +
+                '<button class="fsc-b" data-tool="ruler"><span class="ti">📏</span>Penggaris</button>' +
+                '</div></div>' +
+                '<div class="fsc-grp" data-dgrp="ell"><h4>ELLIOTT DAN HARMONIC</h4><div class="fsc-grid">' +
+                '<button class="fsc-b" data-tool="elliott"><span class="ti">∿</span>Elliott Wave</button>' +
+                '<button class="fsc-b" data-tool="harmonic"><span class="ti">✕</span>Harmonic XABCD</button>' +
+                '</div></div>' +
                 '<div class="fsc-grp" data-dgrp="vol"><h4>VWAP / VOLUME</h4><div class="fsc-grid">' +
                 '<button class="fsc-b" data-tool="avwap"><span class="ti">〰️</span>Anchored VWAP</button>' +
                 '<button class="fsc-b" data-tool="fvrp"><span class="ti"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg></span>Volume Profile</button>' +
                 '</div></div>' +
                 '<div class="fsc-grp" data-dgrp="aksi"><h4>AKSI</h4><div class="fsc-grid">' +
                 '<button class="fsc-b" data-tool="erase"><span class="ti"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="m7 20-3.5-3.5a1.8 1.8 0 0 1 0-2.5L13 4.5a1.8 1.8 0 0 1 2.5 0l4 4a1.8 1.8 0 0 1 0 2.5L12 18.5"/><path d="M7 20h13"/></svg></span>Hapus</button>' +
-                 '<button class="fsc-b" data-tool="pos"><span class="ti">⇅</span>Posisi Long/Short</button>' +
                 '<button class="fsc-b" data-act="undo"><span class="ti">↶</span>Undo</button>' +
                 '<button class="fsc-b" data-act="redo"><span class="ti">↷</span>Redo</button>' +
                 '<button class="fsc-b" data-act="clear"><span class="ti"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></span>Hapus Semua</button>' +
                 '<input type="color" id="fsc-color" value="#38bdf8" title="Warna gambar">' +
                 '</div></div>';
             document.body.appendChild(sh);
+            sh.querySelectorAll('[data-tool]').forEach(b => { if (DRAW_TOOLS.indexOf(b.dataset.tool) < 0) return; const st = document.createElement('span'); st.dataset.favtool = b.dataset.tool; st.style.cssText = 'font-size:14px;line-height:1'; st.textContent = '☆'; b.appendChild(st); });
+            renderFavTools(); renderIndPop();
             // Sheet Daftar Pantau (list bersih), sheet Interval, sheet Pusat Analisis.
             const wl = document.createElement('div'); wl.className = 'fsc-sheet'; wl.id = 'fsc-wlsheet';
             wl.innerHTML = '<div class="grab"></div><h3>☰ Daftar Pantau <button type="button" id="fsc-wl-close" aria-label="Tutup">✕</button></h3><input class="fsc-search" id="fsc-wl-search" placeholder="Cari pair…" autocomplete="off"><button type="button" class="fsc-b" id="fsc-wl-refresh" style="width:100%;margin:6px 0 2px">↻ Segarkan harga</button><div id="fsc-wl-list"></div>';
@@ -2674,19 +3299,25 @@
                 '<div class="fsc-grp"><h4>DETAIL SIMBOL</h4><div id="fsc-ana-detail"></div></div>';
             document.body.appendChild(an);
             const al = document.createElement('div'); al.className = 'fsc-sheet'; al.id = 'fsc-alertsheet';
-            al.innerHTML = '<div class="grab"></div><h3><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg> Alert Harga <button type="button" id="fsc-alert-close" aria-label="Tutup">✕</button></h3>' +
-                '<div class="fsc-note" style="margin:8px 0">Bunyi + notifikasi saat harga pair aktif menyentuh target. Alert tersimpan di perangkat ini, dicek tiap 5 detik selama chart terbuka.</div>' +
-                '<div style="display:flex;gap:6px"><input class="fsc-search" id="fsc-alert-price" type="number" step="any" placeholder="Harga target…" style="margin:0;flex:1"><button type="button" class="fsc-b gold" id="fsc-alert-add" style="flex:none">Pasang</button></div>' +
-                '<div id="fsc-alert-list" style="margin-top:8px"></div>';
+            al.innerHTML = '<div class="grab"></div><h3><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg> Alert <button type="button" id="fsc-alert-close" aria-label="Tutup">✕</button></h3>' +
+                '<div class="fsc-note" style="margin:8px 0">Bunyi + notifikasi saat kena, dicek tiap tick selama chart terbuka. Tersimpan di perangkat ini (fs_alerts_v1) — bukan push server.</div>' +
+                '<div class="fsc-grp"><h4>HARGA</h4><div style="display:flex;gap:6px"><input class="fsc-search" id="fsc-alert-price" type="number" step="any" placeholder="Harga target…" style="margin:0;flex:1;min-width:0"><button type="button" class="fsc-b gold" id="fsc-alert-add" style="flex:none">Pasang</button></div></div>' +
+                '<div class="fsc-grp"><h4>GARIS TREN</h4><div style="display:flex;gap:6px"><select id="fsc-alert-trend" style="flex:1;min-width:0;background:#0F0D0B;border:1px solid #30363d;color:#e5e7eb;border-radius:8px;padding:8px;font-size:12px"></select><button type="button" class="fsc-b gold" id="fsc-alert-trend-add" style="flex:none">Pasang</button></div><div class="fsc-note">Kena saat harga menyentuh garis (harga garis dihitung dari dua titiknya, mengikuti waktu berjalan).</div></div>' +
+                '<div class="fsc-grp"><h4>INDIKATOR</h4><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="fsc-alert-ind" style="flex:1;min-width:130px;background:#0F0D0B;border:1px solid #30363d;color:#e5e7eb;border-radius:8px;padding:8px;font-size:12px"></select><input class="fsc-search" id="fsc-alert-thr" type="number" step="any" placeholder="Ambang" style="margin:0;width:96px;flex:none"><select id="fsc-alert-dir" style="background:#0F0D0B;border:1px solid #30363d;color:#e5e7eb;border-radius:8px;padding:8px;font-size:12px"><option value="1">Naik ≥</option><option value="-1">Turun ≤</option></select><button type="button" class="fsc-b gold" id="fsc-alert-ind-add" style="flex:none">Pasang</button></div></div>' +
+                '<div class="fsc-grp"><h4>VOICE</h4><button type="button" class="fsc-b" id="fsc-alert-voice" aria-pressed="false">Voice: Mati</button><div class="fsc-note">Voice = ucapan di perangkat ini (speechSynthesis) saat alert kena dan halaman terbuka — bukan push. Nyalakan dengan tombol ini agar browser mengizinkan suara.</div></div>' +
+                '<div class="fsc-grp"><h4>TERPASANG</h4><div id="fsc-alert-list"></div></div>';
             document.body.appendChild(al);
             [sh, wl, ss, it, an, al].forEach(bindSheetSwipe);
             al.querySelector('#fsc-alert-close').addEventListener('click', closeSheets);
             al.querySelector('#fsc-alert-add').addEventListener('click', () => {
                 const inp = $('#fsc-alert-price'); const v = parseFloat(inp.value); if (!isFinite(v) || v <= 0) { status('Masukkan harga target dulu.', '#eab308'); return; }
                 const last = (S.D && S.D.length) ? S.D[S.D.length - 1].close : null;
-                S.alerts.push({ sym: S.sym || toBin(prefs.pair || 'XAUUSD'), price: v, dir: last == null ? 1 : (v >= last ? 1 : -1) });
+                S.alerts.push({ type: 'price', sym: S.sym || toBin(prefs.pair || 'XAUUSD'), price: v, dir: last == null ? 1 : (v >= last ? 1 : -1), at: Date.now() });
                 saveAlerts(); renderAlerts(); inp.value = ''; status('Alert dipasang: ' + S.alerts[S.alerts.length - 1].sym + ' @ ' + fmtP(v), '#4ade80');
             });
+            al.querySelector('#fsc-alert-trend-add').addEventListener('click', () => { const v = al.querySelector('#fsc-alert-trend').value; if (!v) { status('Belum ada Garis Tren — gambar dulu, lalu pasang alert.', '#eab308'); return; } createTrendAlert(v); });
+            al.querySelector('#fsc-alert-ind-add').addEventListener('click', () => { const k = al.querySelector('#fsc-alert-ind').value; if (!k) { status('Pasang indikator dulu, lalu buat alert indikator.', '#eab308'); return; } createIndAlert(k, al.querySelector('#fsc-alert-thr').value, +al.querySelector('#fsc-alert-dir').value); });
+            al.querySelector('#fsc-alert-voice').addEventListener('click', () => setVoice(!voiceOn()));
             al.querySelector('#fsc-alert-list').addEventListener('click', e => { const b = e.target.closest('button[data-ai]'); if (!b) return; S.alerts.splice(+b.dataset.ai, 1); saveAlerts(); renderAlerts(); });
             ss.querySelector('#fsc-search-close').addEventListener('click', closeSheets);
             ss.querySelector('#fsc-search-input').addEventListener('input', () => renderSearch());
@@ -2711,15 +3342,29 @@
                 if (b.id === 'fsc-resetscale') { resetScale(); return; }
                 handleCtl(b);
             });
-            const ctl = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'fsc-sheet-close') { closeDrawSheet(); return; } handleCtl(b); };
-            pop.addEventListener('click', ctl);
+            const ctl = e => {
+                const fv = e.target.closest('[data-favtool]');
+                if (fv) { toggleFav('fs_fav_tools_v1', fv.dataset.favtool); renderFavTools(); filterDraw(); return; }
+                const b = e.target.closest('button'); if (!b) return; if (b.id === 'fsc-sheet-close') { closeDrawSheet(); return; } handleCtl(b);
+            };
+            pop.addEventListener('click', e => {
+                const fv = e.target.closest('[data-favind]');
+                if (fv) { toggleFav('fs_fav_ind_v1', fv.dataset.favind); renderIndPop(); return; }
+                const pl = e.target.closest('[data-indplus]');
+                if (pl) { const inp = document.getElementById('fsc-ind-period'); const meta = IND_NEW_MAP[pl.dataset.indplus]; addIndInstance(pl.dataset.indplus, inp && inp.value ? inp.value : (meta ? meta.param * 2 : 50)); return; }
+                const tb = e.target.closest('[data-icat]');
+                if (tb) { pop.dataset.cat = tb.dataset.icat; pop.querySelectorAll('[data-icat]').forEach(x => x.classList.toggle('on', x === tb)); renderIndPop(); return; }
+                ctl(e);
+            });
+            const indSearch = document.getElementById('fsc-ind-search');
+            if (indSearch) indSearch.addEventListener('input', renderIndPop);
             sh.addEventListener('click', ctl);
             bd.addEventListener('click', closeDrawSheet);
-            document.addEventListener('click', e => { if (!e.target.closest('#fsc-indbtn') && !e.target.closest('#fsc-indpop') && !e.target.closest('#fsc-ana-ind')) closeIndMenu(); });
+            document.addEventListener('click', e => { const path = e.composedPath ? e.composedPath() : []; const inside = path.some(el => el && (el.id === 'fsc-indbtn' || el.id === 'fsc-indpop' || el.id === 'fsc-ana-ind')) || (e.target.closest && (e.target.closest('#fsc-indbtn') || e.target.closest('#fsc-indpop') || e.target.closest('#fsc-ana-ind'))); if (!inside) closeIndMenu(); });
             // v53.8: ketuk-di-luar panel juga harus menutup di HP — 'click'
             // sering tidak sampai karena canvas menahan sentuhan; pointerdown
             // (capture) selalu sampai sebelum handler chart.
-            document.addEventListener('pointerdown', e => { if (!e.target.closest('#fsc-indbtn') && !e.target.closest('#fsc-indpop') && !e.target.closest('#fsc-ana-ind')) closeIndMenu(); }, true);
+            document.addEventListener('pointerdown', e => { const path = e.composedPath ? e.composedPath() : []; const inside = path.some(el => el && (el.id === 'fsc-indbtn' || el.id === 'fsc-indpop' || el.id === 'fsc-ana-ind')) || (e.target.closest && (e.target.closest('#fsc-indbtn') || e.target.closest('#fsc-indpop') || e.target.closest('#fsc-ana-ind'))); if (!inside) closeIndMenu(); }, true);
             $('#fsc-color').addEventListener('input', e => { S.color = e.target.value; });
             // ---- v4: bar atas (kembali Journal + simbol), strip pantau, toolbar gambar ----
             const bj = document.getElementById('fsc-back-journal'); if (bj) bj.addEventListener('click', () => { exitFull(); const l = document.querySelector('.nav-link[onclick*="journal-tab"]'); if (window.openTab) openTab('journal-tab', l); });
@@ -2739,6 +3384,8 @@
                 if (f) { handleCtl(f); closeFlyouts(); return; }
                 const lg = e.target.closest('[data-legact]');
                 if (lg) { prefs.legHidden = !prefs.legHidden; savePrefs({}); renderIndLabels(); return; }
+                const ins = e.target.closest('[data-instact]');
+                if (ins) { const inst = (prefs.indExtra || []).find(x => x.id === ins.dataset.id); if (inst) { if (ins.dataset.instact === 'del') prefs.indExtra = prefs.indExtra.filter(x => x.id !== inst.id); else inst.hidden = !inst.hidden; savePrefs({}); sync(); if (S.alive) applyIndicators(); } return; }
                 const ia = e.target.closest('[data-indact]');
                 if (ia) { if (ia.dataset.indact === 'del') { const _k = ia.dataset.k; const _wasOn = !!(prefs.ind && prefs.ind[_k]); toggleInd(_k); if (_wasOn) entryToast('Indikator ' + (IND_LABELS[_k] || _k) + ' dihapus', 'Ketuk Urungkan untuk mengembalikan.', { onUndo: () => toggleInd(_k) }); } else toggleIndHidden(ia.dataset.k); return; }
                 const rp = e.target.closest('[data-rp]');
@@ -2751,6 +3398,7 @@
             document.querySelectorAll('[data-ctype]').forEach(b => b.classList.toggle('on', b.dataset.ctype === prefs.chartType));
             document.querySelectorAll('[data-ind]').forEach(b => b.classList.toggle('on', !!prefs.ind[b.dataset.ind]));
             document.querySelectorAll('[data-ind]').forEach(b => b.classList.toggle('hid', isIndHidden(b.dataset.ind)));
+            renderIndPop(); refreshFavStars();
             // v48: tab "Lainnya" — aktif + berlabel intervalnya bila TF aktif 3m/30m.
             const tfm = $('#fsc-tfmore');
             if (tfm) { const other = TF_OTHER.indexOf(prefs.tf) >= 0; if (other) tfm.setAttribute('data-tf', prefs.tf); else tfm.removeAttribute('data-tf'); tfm.classList.toggle('on', other); tfm.textContent = (other ? tfOf(prefs.tf)[2] : 'Lainnya') + ' ▾'; }
@@ -2823,7 +3471,7 @@
         }
         function setMode(m) { prefs.mode = 'mine'; savePrefs({}); sync(); updateChart(true); }
 
-        window.FSChart = { prefs: () => prefs, savePrefs, open, close, setMode, setSrc, enterFull, exitFull, renderStrip, fitChart, tvInterval: k => tfOf(k)[0], tvSymbol, openWatchlist, openInterval: openIntervalSheet, openAnalysis: openAnalysisSheet, openSymbolSearch, renderWatch, renderIndLabels, toggleIndHidden, replayState: () => S.replay ? { on: S.replay.on, playing: S.replay.playing, idx: S.replay.idx, total: S.replay.total, speed: S.replay.speed, startIdx: S.replay.startIdx } : null, replayAt, replayPlay, replayPause, replayStep, drawCount: () => S.dr.length, drawings: () => JSON.parse(JSON.stringify(S.dr || [])), setDrawTool: t => setTool(t), indHidden: () => Object.assign({}, prefs.indHidden || {}), lastCandles: n => S.D.slice(-(n || 1)), multiLast: () => (S.multi || []).map(mp => ({ pair: mp.pair, last: mp.D && mp.D.length ? mp.D[mp.D.length - 1] : null })), pollMulti: () => multiPollTick(), mergeQuote, openMt5Dialog: mt5OpenDialog, openMt5Positions, mt5State: () => MT5.state, mt5Check };
+        window.FSChart = { prefs: () => prefs, savePrefs, open, close, setMode, setSrc, enterFull, exitFull, renderStrip, fitChart, tvInterval: k => tfOf(k)[0], tvSymbol, openWatchlist, openInterval: openIntervalSheet, openAnalysis: openAnalysisSheet, openSymbolSearch, renderWatch, renderIndLabels, toggleIndHidden, replayState: () => S.replay ? { on: S.replay.on, playing: S.replay.playing, idx: S.replay.idx, total: S.replay.total, speed: S.replay.speed, startIdx: S.replay.startIdx } : null, replayAt, replayPlay, replayPause, replayStep, drawCount: () => S.dr.length, drawings: () => JSON.parse(JSON.stringify(S.dr || [])), setDrawTool: t => setTool(t), indHidden: () => Object.assign({}, prefs.indHidden || {}), lastCandles: n => S.D.slice(-(n || 1)), multiLast: () => (S.multi || []).map(mp => ({ pair: mp.pair, last: mp.D && mp.D.length ? mp.D[mp.D.length - 1] : null })), pollMulti: () => multiPollTick(), mergeQuote, openMt5Dialog: mt5OpenDialog, openMt5Positions, mt5State: () => MT5.state, mt5Check, addDrawing, selectDrawing, deleteDrawing, undoDrawing, redoDrawing, histState: () => ({ undo: S.undoStack.length, redo: S.redoStack.length }), selectedDrawing: () => { const d = selectedDrawing(); return d ? JSON.parse(JSON.stringify(d)) : null; }, drawTools: () => DRAW_TOOLS.slice(), toolLabels: () => Object.assign({}, TOOL_LABELS), indList: () => IND_ORDER.slice(), indLabels: () => Object.assign({}, IND_LABELS), indLast: (k, period) => indLastNum(k, period), indValues: () => indValuesAll(), toggleInd, addIndInstance, indInstances: () => JSON.parse(JSON.stringify(prefs.indExtra || [])), alerts: () => JSON.parse(JSON.stringify(S.alerts || [])), createTrendAlert, createIndAlert, checkAlertsNow: (p, v) => checkAlerts(p, v), setVoice, voiceOn, openAlert: openAlertSheet, openDraw: openDrawSheet, openInd: toggleIndMenu, applyIndicators: () => applyIndicators() };
 
         function init() {
             loadAlerts(); buildBar();

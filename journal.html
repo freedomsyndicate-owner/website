@@ -1807,6 +1807,21 @@
                     <button type="button" class="btn-save" onclick="save()">SIMPAN TRADE</button>
                 </div>
             </form>
+                        <div class="fsb-section"><h2 class="fsb-section__title">Unduh Journal</h2><p class="fsb-section__sub">Unduh catatan trade kamu: PDF, Word, Excel, CSV, atau JSON. Isi file: trade akun yang sudah termuat di halaman ini + data perangkat (antre trade, entry terbuka, posisi FS TradeView). Foto before/after hanya ikut di Export JSON.</p></div>
+            <div class="fsb-card" id="fs-journal-download" style="padding:14px;margin-bottom:14px;box-sizing:border-box;max-width:100%">
+                <p id="fs-jd-counts" style="margin:0 0 10px;font-size:13px;line-height:1.6">Menghitung data journal…</p>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;box-sizing:border-box">
+                    <button type="button" class="btn-save" id="fs-jd-pdf" style="flex:1 1 140px;min-width:0">PDF (Simpan sebagai PDF)</button>
+                    <button type="button" class="btn-save" id="fs-jd-doc" style="flex:1 1 140px;min-width:0">Word (.doc)</button>
+                    <button type="button" class="btn-save" id="fs-jd-xls" style="flex:1 1 140px;min-width:0">Excel (.xls)</button>
+                    <button type="button" class="btn-save" id="fs-jd-csv" style="flex:1 1 140px;min-width:0">CSV</button>
+                    <button type="button" class="btn-save" id="fs-jd-json" style="flex:1 1 140px;min-width:0">Export JSON</button>
+                    <button type="button" class="btn-save" id="fs-jd-import-btn" style="flex:1 1 140px;min-width:0">Import JSON</button>
+                </div>
+                <input type="file" id="fs-jd-import-file" accept=".json,application/json" style="display:none" aria-label="Pilih file JSON journal">
+                <p id="fs-jd-status" style="margin:10px 0 0;font-size:13px;line-height:1.6" role="status"></p>
+                <p style="margin:8px 0 0;font-size:12px;line-height:1.6;opacity:.75">PDF membuka jendela cetak — pilih “Simpan sebagai PDF” di dialog cetak browser. Import JSON hanya masuk ke perangkat ini (antre trade + posisi TradeView), tidak menulis langsung ke Firebase; antre terkirim ke akunmu lewat alur yang sudah ada saat kamu login. Trade yang sudah ada di akun/antre dilewati supaya tidak dobel.</p>
+            </div>
             <div id="hist"></div>
         </div></div>
 
@@ -4002,6 +4017,9 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
         }
 
         function loadData() { if(!curUser) return; rtdb.ref('users/' + curUser.uid + '/trades').on('value', snap => { allTrades = snap.val() ? Object.entries(snap.val()).map(([id, val]) => ({...val, id})) : []; render(allTrades); }); }
+        /* Jembatan baca untuk Unduh Journal (script terpisah di bawah): hanya membaca, tidak menulis. */
+        window.__fsAllTrades = function(){ return Array.isArray(allTrades) ? allTrades : []; };
+        window.__fsJournalLoggedIn = function(){ return !!curUser; };
 
         // ===== MT5 ACCOUNT (manual storage, sync menyusul) =====
         function loadMt5Account() {
@@ -6584,6 +6602,203 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ 
         });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+<script>
+/* ===== Unduh Journal v54.25 (Bagian B): PDF/Word/Excel/CSV/JSON + Import JSON =====
+   Tanpa library eksternal. Sumber: allTrades akun (jembatan baca di atas) +
+   fs_trades_queue + fs_open_entries + fs_journal_pos_v1 di perangkat.
+   Import hanya ke perangkat (antre), tidak menulis langsung ke Firebase. */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id);}
+function ls(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function str(x){return x==null?'':String(x);}
+function num(x){var n=Number(x);return isFinite(n)?n:'';}
+function dtOf(at){if(!at)return{date:'',time:''};var d=new Date(at);if(isNaN(d))return{date:'',time:''};
+ var p=function(n){return (n<10?'0':'')+n;};
+ return{date:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),time:p(d.getHours())+':'+p(d.getMinutes())};}
+
+function collect(){
+ var account=(window.__fsAllTrades?window.__fsAllTrades():[])||[];
+ var queue=ls('fs_trades_queue',[]); if(!Array.isArray(queue))queue=[];
+ var open=ls('fs_open_entries',{}); if(!open||typeof open!=='object'||Array.isArray(open))open={};
+ var pos=ls('fs_journal_pos_v1',[]); if(!Array.isArray(pos))pos=[];
+ return{account:account,queue:queue,open:open,pos:pos,loggedIn:!!(window.__fsJournalLoggedIn&&window.__fsJournalLoggedIn())};
+}
+var COLS=['Sumber','Tanggal','Jam','Pair/Symbol','Arah/Hasil','Sesi','Model','POI','Entry','TP','SL','RR','P&L','Satuan P&L','Margin','Status','Catatan'];
+function tradeRow(t,sumber){
+ return[sumber,str(t.date),str(t.time),str(t.pair),str(t.res),str(t.session),str(t.entry_style),
+  Array.isArray(t.poi)?t.poi.join(', '):str(t.poi),num(t.entry),num(t.tp),num(t.sl),str(t.rr),
+  num(t.pnl),str(t.pnlUnit||'$'),num(t.margin),'',str(t.reason)];
+}
+function rowsOf(d){
+ var rows=[];
+ d.account.forEach(function(t){if(t&&typeof t==='object')rows.push(tradeRow(t,'Akun'));});
+ d.queue.forEach(function(t){if(t&&typeof t==='object')rows.push(tradeRow(t,'Antre perangkat'));});
+ Object.keys(d.open).forEach(function(k){
+  var e=d.open[k]; if(!e||typeof e!=='object')return;
+  var dt=dtOf(e.at||e.openedAt||e.time);
+  rows.push(['Entry terbuka',str(e.date||dt.date),str(e.time&&String(e.time).indexOf(':')>=0?e.time:dt.time),
+   str(e.pair||e.sym||e.symbol||k),str(e.side||e.dir||e.action||''),str(e.session),str(e.entry_style||e.model||''),
+   Array.isArray(e.poi)?e.poi.join(', '):'',num(e.entry),num(e.tp),num(e.sl),str(e.rr),num(e.pnl),str(e.pnlUnit||''),num(e.margin),str(e.status||'TERBUKA'),str(e.reason||e.note||'')]);
+ });
+ d.pos.forEach(function(x){
+  if(!x||typeof x!=='object')return;
+  var dt=dtOf(x.at);
+  rows.push(['Posisi FS TradeView',dt.date,dt.time,str(x.sym),str(x.side),'','Analisa Posisi Long/Short','',
+   num(x.entry),num(x.tp),num(x.sl),x.rr!=null?('1:'+x.rr):'','','','',str(x.status||'TERBUKA'),str(x.source||'')]);
+ });
+ return rows;
+}
+function countsText(d){
+ var openN=Object.keys(d.open).length;
+ return 'Data siap diunduh: '+d.account.length+' trade akun'+(d.loggedIn?'':' (belum login — trade akun belum termuat)')+
+  ' · '+d.queue.length+' antre perangkat · '+openN+' entry terbuka · '+d.pos.length+' posisi FS TradeView.';
+}
+function refreshCounts(){var el=$('fs-jd-counts');if(el)el.textContent=countsText(collect());}
+function status(msg){var el=$('fs-jd-status');if(el)el.textContent=msg;}
+function stamp(){var d=new Date(),p=function(n){return (n<10?'0':'')+n;};
+ return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes());}
+function download(name,content,type){
+ var blob=new Blob([content],{type:type});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function emptyNote(rows){return rows.length?'':'Belum ada data journal — file tetap dibuat berisi header saja. Login dan catat trade, atau catat posisi di FS TradeView, lalu unduh lagi.';}
+
+/* CSV: teks, BOM supaya Excel membaca UTF-8; sel teks diawali = + - @ diberi
+   tanda kutip tunggal supaya tidak jadi rumus (formula injection). */
+function csvCell(v){
+ var s=str(v);
+ if(/^[=+\-@\t\r]/.test(s)&&!/^-?\d/.test(s))s="'"+s;
+ return '"'+s.replace(/"/g,'""')+'"';
+}
+function toCsv(rows){
+ return '\uFEFF'+[COLS].concat(rows).map(function(r){return r.map(csvCell).join(',');}).join('\r\n')+'\r\n';
+}
+function tableHtml(rows,title,note){
+ var head='<tr>'+COLS.map(function(c){return '<th>'+esc(c)+'</th>';}).join('')+'</tr>';
+ var body=rows.length?rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+esc(c)+'</td>';}).join('')+'</tr>';}).join('')
+  :'<tr><td colspan="'+COLS.length+'">Belum ada data journal.</td></tr>';
+ return '<h1>'+esc(title)+'</h1><p>'+esc(note)+'</p><table border="1" cellspacing="0" cellpadding="4"><thead>'+head+'</thead><tbody>'+body+'</tbody></table>';
+}
+function docHtml(rows,kind){
+ var d=collect();
+ var note='Freedom Syndicate — Journal · diunduh '+new Date().toLocaleString('id-ID')+' WIB · '+countsText(d)+' Foto before/after hanya ikut di Export JSON.';
+ var inner=tableHtml(rows,'Journal Freedom Syndicate',note);
+ if(kind==='xls'){
+  return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>th{background:#E11D2E;color:#fff}td,th{font-family:Calibri,Arial,sans-serif;font-size:11pt}</style></head><body>'+inner+'</body></html>';
+ }
+ return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="UTF-8"><style>body{font-family:Calibri,Arial,sans-serif}table{border-collapse:collapse}th{background:#E11D2E;color:#fff}td,th{padding:4px 6px;font-size:10pt}</style></head><body>'+inner+'</body></html>';
+}
+function exportJson(d){
+ return JSON.stringify({
+  format:'fs-journal-export',version:1,exportedAt:new Date().toISOString(),
+  counts:{accountTrades:d.account.length,queue:d.queue.length,openEntries:Object.keys(d.open).length,journalPositions:d.pos.length},
+  accountTrades:d.account,
+  device:{queue:d.queue,openEntries:d.open,journalPositions:d.pos}
+ },null,2);
+}
+function doExport(kind){
+ var d=collect(),rows=rowsOf(d),name='fs-journal-'+stamp();
+ if(kind==='csv'){download(name+'.csv',toCsv(rows),'text/csv;charset=utf-8');status('CSV diunduh: '+rows.length+' baris. '+emptyNote(rows));}
+ else if(kind==='xls'){download(name+'.xls',docHtml(rows,'xls'),'application/vnd.ms-excel;charset=utf-8');status('Excel (.xls) diunduh: '+rows.length+' baris — buka dengan Excel. '+emptyNote(rows));}
+ else if(kind==='doc'){download(name+'.doc',docHtml(rows,'doc'),'application/msword;charset=utf-8');status('Word (.doc) diunduh: '+rows.length+' baris — buka dengan Word. '+emptyNote(rows));}
+ else if(kind==='json'){download(name+'.json',exportJson(d),'application/json;charset=utf-8');status('JSON diunduh (format fs-journal-export v1, termasuk foto bila ada): '+countsText(d));}
+ else if(kind==='pdf'){
+  var w=window.open('','_blank');
+  if(!w){status('Jendela cetak diblokir browser — izinkan pop-up untuk halaman ini, lalu tekan PDF lagi.');return;}
+  w.document.write('<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Journal Freedom Syndicate</title><style>body{font-family:Arial,sans-serif;color:#111}table{border-collapse:collapse;width:100%}th{background:#E11D2E;color:#fff}td,th{border:1px solid #999;padding:4px 6px;font-size:10px;text-align:left}@media print{button{display:none}}</style></head><body>'
+   +tableHtml(rows,'Journal Freedom Syndicate','Diunduh '+new Date().toLocaleString('id-ID')+' WIB · '+countsText(d))
+   +'<p><button onclick="window.print()">Cetak / Simpan sebagai PDF</button></p></body></html>');
+  w.document.close();
+  status('Jendela cetak dibuka ('+rows.length+' baris) — pilih “Simpan sebagai PDF” di dialog cetak. '+emptyNote(rows));
+  setTimeout(function(){try{w.focus();w.print();}catch(e){}},350);
+ }
+ refreshCounts();
+}
+
+/* ---- Import JSON: validasi skema penuh dulu; invalid = ditolak, data utuh.
+   Ringkasan + konfirmasi sebelum menggabung ke perangkat. ---- */
+function validTrade(t){
+ if(!t||typeof t!=='object'||Array.isArray(t))return 'bukan objek trade';
+ if(typeof t.pair!=='string'||!t.pair.trim()||t.pair.length>30)return 'pair tidak valid';
+ if(t.date!=null&&typeof t.date!=='string')return 'tanggal tidak valid';
+ if(t.pnl!=null&&!isFinite(Number(t.pnl)))return 'P&L bukan angka';
+ if(t.poi!=null&&!Array.isArray(t.poi))return 'POI bukan daftar';
+ if(t.bef!=null&&typeof t.bef!=='string')return 'foto before tidak valid';
+ if(t.aft!=null&&typeof t.aft!=='string')return 'foto after tidak valid';
+ return '';
+}
+function cleanTrade(t){
+ return{date:str(t.date),time:str(t.time),pair:str(t.pair).slice(0,30),session:str(t.session),
+  poi:Array.isArray(t.poi)?t.poi.map(function(x){return str(x).slice(0,40);}):[],
+  entry_style:str(t.entry_style),reason:str(t.reason).slice(0,2000),res:str(t.res).slice(0,10),
+  rr:str(t.rr),pnl:isFinite(Number(t.pnl))?Number(t.pnl):0,
+  pnlUnit:t.pnlUnit?str(t.pnlUnit).slice(0,10):undefined,
+  margin:isFinite(Number(t.margin))?Number(t.margin):0,
+  bef:typeof t.bef==='string'?t.bef:'',aft:typeof t.aft==='string'?t.aft:''};
+}
+function sig(t){return [t.date,t.time,t.pair,t.res,t.pnl].join('|');}
+function importJsonText(text){
+ var data;
+ try{data=JSON.parse(text);}catch(e){status('Import ditolak: file bukan JSON yang valid. Data tidak diubah.');return;}
+ if(!data||typeof data!=='object'||data.format!=='fs-journal-export'||data.version!==1){
+  status('Import ditolak: skema tidak dikenal (harus file Export JSON Journal FS, format fs-journal-export versi 1). Data tidak diubah.');return;}
+ var dev=data.device||{};
+ var inAccount=Array.isArray(data.accountTrades)?data.accountTrades:null;
+ var inQueue=Array.isArray(dev.queue)?dev.queue:null;
+ var inOpen=(dev.openEntries&&typeof dev.openEntries==='object'&&!Array.isArray(dev.openEntries))?dev.openEntries:null;
+ var inPos=Array.isArray(dev.journalPositions)?dev.journalPositions:null;
+ if(!inAccount||!inQueue||!inOpen||!inPos){status('Import ditolak: bagian data file tidak lengkap/tidak valid. Data tidak diubah.');return;}
+ var trades=inAccount.concat(inQueue),i,err='';
+ for(i=0;i<trades.length;i++){err=validTrade(trades[i]);if(err)break;}
+ if(err){status('Import ditolak: trade ke-'+(i+1)+' tidak valid ('+err+'). Data tidak diubah.');return;}
+ for(i=0;i<inPos.length;i++){
+  var x=inPos[i];
+  if(!x||typeof x!=='object'||typeof x.sym!=='string'||!isFinite(Number(x.entry))){
+   status('Import ditolak: posisi TradeView ke-'+(i+1)+' tidak valid. Data tidak diubah.');return;}
+ }
+ var d=collect();
+ var seen={};d.account.forEach(function(t){seen[sig(t)]=1;});d.queue.forEach(function(t){seen[sig(t)]=1;});
+ var fresh=[],dup=0;
+ trades.forEach(function(t){var c=cleanTrade(t);if(seen[sig(c)])dup++;else{seen[sig(c)]=1;fresh.push(c);}});
+ var posSeen={};d.pos.forEach(function(x){posSeen[[x.sym,x.at,x.entry,x.side].join('|')]=1;});
+ var freshPos=inPos.filter(function(x){return !posSeen[[x.sym,x.at,x.entry,x.side].join('|')];});
+ var openKeys=Object.keys(inOpen).filter(function(k){return !(k in d.open)&&inOpen[k]&&typeof inOpen[k]==='object';});
+ var summary='Import JSON Journal FS:\n'
+  +'• '+trades.length+' trade di file ('+inAccount.length+' akun + '+inQueue.length+' antre) — '+fresh.length+' baru masuk antre perangkat, '+dup+' dilewati (sudah ada)\n'
+  +'• '+freshPos.length+' posisi FS TradeView baru (dari '+inPos.length+')\n'
+  +'• '+openKeys.length+' entry terbuka baru (dari '+Object.keys(inOpen).length+')\n'
+  +'Import hanya ke perangkat ini, tidak menulis langsung ke Firebase; antre terkirim ke akunmu lewat alur yang sudah ada saat login.\n\nLanjutkan menggabung?';
+ if(!window.confirm(summary)){status('Import dibatalkan — data tidak diubah.');return;}
+ save('fs_trades_queue',d.queue.concat(fresh));
+ save('fs_journal_pos_v1',freshPos.concat(d.pos).slice(0,200));
+ var open=d.open;openKeys.forEach(function(k){open[k]=inOpen[k];});save('fs_open_entries',open);
+ refreshCounts();
+ status('Import selesai: '+fresh.length+' trade masuk antre perangkat, '+freshPos.length+' posisi TradeView, '+openKeys.length+' entry terbuka; '+dup+' trade dobel dilewati. Antre terkirim ke akun saat kamu login.');
+}
+function bind(){
+ var map={'fs-jd-pdf':'pdf','fs-jd-doc':'doc','fs-jd-xls':'xls','fs-jd-csv':'csv','fs-jd-json':'json'};
+ Object.keys(map).forEach(function(id){var el=$(id);if(el)el.addEventListener('click',function(){doExport(map[id]);});});
+ var btn=$('fs-jd-import-btn'),file=$('fs-jd-import-file');
+ if(btn&&file){
+  btn.addEventListener('click',function(){file.click();});
+  file.addEventListener('change',function(){
+   var f=file.files&&file.files[0];file.value='';
+   if(!f)return;
+   if(f.size>20*1024*1024){status('Import ditolak: file lebih dari 20 MB. Data tidak diubah.');return;}
+   f.text().then(importJsonText).catch(function(){status('Import gagal dibaca. Data tidak diubah.');});
+  });
+ }
+ refreshCounts();
+ setInterval(refreshCounts,5000);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
 })();
 </script>
 <script src="fs-v6.js?v=3" defer></script>
