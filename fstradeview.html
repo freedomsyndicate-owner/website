@@ -105,6 +105,13 @@ tr.wl-group td{background:var(--fs-bg-soft);color:var(--fs-accent);font-size:12p
 .menu-list a span{font-size:12px;color:var(--fs-muted)}
 
 footer{border-top:1px solid var(--fs-line);padding:14px 16px;font-size:12px;color:var(--fs-muted);text-align:center}
+
+.plus-card{margin-top:16px}.plus-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.plus-form input,.plus-form select{background:var(--fs-surface-2);color:var(--fs-text);border:1px solid var(--fs-line);border-radius:10px;padding:9px 10px;font-family:var(--fs-font);font-size:14px;min-width:0;flex:1 1 130px}
+.plus-list{list-style:none;margin:0;padding:0}.plus-list li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--fs-surface-2);border:1px solid var(--fs-line);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px}
+.plus-list .grow{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}.chiprow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chipbtn{background:var(--fs-surface-2);color:var(--fs-text);border:1px solid var(--fs-line);border-radius:999px;padding:8px 12px;font-size:13px;cursor:pointer}
+.chipbtn.on{border-color:var(--fs-accent);color:var(--fs-accent);font-weight:700}.err{color:var(--fs-red);font-size:13px;min-height:18px}
 @media (max-width:640px){
   main{padding:12px}
   .chart-frame{height:68vh;min-height:420px}
@@ -150,6 +157,31 @@ footer{border-top:1px solid var(--fs-line);padding:14px 16px;font-size:12px;colo
       </table>
     </div>
     <p class="note">Daftar simbol yang sama dengan Daftar Pantau chart (17 simbol berkelompok). Harga live dari Worker FS-AI (Exness, jatuh ke Twelve Data; kripto jatuh ke Binance). Label feed: <b>LIVE</b> segar, <b>tertunda</b> harga terakhir yang diketahui beserta jamnya, <b>feed mati</b> belum ada harga, <b>pasar tutup</b> di luar jam pasar forex/logam (akhir pekan). Klik baris untuk membuka simbol itu di tab Chart. Harga diperbarui tiap 30 detik.</p>
+
+
+  <div class="card plus-card" id="symbolSearchCard">
+    <h2>Pencarian Symbol</h2>
+    <p class="note" style="margin-top:0">Kategori dan sumber sama bahasa APK. Crypto dimuat live dari Binance (semua pair USDT yang benar-benar ada); Forex/Metal/Indeks/Energi dari daftar feed Exness/Twelve Data chart; Saham: IHSG Yahoo Finance. Symbol tanpa feed tidak ditampilkan seolah live.</p>
+    <form class="plus-form" id="symSearchForm">
+      <input id="symQ" type="search" placeholder="Cari symbol, mis. BTC, EUR, emas" aria-label="Cari symbol">
+      <select id="symCat" aria-label="Kategori"><option value="">Semua kategori</option><option>Crypto</option><option>Forex</option><option>Metal</option><option>Indeks</option><option>Energi</option><option>Saham</option></select>
+      <select id="symSrc" aria-label="Sumber"><option value="">Semua sumber</option><option>Binance</option><option>Exness</option><option>Twelve Data</option><option>Yahoo Finance</option></select>
+      <button type="submit" class="btn">Cari</button>
+    </form>
+    <p class="meta" id="symMeta">Memuat daftar crypto Binance&hellip;</p>
+    <ul class="plus-list" id="symResults"></ul>
+  </div>
+  <div class="card plus-card" id="screenerCard">
+    <h2>Screener</h2>
+    <p class="note" style="margin-top:0">Screener crypto nyata dari ticker 24 jam Binance: filter perubahan dan volume, urutkan, rating momentum dihitung dari perubahan 24 jam + posisi harga dalam rentang 24 jam. Ini bukan Rating multi-timeframe APK.</p>
+    <form class="plus-form" id="scrForm">
+      <input id="scrMin" type="number" step="any" value="0" aria-label="Perubahan minimum persen" placeholder="Min % 24j">
+      <select id="scrSort" aria-label="Urutkan"><option value="chg">Perubahan terbesar</option><option value="vol">Volume terbesar</option><option value="chgAsc">Perubahan terkecil</option></select>
+      <button type="submit" class="btn">Muat Screener</button>
+    </form>
+    <p class="meta" id="scrMeta">Belum dimuat.</p>
+    <ul class="plus-list" id="scrResults"></ul>
+  </div>
   </section>
 
   <!-- QUANT -->
@@ -158,6 +190,17 @@ footer{border-top:1px solid var(--fs-line);padding:14px 16px;font-size:12px;colo
     <p style="margin:0 0 4px">17 indikator yang sama dengan mesin chart FS TradeView. Status di bawah dibaca dari pengaturan chart yang sebenarnya di perangkat ini &mdash; ketuk Pasang/Lepas untuk mengubahnya, lalu buka Chart untuk melihatnya.</p>
     <p class="meta" id="quantMeta">Membaca status indikator&hellip;</p>
     <div class="ind-grid" id="indGrid"></div>
+
+    <div class="card plus-card"><h2>Template Indikator &amp; Layout</h2>
+      <p class="note" style="margin-top:0">Simpan gabungan indikator aktif + tipe chart + timeframe + layout chart saat ini, lalu muat lagi kapan pun di perangkat ini.</p>
+      <form class="plus-form" id="tplForm"><input id="tplName" type="text" maxlength="40" placeholder="Nama template" aria-label="Nama template"><button type="submit" class="btn">Simpan Template</button></form>
+      <p class="err" id="tplErr"></p><ul class="plus-list" id="tplList"></ul>
+    </div>
+    <div class="card plus-card"><h2>Favorit</h2>
+      <p class="note" style="margin-top:0">Ketuk untuk menandai favorit indikator dan alat gambar. Tersimpan di perangkat ini.</p>
+      <p class="meta">Indikator favorit</p><div class="chiprow" id="favInd"></div>
+      <p class="meta">Alat gambar favorit</p><div class="chiprow" id="favTools"></div>
+    </div>
     <p style="margin-top:16px"><button type="button" class="btn" data-goto="chart">Buka Chart untuk mengatur indikator</button></p>
   </section>
 
@@ -223,6 +266,22 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
       <p>Hubungkan akun MT5 untuk melihat posisi terbuka, saldo, dan riwayat order di sini. Sampai terhubung, tidak ada angka portofolio yang ditampilkan &mdash; halaman ini tidak memakai data contoh.</p>
       <p><a class="btn ghost" href="journal.html">Lihat posisi di Journal</a></p>
       <p class="note" style="margin-bottom:0">Order REAL hanya berjalan setelah Worker dan kunci MT5 terpasang. Halaman ini tidak mengeksekusi trading.</p>
+    </div>
+
+    <div class="card plus-card" id="posCard">
+      <h2>Posisi Long/Short</h2>
+      <p class="note" style="margin-top:0">Alat analisa yang sama dengan Posisi Long/Short di chart: Entry, TP, SL, RR otomatis, status WIN/LOSS dari harga feed, Catat ke Journal. Bukan eksekusi trading. Di chart: alat gambar &#8645; seret Entry ke TP.</p>
+      <form class="plus-form" id="posForm">
+        <select id="posSym" aria-label="Symbol posisi"></select>
+        <select id="posSide" aria-label="Arah"><option>LONG</option><option>SHORT</option></select>
+        <input id="posEntry" type="number" step="any" min="0" placeholder="Entry" required aria-label="Entry">
+        <input id="posTp" type="number" step="any" min="0" placeholder="TP" required aria-label="TP">
+        <input id="posSl" type="number" step="any" min="0" placeholder="SL" required aria-label="SL">
+        <button type="submit" class="btn">Tambah Posisi</button>
+      </form>
+      <p class="err" id="posErr"></p>
+      <p style="margin:0 0 10px"><button type="button" class="btn ghost small" id="posCheck">Periksa status dari harga feed</button> <span class="meta" id="posMeta"></span></p>
+      <ul class="plus-list" id="posList"></ul>
     </div>
   </section>
 </main>
@@ -391,6 +450,22 @@ async function fetchQuote(w){
   }
   return null;
 }
+/* Jembatan quote segar untuk panel Posisi Long/Short (script terpisah di
+   bawah): sumber persis sama dengan Watchlist — non-crypto Worker
+   Exness -> Twelve Data, crypto Binance. Null bila feed gagal. */
+window.fsTvFreshQuote=async function(sym){
+  var w=WL.filter(function(x){return x.sym===sym;})[0];
+  if(!w) return null;
+  if(w.group==='CRYPTO'&&w.bn){
+    try{
+      var r=await fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbol='+w.bn);
+      var j=await r.json().catch(function(){return null;});
+      if(r.ok&&j&&j.lastPrice!=null) return {p:+j.lastPrice,pc:j.prevClosePrice!=null?+j.prevClosePrice:+j.lastPrice,src:'Binance'};
+    }catch(e){}
+    return null;
+  }
+  return fetchQuote(w);
+};
 function hm(d){ var p=function(n){return (n<10?'0':'')+n;}; return p(d.getHours())+':'+p(d.getMinutes()); }
 async function refreshWL(){
   var results=await Promise.all(WL.map(function(w){ return fetchQuote(w); }));
@@ -620,6 +695,130 @@ window.addEventListener('storage',function(e){ if(e.key===LS_KEY) renderAlerts()
       wn.textContent='Config resmi tidak bisa dibaca — versi terbaru belum diumumkan di halaman ini.';
     });
 })();
+})();
+</script>
+<script>
+(function(){
+'use strict';
+function ls(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmtP(n){n=+n;if(!isFinite(n))return'—';return n>=1000?n.toFixed(1):n>=1?n.toFixed(2):n.toFixed(5);}
+function openChart(sym){try{var p=ls('fs_chart_prefs_v1',{});p.pair=sym;save('fs_chart_prefs_v1',p);var fr=document.querySelector('.chart-frame iframe');if(fr)fr.src='chart.html?pair='+encodeURIComponent(sym);}catch(e){}var b=document.querySelector('[data-tab="chart"]');if(b)b.click();window.scrollTo(0,0);}
+/* ---- Symbol universe ---- */
+var STATIC=[
+['XAUUSD','Emas / Dollar AS','Metal','Exness'],['XAGUSD','Perak / Dollar AS','Metal','Exness'],['XPTUSD','Platina / Dollar AS','Metal','Exness'],['XPDUSD','Paladium / Dollar AS','Metal','Exness'],
+['IHSG','Indeks Harga Saham Gabungan','Saham','Yahoo Finance']];
+['EURUSD','GBPUSD','USDJPY','AUDUSD','USDCAD','USDCHF','NZDUSD','EURJPY','GBPJPY','EURGBP','EURAUD','EURCHF','EURCAD','EURNZD','GBPCHF','GBPAUD','GBPCAD','GBPNZD','AUDJPY','AUDCHF','AUDCAD','AUDNZD','CADJPY','CHFJPY','NZDJPY','NZDCAD','NZDCHF','USDSGD','USDHKD','USDMXN','USDZAR','USDTRY','USDPLN','USDCNH'].forEach(function(x){STATIC.push([x,x.slice(0,3)+'/'+x.slice(3),'Forex','Exness']);});
+['US30','US100','US500','DE40','UK100','JP225','AU200','FR40','EUSTX50','HK50'].forEach(function(x){STATIC.push([x,x+' (Exness)','Indeks','Exness']);});
+['USOIL','UKOIL','NGAS'].forEach(function(x){STATIC.push([x,x+' (Exness)','Energi','Exness']);});
+var crypto=[];var cryptoState='memuat';
+function universe(){return STATIC.map(function(x){return{sym:x[0],name:x[1],cat:x[2],src:x[3]};}).concat(crypto);}
+function renderSym(){
+ var q=(document.getElementById('symQ').value||'').toLowerCase(),cat=document.getElementById('symCat').value,src=document.getElementById('symSrc').value;
+ var all=universe(),rows=all.filter(function(x){return(!cat||x.cat===cat)&&(!src||x.src===src)&&(!q||x.sym.toLowerCase().indexOf(q)>=0||x.name.toLowerCase().indexOf(q)>=0);});
+ document.getElementById('symMeta').textContent=all.length+' symbol berfeed nyata ('+crypto.length+' crypto Binance + '+STATIC.length+' Forex/Metal/Indeks/Energi/Saham) · '+rows.length+' cocok'+(cryptoState!=='ok'?' · crypto: '+cryptoState:'')+'. APK 244 symbol — kategori saham AS/ID per emiten, futures, dana, ekonomi, obligasi belum ada feed website-nya.';
+ document.getElementById('symResults').innerHTML=rows.slice(0,60).map(function(x){return '<li><span class="grow"><b>'+esc(x.sym)+'</b> '+esc(x.name)+'<br><span class="meta">'+esc(x.cat)+' · '+esc(x.src)+(x.p!=null?' · '+fmtP(x.p)+' ('+(x.chg>=0?'+':'')+x.chg.toFixed(2)+'% 24j)':' · harga dimuat di chart')+'</span></span><button type="button" class="btn ghost small" data-open-sym="'+esc(x.sym)+'">Buka Chart</button></li>';}).join('')||'<li><span class="grow">Tidak ada symbol yang cocok di feed yang didukung.</span></li>';
+ document.querySelectorAll('[data-open-sym]').forEach(function(b){b.addEventListener('click',function(){openChart(b.getAttribute('data-open-sym'));});});
+}
+async function loadCrypto(){
+ try{
+  var r=await fetch('https://data-api.binance.vision/api/v3/ticker/24hr');if(!r.ok)throw new Error('HTTP '+r.status);
+  var j=await r.json();
+  crypto=j.filter(function(t){return /USDT$/.test(t.symbol)&&!/(UP|DOWN|BULL|BEAR)USDT$/.test(t.symbol)&&+t.lastPrice>0&&+t.quoteVolume>0&&+t.count>0;}).map(function(t){var base=t.symbol.replace(/USDT$/,'');return{sym:base,name:base+'/USDT',cat:'Crypto',src:'Binance',p:+t.lastPrice,chg:+t.priceChangePercent,vol:+t.quoteVolume,hi:+t.highPrice,lo:+t.lowPrice};}).sort(function(a,b){return b.vol-a.vol;});
+  cryptoState='ok';
+ }catch(e){crypto=[];cryptoState='feed Binance mati ('+e.message+')';}
+ renderSym();
+}
+document.getElementById('symSearchForm').addEventListener('submit',function(e){e.preventDefault();renderSym();});
+['symQ','symCat','symSrc'].forEach(function(id){document.getElementById(id).addEventListener('input',renderSym);document.getElementById(id).addEventListener('change',renderSym);});
+loadCrypto();
+/* ---- Screener ---- */
+document.getElementById('scrForm').addEventListener('submit',async function(e){
+ e.preventDefault();var meta=document.getElementById('scrMeta');meta.textContent='Memuat ticker Binance…';
+ if(cryptoState!=='ok')await loadCrypto();
+ if(!crypto.length){meta.textContent='Feed Binance mati — screener tidak menampilkan data karangan.';document.getElementById('scrResults').innerHTML='';return;}
+ var min=+document.getElementById('scrMin').value||0,sort=document.getElementById('scrSort').value;
+ var rows=crypto.filter(function(x){return x.vol>=1000000&&x.chg>=min;});
+ rows.sort(function(a,b){return sort==='vol'?b.vol-a.vol:sort==='chgAsc'?a.chg-b.chg:b.chg-a.chg;});
+ meta.textContent=rows.length+' crypto lolos filter (volume 24j ≥ $1jt, perubahan ≥ '+min+'%) · data ticker 24 jam Binance, diperbarui saat tombol ditekan.';
+ document.getElementById('scrResults').innerHTML=rows.slice(0,30).map(function(x){var pos=x.hi>x.lo?(x.p-x.lo)/(x.hi-x.lo)*100:50;var rating=x.chg>=5&&pos>=70?'Kuat Naik':x.chg>0?'Naik':x.chg<=-5&&pos<=30?'Kuat Turun':x.chg<0?'Turun':'Netral';return '<li><span class="grow"><b>'+esc(x.sym)+'</b> '+fmtP(x.p)+' <span class="'+(x.chg>=0?'up':'down')+'">'+(x.chg>=0?'+':'')+x.chg.toFixed(2)+'%</span><br><span class="meta">Volume 24j $'+Math.round(x.vol).toLocaleString('en-US')+' · posisi rentang '+pos.toFixed(0)+'% · Rating momentum: '+rating+'</span></span><button type="button" class="btn ghost small" data-open-sym="'+esc(x.sym)+'">Buka Chart</button></li>';}).join('')||'<li><span class="grow">Tidak ada crypto yang lolos filter.</span></li>';
+ document.querySelectorAll('#scrResults [data-open-sym]').forEach(function(b){b.addEventListener('click',function(){openChart(b.getAttribute('data-open-sym'));});});
+});
+/* ---- Template + Favorit ---- */
+function renderTpl(){
+ var tpls=ls('fs_chart_templates_v1',[]);
+ document.getElementById('tplList').innerHTML=tpls.length?tpls.map(function(t,i){return '<li><span class="grow"><b>'+esc(t.name)+'</b><br><span class="meta">'+esc(t.chartType||'candle')+' · TF '+esc(t.tf||'15')+' · layout '+esc(t.layout||1)+' · '+Object.keys(t.ind||{}).filter(function(k){return t.ind[k];}).length+' indikator aktif</span></span><button type="button" class="btn ghost small" data-tpl-load="'+i+'">Muat</button><button type="button" class="btn ghost small" data-tpl-del="'+i+'">Hapus</button></li>';}).join(''):'<li><span class="grow">Belum ada template. Atur indikator di chart, beri nama, simpan.</span></li>';
+ document.querySelectorAll('[data-tpl-load]').forEach(function(b){b.addEventListener('click',function(){var t=ls('fs_chart_templates_v1',[])[+b.getAttribute('data-tpl-load')];if(!t)return;var p=ls('fs_chart_prefs_v1',{});p.ind=t.ind;p.chartType=t.chartType;p.tf=t.tf;p.layout=t.layout;p.indCleanV1=true;save('fs_chart_prefs_v1',p);document.getElementById('tplErr').textContent='Template "'+t.name+'" dimuat — buka Chart untuk melihatnya.';});});
+ document.querySelectorAll('[data-tpl-del]').forEach(function(b){b.addEventListener('click',function(){var a=ls('fs_chart_templates_v1',[]);a.splice(+b.getAttribute('data-tpl-del'),1);save('fs_chart_templates_v1',a);renderTpl();});});
+}
+document.getElementById('tplForm').addEventListener('submit',function(e){
+ e.preventDefault();var name=document.getElementById('tplName').value.trim(),err=document.getElementById('tplErr');
+ if(!name){err.textContent='Beri nama template dulu.';return;}
+ var p=ls('fs_chart_prefs_v1',{}),a=ls('fs_chart_templates_v1',[]);
+ a=a.filter(function(t){return t.name!==name;});
+ a.unshift({name:name,ind:p.ind||{},chartType:p.chartType||'candle',tf:p.tf||'15',layout:p.layout||1,at:Date.now()});
+ save('fs_chart_templates_v1',a.slice(0,30));err.textContent='Template "'+name+'" tersimpan.';document.getElementById('tplName').value='';renderTpl();
+});
+renderTpl();
+var FAV_IND=[['ma','MA20'],['ema','EMA50'],['rsi','RSI 14'],['macd','MACD'],['bb','BB 20,2'],['vwap','VWAP'],['vol','Volume'],['vp','Volume Profile'],['fp','Footprint']];
+var FAV_TOOLS=[['tl','Garis Tren'],['hl','Garis Horizontal'],['rc','Kotak'],['fb','Fib Retracement'],['sd','Supply'],['dm','Demand'],['pos','Posisi Long/Short'],['avwap','Anchored VWAP'],['fvrp','Volume Profile']];
+function renderFav(elId,items,key){
+ var fav=ls(key,[]),el=document.getElementById(elId);
+ el.innerHTML=items.map(function(x){return '<button type="button" class="chipbtn'+(fav.indexOf(x[0])>=0?' on':'')+'" data-fav="'+esc(x[0])+'" aria-pressed="'+(fav.indexOf(x[0])>=0)+'">'+(fav.indexOf(x[0])>=0?'★ ':'☆ ')+esc(x[1])+'</button>';}).join('');
+ el.querySelectorAll('[data-fav]').forEach(function(b){b.addEventListener('click',function(){var a=ls(key,[]),k=b.getAttribute('data-fav'),i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);save(key,a);renderFav(elId,items,key);});});
+}
+renderFav('favInd',FAV_IND,'fs_fav_ind_v1');renderFav('favTools',FAV_TOOLS,'fs_fav_tools_v1');
+/* ---- Posisi Long/Short ---- */
+var POS_SYMS=['XAUUSD','XAGUSD','EURUSD','GBPUSD','USDJPY','AUDUSD','USDCAD','USDCHF','NZDUSD','EURJPY','GBPJPY','BTC','ETH','SOL','XRP','LTC','DOGE'];
+document.getElementById('posSym').innerHTML=POS_SYMS.map(function(x){return '<option>'+x+'</option>';}).join('');
+function rrOf(x){var risk=Math.abs(x.entry-x.sl);return risk>0?Math.abs(x.tp-x.entry)/risk:0;}
+function renderPos(){
+ var a=ls('fs_positions_v1',[]);
+ document.getElementById('posList').innerHTML=a.length?a.map(function(x,i){return '<li><span class="grow"><b>'+esc(x.side)+' '+esc(x.sym)+'</b> · Entry '+fmtP(x.entry)+' · TP '+fmtP(x.tp)+' · SL '+fmtP(x.sl)+' · RR 1:'+rrOf(x).toFixed(2)+'<br><span class="meta">Status: <b>'+esc(x.status||'TERBUKA')+'</b>'+(x.journaled?' · sudah dicatat ke Journal':'')+' · analisa saja, bukan eksekusi</span></span><button type="button" class="btn ghost small" data-pos-flip="'+i+'">Balik arah</button><button type="button" class="btn ghost small" data-pos-journal="'+i+'">Catat ke Journal</button><button type="button" class="btn ghost small" data-pos-del="'+i+'">Hapus</button></li>';}).join(''):'<li><span class="grow">Belum ada posisi. Tambah dari form di atas atau alat Posisi Long/Short di chart.</span></li>';
+ document.querySelectorAll('[data-pos-del]').forEach(function(b){b.addEventListener('click',function(){var a=ls('fs_positions_v1',[]);a.splice(+b.getAttribute('data-pos-del'),1);save('fs_positions_v1',a);renderPos();});});
+ document.querySelectorAll('[data-pos-flip]').forEach(function(b){b.addEventListener('click',function(){var a=ls('fs_positions_v1',[]),x=a[+b.getAttribute('data-pos-flip')];if(!x)return;var tp=x.tp;x.tp=x.entry-(x.sl-x.entry);x.sl=x.entry-(tp-x.entry);x.side=x.side==='LONG'?'SHORT':'LONG';x.status='TERBUKA';x.journaled=false;save('fs_positions_v1',a);renderPos();});});
+ document.querySelectorAll('[data-pos-journal]').forEach(function(b){b.addEventListener('click',function(){var a=ls('fs_positions_v1',[]),x=a[+b.getAttribute('data-pos-journal')];if(!x)return;var j=ls('fs_journal_pos_v1',[]);j.unshift({sym:x.sym,side:x.side,entry:x.entry,tp:x.tp,sl:x.sl,rr:+rrOf(x).toFixed(2),status:x.status||'TERBUKA',at:Date.now(),source:'FS TradeView website'});save('fs_journal_pos_v1',j.slice(0,200));x.journaled=true;save('fs_positions_v1',a);renderPos();document.getElementById('posMeta').innerHTML='Tercatat. <a href="journal.html">Buka Journal</a> untuk melengkapi catatan trade.';});});
+}
+document.getElementById('posForm').addEventListener('submit',function(e){
+ e.preventDefault();var err=document.getElementById('posErr');
+ var x={id:Math.random().toString(36).slice(2,9),sym:document.getElementById('posSym').value,side:document.getElementById('posSide').value,entry:+document.getElementById('posEntry').value,tp:+document.getElementById('posTp').value,sl:+document.getElementById('posSl').value,status:'TERBUKA',at:Date.now(),journaled:false};
+ if(!(x.entry>0&&x.tp>0&&x.sl>0)){err.textContent='Entry, TP, dan SL harus angka di atas 0.';return;}
+ if(x.side==='LONG'&&!(x.tp>x.entry&&x.entry>x.sl)){err.textContent='LONG harus TP di atas Entry dan SL di bawah Entry.';return;}
+ if(x.side==='SHORT'&&!(x.tp<x.entry&&x.entry<x.sl)){err.textContent='SHORT harus TP di bawah Entry dan SL di atas Entry.';return;}
+ var a=ls('fs_positions_v1',[]);a.unshift(x);save('fs_positions_v1',a.slice(0,100));err.textContent='';renderPos();
+});
+async function priceOf(sym){
+ /* Quote segar saat tombol ditekan, sumber sama dengan Watchlist:
+    non-crypto Worker Exness -> Twelve Data, crypto Binance.
+    Cache fs_tv_last HANYA fallback bila feed gagal, berlabel jam harga
+    terakhir dan ditandai stale supaya tidak mengubah status posisi. */
+ var q=null;
+ try{ if(window.fsTvFreshQuote)q=await window.fsTvFreshQuote(sym); }catch(e){}
+ if(!q&&POS_SYMS.indexOf(sym)<0){
+  try{
+   var r2=await fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbol='+encodeURIComponent(sym+'USDT'));
+   var j2=await r2.json().catch(function(){return null;});
+   if(r2.ok&&j2&&j2.lastPrice!=null)q={p:+j2.lastPrice,pc:j2.prevClosePrice!=null?+j2.prevClosePrice:+j2.lastPrice,src:'Binance'};
+  }catch(e){}
+ }
+ if(q&&isFinite(q.p)){
+  var all=ls('fs_tv_last',{});all[sym]={p:q.p,pc:q.pc,at:Date.now()};save('fs_tv_last',all);
+  return{p:q.p,src:q.src+' segar',stale:false};
+ }
+ var last=ls('fs_tv_last',{})[sym];
+ if(last&&last.p)return{p:last.p,src:'harga terakhir Watchlist '+new Date(last.at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+' WIB (feed gagal)',stale:true,at:last.at};
+ return null;
+}
+document.getElementById('posCheck').addEventListener('click',async function(){
+ var meta=document.getElementById('posMeta');meta.textContent='Memeriksa harga feed…';
+ var a=ls('fs_positions_v1',[]),checked=0,unknown=0,staleN=0,staleLbl='';
+ for(var i=0;i<a.length;i++){var x=a[i];if(x.status==='WIN'||x.status==='LOSS')continue;var q=await priceOf(x.sym);if(!q){unknown++;continue;}x.lastPrice=q.p;x.lastSrc=q.src;if(q.stale){staleN++;if(!staleLbl)staleLbl=q.src;continue;}checked++;var long=x.side==='LONG';if(long?q.p>=x.tp:q.p<=x.tp)x.status='WIN';else if(long?q.p<=x.sl:q.p>=x.sl)x.status='LOSS';}
+ save('fs_positions_v1',a);renderPos();
+ meta.textContent=checked+' posisi diperiksa dari harga feed segar'+(staleN?' · '+staleN+' memakai '+staleLbl+' — status tidak diubah dari harga lama':'')+(unknown?' · '+unknown+' belum ada harga (feed mati)':'')+'.';
+});
+renderPos();
+window.addEventListener('storage',function(e){if(e.key==='fs_positions_v1')renderPos();if(e.key==='fs_chart_templates_v1')renderTpl();});
 })();
 </script>
 <script src="fs-v6.js?v=3" defer></script>
