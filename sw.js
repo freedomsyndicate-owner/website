@@ -35,10 +35,11 @@
 // TRADEVIEW v54.25 20 Des 2026: fs-v34 -> fs-v35 (drawing 26, indikator 45, alert tren/indikator/voice, paper, unduh journal).
 // TRADEVIEW v54.30 20 Des 2026: fs-v38 -> fs-v40 (indikator 109, tab Pantau/Jelajahi/Komunitas/Journal/Pro/Menu sama APK, Monitor sama).
 // TRADEVIEW v54.28 20 Des 2026: fs-v37 -> fs-v38 (indikator 88, kalender ekonomi, analisis lanjutan, backtest 7 strategi, PIN journal; dibangun sebagai 54.26, dinomori ulang karena live sudah 54.27).
-var FS_CACHE = 'fs-v40';
+// POPUP v54.31 20 Des 2026: fs-v40 -> fs-v41 (query fs-apk-popup.js seragam ?v=5 di ai/game/trading + shell, sama hiburan).
+var FS_CACHE = 'fs-v41';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
-  '/ai.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=3', '/lainnya.html', '/garapan.html', '/journal.html',
+  '/ai.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=5', '/lainnya.html', '/garapan.html', '/journal.html',
   '/style.css', '/fs-v6.css', '/fs-v6.js', '/tv.js', '/manifest.webmanifest', '/manifest.json', '/icon-192.png?v=54.11', '/icon-512.png?v=54.11',
   '/icon-maskable-512.png?v=54.11', '/apple-touch-icon.png?v=54.11'
 ];
