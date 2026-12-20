@@ -1385,7 +1385,7 @@ fsIpCheck();
             .fs-apk-note{max-width:980px;margin:18px auto 0;color:rgba(255,255,255,.6);font-size:12.5px;line-height:1.7;text-align:center;padding:0 8px}
             </style>
             <div class="fs-apk-grid" id="fsApkGrid" aria-live="polite"></div>
-            <p class="fs-apk-note">Unduhan pertama gratis untuk pengguna baru. Bila sebuah aplikasi memakai gerbang donasi update, update berikutnya mengikuti alur donasi seikhlasnya di halaman update. Kalau muncul peringatan &quot;Install dari sumber tidak dikenal&quot;, izinkan di pengaturan HP.</p>
+            <p class="fs-apk-note">Bila sebuah aplikasi memakai gerbang donasi update, tombol unduhnya menuju halaman update untuk mengikuti alur donasi seikhlasnya di sana. Kalau muncul peringatan &quot;Install dari sumber tidak dikenal&quot;, izinkan di pengaturan HP.</p>
             <div class="content-box fsb-card" style="text-align:center;margin-top:18px;">
                 <button id="fsPwaInstallBtn" type="button" class="mod-btn mod-btn-app" style="width:100%; font-family:inherit; cursor:pointer; text-align:left;">
                     <span class="mod-btn-icon"><i class="fs-ico fs-ico-phone" aria-hidden="true"></i></span>
@@ -1450,11 +1450,14 @@ fsIpCheck();
                     actEl.innerHTML='<span class="fs-apk-btn" aria-disabled="true">Unduhan ditutup</span>';
                     return;
                   }
-                  stEl.innerHTML=cfg.updateDonationRequired===true
-                    ? 'Unduhan pertama gratis. <b>Update berikutnya</b> mengikuti gerbang donasi seikhlasnya di halaman update.'
+                  var gated=cfg.updateDonationRequired===true;
+                  stEl.innerHTML=gated
+                    ? 'Aplikasi ini memakai <b>gerbang donasi update</b>. Tombol unduh menuju halaman update, bukan tautan APK langsung.'
                     : 'Android. Update langsung dari dalam aplikasi.';
-                  actEl.innerHTML='<a class="fs-apk-btn" href="'+esc(cfg.apkUrl)+'" rel="noopener">Unduh APK</a>'+
-                    '<a class="fs-apk-link" href="update.html?app='+app.key+'">Info update</a>';
+                  actEl.innerHTML=gated
+                    ? '<a class="fs-apk-btn" href="update.html?app='+app.key+'">Unduh lewat gerbang donasi</a>'
+                    : '<a class="fs-apk-btn" href="'+esc(cfg.apkUrl)+'" rel="noopener">Unduh APK</a>'+
+                      '<a class="fs-apk-link" href="update.html?app='+app.key+'">Info update</a>';
                 }).catch(function(){
                   verEl.textContent='Versi terbaru belum diumumkan';
                   stEl.textContent='Config resmi gagal dimuat. Coba muat ulang halaman ini.';

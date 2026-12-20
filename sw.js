@@ -34,10 +34,11 @@
 // TRADEVIEW v54.23 20 Des 2026: fs-v32 -> fs-v34 (Quant berisi, Watchlist 17, peringatan menyatu, chart hitam FS).
 // TRADEVIEW v54.25 20 Des 2026: fs-v34 -> fs-v35 (drawing 26, indikator 45, alert tren/indikator/voice, paper, unduh journal).
 // SINKRON APK/TV v54.26 20 Des 2026: fs-v35 -> fs-v36 (25 channel Nasional FS TV 1.0.20, banner versi config, jangkar download-app).
-var FS_CACHE = 'fs-v36';
+// GERBANG DONASI v54.27 20 Des 2026: fs-v36 -> fs-v37 (tombol unduh app gerbang donasi menuju halaman update, popup sama).
+var FS_CACHE = 'fs-v37';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
-  '/ai.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=3', '/lainnya.html', '/garapan.html', '/journal.html',
+  '/ai.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=4', '/lainnya.html', '/garapan.html', '/journal.html',
   '/style.css', '/fs-v6.css', '/fs-v6.js', '/tv.js', '/manifest.webmanifest', '/manifest.json', '/icon-192.png?v=54.11', '/icon-512.png?v=54.11',
   '/icon-maskable-512.png?v=54.11', '/apple-touch-icon.png?v=54.11'
 ];

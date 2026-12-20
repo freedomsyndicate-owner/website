@@ -1,7 +1,7 @@
 /* FS APK install popup v54.20 — muncul sesuai halaman website.
    Versi/tautan HANYA dari config resmi per aplikasi; tidak ada fallback basi.
    Config gagal/kosong -> popup tidak menawarkan unduhan.
-   Pasang: <script src="fs-apk-popup.js?v=3" defer></script> sebelum </body>. */
+   Pasang: <script src="fs-apk-popup.js?v=4" defer></script> sebelum </body>. */
 (function () {
   'use strict';
   var CONFIG_BASE = 'https://freedomsyndicatecloud-default-rtdb.firebaseio.com/config/panel/';
@@ -28,7 +28,7 @@
   }
 
   /* Keputusan murni dari config, supaya bisa diuji tanpa browser. */
-  function decide(cfg) {
+  function decide(cfg, key) {
     if (!cfg || typeof cfg !== 'object' ||
         typeof cfg.latestVersion !== 'string' || !cfg.latestVersion ||
         typeof cfg.apkUrl !== 'string' || cfg.apkUrl.indexOf('https://') !== 0) {
@@ -39,8 +39,10 @@
                message: (typeof cfg.maintenanceMessage === 'string' && cfg.maintenanceMessage) ||
                         'Unduhan ditutup sementara, silakan coba lagi nanti.' };
     }
-    return { state: 'ready', version: cfg.latestVersion, url: cfg.apkUrl,
-             donationGate: cfg.updateDonationRequired === true };
+    var gated = cfg.updateDonationRequired === true;
+    return { state: 'ready', version: cfg.latestVersion,
+             url: (gated && key) ? 'update.html?app=' + key : cfg.apkUrl,
+             donationGate: gated };
   }
 
   if (typeof window !== 'undefined') window.__fsApkPopup = { appForPage: appForPage, decide: decide, APPS: APPS };
@@ -78,13 +80,13 @@
     }
     var maintenance = d.state === 'maintenance';
     var gateNote = (!maintenance && d.donationGate)
-      ? '<div style="font-size:12px;color:rgba(255,255,255,.72);margin-top:8px;line-height:1.55">Unduhan pertama gratis. Update berikutnya mengikuti gerbang donasi seikhlasnya di halaman update.</div>' : '';
+      ? '<div style="font-size:12px;color:rgba(255,255,255,.72);margin-top:8px;line-height:1.55">Aplikasi ini memakai gerbang donasi update, jadi tombol di bawah menuju halaman update, bukan tautan APK langsung.</div>' : '';
     var actions = maintenance
       ? '<button id="fs-apk-later" style="flex:1;text-align:center;background:rgba(255,255,255,.08);color:#fff;font-weight:800;' +
         'padding:13px;border-radius:13px;font-size:15px;border:1px solid rgba(255,255,255,.2);cursor:pointer;font-family:inherit">Mengerti</button>'
       : '<a id="fs-apk-install" href="' + esc(d.url) + '" rel="noopener" style="flex:1;text-align:center;' +
         'background:linear-gradient(90deg,#E11D2E,#c40f22);color:#fff;font-weight:800;text-decoration:none;' +
-        'padding:13px;border-radius:13px;font-size:15px;box-shadow:0 10px 26px rgba(225,29,46,.42),inset 0 1px 0 rgba(255,255,255,.28)">Install Sekarang</a>' +
+        'padding:13px;border-radius:13px;font-size:15px;box-shadow:0 10px 26px rgba(225,29,46,.42),inset 0 1px 0 rgba(255,255,255,.28)">' + (d.donationGate ? 'Unduh lewat gerbang donasi' : 'Install Sekarang') + '</a>' +
         '<button id="fs-apk-later" style="flex:0 0 auto;background:rgba(255,255,255,.06);' +
         'color:#fff;border:1px solid rgba(255,255,255,.18);padding:13px 18px;border-radius:13px;' +
         'font-size:14px;cursor:pointer;font-family:inherit">Nanti</button>';
@@ -135,7 +137,7 @@
     var key = appForPage();
     if (!key) { close(); return; }
     fetchConfig(key).then(function (cfg) {
-      var d = decide(cfg);
+      var d = decide(cfg, key);
       if (d.state === 'unannounced') return; /* jangan tawarkan unduhan palsu */
       setTimeout(function () { show(key, d); }, 900);
     }).catch(function () { /* config gagal: diam, tanpa fallback basi */ });
