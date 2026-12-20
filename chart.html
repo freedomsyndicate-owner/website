@@ -58,6 +58,7 @@ input { font-family: 'Poppins', sans-serif; }
 #fsc-strip { display: block !important; flex: none; background: #100C0D; border-bottom: 1px solid #241C1E; box-sizing: border-box; }
 #fsc-strip-list { display: flex; gap: 6px; overflow-x: auto; padding: 6px 8px; scrollbar-width: none; }
 #fsc-strip-list::-webkit-scrollbar { display: none; }
+#sidebar { position: fixed; }
 #fsc-mainrow { display: flex !important; flex: 1 1 auto; min-height: 0; flex-direction: row; }
 /* v52-FIXER-C2 (F3, P0 — Verifier-3 ronde 3): #fsc-chartarea WAJIB
  display:flex !important. Tanpa !important, <style> yang disuntik
@@ -359,11 +360,24 @@ input { font-family: 'Poppins', sans-serif; }
                 if (sym) { var c = mem[String(sym).toUpperCase()]; if (c && c.at) return c.at; }
                 var n = 0; Object.keys(mem).forEach(function (k) { if (mem[k] && mem[k].at > n) n = mem[k].at; }); return n;
             }
+            function marketClosed(sym) {
+                var p = String(sym || '').toUpperCase();
+                if (/^(BTC|ETH|SOL|BNB|XRP|DOGE|ADA|LINK|LTC|PAXG)/.test(p)) return false;
+                var d = new Date(), day = d.getUTCDay(), hr = d.getUTCHours();
+                return day === 6 || (day === 0 && hr < 22) || (day === 5 && hr >= 22);
+            }
             function pillText(kind) {
                 var s = st[kind] || st.chart;
-                if (s.mode === 'ok') return '● Feed: ' + s.label + ' — OK';
-                if (s.mode === 'fallback') return '● Feed ' + s.label + ' habis — ' + s.detail;
-                if (s.mode === 'dead') { var n = newestAt(s.sym); return n ? '● Feed mati — harga terakhir ' + wib(n) + ' WIB' : '● Feed mati — belum ada harga tersimpan'; }
+                if (s.mode === 'ok') return '● LIVE · ' + s.label;
+                if (s.mode === 'fallback') {
+                    if (marketClosed(s.sym)) { var n0 = newestAt(s.sym); return n0 ? '● pasar tutup — harga terakhir ' + wib(n0) + ' WIB' : '● pasar tutup (akhir pekan)'; }
+                    return '● tertunda · ' + s.label + ' — ' + s.detail;
+                }
+                if (s.mode === 'dead') {
+                    var n = newestAt(s.sym);
+                    if (marketClosed(s.sym)) return n ? '● pasar tutup — harga terakhir ' + wib(n) + ' WIB' : '● pasar tutup (akhir pekan)';
+                    return n ? '● feed mati — harga terakhir ' + wib(n) + ' WIB' : '● feed mati — belum ada harga tersimpan';
+                }
                 return '● Feed: memuat…';
             }
             function pillClass(kind) { var m = (st[kind] || st.chart).mode; return m === 'ok' ? 'ok' : m === 'fallback' ? 'warn' : m === 'dead' ? 'bad' : ''; }
@@ -425,7 +439,7 @@ input { font-family: 'Poppins', sans-serif; }
             } catch (e) {}
         };
     </script>
-    <script src="fschart.js?v=53.12" defer></script>
+    <script src="fschart.js?v=53.13" defer></script>
 
     <script>
         // ================= Boot chart.html (v52) =================

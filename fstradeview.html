@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* FS TradeView v1 — sistem desain v54 Ember (token disuling dari fs-design-system.css) */
+/* FS TradeView — sistem desain v54 Ember (token disuling dari fs-design-system.css) */
 :root{
   --fs-bg:#0F0D0B; --fs-bg-soft:#141110; --fs-surface:#1B1713; --fs-surface-2:#241F19;
   --fs-line:#2E2822; --fs-text:#FAF7F2; --fs-text-2:#D6D3D1; --fs-muted:#A8A29A;
@@ -72,6 +72,13 @@ td.sym small{display:block;color:var(--fs-muted);font-weight:400;font-size:12px}
 .up{color:var(--fs-green)} .down{color:var(--fs-red)}
 tr[data-sym]{cursor:pointer}
 tr[data-sym]:hover td{background:var(--fs-surface-2)}
+tr.wl-group td{background:var(--fs-bg-soft);color:var(--fs-accent);font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;padding:8px;text-align:left}
+.feed-lbl{font-size:11px;font-weight:700;letter-spacing:.4px}
+.feed-lbl.live{color:var(--fs-green)} .feed-lbl.late{color:#F5C542} .feed-lbl.dead{color:var(--fs-red)} .feed-lbl.closed{color:var(--fs-muted)}
+.ind .st{display:block;margin-top:6px;font-size:12px;font-weight:700}
+.ind .st.on{color:var(--fs-green)} .ind .st.off{color:var(--fs-muted)}
+.ind button{margin-top:8px}
+.ind.active{border-color:var(--fs-accent)}
 
 /* ---- quant ---- */
 .ind-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
@@ -142,13 +149,14 @@ footer{border-top:1px solid var(--fs-line);padding:14px 16px;font-size:12px;colo
         <tbody id="wlBody"></tbody>
       </table>
     </div>
-    <p class="note">Harga live dari Worker FS-AI (Exness, jatuh ke Twelve Data; kripto jatuh ke Binance). Simbol yang semua sumbernya gagal menampilkan harga terakhir yang diketahui, diberi label jamnya — bukan harga palsu. Klik baris untuk membuka tab Chart. Harga diperbarui tiap 30 detik.</p>
+    <p class="note">Daftar simbol yang sama dengan Daftar Pantau chart (17 simbol berkelompok). Harga live dari Worker FS-AI (Exness, jatuh ke Twelve Data; kripto jatuh ke Binance). Label feed: <b>LIVE</b> segar, <b>tertunda</b> harga terakhir yang diketahui beserta jamnya, <b>feed mati</b> belum ada harga, <b>pasar tutup</b> di luar jam pasar forex/logam (akhir pekan). Klik baris untuk membuka simbol itu di tab Chart. Harga diperbarui tiap 30 detik.</p>
   </section>
 
   <!-- QUANT -->
   <section id="tab-quant" class="panel">
     <h2>Quant &mdash; Indikator</h2>
-    <p style="margin:0 0 4px">17 indikator tersedia di mesin chart FS TradeView. Pasang dan atur dari tab Chart (tombol &ldquo;Indikator&rdquo; di dalam chart).</p>
+    <p style="margin:0 0 4px">17 indikator yang sama dengan mesin chart FS TradeView. Status di bawah dibaca dari pengaturan chart yang sebenarnya di perangkat ini &mdash; ketuk Pasang/Lepas untuk mengubahnya, lalu buka Chart untuk melihatnya.</p>
+    <p class="meta" id="quantMeta">Membaca status indikator&hellip;</p>
     <div class="ind-grid" id="indGrid"></div>
     <p style="margin-top:16px"><button type="button" class="btn" data-goto="chart">Buka Chart untuk mengatur indikator</button></p>
   </section>
@@ -156,7 +164,8 @@ footer{border-top:1px solid var(--fs-line);padding:14px 16px;font-size:12px;colo
   <!-- PERINGATAN -->
   <section id="tab-peringatan" class="panel">
     <h2>Peringatan Harga</h2>
-    <p style="margin:0">Buat peringatan harga untuk simbol di Watchlist. Dicek tiap 15 detik terhadap harga live.</p>
+    <p style="margin:0">Buat peringatan harga untuk simbol di Watchlist. Daftar yang sama dipakai di chart &mdash; peringatan yang dibuat di sini tampil di chart dan sebaliknya. Dicek tiap 15 detik terhadap harga live selama halaman terbuka.</p>
+    <p style="margin:10px 0 0"><button type="button" class="btn ghost small" id="notifBtn">Aktifkan notifikasi browser</button> <span class="meta" id="notifState"></span></p>
     <form id="alertForm" class="alert-form">
       <select id="alSym" aria-label="Simbol"></select>
       <select id="alCond" aria-label="Kondisi">
@@ -167,7 +176,7 @@ footer{border-top:1px solid var(--fs-line);padding:14px 16px;font-size:12px;colo
       <button type="submit" class="btn">Tambah peringatan</button>
     </form>
     <ul id="alertList" class="alert-list"></ul>
-    <p class="note">Peringatan tersimpan di perangkat ini (localStorage) &mdash; bukan notifikasi push. Peringatan yang sudah kena ditandai &ldquo;KENA&rdquo; dan bisa dihapus.</p>
+    <p class="note">Peringatan tersimpan di perangkat ini dan menyatu dengan alert chart &mdash; bukan notifikasi push saat halaman tertutup. Peringatan yang sudah kena ditandai &ldquo;KENA&rdquo;, berbunyi, dan bisa dihapus.</p>
   </section>
 
   <!-- MENU -->
@@ -187,6 +196,11 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
 </style>
 <aside class="fs-sync" aria-label="Terhubung dengan FS TradeView"><b>Terhubung dengan FS TradeView</b><p>FS TradeView di website dan aplikasinya terhubung ke daftar aplikasi dan info update yang sama dari config resmi.</p><nav><a class="fs-sync-main" href="tools.html#download-tradeview">Download App &mdash; FS TradeView</a><a href="update.html?app=tradeview">Info update FS TradeView</a><a href="chart.html">Chart</a><a href="journal.html">Journal</a><a href="trading.html">Trading</a></nav></aside>
 
+    <div class="card" style="margin-bottom:12px">
+      <p style="margin:0"><b>FS TradeView <span id="tvVersion">memuat versi&hellip;</span></b></p>
+      <p class="note" id="tvWhatsNew" style="margin-top:6px">Membaca catatan update dari config resmi&hellip;</p>
+      <p style="margin:12px 0 0"><a class="btn" href="update.html?app=tradeview">Periksa pembaruan</a></p>
+    </div>
     <ul class="menu-list">
       <li><a href="index.html"><b>Beranda</b><span>Halaman utama Freedom Syndicate</span></a></li>
       <li><a href="trading.html"><b>Trading</b><span>Market Hub &amp; info garapan</span></a></li>
@@ -222,7 +236,7 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
           <span class="fs-footer__wordmark">FREEDOM <b>SYNDICATE</b></span>
         </div>
         <p class="fs-footer__desc">Hub komunitas: trading, garapan gratis, musik, game, Live TV, komik, Chat Ai, dan Al-Qur'an — di satu tempat.</p>
-        <p class="fs-footer__note">FS TradeView v1 — website · Harga live dari Worker FS-AI · Bukan saran investasi.</p>
+        <p class="fs-footer__note">FS TradeView <span id="tvFootVer">versi belum diumumkan</span> — website · Harga live dari Worker FS-AI · Bukan saran investasi.</p>
       </div>
       <nav class="fs-footer__col" aria-label="Jelajahi">
         <h3>Jelajahi</h3>
@@ -279,33 +293,58 @@ for(var t=0;t<tabBtns.length;t++){
 }
 var gotoBtns=document.querySelectorAll('[data-goto]');
 for(var g=0;g<gotoBtns.length;g++){
-  gotoBtns[g].addEventListener('click',function(){ showTab(this.getAttribute('data-goto')); window.scrollTo(0,0); });
+  gotoBtns[g].addEventListener('click',function(){
+    var fr=document.querySelector('.chart-frame iframe');
+    if(fr && this.getAttribute('data-goto')==='chart') fr.src='chart.html';
+    showTab(this.getAttribute('data-goto')); window.scrollTo(0,0);
+  });
 }
 
 /* ---- watchlist live ---- */
 var WL=[
-  {sym:'XAUUSD',label:'Emas / Dollar AS',ex:'XAUUSDc',td:'XAU/USD',dec:2},
-  {sym:'XAGUSD',label:'Perak / Dollar AS',ex:'XAGUSDc',td:'XAG/USD',dec:2},
-  {sym:'EURUSD',label:'Euro / Dollar AS',ex:'EURUSDc',td:'EUR/USD',dec:5},
-  {sym:'GBPUSD',label:'Pound / Dollar AS',ex:'GBPUSDc',td:'GBP/USD',dec:5},
-  {sym:'USDJPY',label:'Dollar AS / Yen',ex:'USDJPYc',td:'USD/JPY',dec:3},
-  {sym:'BTCUSD',label:'Bitcoin / Dollar AS',ex:'BTCUSDc',td:'BTC/USD',bn:'BTCUSDT',dec:2},
-  {sym:'ETHUSD',label:'Ethereum / Dollar AS',ex:'ETHUSDc',td:'ETH/USD',bn:'ETHUSDT',dec:2},
-  {sym:'XRPUSD',label:'XRP / Dollar AS',ex:'XRPUSDc',td:'XRP/USD',bn:'XRPUSDT',dec:4}
+  {sym:'XAUUSD',label:'Emas / Dollar AS',group:'EMAS',ex:'XAUUSDc',td:'XAU/USD',dec:2},
+  {sym:'XAGUSD',label:'Perak / Dollar AS',group:'EMAS',ex:'XAGUSDc',td:'XAG/USD',dec:2},
+  {sym:'EURUSD',label:'Euro / Dollar AS',group:'FOREX',ex:'EURUSDc',td:'EUR/USD',dec:5},
+  {sym:'GBPUSD',label:'Pound / Dollar AS',group:'FOREX',ex:'GBPUSDc',td:'GBP/USD',dec:5},
+  {sym:'USDJPY',label:'Dollar AS / Yen',group:'FOREX',ex:'USDJPYc',td:'USD/JPY',dec:3},
+  {sym:'AUDUSD',label:'Dolar Australia / Dollar AS',group:'FOREX',ex:'AUDUSDc',td:'AUD/USD',dec:5},
+  {sym:'USDCAD',label:'Dollar AS / Dolar Kanada',group:'FOREX',ex:'USDCADc',td:'USD/CAD',dec:5},
+  {sym:'USDCHF',label:'Dollar AS / Franc Swiss',group:'FOREX',ex:'USDCHFc',td:'USD/CHF',dec:5},
+  {sym:'NZDUSD',label:'Dolar NZ / Dollar AS',group:'FOREX',ex:'NZDUSDc',td:'NZD/USD',dec:5},
+  {sym:'EURJPY',label:'Euro / Yen Jepang',group:'FOREX',ex:'EURJPYc',td:'EUR/JPY',dec:3},
+  {sym:'GBPJPY',label:'Pound / Yen Jepang',group:'FOREX',ex:'GBPJPYc',td:'GBP/JPY',dec:3},
+  {sym:'BTC',label:'Bitcoin / Dollar AS',group:'CRYPTO',ex:'BTCUSDc',td:'BTC/USD',bn:'BTCUSDT',dec:2},
+  {sym:'ETH',label:'Ethereum / Dollar AS',group:'CRYPTO',ex:'ETHUSDc',td:'ETH/USD',bn:'ETHUSDT',dec:2},
+  {sym:'SOL',label:'Solana / Dollar AS',group:'CRYPTO',ex:'SOLUSDc',td:'SOL/USD',bn:'SOLUSDT',dec:2},
+  {sym:'XRP',label:'XRP / Dollar AS',group:'CRYPTO',ex:'XRPUSDc',td:'XRP/USD',bn:'XRPUSDT',dec:4},
+  {sym:'LTC',label:'Litecoin / Dollar AS',group:'CRYPTO',ex:'LTCUSDc',td:'LTC/USD',bn:'LTCUSDT',dec:2},
+  {sym:'DOGE',label:'Dogecoin / Dollar AS',group:'CRYPTO',ex:'DOGEUSDc',td:'DOGE/USD',bn:'DOGEUSDT',dec:4}
 ];
+/* Pasar forex/logam tutup akhir pekan (Jumat 22:00 UTC - Minggu 22:00 UTC).
+ Kripto jalan terus. Label pasar tutup hanya dari jam ini, bukan tebakan feed. */
+function marketClosed(sym){
+  var w=WL.filter(function(x){return x.sym===sym;})[0];
+  if(w&&w.group==='CRYPTO') return false;
+  var d=new Date(), day=d.getUTCDay(), h=d.getUTCHours();
+  return day===6 || (day===0&&h<22) || (day===5&&h>=22);
+}
 var latest={}; /* sym -> {p, pc} */
 var wlBody=document.getElementById('wlBody');
 function fmt(n,dec){ return Number(n).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
 function renderWL(rows){
-  var html='';
+  var html='', lastGroup='';
   for(var i=0;i<rows.length;i++){
     var r=rows[i];
+    if(r.group!==lastGroup){ lastGroup=r.group; html+='<tr class="wl-group"><td colspan="4">'+r.group+'</td></tr>'; }
     var chg='';
     if(r.p!=null && r.pc!=null && r.pc!==0){
       var d=(r.p-r.pc)/r.pc*100;
       chg='<span class="'+(d>=0?'up':'down')+'">'+(d>=0?'+':'')+d.toFixed(2)+'%</span>';
     } else { chg='<span class="meta">&mdash;</span>'; }
-    var src=r.stale?('<span class="meta">Terakhir '+r.stale+'</span>'):('<span class="meta">'+(r.src||'&mdash;')+'</span>');
+    var src;
+    if(r.stale){ src=marketClosed(r.sym)?'<span class="feed-lbl closed">pasar tutup</span> <span class="meta">terakhir '+r.stale+'</span>':'<span class="feed-lbl late">tertunda</span> <span class="meta">terakhir '+r.stale+'</span>'; }
+    else if(r.p!=null){ src='<span class="feed-lbl live">LIVE</span> <span class="meta">'+(r.src||'')+'</span>'; }
+    else { src=marketClosed(r.sym)?'<span class="feed-lbl closed">pasar tutup</span>':'<span class="feed-lbl dead">feed mati</span>'; }
     html+='<tr data-sym="'+r.sym+'"><td class="sym">'+r.sym+'<small>'+r.label+'</small></td>'
       +'<td>'+(r.p!=null?fmt(r.p,r.dec):'&mdash;')+'</td>'
       +'<td>'+chg+'</td>'
@@ -314,7 +353,16 @@ function renderWL(rows){
   wlBody.innerHTML=html;
   var rowsEl=wlBody.querySelectorAll('tr[data-sym]');
   for(var j=0;j<rowsEl.length;j++){
-    rowsEl[j].addEventListener('click',function(){ showTab('chart'); window.scrollTo(0,0); });
+    rowsEl[j].addEventListener('click',function(){
+      try{
+        var prefs=JSON.parse(localStorage.getItem('fs_chart_prefs_v1')||'{}');
+        prefs.pair=this.getAttribute('data-sym');
+        localStorage.setItem('fs_chart_prefs_v1',JSON.stringify(prefs));
+        var fr=document.querySelector('.chart-frame iframe');
+        if(fr) fr.src='chart.html?pair='+encodeURIComponent(prefs.pair);
+      }catch(e){}
+      showTab('chart'); window.scrollTo(0,0);
+    });
   }
 }
 /* Harga terakhir yang diketahui, disimpan di perangkat — dipakai bila semua
@@ -364,13 +412,13 @@ async function refreshWL(){
       fresh++;
       latest[WL[k].sym]={p:q.p,pc:q.pc};
       last[WL[k].sym]={p:q.p,pc:q.pc,at:now.getTime()};
-      rows.push({sym:WL[k].sym,label:WL[k].label,dec:WL[k].dec,p:q.p,pc:q.pc,src:q.src,stale:null});
+      rows.push({sym:WL[k].sym,label:WL[k].label,group:WL[k].group,dec:WL[k].dec,p:q.p,pc:q.pc,src:q.src,stale:null});
     } else if(last[WL[k].sym]){
       staleN++;
       var l=last[WL[k].sym];
-      rows.push({sym:WL[k].sym,label:WL[k].label,dec:WL[k].dec,p:l.p,pc:l.pc,src:null,stale:hm(new Date(l.at))});
+      rows.push({sym:WL[k].sym,label:WL[k].label,group:WL[k].group,dec:WL[k].dec,p:l.p,pc:l.pc,src:null,stale:hm(new Date(l.at))});
     } else {
-      rows.push({sym:WL[k].sym,label:WL[k].label,dec:WL[k].dec,p:null,pc:null,src:null,stale:null});
+      rows.push({sym:WL[k].sym,label:WL[k].label,group:WL[k].group,dec:WL[k].dec,p:null,pc:null,src:null,stale:null});
     }
   }
   saveLast(last);
@@ -379,40 +427,117 @@ async function refreshWL(){
   document.getElementById('wlUpdated').textContent='Diperbarui '+hm(now)+' WIB';
   var shown=fresh+staleN;
   if(shown>0){
-    pill.textContent=staleN>0?('Feed: live ('+fresh+'/'+WL.length+' segar, '+staleN+' terakhir)'):('Feed: live ('+fresh+'/'+WL.length+' simbol)');
-    pill.className='pill ok';
+    var closedN=WL.filter(function(w){return marketClosed(w.sym);}).length;
+    var deadN=WL.length-fresh-staleN;
+    pill.textContent='Feed: LIVE '+fresh+'/'+WL.length+(staleN>0?' · tertunda '+staleN:'')+(deadN>0?(marketClosed('XAUUSD')?' · pasar tutup '+deadN:' · feed mati '+deadN):'')+(closedN&&deadN===0&&staleN>0?' · pasar tutup akhir pekan':'');
+    pill.className='pill '+(staleN>0?'':'ok');
   } else {
-    pill.textContent='Feed: gagal — coba lagi sebentar'; pill.className='pill bad';
+    pill.textContent=marketClosed('XAUUSD')?'Feed: pasar tutup (akhir pekan)':'Feed: feed mati — coba lagi sebentar'; pill.className='pill bad';
   }
   checkAlerts();
 }
 refreshWL(); setInterval(refreshWL,30000);
 
-/* ---- quant: daftar indikator (sama seperti mesin chart) ---- */
+/* ---- quant: 17 indikator sama dengan chart, status dari prefs chart ---- */
 var INDS=[
-  ['MA20','Rata-rata 20 candle'],['MA5','Rata-rata 5 candle'],['MA10','Rata-rata 10 candle'],
-  ['MA30','Rata-rata 30 candle'],['MA60','Rata-rata 60 candle'],['EMA50','EMA 50'],
-  ['EMA21','EMA 21'],['SMA100','SMA 100'],['SMA200','SMA 200'],['BB 20,2','Bollinger Bands'],
-  ['VWAP','Volume Weighted Avg Price'],['Volume','Volume candle'],['RSI 14','Relative Strength Index'],
-  ['MACD','Moving Average Convergence Divergence'],['Stoch 14,3','Stochastic Oscillator'],
-  ['Volume Profile','Distribusi volume per harga'],['Footprint','Alur order per candle']
+  ['ma','MA20','Rata-rata 20 candle'],['ma5','MA5','Rata-rata 5 candle'],['ma10','MA10','Rata-rata 10 candle'],
+  ['ma30','MA30','Rata-rata 30 candle'],['ma60','MA60','Rata-rata 60 candle'],['ema','EMA50','EMA 50'],
+  ['ema21','EMA21','EMA 21'],['sma100','SMA100','SMA 100'],['sma200','SMA200','SMA 200'],['bb','BB 20,2','Bollinger Bands'],
+  ['vwap','VWAP','Volume Weighted Avg Price'],['vol','Volume','Volume candle'],['rsi','RSI 14','Relative Strength Index'],
+  ['macd','MACD','Moving Average Convergence Divergence'],['stoch','Stoch 14,3','Stochastic Oscillator'],
+  ['vp','Volume Profile','Distribusi volume per harga'],['fp','Footprint','Alur order per candle']
 ];
-(function(){
-  var html='';
-  for(var i=0;i<INDS.length;i++){ html+='<div class="ind"><b>'+INDS[i][0]+'</b><span>'+INDS[i][1]+'</span></div>'; }
+function loadChartPrefs(){ try{ return JSON.parse(localStorage.getItem('fs_chart_prefs_v1')||'{}'); }catch(e){ return {}; } }
+function renderQuant(){
+  var prefs=loadChartPrefs();
+  var ind=(prefs&&prefs.ind)||{};
+  var hidden=(prefs&&prefs.indHidden)||{};
+  var activeN=0, html='';
+  for(var i=0;i<INDS.length;i++){
+    var key=INDS[i][0], on=!!ind[key], hid=on&&!!hidden[key];
+    if(on) activeN++;
+    html+='<div class="ind'+(on?' active':'')+'"><b>'+INDS[i][1]+'</b><span>'+INDS[i][2]+'</span>'
+      +'<span class="st '+(on?'on':'off')+'">'+(on?(hid?'Aktif (tersembunyi di chart)':'Aktif'):'Nonaktif')+'</span>'
+      +'<button type="button" class="btn ghost small" data-ind-toggle="'+key+'">'+(on?'Lepas':'Pasang')+'</button></div>';
+  }
   document.getElementById('indGrid').innerHTML=html;
-})();
+  document.getElementById('quantMeta').textContent=activeN+' dari 17 indikator aktif di chart perangkat ini.';
+  var btns=document.querySelectorAll('[data-ind-toggle]');
+  for(var j=0;j<btns.length;j++){
+    btns[j].addEventListener('click',function(){
+      var key=this.getAttribute('data-ind-toggle');
+      var p=loadChartPrefs();
+      if(!p.ind||typeof p.ind!=='object') p.ind={};
+      p.ind[key]=!p.ind[key];
+      p.indCleanV1=true; /* pilihan eksplisit user: jangan dibersihkan chart */
+      try{ localStorage.setItem('fs_chart_prefs_v1',JSON.stringify(p)); }catch(e){}
+      renderQuant();
+    });
+  }
+}
+renderQuant();
+window.addEventListener('storage',function(e){ if(e.key==='fs_chart_prefs_v1') renderQuant(); });
 
-/* ---- peringatan harga (localStorage) ---- */
-var LS_KEY='fs_tv_alerts';
-function loadAlerts(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)||'[]'); }catch(e){ return []; } }
+/* ---- peringatan harga menyatu dengan chart (fs_alerts_v1) ---- */
+var LS_KEY='fs_alerts_v1';
+function normSym(sym){
+  var p=String(sym||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(/^(BTC|ETH|SOL|XRP|LTC|DOGE)USD$/.test(p)) return p.slice(0,-3);
+  return p;
+}
+function loadAlerts(){
+  var out=[];
+  try{ out=JSON.parse(localStorage.getItem(LS_KEY)||'[]'); }catch(e){ out=[]; }
+  if(!Array.isArray(out)) out=[];
+  /* Migrasi sekali dari format lama fs_tv_alerts {sym,cond,price,at}:
+     digabung, tidak ada yang hilang; kunci lama dibiarkan sebagai cadangan. */
+  try{
+    if(!localStorage.getItem('fs_alerts_migrated_v1')){
+      var legacy=JSON.parse(localStorage.getItem('fs_tv_alerts')||'[]');
+      if(Array.isArray(legacy)){
+        legacy.forEach(function(it){
+          if(!it||!isFinite(+it.price)) return;
+          var cand={sym:normSym(it.sym),price:+it.price,dir:it.cond==='below'?-1:1,at:it.at||Date.now()};
+          var dup=out.some(function(a){return normSym(a.sym)===cand.sym&&+a.price===cand.price&&(a.dir>=0)===(cand.dir>=0);});
+          if(!dup) out.push(cand);
+        });
+      }
+      localStorage.setItem(LS_KEY,JSON.stringify(out));
+      localStorage.setItem('fs_alerts_migrated_v1','1');
+    }
+  }catch(e){}
+  return out;
+}
 function saveAlerts(a){ try{ localStorage.setItem(LS_KEY,JSON.stringify(a)); }catch(e){} }
 var alSym=document.getElementById('alSym');
 (function(){
-  var html='';
-  for(var i=0;i<WL.length;i++){ html+='<option value="'+WL[i].sym+'">'+WL[i].sym+'</option>'; }
+  var html='', lastGroup='';
+  for(var i=0;i<WL.length;i++){
+    if(WL[i].group!==lastGroup){ if(lastGroup) html+='</optgroup>'; lastGroup=WL[i].group; html+='<optgroup label="'+lastGroup+'">'; }
+    html+='<option value="'+WL[i].sym+'">'+WL[i].sym+'</option>';
+  }
+  if(lastGroup) html+='</optgroup>';
   alSym.innerHTML=html;
 })();
+function alertHit(it,cur){ return cur!=null && ((it.dir>=0&&cur>=it.price)||(it.dir<0&&cur<=it.price)); }
+function beepAlert(){
+  try{
+    var Ctx=window.AudioContext||window.webkitAudioContext; if(!Ctx) return;
+    var ctx=beepAlert._c||(beepAlert._c=new Ctx());
+    if(ctx.state==='suspended') ctx.resume();
+    var o=ctx.createOscillator(), g=ctx.createGain();
+    o.frequency.value=880; g.gain.value=0.12;
+    o.connect(g); g.connect(ctx.destination); o.start();
+    setTimeout(function(){o.stop();},350);
+  }catch(e){}
+}
+function notifyAlert(it,cur){
+  try{
+    if(window.Notification&&Notification.permission==='granted'){
+      new Notification('Peringatan harga FS TradeView',{body:it.sym+' menyentuh '+fmt(it.price,2)+' (harga '+fmt(cur,2)+')'});
+    }
+  }catch(e){}
+}
 function renderAlerts(){
   var a=loadAlerts();
   document.getElementById('alertCount').textContent=String(a.length);
@@ -421,9 +546,9 @@ function renderAlerts(){
   var html='';
   for(var i=0;i<a.length;i++){
     var it=a[i];
-    var cur=latest[it.sym]?latest[it.sym].p:null;
-    var hit=cur!=null && ((it.cond==='above'&&cur>=it.price)||(it.cond==='below'&&cur<=it.price));
-    html+='<li class="'+(hit?'triggered':'')+'"><b>'+it.sym+'</b><span>'+(it.cond==='above'?'naik ke atas':'turun ke bawah')+' '+fmt(it.price,2)+'</span>'
+    var cur=latest[normSym(it.sym)]?latest[normSym(it.sym)].p:null;
+    var hit=!!it.hitAt||alertHit(it,cur);
+    html+='<li class="'+(hit?'triggered':'')+'"><b>'+normSym(it.sym)+'</b><span>'+(it.dir>=0?'naik ke atas':'turun ke bawah')+' '+fmt(it.price,2)+'</span>'
       +'<span class="st'+(hit?' hit':'')+'">'+(hit?'KENA':(cur!=null?'harga kini '+fmt(cur,2):'menunggu harga'))+'</span>'
       +'<button type="button" class="btn ghost small" data-del="'+i+'">Hapus</button></li>';
   }
@@ -435,19 +560,66 @@ function renderAlerts(){
     });
   }
 }
-function checkAlerts(){ renderAlerts(); }
+function checkAlerts(){
+  var a=loadAlerts(), changed=false;
+  a.forEach(function(it){
+    var cur=latest[normSym(it.sym)]?latest[normSym(it.sym)].p:null;
+    if(!it.hitAt&&alertHit(it,cur)){ it.hitAt=Date.now(); changed=true; beepAlert(); notifyAlert(it,cur); }
+  });
+  if(changed) saveAlerts(a);
+  renderAlerts();
+}
 document.getElementById('alertForm').addEventListener('submit',function(ev){
   ev.preventDefault();
   var price=parseFloat(document.getElementById('alPrice').value);
   if(!isFinite(price)||price<=0) return;
   var a=loadAlerts();
-  a.push({sym:alSym.value,cond:document.getElementById('alCond').value,price:price,at:Date.now()});
+  a.push({sym:alSym.value,price:price,dir:document.getElementById('alCond').value==='below'?-1:1,at:Date.now()});
   saveAlerts(a);
   document.getElementById('alPrice').value='';
-  renderAlerts();
+  checkAlerts();
 });
+(function(){
+  var btn=document.getElementById('notifBtn'), st=document.getElementById('notifState');
+  function show(){
+    if(!window.Notification){ st.textContent='Browser ini tidak mendukung notifikasi.'; btn.disabled=true; return; }
+    st.textContent=Notification.permission==='granted'?'Notifikasi browser aktif.':(Notification.permission==='denied'?'Notifikasi ditolak di pengaturan browser.':'Belum diizinkan.');
+  }
+  btn.addEventListener('click',function(){
+    if(window.Notification&&Notification.permission==='default'){ Notification.requestPermission().then(show); }
+    else show();
+  });
+  show();
+})();
 renderAlerts();
 setInterval(checkAlerts,15000);
+window.addEventListener('storage',function(e){ if(e.key===LS_KEY) renderAlerts(); });
+
+/* ---- versi + Apa yang Baru dari config resmi ---- */
+(function(){
+  var ver=document.getElementById('tvVersion'), foot=document.getElementById('tvFootVer'), wn=document.getElementById('tvWhatsNew');
+  fetch('https://freedomsyndicatecloud-default-rtdb.firebaseio.com/config/panel/tradeview.json',{cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw new Error('config'); return r.json(); })
+    .then(function(cfg){
+      if(cfg&&typeof cfg.latestVersion==='string'&&cfg.latestVersion){
+        ver.textContent='v'+cfg.latestVersion;
+        foot.textContent='v'+cfg.latestVersion;
+        var notes=[];
+        if(cfg.announcement) notes.push('Pengumuman resmi: '+cfg.announcement);
+        if(cfg.updateNotes) notes.push('Apa yang Baru: '+cfg.updateNotes);
+        wn.textContent=notes.length?notes.join(' · '):'Tidak ada catatan update baru dari config resmi.';
+      } else {
+        ver.textContent='versi terbaru belum diumumkan';
+        foot.textContent='versi belum diumumkan';
+        wn.textContent='Versi terbaru belum diumumkan di config resmi.';
+      }
+    })
+    .catch(function(){
+      ver.textContent='versi terbaru belum diumumkan';
+      foot.textContent='versi belum diumumkan';
+      wn.textContent='Config resmi tidak bisa dibaca — versi terbaru belum diumumkan di halaman ini.';
+    });
+})();
 })();
 </script>
 <script src="fs-v6.js?v=3" defer></script>
