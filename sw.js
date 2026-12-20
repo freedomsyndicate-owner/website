@@ -1,51 +1,51 @@
 // FS PWA — service worker: cache shell situs + data Qur'an, cache jawaban
 // API Qur'an/jadwal sholat yang sudah pernah dimuat (offline). Jangan
 // sentuh stream audio/video, APK, atau request non-GET.
-// FS-TV-CLEAN 20 Nov 2026: fs-v48 -> fs-v48 supaya semua browser pengunjung
+// FS-TV-CLEAN 20 Nov 2026: fs-v49 -> fs-v49 supaya semua browser pengunjung
 // langsung mengambil hiburan.html baru (daftar TV bersih); cache lama dihapus
-// otomatis saat aktivasi. FS TV MODE 22 Nov 2026: fs-v48 -> fs-v48 (tv.js baru).
-// FS TV MODE v2.1 23 Nov 2026: fs-v48 -> fs-v48 (perbaiki tv.js: kartu
+// otomatis saat aktivasi. FS TV MODE 22 Nov 2026: fs-v49 -> fs-v49 (tv.js baru).
+// FS TV MODE v2.1 23 Nov 2026: fs-v49 -> fs-v49 (perbaiki tv.js: kartu
 // film/musik yang dibuat lewat `card.onclick = ...` kini bisa difokus remote;
 // tanpa bump ini TV tetap pakai tv.js lama dari cache).
-// REDESIGN v6 16 Des 2026: fs-v48 -> fs-v48 (lapisan desain merah-putih;
+// REDESIGN v6 16 Des 2026: fs-v49 -> fs-v49 (lapisan desain merah-putih;
 // tanpa bump ini pengunjung lama tetap memegang halaman Ember dari cache).
-// FOOTER v54.2 16 Des 2026: fs-v48 -> fs-v48 (footer grid rapi semua halaman).
-// IKON SVG v54.1 16 Des 2026: fs-v48 -> fs-v48 (ikon premium + warna
+// FOOTER v54.2 16 Des 2026: fs-v49 -> fs-v49 (footer grid rapi semua halaman).
+// IKON SVG v54.1 16 Des 2026: fs-v49 -> fs-v49 (ikon premium + warna
 // menyeluruh; tanpa bump ini pengunjung lama tetap memegang ikon emoji).
-// MUSIK #6 28 Nov 2026: fs-v48 -> fs-v48 (Media Session API: musik & film
+// MUSIK #6 28 Nov 2026: fs-v49 -> fs-v49 (Media Session API: musik & film
 // tetap jalan saat HP buka aplikasi lain + kontrol layar kunci; tanpa bump
 // ini HP bisa tetap memegang hiburan.html lama dari cache).
-// MUSIK v54.4 16 Des 2026: fs-v48 -> fs-v48 (tidak ada preview 30 dtk;
+// MUSIK v54.4 16 Des 2026: fs-v49 -> fs-v49 (tidak ada preview 30 dtk;
 // bump supaya shell hiburan.html di HP langsung terganti versi baru).
-// BERANDA v2 v54.5 16 Des 2026: fs-v48 -> fs-v48 (Beranda v2 + a11y).
-// PWA v54.6 16 Des 2026: fs-v48 -> fs-v48 (manifest+ikon merah-putih-hitam).
-// LOGO FINAL v54.7 16 Des 2026: fs-v48 -> fs-v48 (logo Cincin Enam Pilar pilihan Asep).
-// MUSIK v4 v54.8 16 Des 2026: fs-v48 -> fs-v48 (tampilan Musik Apple/Spotify/YT Music pilihan Asep).
-// LOGO v54.11 17 Des 2026: fs-v48 -> fs-v48 (semua referensi logo ?v=54.11; cache logo biru lama di laptop/HP gugur).
-// SPLASH v54.12 17 Des 2026: fs-v48 -> fs-v48 (animasi logo puzzle 3D saat Beranda dibuka).
-// SPLASH v54.13 17 Des 2026: fs-v48 -> fs-v48 (durasi opening dipersingkat 1,7 detik).
-// SPLASH v54.14 17 Des 2026: fs-v48 -> fs-v48 (durasi opening dikembalikan 2,75 detik).
-// SPLASH v54.15 17 Des 2026: fs-v48 -> fs-v48 (durasi opening 5 detik).
-// SIDEBAR+SPLASH v54.16 17 Des 2026: fs-v48 -> fs-v48.
-// POPUP v54.17 17 Des 2026: fs-v48 -> fs-v48 (popup tengah transparan FS).
-// JOURNAL v54.18 20 Des 2026: fs-v48 -> fs-v48 (sidebar Journal tampil lagi di HP + teks aria-label bocor dibersihkan).
-// JOURNAL v54.19 20 Des 2026: fs-v48 -> fs-v48 (footer sidebar Journal ringkas di HP, grup tab tidak tertutup).
-// v54.22 20 Des 2026: fs-v48 -> fs-v48 (PANEL hilang total dari tampilan, verifikasi kode donasi updateProofs).
-// TRADEVIEW v54.23 20 Des 2026: fs-v48 -> fs-v48 (Quant berisi, Watchlist 17, peringatan menyatu, chart hitam FS).
-// TRADEVIEW v54.25 20 Des 2026: fs-v48 -> fs-v48 (drawing 26, indikator 45, alert tren/indikator/voice, paper, unduh journal).
-// TRADEVIEW v54.30 20 Des 2026: fs-v48 -> fs-v48 (indikator 109, tab Pantau/Jelajahi/Komunitas/Journal/Pro/Menu sama APK, Monitor sama).
-// TRADEVIEW v54.28 20 Des 2026: fs-v48 -> fs-v48 (indikator 88, kalender ekonomi, analisis lanjutan, backtest 7 strategi, PIN journal; dibangun sebagai 54.26, dinomori ulang karena live sudah 54.27).
-// POPUP v54.31 20 Des 2026: fs-v48 -> fs-v48 (query fs-apk-popup.js seragam ?v=5 di ai/game/trading + shell, sama hiburan).
-// TV+FILM v54.32 20 Des 2026: fs-v48 -> fs-v48 (TV Nasional rantai putar, kartu bersih, season FS CINEMA).
-// BROKER+KALENDER v54.33 20 Des 2026: fs-v48 -> fs-v48 (broker API terenkripsi lokal, kalender proxy /cal).
-// TV NASIONAL 1.0.21 v54.34 20 Des 2026: fs-v48 -> fs-v48 (25 channel sama APK FS TV 1.0.21, no-referrer, wrapper sindikasi iNews).
-// BROKER ORDER LIVE v54.35 20 Des 2026: fs-v48 -> fs-v48 (order live uang asli + konfirmasi eksplisit).
-// FS CLOUD v54.36 20 Des 2026: fs-v48 -> fs-v48 (FS CLOUD tampil di daftar APK, popup, update).
-var FS_CACHE = 'fs-v48';
+// BERANDA v2 v54.5 16 Des 2026: fs-v49 -> fs-v49 (Beranda v2 + a11y).
+// PWA v54.6 16 Des 2026: fs-v49 -> fs-v49 (manifest+ikon merah-putih-hitam).
+// LOGO FINAL v54.7 16 Des 2026: fs-v49 -> fs-v49 (logo Cincin Enam Pilar pilihan Asep).
+// MUSIK v4 v54.8 16 Des 2026: fs-v49 -> fs-v49 (tampilan Musik Apple/Spotify/YT Music pilihan Asep).
+// LOGO v54.11 17 Des 2026: fs-v49 -> fs-v49 (semua referensi logo ?v=54.11; cache logo biru lama di laptop/HP gugur).
+// SPLASH v54.12 17 Des 2026: fs-v49 -> fs-v49 (animasi logo puzzle 3D saat Beranda dibuka).
+// SPLASH v54.13 17 Des 2026: fs-v49 -> fs-v49 (durasi opening dipersingkat 1,7 detik).
+// SPLASH v54.14 17 Des 2026: fs-v49 -> fs-v49 (durasi opening dikembalikan 2,75 detik).
+// SPLASH v54.15 17 Des 2026: fs-v49 -> fs-v49 (durasi opening 5 detik).
+// SIDEBAR+SPLASH v54.16 17 Des 2026: fs-v49 -> fs-v49.
+// POPUP v54.17 17 Des 2026: fs-v49 -> fs-v49 (popup tengah transparan FS).
+// JOURNAL v54.18 20 Des 2026: fs-v49 -> fs-v49 (sidebar Journal tampil lagi di HP + teks aria-label bocor dibersihkan).
+// JOURNAL v54.19 20 Des 2026: fs-v49 -> fs-v49 (footer sidebar Journal ringkas di HP, grup tab tidak tertutup).
+// v54.22 20 Des 2026: fs-v49 -> fs-v49 (PANEL hilang total dari tampilan, verifikasi kode donasi updateProofs).
+// TRADEVIEW v54.23 20 Des 2026: fs-v49 -> fs-v49 (Quant berisi, Watchlist 17, peringatan menyatu, chart hitam FS).
+// TRADEVIEW v54.25 20 Des 2026: fs-v49 -> fs-v49 (drawing 26, indikator 45, alert tren/indikator/voice, paper, unduh journal).
+// TRADEVIEW v54.30 20 Des 2026: fs-v49 -> fs-v49 (indikator 109, tab Pantau/Jelajahi/Komunitas/Journal/Pro/Menu sama APK, Monitor sama).
+// TRADEVIEW v54.28 20 Des 2026: fs-v49 -> fs-v49 (indikator 88, kalender ekonomi, analisis lanjutan, backtest 7 strategi, PIN journal; dibangun sebagai 54.26, dinomori ulang karena live sudah 54.27).
+// POPUP v54.31 20 Des 2026: fs-v49 -> fs-v49 (query fs-apk-popup.js seragam ?v=5 di ai/game/trading + shell, sama hiburan).
+// TV+FILM v54.32 20 Des 2026: fs-v49 -> fs-v49 (TV Nasional rantai putar, kartu bersih, season FS CINEMA).
+// BROKER+KALENDER v54.33 20 Des 2026: fs-v49 -> fs-v49 (broker API terenkripsi lokal, kalender proxy /cal).
+// TV NASIONAL 1.0.21 v54.34 20 Des 2026: fs-v49 -> fs-v49 (25 channel sama APK FS TV 1.0.21, no-referrer, wrapper sindikasi iNews).
+// BROKER ORDER LIVE v54.35 20 Des 2026: fs-v49 -> fs-v49 (order live uang asli + konfirmasi eksplisit).
+// FS CLOUD v54.36 20 Des 2026: fs-v49 -> fs-v49 (FS CLOUD tampil di daftar APK, popup, update).
+var FS_CACHE = 'fs-v49';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=5', '/lainnya.html', '/garapan.html', '/journal.html',
-  '/style.css', '/fs-v48.css', '/fs-v48.js', '/tv.js', '/manifest.webmanifest', '/manifest.json', '/icon-192.png?v=54.11', '/icon-512.png?v=54.11',
+  '/style.css', '/fs-v49.css', '/fs-v49.js', '/tv.js', '/manifest.webmanifest', '/manifest.json', '/icon-192.png?v=54.11', '/icon-512.png?v=54.11',
   '/icon-maskable-512.png?v=54.11', '/apple-touch-icon.png?v=54.11'
 ];
 // Muat halaman juga pakai cache:'no-cache' supaya fetch service worker tidak

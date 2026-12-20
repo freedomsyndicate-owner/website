@@ -1386,7 +1386,72 @@ fsIpCheck();
             </style>
             <div class="fs-apk-grid" id="fsApkGrid" aria-live="polite"></div>
             <p class="fs-apk-note">Bila sebuah aplikasi memakai gerbang donasi update, ada dua jalan: pengguna baru unduh gratis langsung, sedangkan update dari versi lama lewat gerbang donasi di halaman update. Kalau muncul peringatan &quot;Install dari sumber tidak dikenal&quot;, izinkan di pengaturan HP.</p>
-            <div class="content-box fsb-card" style="text-align:center;margin-top:18px;">
+            <!-- v54.39 padanan web FS CLOUD 1.0.2 -->
+<style>
+.fs39{box-sizing:border-box;max-width:980px;margin:18px auto 0;padding:16px;border-radius:18px;color:#fff;text-align:left;background:linear-gradient(165deg,#241417,#100a0b 52%,#2a0d12);border:1px solid rgba(255,255,255,.14)}
+.fs39 *{box-sizing:border-box;min-width:0}
+.fs39 h3{margin:0 0 4px;font-size:17px}.fs39 p{margin:0 0 10px;font-size:12.5px;line-height:1.6;color:rgba(255,255,255,.74)}
+.fs39 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.fs39 .c{border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;background:rgba(0,0,0,.28)}
+.fs39 .c>b{display:block;margin-bottom:6px}
+.fs39 button,.fs39 select,.fs39 input{font:inherit;font-size:13px;border-radius:10px}
+.fs39 button{cursor:pointer;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;padding:9px 12px;font-weight:700}
+.fs39 button.main{background:linear-gradient(90deg,#E11D2E,#c40f22);border-color:transparent}
+.fs39 select,.fs39 input{width:100%;padding:10px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.45);color:#fff}
+.fs39 .row{display:flex;gap:8px;flex-wrap:wrap}.fs39 .row>*{flex:1 1 110px}
+.fs39 .out{font-size:12.5px;line-height:1.65;color:rgba(255,255,255,.85);margin-top:8px;overflow-wrap:anywhere}
+.fs39 label{font-size:12px;color:rgba(255,255,255,.7);display:block;margin:6px 0 3px}
+.fs39 a{color:#ff8b96}
+</style>
+<section class="fs39" id="fs39-cloud" aria-label="FS CLOUD di website">
+<h3>FS CLOUD <span id="fs39-cloud-ver"></span> — Brankas &amp; manifest di website</h3>
+<p>Padanan web yang jujur: berkas dienkripsi/didekripsi <b>di browser ini</b> dengan PIN (AES-256-GCM, PBKDF2 210.000 iterasi, sama parameter Brankas aplikasi), manifest folder lokal dengan dedupe hash, sampah, dan rencana potong berkas besar. Website <b>tidak</b> meminta nomor/OTP Telegram dan tidak menanam kunci Telegram: unggah ke Pesan Tersimpan Telegram-mu, antrean latar, dan cadangan otomatis adalah fitur aplikasi FS CLOUD (akun Telegram tiap pengguna lewat TDLib di HP).</p>
+<div class="g">
+<div class="c"><b>Brankas web (PIN)</b>
+<label>Berkas <input type="file" id="fs39-vault-file"></label>
+<label>PIN Brankas <input type="password" id="fs39-vault-pin" autocomplete="off" placeholder="PIN kamu (tidak dikirim ke mana pun)"></label>
+<div class="row" style="margin-top:8px"><button type="button" class="main" id="fs39-vault-enc">Enkripsi → .fsvault</button><button type="button" id="fs39-vault-dec">Dekripsi .fsvault</button></div>
+<div class="out" id="fs39-vault-out">Batas web 25 MB per berkas agar browser tidak kehabisan memori; berkas lebih besar pakai aplikasi (potong 1,9 GB per bagian). PIN salah = dekripsi gagal, tidak ada jalan pintas.</div></div>
+<div class="c"><b>Manifest folder lokal</b>
+<label>Folder <input type="text" id="fs39-man-folder" value="Umum"></label>
+<label>Berkas (hanya metadata + hash yang disimpan) <input type="file" id="fs39-man-file" multiple></label>
+<button type="button" class="main" id="fs39-man-add" style="margin-top:8px">Tambah ke manifest</button>
+<label>Cari / urut <input type="text" id="fs39-man-q" placeholder="cari nama/folder"></label>
+<div class="row"><select id="fs39-man-sort" aria-label="Urut manifest"><option value="new">Terbaru</option><option value="name">Nama</option><option value="size">Ukuran</option></select><button type="button" id="fs39-man-export">Ekspor manifest</button></div>
+<div class="out" id="fs39-man-out"></div></div>
+<div class="c"><b>Rencana potong berkas besar</b>
+<label>Ukuran berkas (GB) <input type="number" id="fs39-chunk-gb" min="0" step="0.1" value="5"></label>
+<button type="button" id="fs39-chunk-go" style="margin-top:8px">Hitung bagian</button>
+<div class="out" id="fs39-chunk-out">Satu pesan Telegram di aplikasi menampung maks 1.900.000.000 byte per bagian.</div>
+<p style="margin-top:10px">Telegram kamu: <a href="https://web.telegram.org/" target="_blank" rel="noopener noreferrer">buka Telegram Web resmi</a> (login di sana, bukan di FS). Unduh aplikasi: kartu FS CLOUD di atas, versi/tautan dari config resmi.</p></div>
+</div>
+</section>
+<script>
+(function(){'use strict';function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+fetch('https://freedomsyndicatecloud-default-rtdb.firebaseio.com/config/panel/cloud.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(c){if(c&&c.latestVersion)$('fs39-cloud-ver').textContent='v'+c.latestVersion}).catch(function(){});
+/* Brankas: format FSVAULT1 | salt16 | iv12 | AES-GCM( JSON{name,type} + \n + bytes ) */
+var MAGIC='FSVAULT1';
+async function keyFromPin(pin,salt){var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:210000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+function download(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},3000)}
+function picked(){var f=$('fs39-vault-file').files[0];var pin=$('fs39-vault-pin').value;if(!f)throw new Error('Pilih berkas dulu.');if(pin.length<4)throw new Error('PIN minimal 4 karakter.');if(f.size>25*1024*1024)throw new Error('Berkas melebihi batas web 25 MB; pakai aplikasi FS CLOUD.');return{f:f,pin:pin}}
+$('fs39-vault-enc').onclick=async function(){try{var p=picked();$('fs39-vault-out').textContent='Mengenkripsi di browser…';var head=new TextEncoder().encode(JSON.stringify({name:p.f.name,type:p.f.type})+'\n');var body=new Uint8Array(await p.f.arrayBuffer());var plain=new Uint8Array(head.length+body.length);plain.set(head);plain.set(body,head.length);var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));var key=await keyFromPin(p.pin,salt);var cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,plain));var magic=new TextEncoder().encode(MAGIC);var out=new Uint8Array(magic.length+16+12+cipher.length);out.set(magic);out.set(salt,magic.length);out.set(iv,magic.length+16);out.set(cipher,magic.length+28);download(new Blob([out],{type:'application/octet-stream'}),p.f.name+'.fsvault');$('fs39-vault-out').textContent='Selesai: '+p.f.name+'.fsvault terunduh. Simpan PIN-nya; tanpa PIN berkas tidak bisa dibuka.'}catch(e){$('fs39-vault-out').textContent='Gagal enkripsi: '+e.message}};
+$('fs39-vault-dec').onclick=async function(){try{var p=picked();$('fs39-vault-out').textContent='Mendekripsi di browser…';var buf=new Uint8Array(await p.f.arrayBuffer());var magic=new TextEncoder().encode(MAGIC);for(var i=0;i<magic.length;i++)if(buf[i]!==magic[i])throw new Error('Bukan berkas .fsvault FS.');var salt=buf.slice(magic.length,magic.length+16),iv=buf.slice(magic.length+16,magic.length+28),cipher=buf.slice(magic.length+28);var key=await keyFromPin(p.pin,salt);var plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:iv},key,cipher));var nl=plain.indexOf(10);var meta=JSON.parse(new TextDecoder().decode(plain.slice(0,nl)));download(new Blob([plain.slice(nl+1)],{type:meta.type||'application/octet-stream'}),meta.name||'berkas');$('fs39-vault-out').textContent='Selesai: '+(meta.name||'berkas')+' terunduh kembali.'}catch(e){$('fs39-vault-out').textContent='Gagal dekripsi (PIN salah atau berkas rusak): '+e.message}};
+/* manifest lokal + dedupe hash + sampah */
+function fmtSize(n){if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';if(n<1073741824)return (n/1048576).toFixed(1)+' MB';return (n/1073741824).toFixed(2)+' GB'}
+function renderMan(){var a=store('fs39CloudManifest')||[];var q=($('fs39-man-q').value||'').toLowerCase();var sort=$('fs39-man-sort').value;var rows=a.filter(function(x){return !q||(x.name+' '+x.folder).toLowerCase().indexOf(q)>=0});rows.sort(function(x,y){return sort==='name'?x.name.localeCompare(y.name):sort==='size'?y.size-x.size:y.at-x.at});$('fs39-man-out').innerHTML=rows.length?rows.map(function(x){return esc(x.folder)+' / <b>'+esc(x.name)+'</b> · '+fmtSize(x.size)+(x.trash?' · <i>sampah</i>':'')+' <button type="button" data-trash="'+esc(x.hash)+'">'+(x.trash?'Pulihkan':'Sampah')+'</button>'}).join('<br>'):'Manifest kosong. Tambah berkas: isi berkas tidak diunggah, hanya nama/ukuran/hash SHA-256 disimpan di browser.'}
+$('fs39-man-add').onclick=async function(){try{var files=[].slice.call($('fs39-man-file').files);if(!files.length){$('fs39-man-out').textContent='Pilih berkas dulu.';return}var folder=$('fs39-man-folder').value.trim()||'Umum';var a=store('fs39CloudManifest')||[];var added=0,dup=0;for(var i=0;i<files.length;i++){var f=files[i];var digest=await crypto.subtle.digest('SHA-256',await f.arrayBuffer());var hash=[].map.call(new Uint8Array(digest),function(b){return b.toString(16).padStart(2,'0')}).join('');if(a.some(function(x){return x.hash===hash&&!x.trash})){dup++;continue}a.unshift({name:f.name,size:f.size,type:f.type,folder:folder,hash:hash,at:Date.now(),trash:false});added++}store('fs39CloudManifest',a.slice(0,500));renderMan();$('fs39-man-out').innerHTML+='<br>Ditambah '+added+', duplikat dilewati '+dup+'.'}catch(e){$('fs39-man-out').textContent='Gagal: '+e.message}};
+$('fs39-man-out').addEventListener('click',function(e){var b=e.target.closest('button[data-trash]');if(!b)return;var a=store('fs39CloudManifest')||[];a.forEach(function(x){if(x.hash===b.dataset.trash)x.trash=!x.trash});store('fs39CloudManifest',a);renderMan()});
+$('fs39-man-q').oninput=renderMan;$('fs39-man-sort').onchange=renderMan;
+$('fs39-man-export').onclick=function(){download(new Blob([JSON.stringify(store('fs39CloudManifest')||[],null,2)],{type:'application/json'}),'manifest-fs-cloud-web.json')};
+renderMan();
+/* rencana chunk sama batas aplikasi */
+$('fs39-chunk-go').onclick=function(){var gb=parseFloat($('fs39-chunk-gb').value)||0;var bytes=Math.round(gb*1e9);var limit=1900000000;var n=bytes?Math.ceil(bytes/limit):0;var last=bytes?(bytes-(n-1)*limit):0;$('fs39-chunk-out').innerHTML=bytes?('Ukuran '+fmtSize(bytes)+' → <b>'+n+' bagian</b>: '+(n>1?(n-1)+' × '+fmtSize(limit)+' + ':'')+'terakhir '+fmtSize(last)+'. Di aplikasi bagian diunggah berurutan ke Telegram kamu; di website ini hanya rencana, tidak ada unggahan.'):'Isi ukuran lebih dari 0.'};
+})();
+</script>
+
+<div class="content-box fsb-card" style="text-align:center;margin-top:18px;">
                 <button id="fsPwaInstallBtn" type="button" class="mod-btn mod-btn-app" style="width:100%; font-family:inherit; cursor:pointer; text-align:left;">
                     <span class="mod-btn-icon"><i class="fs-ico fs-ico-phone" aria-hidden="true"></i></span>
                     <span class="mod-btn-text">

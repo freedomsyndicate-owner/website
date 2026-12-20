@@ -131,7 +131,81 @@ padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);back
 box-shadow:0 8px 22px rgba(225,29,46,.35)}
 </style>
 <aside class="fs-sync" aria-label="Terhubung dengan FS GAME"><b>Terhubung dengan FS GAME</b><p>Game di website dan aplikasi FS GAME terhubung ke daftar aplikasi dan info update yang sama dari config resmi.</p><nav><a class="fs-sync-main" href="tools.html#download-game">Download App &mdash; FS GAME</a><a href="update.html?app=game">Info update FS GAME</a><a href="hiburan.html">Hiburan di website</a><a href="garapan.html">Garapan di website</a></nav></aside>
-            <div class="game-grid">
+            <!-- v54.39 padanan web FS GAME 1.2.4 Materi & Game Jepang -->
+<style>
+.fs39{box-sizing:border-box;max-width:860px;margin:0 auto 18px;padding:16px;border-radius:18px;color:#fff;text-align:left;background:linear-gradient(165deg,#241417,#100a0b 52%,#2a0d12);border:1px solid rgba(255,255,255,.14)}
+.fs39 *{box-sizing:border-box;min-width:0}
+.fs39 h2{margin:0 0 4px;font-size:20px}.fs39 p{margin:0 0 10px;font-size:13px;line-height:1.6;color:rgba(255,255,255,.74)}
+.fs39 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.fs39 .c{border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;background:rgba(0,0,0,.28)}
+.fs39 .c>b{display:block;margin-bottom:6px}
+.fs39 button,.fs39 select,.fs39 input{font:inherit;font-size:13px;border-radius:10px}
+.fs39 button{cursor:pointer;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;padding:9px 12px;font-weight:700}
+.fs39 button.on,.fs39 button.main{background:linear-gradient(90deg,#E11D2E,#c40f22);border-color:transparent}
+.fs39 select,.fs39 input{width:100%;padding:10px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.45);color:#fff}
+.fs39 .row{display:flex;gap:8px;flex-wrap:wrap}.fs39 .row>*{flex:1 1 90px}
+.fs39 .q{font-size:26px;font-weight:800;text-align:center;margin:10px 0;overflow-wrap:anywhere}
+.fs39 .out{font-size:13px;line-height:1.65;color:rgba(255,255,255,.85);margin-top:8px;overflow-wrap:anywhere}
+.fs39 a{color:#ff8b96}
+</style>
+<section class="fs39" id="fs39-jepang" aria-label="Materi dan Game Jepang">
+<h2>Materi &amp; Game Jepang <span style="font-size:12px;color:#ff8b96">FS GAME <span data-fs-ver="game"></span> di website</span></h2>
+<p>Kuis kana/kosakata/partikel level JLPT N5–N1, Duel Cepat 10 soal 60 detik, dan Shiritori — progres tersimpan di browser ini. Duel online lawan dunia, ruangan, papan skor dunia, Kaiwa rekam suara, galeri/musik offline, dan simulasi JFT penuh adalah fitur aplikasi FS GAME; di website tantang teman memakai kode tantangan lokal di bawah (bukan klaim online).</p>
+<div class="g">
+<div class="c"><b>Kuis Jepang</b>
+<label style="font-size:12px">Level <select id="fs39-jp-level"><option>N5</option><option>N4</option><option>N3</option><option>N2</option><option>N1</option><option value="ALL">Campuran N5–N1</option></select></label>
+<div class="q" id="fs39-jp-q">Siap?</div><div class="row" id="fs39-jp-choices"></div>
+<div class="row" style="margin-top:8px"><button type="button" class="main" id="fs39-jp-start">Mulai kuis</button><button type="button" id="fs39-jp-duel">Duel Cepat 60 detik</button></div>
+<div class="out" id="fs39-jp-out">Skor &amp; progres tampil di sini.</div>
+<button type="button" id="fs39-jp-cert" style="margin-top:8px">Unduh sertifikat simulasi latihan</button></div>
+<div class="c"><b>Shiritori (sambung kata)</b><p>Kata romaji berikutnya harus mulai dari huruf terakhir kata sebelumnya. Lawanmu bot lokal dengan kamus kecil.</p>
+<div class="out" id="fs39-shi-out">Mulai: <b>sakura</b> — giliranmu, kata mulai huruf <b>a</b>.</div>
+<div class="row" style="margin-top:8px"><input id="fs39-shi-in" placeholder="mis. ame" aria-label="Kata shiritori"><button type="button" id="fs39-shi-go">Kirim</button></div></div>
+<div class="c"><b>Teman &amp; tantangan lokal</b>
+<label style="font-size:12px">Nama/ID teman <input id="fs39-fr-in" placeholder="mis. FS-ABC123"></label>
+<div class="row" style="margin-top:8px"><button type="button" id="fs39-fr-add">Tambah teman</button><button type="button" id="fs39-fr-challenge">Buat kode tantangan</button></div>
+<div class="out" id="fs39-fr-out"></div>
+<p style="margin-top:10px">Online dunia &amp; ruangan publik: <a href="tools.html#download-game">unduh FS GAME</a> (versi/tautan dari config resmi). Panduan Kaigo/JFT A2/dialek lengkap juga di aplikasi; website fokus latihan soal yang bisa jalan di browser.</p></div>
+</div>
+</section>
+<script>
+(function(){'use strict';function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+/* soal: [pertanyaan, jawaban, pengecoh...] kana/kosakata/partikel dasar tiap level */
+var BANK={
+N5:[['あ dibaca?','a','i','u','e'],['か dibaca?','ka','sa','ta','na'],['水 artinya?','air','api','gunung','pohon'],['ありがとう artinya?','terima kasih','selamat pagi','maaf','sampai jumpa'],['私 ___ 学生です。 partikel tepat?','は (wa)','を (o)','に (ni)','へ (e)'],['大きい artinya?','besar','kecil','cepat','lambat']],
+N4:[['経験 artinya?','pengalaman','latihan','ujian','pekerjaan'],['必ず artinya?','pasti','mungkin','jarang','segera'],['電車 ___ 乗ります。','に (ni)','を (o)','が (ga)','と (to)'],['忙しい artinya?','sibuk','senang','lelah','sehat'],['予約 artinya?','reservasi','pembatalan','jadwal','tiket'],['〜なければならない artinya?','harus','boleh','ingin','mungkin']],
+N3:[['影響 artinya?','pengaruh','hasil','alasan','tujuan'],['相変わらず artinya?','seperti biasa','tiba-tiba','akhirnya','sebaliknya'],['〜に違いない artinya?','pasti (yakin)','seharusnya','mungkin saja','tidak mungkin'],['確認 artinya?','konfirmasi','persetujuan','penolakan','pengumuman'],['〜ばかり artinya?','baru saja / hanya','sedang','akan','pernah'],['効率 artinya?','efisiensi','kualitas','jumlah','kecepatan']],
+N2:[['曖昧 artinya?','ambigu','jelas','tegas','sederhana'],['〜に伴って artinya?','seiring dengan','meskipun','karena itu','sebelum'],['妥協 artinya?','kompromi','persaingan','kemenangan','penundaan'],['〜をきっかけに artinya?','berawal dari','berakhir dengan','tanpa','selain'],['把握 artinya?','memahami/menguasai','mengabaikan','menolak','menunda'],['著しい artinya?','mencolok','biasa','sedikit','lambat']],
+N1:[['顕著 artinya?','sangat mencolok','tersembunyi','umum','samar'],['〜を余儀なくされる artinya?','terpaksa','diizinkan','dilarang','diharapkan'],['網羅 artinya?','mencakup menyeluruh','memilih sebagian','menghapus','menyalin'],['〜に即して artinya?','sesuai dengan','bertentangan dengan','tanpa','sebelum'],['遂行 artinya?','melaksanakan sampai tuntas','menunda','membatalkan','merencanakan'],['脆弱 artinya?','rapuh/lemah','kuat','stabil','fleksibel']]};
+var game=null,timer=null;
+function pool(level){if(level==='ALL')return [].concat(BANK.N5,BANK.N4,BANK.N3,BANK.N2,BANK.N1);return BANK[level].slice()}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function start(duel){var level=$('fs39-jp-level').value;var qs=shuffle(pool(level)).slice(0,duel?10:6);game={level:level,qs:qs,i:0,score:0,duel:!!duel,left:60};if(timer)clearInterval(timer);if(duel)timer=setInterval(function(){game.left--;if(game.left<=0){clearInterval(timer);finish('Waktu habis.')}else renderOut()},1000);ask()}
+function renderOut(extra){if(!game)return;$('fs39-jp-out').innerHTML='Level '+esc(game.level)+' · soal '+(Math.min(game.i+1,game.qs.length))+'/'+game.qs.length+' · skor <b>'+game.score+'</b>'+(game.duel?' · sisa <b>'+game.left+' detik</b>':'')+(extra?'<br>'+extra:'')}
+function ask(){if(!game||game.i>=game.qs.length)return finish('Selesai.');var q=game.qs[game.i];$('fs39-jp-q').textContent=q[0];var opts=shuffle([q[1],q[2],q[3],q[4]]);$('fs39-jp-choices').innerHTML=opts.map(function(o){return '<button type="button" data-a="'+esc(o)+'">'+esc(o)+'</button>'}).join('');renderOut()}
+function finish(msg){if(timer)clearInterval(timer);var best=store('fs39JpBest')||{};var key=game.level+(game.duel?'-duel':'');if(!best[key]||game.score>best[key])best[key]=game.score;store('fs39JpBest',best);store('fs39JpLast',{level:game.level,score:game.score,total:game.qs.length,duel:game.duel,at:new Date().toISOString()});$('fs39-jp-q').textContent='Skor '+game.score+'/'+game.qs.length;$('fs39-jp-choices').innerHTML='';renderOut(msg+' Skor terbaik level ini di browser: '+best[key]+'.')}
+$('fs39-jp-choices').addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b||!game)return;var q=game.qs[game.i];var ok=b.dataset.a===q[1];if(ok)game.score++;game.i++;if(game.i>=game.qs.length){finish(ok?'Benar.':'Salah, jawaban: '+esc(q[1])+'.')}else{ask();renderOut(ok?'Benar.':'Salah, jawaban: '+esc(q[1])+'.')}});
+$('fs39-jp-start').onclick=function(){start(false)};
+$('fs39-jp-duel').onclick=function(){start(true)};
+$('fs39-jp-cert').onclick=function(){var last=store('fs39JpLast');var txt='SERTIFIKAT SIMULASI LATIHAN FS GAME (website)\nBukan sertifikat JLPT/JFT resmi.\n'+(last?('Level: '+last.level+'\nSkor: '+last.score+'/'+last.total+'\nMode: '+(last.duel?'Duel Cepat 60 detik':'Kuis')+'\nTanggal: '+last.at):'Belum ada hasil kuis; main dulu lalu unduh lagi.')+'\nFreedom Syndicate — Materi & Game Jepang\n';var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='sertifikat-simulasi-jepang-fs.txt';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)};
+/* shiritori */
+var DICT=['ame','aki','asa','umi','uta','inu','ie','eki','en','oka','oto','kaze','kawa','kuni','kumo','sakura','sora','shiro','sushi','taiyo','tsuki','tori','nami','neko','natsu','hana','haru','hoshi','machi','mizu','mori','yama','yuki','yoru','ringo','umi','eki','inu','uta'];
+var shi={last:'sakura',used:{sakura:1},score:0};
+function shiRender(msg){$('fs39-shi-out').innerHTML=msg+'<br>Kata terakhir: <b>'+esc(shi.last)+'</b> — berikutnya mulai huruf <b>'+esc(shi.last.slice(-1))+'</b>. Skor: '+shi.score}
+$('fs39-shi-go').onclick=function(){var w=$('fs39-shi-in').value.trim().toLowerCase();if(!/^[a-z]+$/.test(w)){shiRender('Tulis kata romaji huruf a-z.');return}if(w[0]!==shi.last.slice(-1)){shiRender('Salah sambung: harus mulai huruf '+shi.last.slice(-1)+'.');return}if(shi.used[w]){shiRender('Kata sudah dipakai.');return}shi.used[w]=1;shi.score++;var next=DICT.filter(function(d){return d[0]===w.slice(-1)&&!shi.used[d]})[0];if(!next){shi.last=w;shiRender('Bot kehabisan kata. Kamu menang ronde ini.');return}shi.used[next]=1;shi.last=next;$('fs39-shi-in').value='';shiRender('Bot menjawab: <b>'+esc(next)+'</b>.')};
+/* teman lokal + kode tantangan */
+function frRender(){var a=store('fs39Friends')||[];$('fs39-fr-out').innerHTML=a.length?('Teman lokal: '+a.map(esc).join(', ')):'Belum ada teman lokal.'}
+$('fs39-fr-add').onclick=function(){var v=$('fs39-fr-in').value.trim();if(!v)return;var a=store('fs39Friends')||[];if(a.indexOf(v)<0)a.push(v);store('fs39Friends',a.slice(0,50));$('fs39-fr-in').value='';frRender()};
+$('fs39-fr-challenge').onclick=function(){var last=store('fs39JpLast');var code='FS-JP-'+Math.random().toString(36).slice(2,8).toUpperCase();var txt='Tantangan Materi & Game Jepang FS: kode '+code+(last?(' · skor saya '+last.score+'/'+last.total+' level '+last.level):'')+' · main di game.html#fs39-jepang';if(navigator.clipboard)navigator.clipboard.writeText(txt).catch(function(){});$('fs39-fr-out').innerHTML='Kode tantangan: <b>'+code+'</b> (tersalin bila browser mengizinkan). Kirim ke teman; skor dibandingkan manual — online dunia ada di aplikasi.'};
+frRender();
+/* versi config sama pola halaman lain */
+document.querySelectorAll('[data-fs-ver]').forEach(function(el){fetch('https://freedomsyndicatecloud-default-rtdb.firebaseio.com/config/panel/'+el.getAttribute('data-fs-ver')+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(c){if(c&&c.latestVersion)el.textContent='v'+c.latestVersion}).catch(function(){})});
+})();
+</script>
+
+<div class="game-grid">
                 <a class="game-card" href="games/g2048/index.html"><span class="gc-visual gc-v-2048"><i class="fs-ico fs-ico-hash" aria-hidden="true"></i></span><h2>2048</h2><p>Gabungkan angka hingga 2048.</p><span class="gc-chip gc-chip--soon"><i class="fs-ico fs-ico-loader" aria-hidden="true"></i> Akan Hadir</span></a>
                 <a class="game-card" href="games/dino/index.html"><span class="gc-visual gc-v-dino"><i class="fs-ico fs-ico-dino" aria-hidden="true"></i></span><h2>Dino Run</h2><p>Lompat hindari kaktus sejauh mungkin.</p><span class="gc-chip gc-chip--soon"><i class="fs-ico fs-ico-loader" aria-hidden="true"></i> Akan Hadir</span></a>
                 <a class="game-card" href="games/tetris/index.html"><span class="gc-visual gc-v-tetris"><i class="fs-ico fs-ico-brick" aria-hidden="true"></i></span><h2>Tetris</h2><p>Susun balok, hapus baris sebanyak mungkin.</p><span class="gc-chip gc-chip--soon"><i class="fs-ico fs-ico-loader" aria-hidden="true"></i> Akan Hadir</span></a>
