@@ -459,7 +459,20 @@ padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);back
 .fs-sync a.fs-sync-main{background:linear-gradient(90deg,#E11D2E,#c40f22);border-color:transparent;
 box-shadow:0 8px 22px rgba(225,29,46,.35)}
 </style>
-<aside class="fs-sync" aria-label="Terhubung dengan FS TV"><b>Terhubung dengan FS TV</b><p>Live TV di website dan aplikasi FS TV terhubung ke daftar aplikasi dan info update yang sama dari config resmi.</p><nav><a class="fs-sync-main" href="tools.html#download-tv">Download App &mdash; FS TV</a><a href="update.html?app=tv">Info update FS TV</a><a href="hiburan.html#musik">Musik di website</a><a href="hiburan.html#movie">Movie di website</a></nav></aside>
+<aside class="fs-sync" aria-label="Terhubung dengan FS TV"><b>Terhubung dengan FS TV <span data-fs-ver="tv"></span></b><p>Live TV di website dan aplikasi FS TV terhubung ke daftar aplikasi dan info update yang sama dari config resmi.</p><nav><a class="fs-sync-main" href="tools.html#download-tv">Download App &mdash; FS TV</a><a href="update.html?app=tv">Info update FS TV</a><a href="hiburan.html#musik">Musik di website</a><a href="hiburan.html#movie">Movie di website</a></nav></aside>
+<script>
+/* v54.26: versi banner TV/Musik dibaca dari config resmi yang sama dengan update.html. */
+document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('[data-fs-ver]').forEach(function(el){
+    var key=el.getAttribute('data-fs-ver');
+    fetch('https://freedomsyndicatecloud-default-rtdb.firebaseio.com/config/panel/'+key+'.json',{cache:'no-store'})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(cfg){ if(cfg&&typeof cfg.latestVersion==='string'&&cfg.latestVersion) el.textContent='v'+cfg.latestVersion; })
+      .catch(function(){});
+  });
+});
+</script>
+
 
 
                 <!-- Player -->
@@ -903,13 +916,30 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
             }
             </script>
 
-            <!-- ===== PANE: WORLD (Segera Hadir — v48: iframe embed luar dihapus) ===== -->
+            <!-- ===== PANE: WORLD (genre dunia nyata dari TV1 + LIVE TV per negara) ===== -->
             <div class="tv-subtab-pane" id="pane-tvWorld" style="padding:14px 14px 24px;">
-                <div style="background:rgba(20,16,17,0.8);border:1px solid rgba(225,29,46,0.15);border-radius:20px;padding:28px 20px;text-align:center;">
-                    <div style="font-size:2.2rem;margin-bottom:10px;"><i class="fs-ico fs-ico-globe" aria-hidden="true"></i></div>
-                    <div style="font-size:0.95rem;font-weight:900;letter-spacing:2px;color:#fff;">TV DUNIA &mdash; SEGERA HADIR</div>
-                    <div style="font-size:0.7rem;color:#B3A9A6;margin-top:8px;line-height:1.7;">Sementara itu, pakai tab TV1 &amp; LIVE TV.</div>
+                <div style="background:rgba(20,16,17,0.8);border:1px solid rgba(225,29,46,0.15);border-radius:20px;padding:22px 18px;">
+                    <div style="font-size:0.95rem;font-weight:900;letter-spacing:2px;color:#fff;text-align:center;"><i class="fs-ico fs-ico-globe" aria-hidden="true"></i> TV DUNIA</div>
+                    <div style="font-size:0.7rem;color:#B3A9A6;margin-top:8px;line-height:1.7;text-align:center;">Channel dunia gratis yang benar-benar ada di website ini: pilih kategori di bawah, daftar channelnya langsung dimuat di TV1. Untuk per negara, pakai LIVE TV.</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
+                        <button type="button" onclick="fsWorldGo('general')" style="flex:1 1 130px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);color:#fff;border-radius:12px;padding:12px;font-weight:800;font-size:0.78rem;cursor:pointer;font-family:inherit;">General</button>
+                        <button type="button" onclick="fsWorldGo('news')" style="flex:1 1 130px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);color:#fff;border-radius:12px;padding:12px;font-weight:800;font-size:0.78rem;cursor:pointer;font-family:inherit;">News</button>
+                        <button type="button" onclick="fsWorldGo('movies')" style="flex:1 1 130px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);color:#fff;border-radius:12px;padding:12px;font-weight:800;font-size:0.78rem;cursor:pointer;font-family:inherit;">Movies</button>
+                        <button type="button" onclick="fsWorldGo('asia')" style="flex:1 1 130px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);color:#fff;border-radius:12px;padding:12px;font-weight:800;font-size:0.78rem;cursor:pointer;font-family:inherit;">Asia</button>
+                        <button type="button" onclick="fsWorldGo('documentary')" style="flex:1 1 130px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);color:#fff;border-radius:12px;padding:12px;font-weight:800;font-size:0.78rem;cursor:pointer;font-family:inherit;">Dokumenter</button>
+                        <button type="button" onclick="switchTvTab('tvLive',document.getElementById('stvLive'))" style="flex:1 1 130px;background:linear-gradient(90deg,#E11D2E,#c40f22);border:none;color:#fff;border-radius:12px;padding:12px;font-weight:800;font-size:0.78rem;cursor:pointer;font-family:inherit;">LIVE TV per Negara</button>
+                    </div>
                 </div>
+                <script>
+                function fsWorldGo(genre){
+                    switchTvTab('tv1', document.getElementById('stv1'));
+                    var btn=null;
+                    document.querySelectorAll('#tv1GenreBar .fs-cat-btn').forEach(function(b){
+                        if((b.getAttribute('onclick')||'').indexOf("'"+genre+"'")!==-1) btn=b;
+                    });
+                    if(typeof loadTv1Genre==='function') loadTv1Genre(genre, btn);
+                }
+                </script>
             </div>
 
                         <!-- ===== PANE: TV4, SPORT (JADWAL & SKOR PERTANDINGAN MENDATANG) ===== -->
@@ -2459,7 +2489,7 @@ padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);back
 .fs-sync a.fs-sync-main{background:linear-gradient(90deg,#E11D2E,#c40f22);border-color:transparent;
 box-shadow:0 8px 22px rgba(225,29,46,.35)}
 </style>
-<aside class="fs-sync" aria-label="Terhubung dengan FS MUSIC"><b>Terhubung dengan FS MUSIC</b><p>Bagian Musik di website dan aplikasi FS MUSIC memakai daftar aplikasi dan info update yang sama dari config resmi.</p><nav><a class="fs-sync-main" href="tools.html#download-music">Download App &mdash; FS MUSIC</a><a href="update.html?app=music">Info update FS MUSIC</a><a href="hiburan.html#tvchannel">TV di website</a><a href="game.html">Game di website</a></nav></aside>
+<aside class="fs-sync" aria-label="Terhubung dengan FS MUSIC"><b>Terhubung dengan FS MUSIC <span data-fs-ver="music"></span></b><p>Bagian Musik di website dan aplikasi FS MUSIC memakai daftar aplikasi dan info update yang sama dari config resmi.</p><nav><a class="fs-sync-main" href="tools.html#download-music">Download App &mdash; FS MUSIC</a><a href="update.html?app=music">Info update FS MUSIC</a><a href="hiburan.html#tvchannel">TV di website</a><a href="game.html">Game di website</a></nav></aside>
 
 <div class="fsm4-kicker">FREEDOM SYNDICATE</div>
 <div class="fsm4-greet"><span id="fsm4Greet">Selamat malam</span><small>Musik lagu penuh, tanpa iklan — Indonesia, Jawa, Inggris, dunia.</small></div>
@@ -5724,7 +5754,9 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
         let tv1Hls = null;
         let tv1CurrentGenre = 'nasional';
 
-        const TV1_NASIONAL = [{"name": "MNCTV \u25b6 Langsung", "url": "https://sindikasi.inews.id/embed/video/YWdlbnQ9ZGVza3RvcCZ1cmw9aHR0cHMlM0ElMkYlMkZlbWJlZC5yY3RpcGx1cy5jb20lMkZsaXZlJTJGbW5jdHYlMkZpbmV3c2lkJmhlaWdodD0xMDAlMjUmd2lkdGg9MTAwJTI1", "type": "iframe", "group": "📡 TV Nasional"}, {"name": "RCTI", "url": "https://www.rctiplus.com/tv/rcti", "type": "page", "group": "📡 TV Nasional"}, {"name": "GTV", "url": "https://sindikasi.inews.id/embed/video/YWdlbnQ9ZGVza3RvcCZ1cmw9aHR0cHMlM0ElMkYlMkZlbWJlZC5yY3RpcGx1cy5jb20lMkZsaXZlJTJGZ3R2JTJGaW5ld3NpZCZoZWlnaHQ9MTAwJTI1JndpZHRoPTEwMCUyNQ==", "type": "iframe", "group": "📡 TV Nasional"}, {"name": "iNEWS", "url": "https://sindikasi.inews.id/embed/video/YWdlbnQ9ZGVza3RvcCZ1cmw9aHR0cHMlM0ElMkYlMkZlbWJlZC5yY3RpcGx1cy5jb20lMkZsaXZlJTJGaW5ld3MlMkZpbmV3c2lkJmhlaWdodD0xMDAlMjUmd2lkdGg9MTAwJTI1", "type": "iframe", "group": "📡 TV Nasional"}, {"name": "IDX CHANNEL", "url": "https://sindikasi.inews.id/embed/video/YWdlbnQ9ZGVza3RvcCZ1cmw9aHR0cHMlM0ElMkYlMkZjZG4tbGl2ZXR2LXN0dWRpby5tZXR1YmUuaWQlMkZpZHhjaGFubmVsLm0zdTgmaGVpZ2h0PTEwMCUyNSZ3aWR0aD0xMDAlMjU=", "type": "iframe", "group": "📡 TV Nasional"}, {"name": "MNC NEWS", "url": "https://sindikasi.inews.id/embed/video/YWdlbnQ9ZGVza3RvcCZ1cmw9aHR0cHMlM0ElMkYlMkZjZG4tbGl2ZXR2LXN0dWRpby5tZXR1YmUuaWQlMkZtbmNuZXdzLm0zdTgmaGVpZ2h0PTEwMCUyNSZ3aWR0aD0xMDAlMjU=", "type": "iframe", "group": "📡 TV Nasional"}, {"name": "SCTV", "url": "https://www.vidio.com/live/204-sctv-tv-stream", "type": "page", "group": "📡 TV Nasional"}, {"name": "METRO TV", "url": "https://edge.medcom.id/live-edge/smil:metro.smil/playlist.m3u8", "type": "hls", "group": "📡 TV Nasional"}, {"name": "KOMPAS TV", "url": "https://geo.dailymotion.com/player.html?video=k46igSmSMGBIiWsXtWk", "type": "iframe", "group": "📡 TV Nasional"}, {"name": "BERITA SATU", "url": "https://beritasatu.tv/playstream.php", "type": "iframe", "group": "📡 TV Nasional"}];
+        // v54.26: 25 channel Nasional Indonesia sama persis FS TV 1.0.20 (nama/urutan/status/webType dari FS-APP).
+        // Browser tidak bisa menyet User-Agent/Referer: channel berheader khusus memakai embed/tautan resmi.
+        const TV1_NASIONAL = [{"no": 1, "name": "TVRI Nasional", "url": "https://ott-balancer.tvri.go.id/live/eds/Nasional/hls/Nasional.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "jalan", "statusLabel": "Jalan", "note": ""}, {"no": 2, "name": "RCTI", "url": "https://www.rctiplus.com/tv/rcti", "type": "page", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": "Browser tidak bisa set header RCTI+ dan embed RCTI gagal putar di website; tautan keluar resmi. Di APK rantai primary resmi -> alt IP publik -> alt2 refresh iptv-org."}, {"no": 3, "name": "SCTV", "url": "https://www.vidio.com/live/204-sctv-tv-stream", "type": "page", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": "Vidio melarang embed; tautan keluar resmi."}, {"no": 4, "name": "MNCTV", "url": "https://embed.rctiplus.com/live/mnctv/inewsid", "type": "iframe", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": "Embed sindikasi iNews seperti website sekarang (terbukti memutar di website 7 Des 2026); HLS langsung butuh header RCTI+ yang tidak bisa diset browser."}, {"no": 5, "name": "GTV (GlobalTV)", "url": "https://embed.rctiplus.com/live/gtv/inewsid", "type": "iframe", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": "Embed sindikasi iNews pola sama MNCTV; belum ada catatan bukti putar website."}, {"no": 6, "name": "Indosiar", "url": "", "type": "unavailable", "group": "Nasional Indonesia", "status": "unavailable", "statusLabel": "Belum tersedia", "note": "Belum ada stream publik yang jalan; tampil jujur belum tersedia."}, {"no": 7, "name": "Trans TV", "url": "https://live.cnbcindonesia.com/transtv/smil:transtv.smil/chunklist_b544100_sleng.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "jalan", "statusLabel": "Jalan", "note": ""}, {"no": 8, "name": "Trans7", "url": "https://live.cnbcindonesia.com/trans7/smil:trans7.smil/chunklist_b544100_sleng.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "jalan", "statusLabel": "Jalan", "note": ""}, {"no": 9, "name": "ANTV", "url": "", "type": "unavailable", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Belum bisa diputar di browser — menunggu bukti HP Indonesia", "note": "Satu-satunya kandidat publik (401 dari server uji luar Indonesia); http tidak bisa diputar dari halaman https website."}, {"no": 10, "name": "Kompas TV", "url": "https://geo.dailymotion.com/player.html?video=k46igSmSMGBIiWsXtWk", "type": "iframe", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": "Embed Dailymotion seperti website sekarang."}, {"no": 11, "name": "Metro TV", "url": "", "type": "unavailable", "group": "Nasional Indonesia", "status": "unavailable", "statusLabel": "Belum tersedia", "note": "Stream publik lagi mati di sumbernya; samakan label belum tersedia di website."}, {"no": 12, "name": "tvOne", "url": "https://op-group1-densxvisionhd-1.dens.tv/h/h40/01.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": ""}, {"no": 13, "name": "iNews", "url": "https://embed.rctiplus.com/live/inews/inewsid", "type": "iframe", "group": "Nasional Indonesia", "status": "jalan", "statusLabel": "Jalan", "note": "Segmen terbukti 206 dengan header RCTI+ di APK; di browser pakai embed sindikasi iNews."}, {"no": 14, "name": "RTV", "url": "https://rtvstream.rtv.co.id:4555/hls/rtv.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": ""}, {"no": 15, "name": "MDTV", "url": "https://op-flashcon-digdayahd-1.dens.tv/h/h223/index.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": "Pengganti NET. yang tutup 28 Feb 2025."}, {"no": 16, "name": "MOJI", "url": "https://op-flashcon-digdayahd-1.dens.tv/h/h207/01.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": ""}, {"no": 17, "name": "Nusantara TV", "url": "https://nusantaratv.siar.us/nusantaratv/live/playlist.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": ""}, {"no": 18, "name": "Garuda TV", "url": "", "type": "unavailable", "group": "Nasional Indonesia", "status": "unavailable", "statusLabel": "Belum tersedia", "note": "Stream publik lagi mati di sumbernya."}, {"no": 19, "name": "BTV", "url": "https://lnd0t3b922.tenbytecdn.com/ta-sg1/90369cf5-6ac2-411d-b3d0-15fae10a2e2c/master.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": ""}, {"no": 20, "name": "CNN Indonesia", "url": "https://video.detik.com/livecnn/smil:cnntv/chunklist_w268557525_b384000_sleng.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "jalan", "statusLabel": "Jalan", "note": ""}, {"no": 21, "name": "CNBC Indonesia", "url": "https://video.detik.com/livecnbc/smil:cnbctv/chunklist_w1279679883_b384000_sleng.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "jalan", "statusLabel": "Jalan", "note": ""}, {"no": 22, "name": "BeritaSatu", "url": "https://beritasatu.tv/playstream.php", "type": "iframe", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": "Primary bpmedia urutan pertama iptv-org; embed seperti website sekarang."}, {"no": 23, "name": "TVRI Sport", "url": "https://ott-balancer.tvri.go.id/live/eds/SportHD/hls/SportHD.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "jalan", "statusLabel": "Jalan", "note": ""}, {"no": 24, "name": "TVRI World", "url": "https://ott-balancer.tvri.go.id/live/eds/TVRIWorld/hls/TVRIWorld.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "jalan", "statusLabel": "Jalan", "note": ""}, {"no": 25, "name": "VTV", "url": "https://flv.intechmedia.net/live/ch107.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": ""}];
 
         // FS-TV-SPORT-FREE 23 Nov 2026 (perintah San: beIN + bola live gratis
         // tanpa login, seperti APK live bola). Daftar kurasi — BUKAN dari
@@ -5868,8 +5900,8 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
             tv1AllChannels = [];
 
             if (genre === 'nasional') {
-                tv1AllChannels = TV1_NASIONAL.map(ch => ({ name: ch.name, url: ch.url, group: ch.group, type: ch.type || 'iframe' }));
-                status.textContent = `✅ ${tv1AllChannels.length} channel, tap untuk tonton`;
+                tv1AllChannels = TV1_NASIONAL.map(ch => ({ no: ch.no, name: ch.name, url: ch.url, group: ch.group, type: ch.type, status: ch.status, statusLabel: ch.statusLabel, note: ch.note }));
+                status.textContent = `${tv1AllChannels.length} channel Nasional Indonesia — sama FS TV 1.0.20. Status tiap channel tertulis di kartunya.`;
                 renderTv1Groups(tv1AllChannels);
                 return;
             }
@@ -5948,9 +5980,13 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
                         ? `<img src="${esc(ch.logo)}" alt="" loading="lazy" onerror="this.parentElement.innerHTML='📺'">`
                         : '📺';
 
+                    item.setAttribute('data-channel-name', ch.name);
+                    if (ch.type) item.setAttribute('data-channel-type', ch.type);
+                    if (ch.status) item.setAttribute('data-channel-status', ch.status);
                     item.innerHTML = `
                         <div class="tv-tile-logo">${logoHtml}</div>
                         <div class="tv-tile-name">${esc(ch.name)}</div>
+                        ${ch.statusLabel ? `<div class="tv-tile-status" style="font-size:0.58rem;line-height:1.45;color:${ch.type==='unavailable' ? '#fca5a5' : '#B3A9A6'};margin-top:3px;overflow-wrap:anywhere;">${esc(ch.statusLabel)}</div>` : ''}
                     `;
                     body.appendChild(item);
                 });
@@ -5994,7 +6030,12 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
             if (badgeName) badgeName.textContent = ch.name;
 
             var nowBar = document.getElementById('tvNowBar');
-            if (nowBar) { nowBar.style.display = 'block'; nowBar.innerHTML = '🔴 LIVE &nbsp;·&nbsp; ' + esc(ch.name) + (ch.group ? ' &nbsp;·&nbsp; ' + esc(ch.group) : ''); }
+            if (nowBar) { nowBar.style.display = 'block';
+                nowBar.innerHTML = (ch.type === 'unavailable'
+                    ? esc(ch.name) + ' &nbsp;·&nbsp; ' + esc(ch.statusLabel || 'Belum tersedia')
+                    : ch.type === 'page'
+                    ? esc(ch.name) + ' &nbsp;·&nbsp; streaming resmi di tab baru'
+                    : '🔴 LIVE &nbsp;·&nbsp; ' + esc(ch.name) + (ch.statusLabel ? ' &nbsp;·&nbsp; ' + esc(ch.statusLabel) : '')); }
 
             document.querySelectorAll('#tv1Groups .tv-tile').forEach(c => c.classList.remove('playing'));
             if (itemEl) itemEl.classList.add('playing');
@@ -6025,6 +6066,22 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
             // ("Tidak dapat memutar media"). Deteksi otomatis: URL non-stream tanpa type -> iframe.
             if (!ch.type && !/\.m3u8(\?|$)/i.test(_tvUrl) && !/\.mp4(\?|$)/i.test(_tvUrl)) { ch.type = 'iframe'; }
 
+            if (ch.type === 'unavailable') {
+                video.style.display = 'none';
+                if (video.pause) video.pause();
+                iframe.style.display = 'none';
+                iframe.src = '';
+                overlay.classList.remove('hidden');
+                overlay.classList.remove('clickable');
+                overlay.innerHTML = `
+                    <div style="font-size:1.8rem;margin-bottom:10px;"><i class="fs-ico fs-ico-tv" aria-hidden="true"></i></div>
+                    <div style="font-size:0.78rem;color:var(--primary);font-weight:700;margin-bottom:6px;">${esc(ch.name)}</div>
+                    <div style="font-size:0.62rem;color:#B3A9A6;line-height:1.6;max-width:320px;margin:0 auto;">${esc(ch.statusLabel || 'Belum tersedia')}${ch.note ? '<br>' + esc(ch.note) : ''}</div>
+                `;
+                document.getElementById('tvPlayerWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                return;
+            }
+
             if (ch.type === 'page') {
                 video.style.display = 'none';
                 iframe.style.display = 'none';
@@ -6033,7 +6090,7 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
                 overlay.innerHTML = `
                     <div style="font-size:1.8rem;margin-bottom:10px;"><i class="fs-ico fs-ico-globe" aria-hidden="true"></i></div>
                     <div style="font-size:0.78rem;color:var(--primary);font-weight:700;margin-bottom:6px;">${ch.name}</div>
-                    <div style="font-size:0.62rem;color:#B3A9A6;margin-bottom:12px;">Channel ini tidak bisa di-embed langsung</div>
+                    <div style="font-size:0.62rem;color:#B3A9A6;margin-bottom:12px;line-height:1.6;max-width:340px;">Channel ini diputar di halaman resmi penyiarnya (browser tidak bisa menyet header khusus).${ch.note ? '<br>' + esc(ch.note) : ''}</div>
                     <button onclick="window.open('${ch.url}', '_blank', 'noopener')" style="background:var(--primary);color:#000;border:none;padding:10px 20px;border-radius:8px;font-weight:700;font-size:0.8rem;cursor:pointer;"><i class="fs-ico fs-ico-play" aria-hidden="true"></i> Buka Streaming</button>
                 `;
                 document.getElementById('tvPlayerWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
