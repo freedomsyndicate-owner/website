@@ -157,7 +157,7 @@
 (function(){
   var MENU=[['MENU',null],['Beranda','index.html','fs-ico-home'],['Trading','trading.html','fs-ico-trending-up'],
    ['Garapan','garapan.html','fs-ico-wallet'],['Hiburan','hiburan.html','fs-ico-clapper'],['Musik','hiburan.html#musik','fs-ico-music'],
-   ['JELAJAHI',null],['Ibadah','ibadah.html','fs-ico-book'],['Chat Ai','ai.html','fs-ico-robot'],
+   ['JELAJAHI',null],['Ibadah','ibadah.html','fs-ico-book'],['Agent Ai','ai.html','fs-ico-robot'],
    ['Journal VIP','journal.html','fs-ico-trending-up'],['Tools','tools.html','fs-ico-tools'],['Game','game.html','fs-ico-gamepad']];
   function bangun(){
     var nav=document.createElement('nav');nav.className='sidebar';nav.id='sidebar';
@@ -223,4 +223,112 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mulai);
   else mulai();
+})();
+
+
+/* ============================================================
+   VERSI IPHONE v54.41 — deteksi iOS/iPadOS + panduan pasang.
+   iPhone tidak bisa APK: tombol unduh APK diganti versi iPhone
+   (website dipasang lewat Safari > Tambah ke Layar Utama).
+   Jujur: ini versi web untuk iPhone, bukan aplikasi App Store.
+   Akun/login/Pro sama, tidak ada akun khusus iPhone.
+   ============================================================ */
+(function () {
+  'use strict';
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); /* iPad Safari mode desktop */
+  var isStandalone = window.navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  var isSafari = isIOS && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|OPT\//i.test(ua);
+  if (isIOS) document.documentElement.classList.add('fs-ios');
+  if (isStandalone) document.documentElement.classList.add('fs-standalone');
+
+  var SHARE_SVG = '<svg class="fs-ip-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/></svg>';
+
+  function stepsHtml() {
+    var first = isSafari
+      ? 'Kamu sudah di <b>Safari</b>. Tetap di halaman ini.'
+      : 'Buka <b>freedomsyndicate.my.id</b> di <b>Safari</b> dulu. Tombol pasang hanya ada di Safari.';
+    return '<ol class="fs-ip-steps">' +
+      '<li><span class="fs-ip-no">1</span><span>' + first + '</span></li>' +
+      '<li><span class="fs-ip-no">2</span><span>Ketuk tombol <b>Bagikan</b> ' + SHARE_SVG + ' di bawah layar Safari.</span></li>' +
+      '<li><span class="fs-ip-no">3</span><span>Geser ke bawah, pilih <b>Tambah ke Layar Utama</b>.</span></li>' +
+      '<li><span class="fs-ip-no">4</span><span>Ketuk <b>Tambah</b>. Ikon <b>FS</b> muncul di Layar Utama, buka seperti aplikasi layar penuh.</span></li>' +
+      '</ol>';
+  }
+
+  function guide() {
+    var old = document.getElementById('fsIphoneGuide');
+    if (old) old.remove();
+    var wrap = document.createElement('div');
+    wrap.id = 'fsIphoneGuide';
+    wrap.className = 'fs-ip-wrap';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.setAttribute('aria-label', 'Panduan pasang FS di iPhone');
+    var body = isStandalone
+      ? '<p class="fs-ip-sub">FS sudah terpasang di Layar Utama iPhone kamu. Buka dari ikon <b>FS</b>, tampil layar penuh seperti aplikasi. Akun dan status Pro sama seperti di website.</p>'
+      : '<p class="fs-ip-sub">iPhone tidak bisa memasang file APK. Pakai versi iPhone dari website ini: isi sama dengan aplikasi, akun dan status Pro sama. Ini versi web untuk iPhone, bukan aplikasi App Store.</p>' +
+        stepsHtml() +
+        '<p class="fs-ip-note">Sesudah terpasang, FS terbuka layar penuh dari ikon FS di Layar Utama, tanpa bilah alamat Safari.</p>';
+    wrap.innerHTML =
+      '<div class="fs-ip-card">' +
+        '<div class="fs-ip-head">' +
+          '<img src="icon-512.png?v=54.11" alt="">' +
+          '<div style="flex:1;min-width:0"><div class="fs-ip-title">' +
+            (isStandalone ? 'FS sudah terpasang' : 'Pasang FS di iPhone') + '</div></div>' +
+          '<button type="button" class="fs-ip-x" data-fs-ip-close aria-label="Tutup">&times;</button>' +
+        '</div>' + body +
+        '<div class="fs-ip-actions">' +
+          (isStandalone || isSafari ? '' :
+            '<button type="button" class="fs-ip-btn" data-fs-ip-copy>Salin tautan untuk Safari</button>') +
+          '<button type="button" class="fs-ip-btn' + (isStandalone || isSafari ? '' : ' fs-ip-btn-alt') +
+            '" data-fs-ip-close>Mengerti</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', function (e) {
+      if (e.target === wrap || e.target.closest('[data-fs-ip-close]')) wrap.remove();
+      var copy = e.target.closest('[data-fs-ip-copy]');
+      if (copy) {
+        var done = function () { copy.textContent = 'Tautan tersalin — tempel di Safari'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText('https://freedomsyndicate.my.id/').then(done, done);
+        } else done();
+      }
+    });
+    var x = wrap.querySelector('.fs-ip-x');
+    if (x) x.focus();
+  }
+
+  window.FS_IOS = { isIOS: isIOS, isStandalone: isStandalone, isSafari: isSafari, guide: guide, stepsHtml: stepsHtml };
+
+  /* Tombol versi iPhone di mana pun (kartu Download, halaman update) */
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[data-fs-iphone-guide]')) { e.preventDefault(); guide(); }
+  });
+
+  /* Tombol instal PWA lama (Chrome) -> panduan iPhone di iOS */
+  function sesuaikanTombolInstal() {
+    var b = document.getElementById('fsPwaInstallBtn');
+    var hint = document.getElementById('fsPwaHint');
+    if (!isIOS) return;
+    if (isStandalone) {
+      if (b) b.style.display = 'none';
+      if (hint) hint.innerHTML = 'FS sudah terpasang di Layar Utama iPhone kamu. Buka dari ikon <b style="color:#fff;">FS</b>.';
+      return;
+    }
+    if (hint) hint.innerHTML = 'Di iPhone tidak ada file APK. Buka situs ini di <b style="color:#fff;">Safari</b>, ketuk <b style="color:#fff;">Bagikan</b>, lalu <b style="color:#fff;">Tambah ke Layar Utama</b> — FS jadi seperti aplikasi layar penuh. Ini versi web untuk iPhone, bukan aplikasi App Store.';
+    if (!b) return;
+    var clone = b.cloneNode(true); /* lepas handler instal Chrome lama */
+    b.parentNode.replaceChild(clone, b);
+    var title = clone.querySelector('.mod-btn-title');
+    var sub = clone.querySelector('.mod-btn-sub');
+    if (title) title.textContent = 'PASANG DI IPHONE';
+    if (sub) sub.textContent = 'Safari → Bagikan → Tambah ke Layar Utama';
+    clone.addEventListener('click', guide);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sesuaikanTombolInstal);
+  else sesuaikanTombolInstal();
 })();

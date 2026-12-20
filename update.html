@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="style.css?v=v54.1">
 <link rel="stylesheet" href="fs-bento.css?v=v54">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fs-v6.css?v=6">
+<link rel="stylesheet" href="fs-v6.css?v=7">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#070607;color:#fff;font-family:'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:hidden}
@@ -103,6 +103,18 @@ body{margin:0;background:#070607;color:#fff;font-family:'Plus Jakarta Sans',syst
   }
   title.textContent='Update '+app.name;
   document.title='Freedom Syndicate | Update '+app.name;
+  var ua=navigator.userAgent||'';
+  var isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var isStandalone=window.navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
+  if(isIOS){
+    title.textContent=app.name+' versi iPhone';
+    status.innerHTML=isStandalone
+      ? '<b>FS sudah terpasang di Layar Utama iPhone kamu.</b> Buka dari ikon FS — isi sama dengan aplikasi, akun dan status Pro sama.'
+      : '<b>iPhone tidak bisa memasang file APK.</b> Pakai versi iPhone dari website ini: isi sama dengan aplikasi, akun dan status Pro sama. Ini versi web untuk iPhone, bukan aplikasi App Store.';
+    body.innerHTML=(isStandalone?'':'<a class="fs-up-btn" href="tools.html#download-iphone">Buka versi iPhone — panduan pasang</a>')+
+      '<a class="fs-up-btn fs-up-btn-alt" href="tools.html#download">Ke Download App</a>';
+    return;
+  }
 
   /* ---------- util ---------- */
   function uuid(){

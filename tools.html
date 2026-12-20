@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FS"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=54.11"><link rel="icon" type="image/png" href="/icon-192.png?v=54.11">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FS"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=54.11"><link rel="icon" type="image/png" href="/icon-192.png?v=54.11">
     <meta name="theme-color" content="#070607">
     <link rel="manifest" href="/manifest.webmanifest">
     <!-- FS-HARDEN: Content-Security-Policy (permisif, situs memakai inline script + stream http; jangan tambah upgrade-insecure-requests karena akan mematikan channel http) -->
@@ -162,7 +162,7 @@ function _fsFetchJson(url, ms) {
     </script>
     <link rel="stylesheet" href="fs-bento.css?v=v54">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fs-v6.css?v=6">
+<link rel="stylesheet" href="fs-v6.css?v=7">
 </head>
 <body>
     <header class="topbar"><button class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu"><i class="fs-ico fs-ico-menu" aria-hidden="true"></i></button><span class="topbar-title">FREEDOM <b>SYNDICATE</b></span><button class="topbar-ai" onclick="location.href='ai.html'"><i class="fs-ico fs-ico-robot" aria-hidden="true"></i> <span class="tb-lbl">Agent Ai</span></button></header>
@@ -1384,6 +1384,12 @@ fsIpCheck();
               border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06)}
             .fs-apk-note{max-width:980px;margin:18px auto 0;color:rgba(255,255,255,.6);font-size:12.5px;line-height:1.7;text-align:center;padding:0 8px}
             </style>
+            <section class="fs-ip-section" id="download-iphone" hidden>
+                <h4>Versi iPhone — pasang dari Safari</h4>
+                <p>iPhone tidak bisa memasang file APK, jadi jangan unduh APK di sini. Pakai versi iPhone dari website ini: isi sama dengan aplikasi (Trading sama dengan FS TradeView), akun dan status Pro sama. Ini versi web untuk iPhone, bukan aplikasi App Store.</p>
+                <div data-fs-ip-steps></div>
+                <button type="button" class="fs-ip-btn fs-iphone-guide-cta" data-fs-iphone-guide>Buka versi iPhone — panduan pasang</button>
+            </section>
             <div class="fs-apk-grid" id="fsApkGrid" aria-live="polite"></div>
             <p class="fs-apk-note">Bila sebuah aplikasi memakai gerbang donasi update, ada dua jalan: pengguna baru unduh gratis langsung, sedangkan update dari versi lama lewat gerbang donasi di halaman update. Kalau muncul peringatan &quot;Install dari sumber tidak dikenal&quot;, izinkan di pengaturan HP.</p>
             <!-- v54.39 padanan web FS CLOUD 1.0.2 -->
@@ -1467,15 +1473,34 @@ $('fs39-chunk-go').onclick=function(){var gb=parseFloat($('fs39-chunk-gb').value
               'use strict';
               var CONFIG_BASE='https://freedomsyndicatecloud-default-rtdb.firebaseio.com/config/panel/';
               var APPS=[
-                {key:'tradeview',name:'FS TradeView',icon:'fs-ico-trending-up',desc:'Chart, watchlist, dan analisa trading langsung dari HP.'},
-                {key:'music',name:'FS MUSIC',icon:'fs-ico-music',desc:'Musik favorit, playlist, dan unduhan offline dari HP.'},
-                {key:'tv',name:'FS TV',icon:'fs-ico-tv',desc:'Nonton TV Indonesia dan dunia langsung dari HP, ringan dan cepat.'},
-                {key:'agent',name:'FS AGENT',icon:'fs-ico-robot',desc:'Agen AI Freedom Syndicate dalam satu aplikasi Android.'},
-                {key:'game',name:'FS GAME',icon:'fs-ico-gamepad',desc:'Game Freedom Syndicate langsung dari HP.'},
-                {key:'cloud',name:'FS CLOUD',svg:"<svg viewBox='0 0 48 48' width='30' height='30' aria-hidden='true'><g fill='none' stroke='#E11D2E' stroke-width='4' stroke-linecap='round'><path d='M24 4a20 20 0 0 1 17.3 10'/><path d='M44 24a20 20 0 0 1-10 17.3'/><path d='M24 44A20 20 0 0 1 6.7 34'/><path d='M4 24A20 20 0 0 1 14 6.7'/></g><path d='M17 33h15a6 6 0 0 0 .8-11.9A9 9 0 0 0 15.4 24 5.5 5.5 0 0 0 17 33z' fill='#fff'/></svg>",desc:'Foto, video, dan dokumen tersimpan di Telegram kamu sendiri. Folder jadi galeri, Brankas terenkripsi, kunci PIN.'}
+                {key:'tradeview',web:'fstradeview.html',name:'FS TradeView',icon:'fs-ico-trending-up',desc:'Chart, watchlist, dan analisa trading langsung dari HP.'},
+                {key:'music',web:'hiburan.html#musik',name:'FS MUSIC',icon:'fs-ico-music',desc:'Musik favorit, playlist, dan unduhan offline dari HP.'},
+                {key:'tv',web:'hiburan.html#tvchannel',name:'FS TV',icon:'fs-ico-tv',desc:'Nonton TV Indonesia dan dunia langsung dari HP, ringan dan cepat.'},
+                {key:'agent',web:'ai.html',name:'FS AGENT',icon:'fs-ico-robot',desc:'Agen AI Freedom Syndicate dalam satu aplikasi Android.'},
+                {key:'game',web:'game.html',name:'FS GAME',icon:'fs-ico-gamepad',desc:'Game Freedom Syndicate langsung dari HP.'},
+                {key:'cloud',web:'tools.html#download',name:'FS CLOUD',svg:"<svg viewBox='0 0 48 48' width='30' height='30' aria-hidden='true'><g fill='none' stroke='#E11D2E' stroke-width='4' stroke-linecap='round'><path d='M24 4a20 20 0 0 1 17.3 10'/><path d='M44 24a20 20 0 0 1-10 17.3'/><path d='M24 44A20 20 0 0 1 6.7 34'/><path d='M4 24A20 20 0 0 1 14 6.7'/></g><path d='M17 33h15a6 6 0 0 0 .8-11.9A9 9 0 0 0 15.4 24 5.5 5.5 0 0 0 17 33z' fill='#fff'/></svg>",desc:'Foto, video, dan dokumen tersimpan di Telegram kamu sendiri. Folder jadi galeri, Brankas terenkripsi, kunci PIN.'}
               ];
               var grid=document.getElementById('fsApkGrid');
               if(!grid) return;
+              var ua=navigator.userAgent||'';
+              var isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+              var isStandalone=window.navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
+              if(isIOS){
+                var headP=document.querySelector('#download .tab-head p');
+                if(headP)headP.textContent='Versi iPhone dari website Freedom Syndicate. Isi sama dengan aplikasi, akun dan status Pro sama — dipasang lewat Safari, bukan file APK dan bukan aplikasi App Store.';
+                var note=document.querySelector('.fs-apk-note');
+                if(note)note.textContent=isStandalone
+                  ? 'FS sudah terpasang di Layar Utama iPhone kamu. Buka dari ikon FS, tampil layar penuh seperti aplikasi.'
+                  : 'Di iPhone jangan unduh APK. Ketuk Buka versi iPhone pada kartu aplikasi, lalu ikuti panduan Safari: Bagikan, Tambah ke Layar Utama, Tambah.';
+                var sec=document.getElementById('download-iphone');
+                if(sec&&!isStandalone){
+                  sec.hidden=false;
+                  var slot=sec.querySelector('[data-fs-ip-steps]');
+                  var isiLangkah=function(){ if(slot&&window.FS_IOS)slot.innerHTML=window.FS_IOS.stepsHtml(); };
+                  isiLangkah(); window.addEventListener('load',isiLangkah);
+                  if(location.hash==='#download-iphone')setTimeout(function(){sec.scrollIntoView({block:'start'});},350);
+                }
+              }
               function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
               function card(app){
                 var el=document.createElement('article'); el.className='fs-apk-card'; el.id='fs-apk-'+app.key;
@@ -1514,6 +1539,14 @@ $('fs39-chunk-go').onclick=function(){var gb=parseFloat($('fs39-chunk-gb').value
                   if(cfg.maintenance===true){
                     stEl.innerHTML='<b>Sedang perawatan.</b> '+esc(cfg.maintenanceMessage||'Unduhan ditutup sementara, silakan coba lagi nanti.');
                     actEl.innerHTML='<span class="fs-apk-btn" aria-disabled="true">Unduhan ditutup</span>';
+                    return;
+                  }
+                  if(isIOS){
+                    stEl.innerHTML=isStandalone
+                      ? 'Sudah terpasang di Layar Utama. Isi sama dengan aplikasi, akun dan status Pro sama.'
+                      : 'Versi iPhone lewat website. Isi sama dengan aplikasi, akun dan status Pro sama.';
+                    actEl.innerHTML=(isStandalone?'':'<button type="button" class="fs-apk-btn" data-fs-iphone-guide>Buka versi iPhone</button>')+
+                      '<a class="fs-apk-link" href="'+app.web+'">Buka di website</a>';
                     return;
                   }
                   var gated=cfg.updateDonationRequired===true;
@@ -1729,8 +1762,8 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ 
 })();
 </script>
     <script src="tv.js"></script>
-<script src="fs-v6.js?v=3" defer></script>
-<script src="fs-apk-popup.js?v=5" defer></script>
+<script src="fs-v6.js?v=4" defer></script>
+<script src="fs-apk-popup.js?v=6" defer></script>
 <script src="fs-dash.js?v=54.40" data-page="tools" defer></script>
 </body>
 </html>

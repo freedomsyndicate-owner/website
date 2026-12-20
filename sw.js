@@ -41,10 +41,11 @@
 // TV NASIONAL 1.0.21 v54.34 20 Des 2026: fs-v49 -> fs-v49 (25 channel sama APK FS TV 1.0.21, no-referrer, wrapper sindikasi iNews).
 // BROKER ORDER LIVE v54.35 20 Des 2026: fs-v49 -> fs-v49 (order live uang asli + konfirmasi eksplisit).
 // FS CLOUD v54.36 20 Des 2026: fs-v49 -> fs-v49 (FS CLOUD tampil di daftar APK, popup, update).
-var FS_CACHE = 'fs-v50';
+// IPHONE v54.41 21 Des 2026: fs-v50 -> fs-v51 (versi iPhone Safari Tambah ke Layar Utama, iOS tanpa tombol APK).
+var FS_CACHE = 'fs-v51';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
-  '/ai.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=5', '/lainnya.html', '/garapan.html', '/journal.html',
+  '/ai.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=6', '/lainnya.html', '/garapan.html', '/journal.html',
   '/style.css', '/fs-v49.css', '/fs-v49.js', '/tv.js', '/fs-dash.js?v=54.40', '/manifest.webmanifest', '/manifest.json', '/icon-192.png?v=54.11', '/icon-512.png?v=54.11',
   '/icon-maskable-512.png?v=54.11', '/apple-touch-icon.png?v=54.11'
 ];
