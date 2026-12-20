@@ -1406,8 +1406,7 @@ fsIpCheck();
                 {key:'music',name:'FS MUSIC',icon:'fs-ico-music',desc:'Musik favorit, playlist, dan unduhan offline dari HP.'},
                 {key:'tv',name:'FS TV',icon:'fs-ico-tv',desc:'Nonton TV Indonesia dan dunia langsung dari HP, ringan dan cepat.'},
                 {key:'agent',name:'FS AGENT',icon:'fs-ico-robot',desc:'Agen AI Freedom Syndicate dalam satu aplikasi Android.'},
-                {key:'game',name:'FS GAME',icon:'fs-ico-gamepad',desc:'Game Freedom Syndicate langsung dari HP.'},
-                {key:'panel',name:'FS PANEL',icon:'fs-ico-shield',desc:'Panel khusus Owner. Tidak ada unduhan publik untuk aplikasi ini.',ownerOnly:true}
+                {key:'game',name:'FS GAME',icon:'fs-ico-gamepad',desc:'Game Freedom Syndicate langsung dari HP.'}
               ];
               var grid=document.getElementById('fsApkGrid');
               if(!grid) return;
@@ -1417,7 +1416,7 @@ fsIpCheck();
                 el.innerHTML='<div class="fs-apk-top"><div class="fs-apk-ico"><i class="fs-ico '+app.icon+'" aria-hidden="true"></i></div>'+
                   '<div style="flex:1;min-width:0"><div class="fs-apk-name">'+esc(app.name)+'</div>'+
                   '<span class="fs-apk-ver" data-ver>Memuat versi&hellip;</span>'+
-                  (app.ownerOnly?'<span class="fs-apk-badge">KHUSUS OWNER</span>':'')+'</div></div>'+
+                  '</div></div>'+
                   '<p class="fs-apk-desc">'+esc(app.desc)+'</p>'+
                   '<p class="fs-apk-status" data-status>Memeriksa config resmi&hellip;</p>'+
                   '<p class="fs-apk-announce" data-announce hidden></p>'+
@@ -1442,17 +1441,13 @@ fsIpCheck();
                   if(!valid){
                     verEl.textContent='Versi terbaru belum diumumkan';
                     stEl.textContent='Config resmi belum mengumumkan versi untuk aplikasi ini.';
-                    if(!app.ownerOnly) actEl.innerHTML='<span class="fs-apk-btn" aria-disabled="true">Belum tersedia</span>';
+                    actEl.innerHTML='<span class="fs-apk-btn" aria-disabled="true">Belum tersedia</span>';
                     return;
                   }
                   verEl.textContent='v'+cfg.latestVersion; showAnnounce(cfg);
                   if(cfg.maintenance===true){
                     stEl.innerHTML='<b>Sedang perawatan.</b> '+esc(cfg.maintenanceMessage||'Unduhan ditutup sementara, silakan coba lagi nanti.');
-                    if(!app.ownerOnly) actEl.innerHTML='<span class="fs-apk-btn" aria-disabled="true">Unduhan ditutup</span>';
-                    return;
-                  }
-                  if(app.ownerOnly){
-                    stEl.textContent='Khusus Owner, tanpa unduhan publik.';
+                    actEl.innerHTML='<span class="fs-apk-btn" aria-disabled="true">Unduhan ditutup</span>';
                     return;
                   }
                   stEl.innerHTML=cfg.updateDonationRequired===true
@@ -1463,7 +1458,7 @@ fsIpCheck();
                 }).catch(function(){
                   verEl.textContent='Versi terbaru belum diumumkan';
                   stEl.textContent='Config resmi gagal dimuat. Coba muat ulang halaman ini.';
-                  if(!app.ownerOnly) actEl.innerHTML='<span class="fs-apk-btn" aria-disabled="true">Belum tersedia</span>';
+                  actEl.innerHTML='<span class="fs-apk-btn" aria-disabled="true">Belum tersedia</span>';
                 });
               });
             })();

@@ -30,8 +30,8 @@
 // POPUP v54.17 17 Des 2026: fs-v26 -> fs-v27 (popup tengah transparan FS).
 // JOURNAL v54.18 20 Des 2026: fs-v27 -> fs-v28 (sidebar Journal tampil lagi di HP + teks aria-label bocor dibersihkan).
 // JOURNAL v54.19 20 Des 2026: fs-v28 -> fs-v29 (footer sidebar Journal ringkas di HP, grup tab tidak tertutup).
-// SINKRON APK v54.20 20 Des 2026: fs-v29 -> fs-v31 (daftar APK config-driven, popup tanpa FILM + AGENT/GAME, update.html baru).
-var FS_CACHE = 'fs-v31';
+// v54.22 20 Des 2026: fs-v31 -> fs-v32 (PANEL hilang total dari tampilan, verifikasi kode donasi updateProofs).
+var FS_CACHE = 'fs-v32';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=3', '/lainnya.html', '/garapan.html', '/journal.html',

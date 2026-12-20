@@ -49,6 +49,14 @@ body{margin:0;background:#070607;color:#fff;font-family:'Plus Jakarta Sans',syst
 .fs-up-file{width:100%;color:rgba(255,255,255,.82);font-family:inherit;font-size:14px}
 .fs-up-preview{display:none;max-width:100%;height:auto;border-radius:16px;margin-top:12px;border:1px solid rgba(255,255,255,.18)}
 .fs-up-small{color:rgba(255,255,255,.58);font-size:12.5px;line-height:1.65;margin-top:10px;overflow-wrap:anywhere}
+.fs-up-grid{display:grid;grid-template-columns:1fr;gap:0 14px}
+@media(min-width:560px){.fs-up-grid{grid-template-columns:1fr 1fr}}
+.fs-up-btn:disabled{opacity:.55;cursor:wait}
+.fs-up-btn-alt{background:rgba(255,255,255,.08);border:1px solid rgba(255,90,105,.55);box-shadow:none}
+.fs-up-msg{font-size:13.5px;line-height:1.65;margin:12px 0 0;color:rgba(255,255,255,.78);overflow-wrap:anywhere}
+.fs-up-msg:empty{display:none}
+.fs-up-msg-ok{color:#7ee2a8}
+.fs-up-msg-err{color:#ff8b96}
 </style>
 </head>
 <body>
@@ -71,13 +79,14 @@ body{margin:0;background:#070607;color:#fff;font-family:'Plus Jakarta Sans',syst
 (function(){
   'use strict';
   var CONFIG_BASE='https://freedomsyndicatecloud-default-rtdb.firebaseio.com/config/panel/';
+  var PROOF_BASE='https://freedomsyndicatecloud-default-rtdb.firebaseio.com/updateProofs/';
+  var MAX_PROOF_B64=650000;
   var APPS={
     tradeview:{name:'FS TradeView'},
     music:{name:'FS MUSIC'},
     tv:{name:'FS TV'},
     agent:{name:'FS AGENT'},
-    game:{name:'FS GAME'},
-    panel:{name:'FS PANEL',ownerOnly:true}
+    game:{name:'FS GAME'}
   };
   var title=document.getElementById('fsUpTitle');
   var status=document.getElementById('fsUpStatus');
@@ -94,29 +103,259 @@ body{margin:0;background:#070607;color:#fff;font-family:'Plus Jakarta Sans',syst
   title.textContent='Update '+app.name;
   document.title='Freedom Syndicate | Update '+app.name;
 
+  /* ---------- util ---------- */
+  function uuid(){
+    if(window.crypto&&crypto.randomUUID) return crypto.randomUUID();
+    var b=new Uint8Array(16); crypto.getRandomValues(b);
+    b[6]=(b[6]&0x0f)|0x40; b[8]=(b[8]&0x3f)|0x80;
+    var h=[].map.call(b,function(x){return ('0'+x.toString(16)).slice(-2);}).join('');
+    return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+  }
+  function installId(){
+    var id=null;
+    try{ id=localStorage.getItem('fsInstallId'); }catch(e){}
+    if(!id){ id=uuid(); try{ localStorage.setItem('fsInstallId',id); }catch(e){} }
+    return id;
+  }
+  function paymentCode(){
+    var alphabet='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; /* tanpa I,L,O,0,1 */
+    var out=''; var buf=new Uint8Array(16); crypto.getRandomValues(buf);
+    for(var i=0;i<8;i++){ out+=alphabet[buf[i]%alphabet.length]; if(i===3) out+='-'; }
+    return 'FS-'+out;
+  }
+  function sha256Hex(text){
+    return crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)).then(function(buf){
+      return [].map.call(new Uint8Array(buf),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');
+    });
+  }
+  function codeHash(code,targetVersion){
+    var norm=String(code||'').trim().toUpperCase().replace(/\s+/g,'');
+    return sha256Hex(norm+'|'+key+'|'+targetVersion+'|'+installId());
+  }
+  function storeKey(targetVersion){ return 'fsUpdateProof:'+key+':'+targetVersion; }
+  function loadRecord(targetVersion){
+    try{ var raw=localStorage.getItem(storeKey(targetVersion)); return raw?JSON.parse(raw):null; }catch(e){ return null; }
+  }
+  function saveRecord(targetVersion,rec){
+    try{ localStorage.setItem(storeKey(targetVersion),JSON.stringify(rec)); }catch(e){}
+  }
+  function normalizeWhatsapp(raw){
+    var s=String(raw||'').trim().replace(/[\s.\-()]/g,'');
+    if(s.indexOf('+62')===0) s='+62'+s.slice(3).replace(/\D/g,'');
+    else if(s.indexOf('62')===0) s='+'+s.replace(/\D/g,'');
+    else if(s.indexOf('0')===0) s='+62'+s.slice(1).replace(/\D/g,'');
+    else return '';
+    return /^\+62\d{8,13}$/.test(s)?s:'';
+  }
+  function validEmail(s){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s||'').trim()); }
+
+  /* Kompres bukti ke JPEG; hasil base64 mentah <= MAX_PROOF_B64 char. */
+  function compressProof(file){
+    return new Promise(function(resolve,reject){
+      var url=URL.createObjectURL(file);
+      var img=new Image();
+      img.onload=function(){
+        try{
+          var dims=[1600,1280,1024,800,640,480,360];
+          var quals=[0.82,0.72,0.62,0.52,0.42,0.34];
+          for(var d=0;d<dims.length;d++){
+            var scale=Math.min(1,dims[d]/Math.max(img.naturalWidth,img.naturalHeight));
+            var w=Math.max(1,Math.round(img.naturalWidth*scale));
+            var h=Math.max(1,Math.round(img.naturalHeight*scale));
+            var canvas=document.createElement('canvas'); canvas.width=w; canvas.height=h;
+            canvas.getContext('2d').drawImage(img,0,0,w,h);
+            for(var q=0;q<quals.length;q++){
+              var dataUrl=canvas.toDataURL('image/jpeg',quals[q]);
+              var b64=dataUrl.split(',')[1]||'';
+              if(b64.length<=MAX_PROOF_B64){ URL.revokeObjectURL(url); resolve({base64:b64,dataUrl:dataUrl}); return; }
+            }
+          }
+          URL.revokeObjectURL(url);
+          reject(new Error('Bukti terlalu besar walau sudah dikompres. Pakai foto/screenshot yang lebih kecil.'));
+        }catch(e){ URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror=function(){ URL.revokeObjectURL(url); reject(new Error('File bukti tidak bisa dibaca sebagai gambar.')); };
+      img.src=url;
+    });
+  }
+
   function head(cfg){
     return '<span class="fs-up-ver">v'+esc(cfg.latestVersion)+'</span>'+
-      (app.ownerOnly?'<span class="fs-up-badge">KHUSUS OWNER</span>':'')+
       (typeof cfg.announcement==='string'&&cfg.announcement.trim()?'<p class="fs-up-notes"><b>PENGUMUMAN RESMI</b><br>'+esc(cfg.announcement.trim())+'</p>':'')+
       (cfg.updateNotes?'<p class="fs-up-notes">'+esc(cfg.updateNotes)+'</p>':'');
   }
-  function bindDonation(){
-    var file=document.getElementById('fsUpProof');
-    var img=document.getElementById('fsUpProofPreview');
-    if(file&&img){
-      file.addEventListener('change',function(){
-        var f=file.files&&file.files[0];
-        if(!f){img.style.display='none';img.removeAttribute('src');return;}
-        img.src=URL.createObjectURL(f); img.style.display='block';
+
+  function renderGated(cfg){
+    var targetVersion=cfg.latestVersion;
+    body.innerHTML=head(cfg)+
+      '<p class="fs-up-status"><b>Update ini memakai gerbang donasi seikhlasnya.</b> Kirim bukti donasi lewat formulir di bawah. Owner memeriksa bukti, lalu mengirim kode update ke WhatsApp/email kamu. Kode tidak ditampilkan di halaman ini.</p>'+
+      '<ol class="fs-up-steps">'+
+      '<li>Donasi seikhlasnya lewat QRIS Freedom Syndicate.</li>'+
+      '<li>Isi formulir dan unggah bukti transfer, lalu kirim.</li>'+
+      '<li>Tunggu persetujuan Owner; kode dikirim Owner ke WhatsApp/email kamu.</li>'+
+      '<li>Masukkan kode itu di kolom bawah. Unduhan terbuka hanya bila Owner sudah menyetujui dan kode cocok.</li>'+
+      '</ol>'+
+      '<button class="fs-up-btn" type="button" id="fsUpQrBtn">Tampilkan QRIS Freedom Syndicate</button>'+
+      '<p class="fs-up-small" style="text-align:center">Scan QRIS Freedom Syndicate, nominal seikhlasnya. Jangan transfer ke QR lain yang mengaku Freedom Syndicate.</p>'+
+      '<div class="fs-up-grid">'+
+      '<div><label class="fs-up-label" for="fsUpAmount">Nominal donasi (Rp)</label>'+
+      '<input class="fs-up-input" id="fsUpAmount" type="number" inputmode="numeric" min="1" step="1" placeholder="Contoh: 20000"></div>'+
+      '<div><label class="fs-up-label" for="fsUpName">Nama</label>'+
+      '<input class="fs-up-input" id="fsUpName" type="text" autocomplete="name" placeholder="Nama kamu"></div>'+
+      '<div><label class="fs-up-label" for="fsUpEmail">Email</label>'+
+      '<input class="fs-up-input" id="fsUpEmail" type="email" autocomplete="email" placeholder="nama@email.com"></div>'+
+      '<div><label class="fs-up-label" for="fsUpWa">WhatsApp</label>'+
+      '<input class="fs-up-input" id="fsUpWa" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx"></div>'+
+      '</div>'+
+      '<label class="fs-up-label" for="fsUpProof">Bukti donasi</label>'+
+      '<input class="fs-up-file" id="fsUpProof" type="file" accept="image/*">'+
+      '<img class="fs-up-preview" id="fsUpProofPreview" alt="Pratinjau bukti donasi">'+
+      '<button class="fs-up-btn" type="button" id="fsUpSubmit">Kirim bukti ke Owner</button>'+
+      '<p class="fs-up-msg" id="fsUpMsg" role="status"></p>'+
+      '<label class="fs-up-label" for="fsUpCode">Kode dari Owner</label>'+
+      '<input class="fs-up-input" id="fsUpCode" type="text" autocomplete="off" placeholder="FS-XXXX-XXXX">'+
+      '<button class="fs-up-btn fs-up-btn-alt" type="button" id="fsUpVerify">Periksa kode dan status</button>'+
+      '<p class="fs-up-msg" id="fsUpVerifyMsg" role="status"></p>'+
+      '<div id="fsUpDownload"></div>';
+
+    var msg=document.getElementById('fsUpMsg');
+    var vmsg=document.getElementById('fsUpVerifyMsg');
+    var submitBtn=document.getElementById('fsUpSubmit');
+    var verifyBtn=document.getElementById('fsUpVerify');
+    var proofState=null;      /* {base64,dataUrl} hasil kompres */
+    var pendingSubmit=null;   /* {sig,proofId,code,hash} untuk retry idempoten */
+
+    function setMsg(el,text,kind){ el.textContent=text||''; el.className='fs-up-msg'+(kind?' fs-up-msg-'+kind:''); }
+
+    document.getElementById('fsUpQrBtn').addEventListener('click',function(){
+      if(window.fsDonasiShow){ window.fsDonasiShow(); }
+    });
+
+    var fileInput=document.getElementById('fsUpProof');
+    var preview=document.getElementById('fsUpProofPreview');
+    fileInput.addEventListener('change',function(){
+      var f=fileInput.files&&fileInput.files[0];
+      proofState=null; pendingSubmit=null;
+      if(!f){ preview.style.display='none'; preview.removeAttribute('src'); return; }
+      setMsg(msg,'Mengompres bukti…','');
+      compressProof(f).then(function(res){
+        proofState=res; preview.src=res.dataUrl; preview.style.display='block';
+        setMsg(msg,'Bukti siap dikirim.','ok');
+      }).catch(function(e){
+        preview.style.display='none'; preview.removeAttribute('src');
+        setMsg(msg,e.message||'Bukti tidak bisa diproses.','err');
+      });
+    });
+
+    submitBtn.addEventListener('click',function(){
+      var amount=parseInt(document.getElementById('fsUpAmount').value,10);
+      var name=document.getElementById('fsUpName').value.trim();
+      var email=document.getElementById('fsUpEmail').value.trim();
+      var wa=normalizeWhatsapp(document.getElementById('fsUpWa').value);
+      if(!amount||amount<1){ setMsg(msg,'Isi nominal donasi yang benar.','err'); return; }
+      if(name.length<2){ setMsg(msg,'Isi nama kamu.','err'); return; }
+      if(!validEmail(email)){ setMsg(msg,'Format email tidak benar.','err'); return; }
+      if(!wa){ setMsg(msg,'Nomor WhatsApp tidak benar. Pakai format 08… atau +62….','err'); return; }
+      if(!proofState){ setMsg(msg,'Unggah bukti donasi dulu dan tunggu sampai siap.','err'); return; }
+      var sig=[amount,name,email,wa,proofState.base64.length,proofState.base64.slice(0,64)].join('|');
+      submitBtn.disabled=true; setMsg(msg,'Mengirim bukti ke Owner…','');
+      var prep=(pendingSubmit&&pendingSubmit.sig===sig)?Promise.resolve(pendingSubmit):(function(){
+        var code=paymentCode();
+        return codeHash(code,targetVersion).then(function(hash){
+          pendingSubmit={sig:sig,proofId:uuid(),code:code,hash:hash};
+          return pendingSubmit;
+        });
+      })();
+      prep.then(function(sub){
+        var payload={
+          plan:'donasi-update', type:'update_donation', source:'website',
+          app:key, appName:app.name, targetVersion:targetVersion,
+          amount:amount, name:name, email:email, whatsapp:wa,
+          paymentCode:sub.code, proofBase64:proofState.base64,
+          status:'pending', createdAt:Date.now(), installId:installId()
+        };
+        return fetch(PROOF_BASE+sub.proofId+'.json',{
+          method:'PUT', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify(payload)
+        }).then(function(r){
+          if(!r.ok) throw new Error('server');
+          /* Kode mentah TIDAK disimpan dan TIDAK ditampilkan; hanya hash terikat. */
+          saveRecord(targetVersion,{hash:sub.hash,proofId:sub.proofId,app:key,targetVersion:targetVersion,attempts:0,lockedUntil:0});
+          pendingSubmit=null;
+          setMsg(msg,'Bukti terkirim dan menunggu persetujuan Owner. Kode update akan dikirim Owner ke WhatsApp/email kamu; kode tidak ditampilkan di halaman ini.','ok');
+        });
+      }).catch(function(){
+        setMsg(msg,'Bukti gagal terkirim. Periksa koneksi lalu coba kirim lagi; jangan donasi ulang.','err');
+      }).then(function(){ submitBtn.disabled=false; });
+    });
+
+    function fetchStatus(proofId){
+      return fetch(PROOF_BASE+proofId+'/status.json',{cache:'no-store'}).then(function(r){
+        if(!r.ok) throw new Error('status');
+        return r.json();
       });
     }
-    var qrBtn=document.getElementById('fsUpQrBtn');
-    if(qrBtn){
-      qrBtn.addEventListener('click',function(){
-        if(window.fsDonasiShow){ window.fsDonasiShow(); }
-      });
+    function showDownload(){
+      document.getElementById('fsUpDownload').innerHTML=
+        '<a class="fs-up-btn" href="'+esc(cfg.apkUrl)+'" rel="noopener">Unduh Update '+esc(app.name)+' v'+esc(targetVersion)+'</a>'+
+        '<p class="fs-up-small">Android. Kalau muncul peringatan &quot;Install dari sumber tidak dikenal&quot;, izinkan di pengaturan HP.</p>';
+    }
+
+    verifyBtn.addEventListener('click',function(){
+      var rec=loadRecord(targetVersion);
+      if(!rec||!rec.hash||!rec.proofId){
+        setMsg(vmsg,'Belum ada pengajuan bukti dari browser ini untuk versi ini. Kirim bukti dulu lewat formulir di atas.','err');
+        return;
+      }
+      var now=Date.now();
+      if(rec.lockedUntil&&rec.lockedUntil>now){
+        setMsg(vmsg,'Terlalu banyak kode salah. Coba lagi dalam '+Math.ceil((rec.lockedUntil-now)/60000)+' menit.','err');
+        return;
+      }
+      if(rec.lockedUntil&&rec.lockedUntil<=now){ rec.attempts=0; rec.lockedUntil=0; saveRecord(targetVersion,rec); }
+      var entered=document.getElementById('fsUpCode').value;
+      if(!entered.trim()){ setMsg(vmsg,'Masukkan kode dari Owner dulu.','err'); return; }
+      verifyBtn.disabled=true; setMsg(vmsg,'Memeriksa kode dan status…','');
+      codeHash(entered,targetVersion).then(function(hash){
+        if(hash!==rec.hash){
+          rec.attempts=(rec.attempts||0)+1;
+          if(rec.attempts>=5){ rec.lockedUntil=Date.now()+15*60*1000; }
+          saveRecord(targetVersion,rec);
+          setMsg(vmsg,rec.lockedUntil&&rec.lockedUntil>Date.now()
+            ?'Kode salah. Percobaan dikunci sementara 15 menit.'
+            :'Kode salah. Sisa percobaan: '+(5-rec.attempts)+'.','err');
+          return null;
+        }
+        return fetchStatus(rec.proofId).then(function(st){
+          if(st==='approved'){
+            rec.attempts=0; rec.lockedUntil=0; saveRecord(targetVersion,rec);
+            setMsg(vmsg,'Kode cocok dan bukti sudah disetujui Owner. Unduhan dibuka di bawah.','ok');
+            showDownload();
+          }else if(st==='rejected'){
+            setMsg(vmsg,'Pengajuan ini ditolak Owner, jadi kode tidak berlaku. Hubungi Owner bila ini keliru.','err');
+          }else if(st==='pending'){
+            setMsg(vmsg,'Kode cocok, tapi bukti masih menunggu persetujuan Owner. Kode belum berlaku sampai disetujui.','');
+          }else{
+            setMsg(vmsg,'Status pengajuan belum tersedia. Coba periksa lagi nanti.','err');
+          }
+        });
+      }).catch(function(){
+        setMsg(vmsg,'Gagal memeriksa status. Periksa koneksi lalu coba lagi.','err');
+      }).then(function(){ verifyBtn.disabled=false; });
+    });
+
+    /* Pengajuan sebelumnya dari browser ini: tampilkan statusnya (leaf status saja). */
+    var existing=loadRecord(targetVersion);
+    if(existing&&existing.proofId){
+      setMsg(msg,'Pengajuan bukti sebelumnya dari browser ini sudah tercatat. Bila kode dari Owner sudah kamu terima, masukkan di kolom kode di bawah.','');
+      fetchStatus(existing.proofId).then(function(st){
+        if(st==='approved') setMsg(vmsg,'Bukti sudah disetujui Owner. Masukkan kode dari Owner untuk membuka unduhan.','ok');
+        else if(st==='rejected') setMsg(vmsg,'Pengajuan sebelumnya ditolak Owner. Kamu bisa mengirim bukti baru lewat formulir di atas.','err');
+        else if(st==='pending') setMsg(vmsg,'Bukti masih menunggu persetujuan Owner.','');
+      }).catch(function(){});
     }
   }
+
   function render(cfg){
     var valid=cfg&&typeof cfg==='object'&&typeof cfg.latestVersion==='string'&&cfg.latestVersion&&
               typeof cfg.apkUrl==='string'&&cfg.apkUrl.indexOf('https://')===0;
@@ -132,36 +371,13 @@ body{margin:0;background:#070607;color:#fff;font-family:'Plus Jakarta Sans',syst
         '<span class="fs-up-btn" aria-disabled="true">Unduhan ditutup</span>';
       return;
     }
-    if(app.ownerOnly){
-      body.innerHTML=head(cfg)+
-        '<p class="fs-up-status"><b>Khusus Owner.</b> Aplikasi ini tidak punya unduhan publik. Update dilakukan Owner lewat jalur internal.</p>';
-      return;
-    }
     if(cfg.updateDonationRequired!==true){
       body.innerHTML=head(cfg)+
         '<a class="fs-up-btn" href="'+esc(cfg.apkUrl)+'" rel="noopener">Unduh Update</a>'+
         '<p class="fs-up-small">Android. Kalau muncul peringatan &quot;Install dari sumber tidak dikenal&quot;, izinkan di pengaturan HP.</p>';
       return;
     }
-    /* Gerbang donasi: TIDAK ada verifikasi kode di halaman ini dan tautan APK
-       langsung TIDAK ditampilkan, supaya kode Owner tidak bisa dibypass. */
-    body.innerHTML=head(cfg)+
-      '<p class="fs-up-status"><b>Update ini memakai gerbang donasi seikhlasnya.</b> Unduhan update dibuka Owner setelah bukti donasi dan kode terkonfirmasi.</p>'+
-      '<ol class="fs-up-steps">'+
-      '<li>Donasi seikhlasnya lewat QRIS Freedom Syndicate di bawah.</li>'+
-      '<li>Siapkan bukti transfernya, lalu kirim bukti itu ke Owner lewat jalur yang biasa kamu pakai. Bukti yang dipilih di halaman ini hanya pratinjau lokal di HP kamu dan <b>tidak terkirim otomatis</b> dari halaman ini.</li>'+
-      '<li>Minta kode update ke Owner setelah bukti terkirim.</li>'+
-      '<li>Masukkan kode dari Owner di kolom bawah sebagai catatanmu. Halaman ini belum bisa memverifikasi kode secara otomatis, jadi unduhan tetap dibuka Owner setelah bukti dan kode terkonfirmasi.</li>'+
-      '</ol>'+
-      '<button class="fs-up-btn" type="button" id="fsUpQrBtn">Tampilkan QRIS Freedom Syndicate</button>'+
-      '<p class="fs-up-small" style="text-align:center">Scan QRIS Freedom Syndicate, nominal seikhlasnya. Jangan transfer ke QR lain yang mengaku Freedom Syndicate.</p>'+
-      '<label class="fs-up-label" for="fsUpProof">Bukti donasi (pratinjau lokal)</label>'+
-      '<input class="fs-up-file" id="fsUpProof" type="file" accept="image/*">'+
-      '<img class="fs-up-preview" id="fsUpProofPreview" alt="Pratinjau bukti donasi">'+
-      '<label class="fs-up-label" for="fsUpCode">Kode dari Owner</label>'+
-      '<input class="fs-up-input" id="fsUpCode" type="text" autocomplete="off" placeholder="Masukkan kode dari Owner">'+
-      '<p class="fs-up-small">Kode di atas tidak diverifikasi dan tidak dikirim ke mana pun oleh halaman ini. Setelah Owner mengonfirmasi bukti dan kodemu, Owner yang membuka unduhan updatenya.</p>';
-    bindDonation();
+    renderGated(cfg);
   }
   var opts={cache:'no-store'}; var timer=null;
   if(window.AbortController){var c=new AbortController();opts.signal=c.signal;timer=setTimeout(function(){c.abort();},6000);}
