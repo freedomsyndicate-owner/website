@@ -36,7 +36,8 @@
 // TRADEVIEW v54.30 20 Des 2026: fs-v38 -> fs-v40 (indikator 109, tab Pantau/Jelajahi/Komunitas/Journal/Pro/Menu sama APK, Monitor sama).
 // TRADEVIEW v54.28 20 Des 2026: fs-v37 -> fs-v38 (indikator 88, kalender ekonomi, analisis lanjutan, backtest 7 strategi, PIN journal; dibangun sebagai 54.26, dinomori ulang karena live sudah 54.27).
 // POPUP v54.31 20 Des 2026: fs-v40 -> fs-v41 (query fs-apk-popup.js seragam ?v=5 di ai/game/trading + shell, sama hiburan).
-var FS_CACHE = 'fs-v41';
+// TV+FILM v54.32 20 Des 2026: fs-v41 -> fs-v42 (TV Nasional rantai putar, kartu bersih, season FS CINEMA).
+var FS_CACHE = 'fs-v42';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=5', '/lainnya.html', '/garapan.html', '/journal.html',

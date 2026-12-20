@@ -990,22 +990,6 @@ document.addEventListener('DOMContentLoaded',function(){
                 </div>
             </div>
             <div class="movie-pane active" id="pane-idlix">
-                <!-- === INFO NOTE (bisa ditutup) === -->
-                <div id="fsCinemaNote" style="background:rgba(23,18,15,0.95);border-bottom:2px solid rgba(225,29,46,0.3);padding:10px 14px;position:relative;">
-                    <button onclick="document.getElementById('fsCinemaNote').style.display='none'" aria-label="Tutup catatan" 
-                        style="position:absolute;top:8px;right:10px;background:rgba(255,255,255,0.08);border:none;color:#B3A9A6;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:0.75rem;display:flex;align-items:center;justify-content:center;line-height:1;"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button>
-                    <div style="font-size:0.7rem;font-weight:800;color:var(--primary);letter-spacing:2px;margin-bottom:6px;"><i class="fs-ico fs-ico-clipboard" aria-hidden="true"></i> PANDUAN FS CINEMA</div>
-                    <div style="font-size:0.68rem;color:#B3A9A6;line-height:1.7;">
-                        <span class="fs-num">1</span> Pilih <b style="color:#fff;">MOVIE</b> atau <b style="color:#fff;">SERIES</b> → ketik judul → tekan <b style="color:#fff;">CARI</b><br>
-                        <span class="fs-num">2</span> Klik poster film yang muncul → langsung play<br>
-                        <span class="fs-num">3</span> Server bawaan adalah <b style="color:#fff;">VidLink</b>. Kalau video tidak jalan, ganti server di dropdown <b style="color:#fff;">(VidLink → FS Player → VidSrc → VidSrc.cc → 2Embed)</b>, langsung pindah, tidak perlu tekan Putar lagi. Atau tekan tombol <i class="fs-ico fs-ico-refresh" aria-hidden="true"></i> Coba server lain di bawah player<br>
-                        <span class="fs-num">3</span>b <b style="color:#FF3347;">Series baru?</b> Server biasanya cuma punya episode 1 dulu, episode terbaru muncul beberapa hari setelah tayang. Kalau episode 4 belum jalan di semua server, berarti memang belum ada di server mana pun; coba episode 1 dulu.<br>
-                        <span class="fs-num">3</span>c <b style="color:#FF3347;">Judul tidak muncul di hasil cari?</b> Berarti judul itu belum ada stream-nya di server mana pun (mis. film yang belum rilis) — judul seperti itu sengaja tidak ditampilkan supaya tidak mengecewakan.<br>
-                        <span class="fs-num">4</span> <b style="color:#FF3347;">Muncul tab/popup baru?</b> Itu iklan dari server film lain (bukan FS Player), tutup saja tabnya, video tetap jalan di sini. (Player lain sengaja TIDAK dikunci sandbox, karena VidSrc menolak dimuat di frame bersandbox dan video jadi tidak muncul sama sekali.)<br>
-                        <span class="fs-num">5</span> <b style="color:#FF3347;">Halaman putih / tidak load?</b> Tekan tombol <i class="fs-ico fs-ico-refresh" aria-hidden="true"></i> Coba server lain di bawah player (selalu terlihat saat video diputar)
-                    </div>
-                </div>
-
                 <!-- Search bar -->
                 <div style="padding:12px 14px;background:rgba(10,8,9,0.98);border-bottom:1px solid rgba(225,29,46,0.1);">
                     <div style="display:flex;gap:8px;">
@@ -1021,8 +1005,8 @@ document.addEventListener('DOMContentLoaded',function(){
                         <button onclick="fsSetType('tv',this)" id="fsBtnTV"
                             style="flex:1;padding:6px;border-radius:8px;border:1px solid rgba(225,29,46,0.3);background:transparent;color:var(--primary);font-size:0.7rem;font-weight:700;cursor:pointer;letter-spacing:1px;"><i class="fs-ico fs-ico-tv" aria-hidden="true"></i> SERIES</button>
                         <select onchange="fsCinemaServerChanged()" id="fsServerSelect" style="flex:1;background:rgba(255,255,255,0.07);border:1px solid rgba(225,29,46,0.25);border-radius:8px;color:#B3A9A6;font-size:0.7rem;padding:4px 6px;outline:none;">
-                            <option value="vidlink" selected>VidLink</option>
-                            <option value="fsplayer">FS Player (tanpa iklan)</option>
+                            <option value="fsplayer" selected>FS Player (tanpa iklan)</option>
+                            <option value="vidlink">VidLink</option>
                             <option value="vidsrcsh">VidSrc</option>
                             <option value="vidsrccc">VidSrc.cc</option>
                             <option value="2embed">2Embed</option>
@@ -1080,15 +1064,6 @@ document.addEventListener('DOMContentLoaded',function(){
                             <span style="background:rgba(225,29,46,0.08);border:1px solid rgba(225,29,46,0.2);color:#B3A9A6;font-size:0.62rem;padding:4px 10px;border-radius:14px;">Sub Indo</span>
                             <span style="background:rgba(225,29,46,0.08);border:1px solid rgba(225,29,46,0.2);color:#B3A9A6;font-size:0.62rem;padding:4px 10px;border-radius:14px;">Gratis</span>
                         </div>
-                        <!-- Mini tips reminder -->
-                        <div style="margin-top:20px;background:rgba(225,29,46,0.06);border:1px solid rgba(225,29,46,0.2);border-radius:14px;padding:10px 14px;max-width:300px;text-align:left;">
-                            <div style="font-size:0.65rem;font-weight:800;color:#FF3347;letter-spacing:1px;margin-bottom:5px;"><i class="fs-ico fs-ico-zap" aria-hidden="true"></i> TIPS CEPAT</div>
-                            <div style="font-size:0.62rem;color:#B3A9A6;line-height:1.7;">
-                                • Video error → ganti server lain<br>
-                                • Popup/tab terbuka → tutup & play lagi<br>
-                                • Layar hitam → tunggu 5 detik atau reload
-                            </div>
-                        </div>
                     </div>
                     <!-- Error toast (muncul saat player error) -->
                     <div id="fsErrorToast" style="display:none;position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.4);border-radius:14px;padding:10px 16px;text-align:center;min-width:260px;z-index:10;backdrop-filter:blur(8px);">
@@ -1096,7 +1071,7 @@ document.addEventListener('DOMContentLoaded',function(){
                         <div style="font-size:0.65rem;color:#B3A9A6;">Coba ganti server lain di dropdown atas</div>
                         <button onclick="fsCinemaTryNextServer()" style="margin-top:6px;background:rgba(225,29,46,0.2);border:1px solid rgba(225,29,46,0.4);color:#F7F3F1;font-size:0.6rem;padding:3px 10px;border-radius:6px;cursor:pointer;margin-right:6px;"><i class="fs-ico fs-ico-refresh" aria-hidden="true"></i> Coba server lain</button><button onclick="document.getElementById('fsErrorToast').style.display='none'" style="margin-top:6px;background:rgba(239,68,68,0.2);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;font-size:0.6rem;padding:3px 10px;border-radius:6px;cursor:pointer;">Tutup</button>
                     </div>
-                    <iframe id="fsPlayerFrame" src="" style="display:none;width:100%;aspect-ratio:16/9;max-height:420px;border:none;" allowfullscreen allow="autoplay; encrypted-media; fullscreen" referrerpolicy="no-referrer"></iframe>
+                    <iframe id="fsPlayerFrame" src="" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" style="display:none;width:100%;aspect-ratio:16/9;max-height:420px;border:none;" allowfullscreen allow="autoplay; encrypted-media; fullscreen" referrerpolicy="no-referrer"></iframe>
                     <video id="fsDirectVideo" controls playsinline preload="metadata" style="display:none;width:100%;aspect-ratio:16/9;max-height:420px;background:#000;"></video>
                     <div id="fsDirectBar" style="display:none;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:rgba(8,7,6,0.98);"></div>
                     <div id="fsDirectNote" style="display:none;font-size:0.62rem;color:#B3A9A6;padding:0 14px 10px;background:rgba(8,7,6,0.98);"></div>
@@ -1674,7 +1649,7 @@ document.addEventListener('DOMContentLoaded',function(){
                     if (v) v.style.display = 'block';
                     _fsDirectSetNote('⏳ Mengambil video tanpa iklan…');
                     document.getElementById('fsResults').style.display = 'none';
-                    var s = Math.max(1, season || 1), e = Math.max(1, ep || 1);
+                    var s = (season === null || season === undefined || season === '') ? 1 : Math.max(0, parseInt(season, 10) || 0), e = Math.max(1, ep || 1);
                     var tmdbNum = _fsLastTmdb ? String(_fsLastTmdb) : String(tmdbId);
                     var path = fsMediaType === 'movie'
                         ? FS_STREAM + '/movie/' + tmdbNum
@@ -1755,7 +1730,7 @@ document.addEventListener('DOMContentLoaded',function(){
                     });
                 }
                 function _fsEmbedUrl(serverKey, tmdbId, season, ep) {
-                    var s = Math.max(1, season || 1), e = Math.max(1, ep || 1);
+                    var s = (season === null || season === undefined || season === '') ? 1 : Math.max(0, parseInt(season, 10) || 0), e = Math.max(1, ep || 1);
                     var tmdbNum = _fsLastTmdb ? String(_fsLastTmdb) : tmdbId;
                     if (serverKey === 'vidsrccc') return fsMediaType === 'movie'
                         ? 'https://vidsrc.cc/v2/embed/movie/' + tmdbNum
@@ -1788,7 +1763,7 @@ document.addEventListener('DOMContentLoaded',function(){
                 // yang sebenarnya), watchdog di bawah yang memindahkan otomatis.
                 async function fsPlay(tmdbId, title, season, ep) {
                     try { fsContinueSave(tmdbId, title); } catch(e) {}
-                    var s = Math.max(1, season || 1), e = Math.max(1, ep || 1);
+                    var s = (season === null || season === undefined || season === '') ? 1 : Math.max(0, parseInt(season, 10) || 0), e = Math.max(1, ep || 1);
                     if (/^\d+$/.test(String(tmdbId))) _fsLastTmdb = tmdbId;
                     _fsLastPlay = { id: tmdbId, title: title, season: s, ep: e };
                     var sel = document.getElementById('fsServerSelect');
@@ -1931,11 +1906,14 @@ document.addEventListener('DOMContentLoaded',function(){
                 var _fsHomeInit = false;
                 var _fsHomeLoading = false;
                 var FS_HOME_ROWS = [
-                    { key: 'trending', label: '🔥 Trending', q: '2025', type: 'movie' },
-                    { key: 'populer', label: '🎬 Populer', q: 'avengers', type: 'movie' },
-                    { key: 'aksi', label: '🎭 Aksi', q: 'john wick', type: 'movie' },
-                    { key: 'komedi', label: '😂 Komedi', q: 'home alone', type: 'movie' },
-                    { key: 'series', label: '📺 Series Populer', q: 'squid game', type: 'tv' }
+                    { key: 'trending', label: 'Trending', q: '2026', type: 'movie' },
+                    { key: 'populer', label: 'Film Populer', q: 'avengers', type: 'movie' },
+                    { key: 'terbaru', label: 'Film Terbaru', q: '2025', type: 'movie' },
+                    { key: 'series', label: 'Series Populer', q: 'squid game', type: 'tv' },
+                    { key: 'seriesbaru', label: 'Series Terbaru', q: '2025', type: 'tv' },
+                    { key: 'aksi', label: 'Aksi', q: 'john wick', type: 'movie' },
+                    { key: 'komedi', label: 'Komedi', q: 'home alone', type: 'movie' },
+                    { key: 'horor', label: 'Horor', q: 'the conjuring', type: 'movie' }
                 ];
                 var FS_CINEMA_GENRES = { 28:'Aksi', 12:'Petualangan', 16:'Animasi', 35:'Komedi', 80:'Kriminal', 18:'Drama', 10751:'Keluarga', 14:'Fantasi', 36:'Sejarah', 27:'Horor', 10402:'Musik', 9648:'Misteri', 10749:'Romansa', 878:'Sci-Fi', 53:'Thriller', 10752:'Perang', 37:'Barat', 10770:'TV', 99:'Dokumenter' };
                 function fsCinemaHomeInit() {
@@ -2197,14 +2175,7 @@ document.addEventListener('DOMContentLoaded',function(){
                         _fsFetchJson(FS_CINEMA_BASE + '/external?id=' + encodeURIComponent(item.tmdbId) + '&type=' + (isSeries ? 'tv' : 'movie'), 8000).then(function(d){
                             if (d && d.imdb_id) _fsDetailImdb = d.imdb_id;
                         }).catch(function(){});
-                        if (isSeries) {
-                            _fsFetchJson(FS_CINEMA_BASE + '/tv?id=' + encodeURIComponent(item.tmdbId), 8000).then(function(d){
-                                if (d && d.number_of_seasons) {
-                                    _fsDetailTotalSeasons = parseInt(d.number_of_seasons, 10) || 0;
-                                    if (_fsDetailTotalSeasons > 0) fsCinemaRenderSeasons(Math.min(_fsDetailTotalSeasons, 12));
-                                }
-                            }).catch(function(){});
-                        }
+                        if (isSeries) fsCinemaLoadSeasons(item);
                     }
                 }
                 function fsCinemaPaintFavBtn() {
@@ -2321,71 +2292,109 @@ document.addEventListener('DOMContentLoaded',function(){
                         show('<div style="font-size:0.68rem;color:#B3A9A6;">Gagal menghubungi sumber subtitle. Periksa internet lalu coba lagi.</div>');
                     });
                 }
-                function fsCinemaRenderSeasons(n) {
+                // v54.32 BUG SEASON: Worker live /tv + /season + /external
+                // balas 404 (versi lama ter-deploy), pemilih season tidak
+                // pernah tampil. Cadangan TVmaze gratis CORS terbuka:
+                // cari show by judul+tahun, ambil semua episode sekali.
+                var _fsDetailEpsBySeason = null;
+                var _fsDetailToken = 0;
+                function fsCinemaLoadSeasons(item) {
+                    var token = ++_fsDetailToken;
+                    _fsDetailEpsBySeason = null;
+                    var wrap = document.getElementById('fsDetEps');
                     var box = document.getElementById('fsDetSeasons');
                     var eps = document.getElementById('fsDetEpisodes');
+                    if (wrap) wrap.style.display = 'block';
+                    if (box) box.innerHTML = '';
+                    if (eps) eps.innerHTML = '<div style="font-size:0.65rem;color:#B3A9A6;">Memuat episode...</div>';
+                    var title = item.title || item.name || '';
+                    var yr = (item.release_date || item.first_air_date || '').slice(0, 4);
+                    var workerTry = item.tmdbId
+                        ? _fsFetchJson(FS_CINEMA_BASE + '/tv?id=' + encodeURIComponent(item.tmdbId), 6000).catch(function(){ return null; })
+                        : Promise.resolve(null);
+                    workerTry.then(function(d){
+                        if (token !== _fsDetailToken) return null;
+                        if (d && d.number_of_seasons) {
+                            var seasons = [];
+                            var arr = d.seasons || [];
+                            if (arr.length) arr.forEach(function(x){ seasons.push(x.season_number); });
+                            else for (var i = 1; i <= d.number_of_seasons; i++) seasons.push(i);
+                            _fsDetailTotalSeasons = seasons.length;
+                            fsCinemaRenderSeasons(seasons);
+                            return 'worker';
+                        }
+                        return _fsFetchJson('https://api.tvmaze.com/singlesearch/shows?q=' + encodeURIComponent(title), 8000).catch(function(){ return null; });
+                    }).then(function(show){
+                        if (token !== _fsDetailToken || show === 'worker') return;
+                        if (!show || !show.id) throw new Error('tidak ketemu');
+                        var showYear = (show.premiered || '').slice(0, 4);
+                        if (yr && showYear && Math.abs(parseInt(yr,10) - parseInt(showYear,10)) > 1) throw new Error('tahun beda');
+                        return _fsFetchJson('https://api.tvmaze.com/shows/' + show.id + '/episodes?specials=1', 10000);
+                    }).then(function(list){
+                        if (token !== _fsDetailToken || !list) return;
+                        var by = {};
+                        list.forEach(function(ep){
+                            if (ep.number === null || ep.number === undefined) return;
+                            var sn = ep.season;
+                            if (!by[sn]) by[sn] = [];
+                            by[sn].push(ep.number);
+                        });
+                        Object.keys(by).forEach(function(k){ by[k].sort(function(a,b){ return a-b; }); });
+                        _fsDetailEpsBySeason = by;
+                        var seasons = Object.keys(by).map(Number).sort(function(a,b){ return a-b; });
+                        if (!seasons.length) throw new Error('kosong');
+                        _fsDetailTotalSeasons = seasons.length;
+                        if (seasons.indexOf(_fsDetailSeason) === -1) _fsDetailSeason = seasons.filter(function(x){ return x > 0; })[0] || seasons[0];
+                        fsCinemaRenderSeasons(seasons);
+                    }).catch(function(){
+                        if (token !== _fsDetailToken) return;
+                        if (eps) eps.innerHTML = '<div style="font-size:0.65rem;color:#B3A9A6;">Episode belum bisa dimuat. <button id="fsDetRetry" style="background:rgba(225,29,46,0.15);border:1px solid rgba(225,29,46,0.4);color:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;font-family:inherit;">Coba lagi</button></div>';
+                        var rb = document.getElementById('fsDetRetry');
+                        if (rb) rb.onclick = function(){ fsCinemaLoadSeasons(item); };
+                    });
+                }
+                function fsCinemaRenderSeasons(seasons) {
+                    var box = document.getElementById('fsDetSeasons');
                     var wrap = document.getElementById('fsDetEps');
                     if (!box || !wrap) return;
+                    if (!Array.isArray(seasons)) { var a=[]; for (var i=1;i<=seasons;i++) a.push(i); seasons=a; }
                     wrap.style.display = 'block';
                     box.innerHTML = '';
-                    for (var s = 1; s <= n; s++) {
-                        (function(season){
-                            var b = document.createElement('button');
-                            b.textContent = 'S' + season;
-                            b.style.cssText = 'background:' + (season === _fsDetailSeason ? 'var(--primary)' : 'rgba(225,29,46,0.08)') + ';border:1px solid rgba(225,29,46,0.35);color:' + (season === _fsDetailSeason ? '#000' : 'var(--primary)') + ';border-radius:16px;padding:6px 12px;font-size:0.68rem;font-weight:800;cursor:pointer;font-family:inherit;';
-                            b.onclick = function(){ _fsDetailSeason = season; _fsDetailEp = 1; fsCinemaRenderSeasons(n); fsCinemaLoadEpisodes(season); };
-                            box.appendChild(b);
-                        })(s);
-                    }
-                    if (eps) eps.innerHTML = '<div style="font-size:0.65rem;color:#B3A9A6;"><i class="fs-ico fs-ico-loader" aria-hidden="true"></i> Memuat episode...</div>';
+                    seasons.forEach(function(season){
+                        var b = document.createElement('button');
+                        b.textContent = season === 0 ? 'Spesial' : 'S' + season;
+                        b.setAttribute('data-season', season);
+                        b.style.cssText = 'background:' + (season === _fsDetailSeason ? 'var(--primary)' : 'rgba(225,29,46,0.08)') + ';border:1px solid rgba(225,29,46,0.35);color:' + (season === _fsDetailSeason ? '#000' : 'var(--primary)') + ';border-radius:16px;padding:6px 12px;font-size:0.68rem;font-weight:800;cursor:pointer;font-family:inherit;';
+                        b.onclick = function(){ _fsDetailSeason = season; _fsDetailEp = 1; fsCinemaRenderSeasons(seasons); };
+                        box.appendChild(b);
+                    });
                     fsCinemaLoadEpisodes(_fsDetailSeason);
                 }
                 function fsCinemaLoadEpisodes(season) {
                     var eps = document.getElementById('fsDetEpisodes');
                     if (!eps || !_fsDetailItem) return;
-                    // Daftar episode via Worker TMDB /season (bukan OMDb lagi).
-                    // Kalau item tidak punya tmdbId (favorit OMDb lama), tampilkan
-                    // 10 tombol seperti dulu — putar tetap jalan via imdbID.
-                    var _tid = _fsDetailItem.tmdbId || '';
-                    if (!_tid) {
+                    var token = _fsDetailToken;
+                    var paint = function(numbers){
+                        if (token !== _fsDetailToken || season !== _fsDetailSeason) return;
                         eps.innerHTML = '';
-                        for (var i0 = 1; i0 <= 10; i0++) {
-                            (function(ep){
-                                var b = document.createElement('button');
-                                b.textContent = 'E' + ep;
-                                b.style.cssText = 'background:' + (ep === _fsDetailEp ? 'var(--primary)' : 'rgba(225,29,46,0.08)') + ';border:1px solid rgba(225,29,46,0.35);color:' + (ep === _fsDetailEp ? '#000' : 'var(--primary)') + ';border-radius:16px;padding:6px 12px;font-size:0.68rem;font-weight:800;cursor:pointer;font-family:inherit;';
-                                b.onclick = function(){ _fsDetailEp = ep; fsCinemaLoadEpisodes(season); };
-                                eps.appendChild(b);
-                            })(i0);
-                        }
-                        return;
-                    }
-                    var u = FS_CINEMA_BASE + '/season?id=' + encodeURIComponent(_tid) + '&season=' + season;
-                    _fsFetchJson(u, 8000).then(function(d){
+                        if (!numbers.length) { eps.innerHTML = '<div style="font-size:0.65rem;color:#B3A9A6;">Tidak ada episode.</div>'; return; }
+                        numbers.forEach(function(ep){
+                            var b = document.createElement('button');
+                            b.textContent = 'E' + ep;
+                            b.setAttribute('data-episode', ep);
+                            b.style.cssText = 'background:' + (ep === _fsDetailEp ? 'var(--primary)' : 'rgba(225,29,46,0.08)') + ';border:1px solid rgba(225,29,46,0.35);color:' + (ep === _fsDetailEp ? '#000' : 'var(--primary)') + ';border-radius:16px;padding:6px 12px;font-size:0.68rem;font-weight:800;cursor:pointer;font-family:inherit;';
+                            b.onclick = function(){ _fsDetailSeason = season; _fsDetailEp = ep; fsCinemaPlayDetail(); };
+                            eps.appendChild(b);
+                        });
+                    };
+                    if (_fsDetailEpsBySeason) { paint(_fsDetailEpsBySeason[season] || []); return; }
+                    var tid = _fsDetailItem.tmdbId || '';
+                    if (!tid) { paint([]); return; }
+                    eps.innerHTML = '<div style="font-size:0.65rem;color:#B3A9A6;">Memuat episode...</div>';
+                    _fsFetchJson(FS_CINEMA_BASE + '/season?id=' + encodeURIComponent(tid) + '&season=' + season, 8000).then(function(d){
                         var list = (d && d.episodes) || [];
-                        eps.innerHTML = '';
-                        var count = list.length || 10;
-                        for (var i = 1; i <= count; i++) {
-                            (function(ep){
-                                var b = document.createElement('button');
-                                b.textContent = 'E' + ep;
-                                b.style.cssText = 'background:' + (ep === _fsDetailEp ? 'var(--primary)' : 'rgba(225,29,46,0.08)') + ';border:1px solid rgba(225,29,46,0.35);color:' + (ep === _fsDetailEp ? '#000' : 'var(--primary)') + ';border-radius:16px;padding:6px 12px;font-size:0.68rem;font-weight:800;cursor:pointer;font-family:inherit;';
-                                b.onclick = function(){ _fsDetailEp = ep; fsCinemaLoadEpisodes(season); };
-                                eps.appendChild(b);
-                            })(i);
-                        }
-                    }).catch(function(){
-                        eps.innerHTML = '';
-                        for (var i = 1; i <= 10; i++) {
-                            (function(ep){
-                                var b = document.createElement('button');
-                                b.textContent = 'E' + ep;
-                                b.style.cssText = 'background:rgba(225,29,46,0.08);border:1px solid rgba(225,29,46,0.35);color:var(--primary);border-radius:16px;padding:6px 12px;font-size:0.68rem;font-weight:800;cursor:pointer;font-family:inherit;';
-                                b.onclick = function(){ _fsDetailEp = ep; fsCinemaLoadEpisodes(season); };
-                                eps.appendChild(b);
-                            })(i);
-                        }
-                    });
+                        paint(list.map(function(x){ return x.episode_number; }).filter(function(x){ return x !== null && x !== undefined; }));
+                    }).catch(function(){ paint([]); });
                 }
                 fsContinueRender();
                 </script>
@@ -5756,7 +5765,7 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
 
         // v54.26: 25 channel Nasional Indonesia sama persis FS TV 1.0.20 (nama/urutan/status/webType dari FS-APP).
         // Browser tidak bisa menyet User-Agent/Referer: channel berheader khusus memakai embed/tautan resmi.
-        const TV1_NASIONAL = [{"no": 1, "name": "TVRI Nasional", "url": "https://ott-balancer.tvri.go.id/live/eds/Nasional/hls/Nasional.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "jalan", "statusLabel": "Jalan", "note": ""}, {"no": 2, "name": "RCTI", "url": "https://www.rctiplus.com/tv/rcti", "type": "page", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": "Browser tidak bisa set header RCTI+ dan embed RCTI gagal putar di website; tautan keluar resmi. Di APK rantai primary resmi -> alt IP publik -> alt2 refresh iptv-org."}, {"no": 3, "name": "SCTV", "url": "https://www.vidio.com/live/204-sctv-tv-stream", "type": "page", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": "Vidio melarang embed; tautan keluar resmi."}, {"no": 4, "name": "MNCTV", "url": "https://embed.rctiplus.com/live/mnctv/inewsid", "type": "iframe", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": "Embed sindikasi iNews seperti website sekarang (terbukti memutar di website 7 Des 2026); HLS langsung butuh header RCTI+ yang tidak bisa diset browser."}, {"no": 5, "name": "GTV (GlobalTV)", "url": "https://embed.rctiplus.com/live/gtv/inewsid", "type": "iframe", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": "Embed sindikasi iNews pola sama MNCTV; belum ada catatan bukti putar website."}, {"no": 6, "name": "Indosiar", "url": "", "type": "unavailable", "group": "Nasional Indonesia", "status": "unavailable", "statusLabel": "Belum tersedia", "note": "Belum ada stream publik yang jalan; tampil jujur belum tersedia."}, {"no": 7, "name": "Trans TV", "url": "https://live.cnbcindonesia.com/transtv/smil:transtv.smil/chunklist_b544100_sleng.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "jalan", "statusLabel": "Jalan", "note": ""}, {"no": 8, "name": "Trans7", "url": "https://live.cnbcindonesia.com/trans7/smil:trans7.smil/chunklist_b544100_sleng.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "jalan", "statusLabel": "Jalan", "note": ""}, {"no": 9, "name": "ANTV", "url": "", "type": "unavailable", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Belum bisa diputar di browser — menunggu bukti HP Indonesia", "note": "Satu-satunya kandidat publik (401 dari server uji luar Indonesia); http tidak bisa diputar dari halaman https website."}, {"no": 10, "name": "Kompas TV", "url": "https://geo.dailymotion.com/player.html?video=k46igSmSMGBIiWsXtWk", "type": "iframe", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": "Embed Dailymotion seperti website sekarang."}, {"no": 11, "name": "Metro TV", "url": "", "type": "unavailable", "group": "Nasional Indonesia", "status": "unavailable", "statusLabel": "Belum tersedia", "note": "Stream publik lagi mati di sumbernya; samakan label belum tersedia di website."}, {"no": 12, "name": "tvOne", "url": "https://op-group1-densxvisionhd-1.dens.tv/h/h40/01.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": ""}, {"no": 13, "name": "iNews", "url": "https://embed.rctiplus.com/live/inews/inewsid", "type": "iframe", "group": "Nasional Indonesia", "status": "jalan", "statusLabel": "Jalan", "note": "Segmen terbukti 206 dengan header RCTI+ di APK; di browser pakai embed sindikasi iNews."}, {"no": 14, "name": "RTV", "url": "https://rtvstream.rtv.co.id:4555/hls/rtv.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": ""}, {"no": 15, "name": "MDTV", "url": "https://op-flashcon-digdayahd-1.dens.tv/h/h223/index.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": "Pengganti NET. yang tutup 28 Feb 2025."}, {"no": 16, "name": "MOJI", "url": "https://op-flashcon-digdayahd-1.dens.tv/h/h207/01.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": ""}, {"no": 17, "name": "Nusantara TV", "url": "https://nusantaratv.siar.us/nusantaratv/live/playlist.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": ""}, {"no": 18, "name": "Garuda TV", "url": "", "type": "unavailable", "group": "Nasional Indonesia", "status": "unavailable", "statusLabel": "Belum tersedia", "note": "Stream publik lagi mati di sumbernya."}, {"no": 19, "name": "BTV", "url": "https://lnd0t3b922.tenbytecdn.com/ta-sg1/90369cf5-6ac2-411d-b3d0-15fae10a2e2c/master.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": ""}, {"no": 20, "name": "CNN Indonesia", "url": "https://video.detik.com/livecnn/smil:cnntv/chunklist_w268557525_b384000_sleng.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "jalan", "statusLabel": "Jalan", "note": ""}, {"no": 21, "name": "CNBC Indonesia", "url": "https://video.detik.com/livecnbc/smil:cnbctv/chunklist_w1279679883_b384000_sleng.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "jalan", "statusLabel": "Jalan", "note": ""}, {"no": 22, "name": "BeritaSatu", "url": "https://beritasatu.tv/playstream.php", "type": "iframe", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": "Primary bpmedia urutan pertama iptv-org; embed seperti website sekarang."}, {"no": 23, "name": "TVRI Sport", "url": "https://ott-balancer.tvri.go.id/live/eds/SportHD/hls/SportHD.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "jalan", "statusLabel": "Jalan", "note": ""}, {"no": 24, "name": "TVRI World", "url": "https://ott-balancer.tvri.go.id/live/eds/TVRIWorld/hls/TVRIWorld.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "jalan", "statusLabel": "Jalan", "note": ""}, {"no": 25, "name": "VTV", "url": "https://flv.intechmedia.net/live/ch107.m3u8", "type": "hls", "group": "Nasional Indonesia", "status": "geo-menunggu-bukti-HP", "statusLabel": "Menunggu bukti HP Indonesia", "note": ""}];
+        const TV1_NASIONAL = [{"no": 1, "name": "TVRI Nasional", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://ott-balancer.tvri.go.id/live/eds/Nasional/hls/Nasional.m3u8"}]}, {"no": 2, "name": "RCTI", "group": "Nasional Indonesia", "sources": [{"type": "page", "url": "https://www.rctiplus.com/tv/rcti"}]}, {"no": 3, "name": "SCTV", "group": "Nasional Indonesia", "sources": [{"type": "page", "url": "https://www.vidio.com/live/204-sctv-tv-stream"}]}, {"no": 4, "name": "MNCTV", "group": "Nasional Indonesia", "sources": [{"type": "iframe", "url": "https://embed.rctiplus.com/live/mnctv/inewsid"}, {"type": "page", "url": "https://www.rctiplus.com/tv/mnctv"}]}, {"no": 5, "name": "GTV (GlobalTV)", "group": "Nasional Indonesia", "sources": [{"type": "iframe", "url": "https://embed.rctiplus.com/live/gtv/inewsid"}, {"type": "page", "url": "https://www.rctiplus.com/tv/gtv"}]}, {"no": 6, "name": "Indosiar", "group": "Nasional Indonesia", "sources": [{"type": "page", "url": "https://www.vidio.com/live/205-indosiar-tv-stream"}]}, {"no": 7, "name": "Trans TV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://live.cnbcindonesia.com/transtv/smil:transtv.smil/chunklist_b544100_sleng.m3u8"}, {"type": "hls", "url": "https://live.cnnindonesia.com/transtv/smil:transtv/chunklist_w2685575259_b744100_sleng.m3u8"}]}, {"no": 8, "name": "Trans7", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://live.cnbcindonesia.com/trans7/smil:trans7.smil/chunklist_b544100_sleng.m3u8"}, {"type": "hls", "url": "https://live.cnnindonesia.com/trans7/smil:trans7/chunklist_w2685575259_b744100_sleng.m3u8"}]}, {"no": 9, "name": "ANTV", "group": "Nasional Indonesia", "sources": [{"type": "page", "url": "https://www.antvklik.com/"}]}, {"no": 10, "name": "Kompas TV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://op-flashcon-digdayahd-1.dens.tv/s/s104/index.m3u8"}, {"type": "iframe", "url": "https://geo.dailymotion.com/player.html?video=k46igSmSMGBIiWsXtWk"}]}, {"no": 11, "name": "Metro TV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://edge.medcom.id/live-edge/smil:metro.smil/playlist.m3u8"}, {"type": "page", "url": "https://www.metrotvnews.com/"}]}, {"no": 12, "name": "tvOne", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://op-group1-densxvisionhd-1.dens.tv/h/h40/01.m3u8"}]}, {"no": 13, "name": "iNews", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://cdn.pishow.tv/ott/live/411/master.m3u8"}, {"type": "iframe", "url": "https://embed.rctiplus.com/live/inews/inewsid"}]}, {"no": 14, "name": "RTV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://rtvstream.rtv.co.id:4555/hls/rtv.m3u8"}, {"type": "page", "url": "https://www.rtv.co.id/"}]}, {"no": 15, "name": "MDTV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://op-flashcon-digdayahd-1.dens.tv/h/h223/index.m3u8"}, {"type": "hls", "url": "https://op-flashcon-digdayahd-1.dens.tv/h/h223/02.m3u8"}]}, {"no": 16, "name": "MOJI", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://op-flashcon-digdayahd-1.dens.tv/h/h207/01.m3u8"}]}, {"no": 17, "name": "Nusantara TV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://nusantaratv.siar.us/nusantaratv/live/playlist.m3u8"}]}, {"no": 18, "name": "Garuda TV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://hgmtv.com:19360/garudatvlivestreaming/720p.m3u8"}, {"type": "page", "url": "https://garudatv.co.id/"}]}, {"no": 19, "name": "BTV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://lnd0t3b922.tenbytecdn.com/ta-sg1/90369cf5-6ac2-411d-b3d0-15fae10a2e2c/master.m3u8"}]}, {"no": 20, "name": "CNN Indonesia", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://video.detik.com/livecnn/smil:cnntv/chunklist_w268557525_b384000_sleng.m3u8"}]}, {"no": 21, "name": "CNBC Indonesia", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://video.detik.com/livecnbc/smil:cnbctv/chunklist_w1279679883_b384000_sleng.m3u8"}]}, {"no": 22, "name": "BeritaSatu", "group": "Nasional Indonesia", "sources": [{"type": "iframe", "url": "https://beritasatu.tv/playstream.php"}, {"type": "page", "url": "https://www.beritasatu.com/"}]}, {"no": 23, "name": "TVRI Sport", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://ott-balancer.tvri.go.id/live/eds/SportHD/hls/SportHD.m3u8"}]}, {"no": 24, "name": "TVRI World", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://ott-balancer.tvri.go.id/live/eds/TVRIWorld/hls/TVRIWorld.m3u8"}]}, {"no": 25, "name": "VTV", "group": "Nasional Indonesia", "sources": [{"type": "hls", "url": "https://flv.intechmedia.net/live/ch107.m3u8"}]}];
 
         // FS-TV-SPORT-FREE 23 Nov 2026 (perintah San: beIN + bola live gratis
         // tanpa login, seperti APK live bola). Daftar kurasi — BUKAN dari
@@ -5900,8 +5909,8 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
             tv1AllChannels = [];
 
             if (genre === 'nasional') {
-                tv1AllChannels = TV1_NASIONAL.map(ch => ({ no: ch.no, name: ch.name, url: ch.url, group: ch.group, type: ch.type, status: ch.status, statusLabel: ch.statusLabel, note: ch.note }));
-                status.textContent = `${tv1AllChannels.length} channel Nasional Indonesia — sama FS TV 1.0.20. Status tiap channel tertulis di kartunya.`;
+                tv1AllChannels = TV1_NASIONAL.map(ch => ({ no: ch.no, name: ch.name, group: ch.group, sources: ch.sources, url: (ch.sources[0]||{}).url || '', type: (ch.sources[0]||{}).type || 'hls' }));
+                status.textContent = `${tv1AllChannels.length} channel` ;
                 renderTv1Groups(tv1AllChannels);
                 return;
             }
@@ -5986,7 +5995,6 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
                     item.innerHTML = `
                         <div class="tv-tile-logo">${logoHtml}</div>
                         <div class="tv-tile-name">${esc(ch.name)}</div>
-                        ${ch.statusLabel ? `<div class="tv-tile-status" style="font-size:0.58rem;line-height:1.45;color:${ch.type==='unavailable' ? '#fca5a5' : '#B3A9A6'};margin-top:3px;overflow-wrap:anywhere;">${esc(ch.statusLabel)}</div>` : ''}
                     `;
                     body.appendChild(item);
                 });
@@ -6016,165 +6024,107 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
             renderTv1Groups(filtered);
         }
 
-        // Putar channel: iframe (embed page), hls (.m3u8 via hls.js/video), atau page (buka tab baru sbg fallback)
+
+        // v54.32: rantai putar TV — coba sumber berurutan, gagal pindah
+        // otomatis. Kartu bersih tanpa kata-kata; pesan hanya di player.
+        var _tvPlayToken = 0;
+        var _hlsLoading = null;
+        function _tvEnsureHls(cb) {
+            if (window.Hls && Hls.isSupported()) { cb(true); return; }
+            if (_hlsLoading) { _hlsLoading.push(cb); return; }
+            _hlsLoading = [cb];
+            var cdns = ['https://cdn.jsdelivr.net/npm/hls.js@1.4.12/dist/hls.min.js',
+                        'https://unpkg.com/hls.js@1.4.12/dist/hls.min.js'];
+            var i = 0;
+            var done = function(ok){ var q = _hlsLoading; _hlsLoading = null; q.forEach(function(f){ f(ok); }); };
+            var tryNext = function(){
+                if (window.Hls && Hls.isSupported()) { done(true); return; }
+                if (i >= cdns.length) { done(false); return; }
+                var sc = document.createElement('script');
+                sc.src = cdns[i++];
+                sc.onload = tryNext; sc.onerror = tryNext;
+                document.head.appendChild(sc);
+            };
+            tryNext();
+        }
         function playTv1Channel(ch, itemEl) {
             const iframe = document.getElementById('tvIframe');
             const video = document.getElementById('tv1Video');
             const overlay = document.getElementById('tvOverlay');
             const badge = document.getElementById('tvNowBadge');
             const badgeName = document.getElementById('tvBadgeName');
-
-            overlay.classList.add('hidden');
-            overlay.classList.remove('clickable');
+            const status = document.getElementById('tv1Status');
+            var token = ++_tvPlayToken;
+            var sources = (ch.sources && ch.sources.length) ? ch.sources.slice()
+                : [{ type: ch.type || (/\.m3u8(\?|$)/i.test(ch.url || '') ? 'hls' : 'iframe'), url: ch.url || '' }];
+            overlay.classList.add('hidden'); overlay.classList.remove('clickable');
             if (badge) badge.style.display = 'block';
             if (badgeName) badgeName.textContent = ch.name;
-
             var nowBar = document.getElementById('tvNowBar');
-            if (nowBar) { nowBar.style.display = 'block';
-                nowBar.innerHTML = (ch.type === 'unavailable'
-                    ? esc(ch.name) + ' &nbsp;·&nbsp; ' + esc(ch.statusLabel || 'Belum tersedia')
-                    : ch.type === 'page'
-                    ? esc(ch.name) + ' &nbsp;·&nbsp; streaming resmi di tab baru'
-                    : '🔴 LIVE &nbsp;·&nbsp; ' + esc(ch.name) + (ch.statusLabel ? ' &nbsp;·&nbsp; ' + esc(ch.statusLabel) : '')); }
-
+            if (nowBar) { nowBar.style.display = 'block'; nowBar.textContent = 'LIVE · ' + ch.name; }
             document.querySelectorAll('#tv1Groups .tv-tile').forEach(c => c.classList.remove('playing'));
             if (itemEl) itemEl.classList.add('playing');
-
             if (tv1Hls) { tv1Hls.destroy(); tv1Hls = null; }
-            video.onerror = null;
-            // FS-HARDEN: stream http:// -> coba https:// dulu (mixed content memblokir
-            // http di halaman https). Kalau https gagal total, fallback ke http:// aslinya.
-            var _tvOrigUrl = ch.url;
-            var _tvHttpsUrl = /^http:\/\//i.test(_tvOrigUrl) ? _tvOrigUrl.replace(/^http:\/\//i, 'https://') : null;
-            var _tvUrl = _tvHttpsUrl || _tvOrigUrl;
-            var _tvTriedHttp = false;
-            var _tvNativeFallback = function() {
-                if (_tvHttpsUrl && !_tvTriedHttp) {
-                    _tvTriedHttp = true;
-                    document.getElementById('tv1Status').textContent = '🔄 Coba fallback http:// untuk "' + ch.name + '"...';
-                    video.src = _tvOrigUrl;
-                    video.play().catch(function(){});
-                }
-            };
-
-            // FS-WEBSITE 2026-12-07 v53.14: RCTI jadi page (tautan keluar ke RCTI+) — embed RCTI+
-            // tidak terbukti memutar di situs (uji 07.17-07.20); keputusan San via FS-INTI.
-            // FS-WEBSITE 2026-12-07 v53.13: RCTI langsung ke RCTI+ (embed iNEWS gagal putar);
-            // SCTV type page (Vidio larang embed tanpa izin tertulis) -> tombol Buka Streaming.
-            // FS-WEBSITE 2026-12-07: channel embed HTML (RCTI/SCTV via iNEWS & Vidio, Kompas, Berita Satu)
-            // bukan stream .m3u8. Tanpa type, player mencoba memutarnya sebagai video dan gagal
-            // ("Tidak dapat memutar media"). Deteksi otomatis: URL non-stream tanpa type -> iframe.
-            if (!ch.type && !/\.m3u8(\?|$)/i.test(_tvUrl) && !/\.mp4(\?|$)/i.test(_tvUrl)) { ch.type = 'iframe'; }
-
-            if (ch.type === 'unavailable') {
-                video.style.display = 'none';
-                if (video.pause) video.pause();
-                iframe.style.display = 'none';
-                iframe.src = '';
-                overlay.classList.remove('hidden');
-                overlay.classList.remove('clickable');
-                overlay.innerHTML = `
-                    <div style="font-size:1.8rem;margin-bottom:10px;"><i class="fs-ico fs-ico-tv" aria-hidden="true"></i></div>
-                    <div style="font-size:0.78rem;color:var(--primary);font-weight:700;margin-bottom:6px;">${esc(ch.name)}</div>
-                    <div style="font-size:0.62rem;color:#B3A9A6;line-height:1.6;max-width:320px;margin:0 auto;">${esc(ch.statusLabel || 'Belum tersedia')}${ch.note ? '<br>' + esc(ch.note) : ''}</div>
-                `;
-                document.getElementById('tvPlayerWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
-                return;
-            }
-
-            if (ch.type === 'page') {
-                video.style.display = 'none';
-                iframe.style.display = 'none';
-                overlay.classList.remove('hidden');
-                overlay.classList.add('clickable'); // FS-WEBSITE v53.15: overlay harus bisa diklik (tombol Buka Streaming)
-                overlay.innerHTML = `
-                    <div style="font-size:1.8rem;margin-bottom:10px;"><i class="fs-ico fs-ico-globe" aria-hidden="true"></i></div>
-                    <div style="font-size:0.78rem;color:var(--primary);font-weight:700;margin-bottom:6px;">${ch.name}</div>
-                    <div style="font-size:0.62rem;color:#B3A9A6;margin-bottom:12px;line-height:1.6;max-width:340px;">Channel ini diputar di halaman resmi penyiarnya (browser tidak bisa menyet header khusus).${ch.note ? '<br>' + esc(ch.note) : ''}</div>
-                    <button onclick="window.open('${ch.url}', '_blank', 'noopener')" style="background:var(--primary);color:#000;border:none;padding:10px 20px;border-radius:8px;font-weight:700;font-size:0.8rem;cursor:pointer;"><i class="fs-ico fs-ico-play" aria-hidden="true"></i> Buka Streaming</button>
-                `;
-                document.getElementById('tvPlayerWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
-                return;
-            }
-
-            if (ch.type === 'iframe') {
-                video.style.display = 'none';
-                if (video.pause) video.pause();
-                iframe.style.display = 'block';
-                iframe.src = _tvUrl;
-                document.getElementById('tvPlayerWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
-                return;
-            }
-
-            // hls / direct video stream
-            iframe.style.display = 'none';
-            iframe.src = '';
-            video.style.display = 'block';
-
-            // Cek apakah HLS.js berhasil dimuat
-            if (_tvUrl.toLowerCase().includes('.m3u8') && window._hlsJsFailed) {
-                if (window._showHlsWarning) window._showHlsWarning(ch.name);
-                overlay.classList.remove('hidden');
-                overlay.classList.add('clickable'); // FS-WEBSITE v53.15: tombol Refresh di overlay harus bisa diklik
-                overlay.innerHTML = '<div style="font-size:1.5rem;margin-bottom:8px;"><i class="fs-ico fs-ico-alert" aria-hidden="true"></i></div>' +
-                    '<div style="font-size:0.75rem;color:#fca5a5;font-weight:700;margin-bottom:6px;">HLS.js Tidak Tersedia</div>' +
-                    '<div style="font-size:0.62rem;color:#B3A9A6;line-height:1.6;margin-bottom:10px;">Library streaming gagal dimuat dari CDN.<br>Coba matikan AdBlock / VPN, lalu refresh.</div>' +
-                    '<button onclick="location.reload()" style="background:rgba(248,113,113,0.2);border:1px solid rgba(248,113,113,0.4);color:#fca5a5;padding:8px 16px;border-radius:8px;font-size:0.72rem;cursor:pointer;font-weight:700;"><i class="fs-ico fs-ico-refresh" aria-hidden="true"></i> Refresh Halaman</button>';
-                video.style.display = 'none';
-                document.getElementById('tvPlayerWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
-                return;
-            }
-
-            if (_tvUrl.toLowerCase().includes('.m3u8') && window.Hls && Hls.isSupported()) {
-                let _hlsRetry = 0;
-                const _maxRetry = 3;
-
-                function _hlsLoad(url) {
-                    if (tv1Hls) { tv1Hls.destroy(); tv1Hls = null; }
-                    tv1Hls = new Hls({ enableWorker: true, lowLatencyMode: true });
-                    tv1Hls.loadSource(url);
-                    tv1Hls.attachMedia(video);
-                    tv1Hls.on(Hls.Events.MANIFEST_PARSED, () => {
-                        _hlsRetry = 0;
-                        document.getElementById('tv1Status').textContent = `▶ Memutar: ${ch.name}`;
-                        video.play().catch(() => {});
-                    });
-                    tv1Hls.on(Hls.Events.ERROR, (event, data) => {
-                        if (data.fatal) {
-                            _hlsRetry++;
-                            if (_hlsRetry <= _maxRetry) {
-                                document.getElementById('tv1Status').textContent =
-                                    `🔄 Retry ${_hlsRetry}/${_maxRetry} untuk "${ch.name}"...`;
-                                setTimeout(() => _hlsLoad(url), 2000 * _hlsRetry);
-                            } else if (_tvHttpsUrl && !_tvTriedHttp) {
-                                _tvTriedHttp = true;
-                                _hlsRetry = 0;
-                                document.getElementById('tv1Status').textContent =
-                                    `🔄 Coba fallback http:// untuk "${ch.name}"...`;
-                                _hlsLoad(_tvOrigUrl);
-                            } else {
-                                document.getElementById('tv1Status').innerHTML =
-                                    `<i class="fs-ico fs-ico-alert" aria-hidden="true"></i> <b>"${ch.name}"</b> gagal setelah ${_maxRetry}x retry. Stream offline / link mati.` +
-                                    ` <button onclick="laporkanChannelMati('${ch.name.replace(/'/g,"\\'")}','${url}')"}` +
-                                    `style="margin-left:8px;background:rgba(248,113,113,0.15);border:1px solid rgba(248,113,113,0.4);` +
-                                    `color:#f87171;font-size:0.68rem;padding:4px 10px;border-radius:8px;cursor:pointer;font-family:inherit;">` +
-                                    `<i class="fs-ico fs-ico-megaphone" aria-hidden="true"></i> Laporkan Channel Mati</button>`;
-                            }
-                        }
-                    });
-                }
-                _hlsLoad(_tvUrl);
-            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-                video.onerror = _tvNativeFallback;
-                video.src = _tvUrl;
-                video.play().catch(() => {});
-            } else {
-                video.onerror = _tvNativeFallback;
-                video.src = _tvUrl;
-                video.play().catch(() => {});
-            }
-
+            video.onerror = null; video.onplaying = null;
             document.getElementById('tvPlayerWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (status) status.textContent = 'Memuat ' + ch.name + '...';
+            var idx = 0;
+            function showPage(url) {
+                video.style.display = 'none'; if (video.pause) video.pause();
+                iframe.style.display = 'none'; iframe.src = '';
+                overlay.classList.remove('hidden'); overlay.classList.add('clickable');
+                overlay.innerHTML = '<div style="font-size:0.85rem;color:#fff;font-weight:800;margin-bottom:12px;">' + esc(ch.name) + '</div>'
+                    + (url ? '<button id="tvOpenOfficial" style="background:var(--primary);color:#000;border:none;padding:12px 22px;border-radius:10px;font-weight:800;font-size:0.85rem;cursor:pointer;font-family:inherit;">Buka Streaming</button>'
+                           : '<div style="font-size:0.72rem;color:#B3A9A6;">Belum bisa diputar.</div>');
+                var b = document.getElementById('tvOpenOfficial');
+                if (b) b.onclick = function(){ window.open(url, '_blank', 'noopener'); };
+                if (status) status.textContent = ch.name;
+            }
+            function next() {
+                if (token !== _tvPlayToken) return;
+                if (idx >= sources.length) { showPage(''); return; }
+                var src = sources[idx++];
+                if (!src.url) { next(); return; }
+                if (src.type === 'page') { showPage(src.url); return; }
+                if (src.type === 'iframe') {
+                    video.style.display = 'none'; if (video.pause) video.pause();
+                    iframe.style.display = 'block';
+                    var loaded = false;
+                    iframe.onload = function(){ loaded = true; if (status) status.textContent = 'Memutar: ' + ch.name; };
+                    iframe.src = src.url;
+                    setTimeout(function(){ if (token === _tvPlayToken && !loaded) next(); }, 9000);
+                    return;
+                }
+                // HLS langsung, tanpa iklan sisipan player.
+                iframe.style.display = 'none'; iframe.src = '';
+                video.style.display = 'block';
+                video.muted = true; video.setAttribute('muted', '');
+                var settled = false;
+                var fail = function(){ if (!settled && token === _tvPlayToken) { settled = true; if (tv1Hls) { tv1Hls.destroy(); tv1Hls = null; } next(); } };
+                var ok = function(){ if (token === _tvPlayToken) { settled = true; if (status) status.textContent = 'Memutar: ' + ch.name; } };
+                video.onplaying = ok;
+                setTimeout(function(){ if (!settled) fail(); }, 10000);
+                var native = video.canPlayType('application/vnd.apple.mpegurl');
+                var startNative = function(){
+                    video.onerror = fail;
+                    video.src = src.url;
+                    var pr = video.play(); if (pr && pr.catch) pr.catch(function(){});
+                };
+                if (native && /Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Android/.test(navigator.userAgent)) { startNative(); return; }
+                _tvEnsureHls(function(has){
+                    if (token !== _tvPlayToken || settled) return;
+                    if (!has) { if (native) startNative(); else fail(); return; }
+                    if (tv1Hls) { tv1Hls.destroy(); tv1Hls = null; }
+                    tv1Hls = new Hls({ enableWorker: true, lowLatencyMode: true, manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 8000, fragLoadingTimeOut: 10000 });
+                    tv1Hls.loadSource(src.url);
+                    tv1Hls.attachMedia(video);
+                    tv1Hls.on(Hls.Events.MANIFEST_PARSED, function(){
+                        var pr = video.play(); if (pr && pr.catch) pr.catch(function(){});
+                    });
+                    tv1Hls.on(Hls.Events.ERROR, function(ev, data){ if (data && data.fatal) fail(); });
+                });
+            }
+            next();
         }
 
         // --- Tab "URL Saya": pengunjung input link sendiri lalu langsung ditonton ---
