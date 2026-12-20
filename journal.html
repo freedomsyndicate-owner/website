@@ -1442,6 +1442,7 @@
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fs-v6.css?v=6">
+<style>/* v54.18: sidebar Journal punya sistem sendiri (lebar 0<->320px); jangan ikut transform drawer fs-v6 yang membuatnya tetap di luar layar di HP */#mySidebar{transform:none;height:auto;max-height:none}#mySidebar .fs-side-top,#mySidebar .fs-side-profile,#mySidebar .fs-side-search{display:none}</style>
 </head>
 <body>
     <div id="sb-overlay" onclick="toggleNav()"></div>
@@ -2556,7 +2557,7 @@
         <!-- ===================== FSX ADD-ON TABS ===================== -->
         <!-- BERANDA -->
         <div id="home-tab" class="tab-content"><div class="inner-padding">
-            <div class="hm-hero"><div class="fsb-aurora" aria-hidden="true"><span></span><span></span><span></span></div><div class="hm-av" id="hm-av">FS</div><div style="flex:1;min-width:0"><b id="hm-name">Halo!</b><small id="hm-mail"></small><br><span class="hm-badge free" id="hm-badge">MEMUAT…</span></div><button class="fsx-btn" onclick="FSX.go('account2-tab')"> aria-label="Pengaturan akun"<i class="fs-ico fs-ico-gear" aria-hidden="true"></i></button><div class="hm-live" id="hm-live">Memuat info sesi…</div></div>
+            <div class="hm-hero"><div class="fsb-aurora" aria-hidden="true"><span></span><span></span><span></span></div><div class="hm-av" id="hm-av">FS</div><div style="flex:1;min-width:0"><b id="hm-name">Halo!</b><small id="hm-mail"></small><br><span class="hm-badge free" id="hm-badge">MEMUAT…</span></div><button class="fsx-btn" onclick="FSX.go('account2-tab')" aria-label="Pengaturan akun"><i class="fs-ico fs-ico-gear" aria-hidden="true"></i></button><div class="hm-live" id="hm-live">Memuat info sesi…</div></div>
 
             <div class="hm-rec"><small style="font-family:Orbitron;font-size:12px;letter-spacing:1.5px;color:var(--muted)">TRACK RECORD JURNAL KAMU</small>
                 <div class="big" id="hm-pnl">$0.00</div>
@@ -2872,8 +2873,8 @@
         let sidebarOpen = false;
         function toggleNav() {
             const sidebar = document.getElementById("mySidebar");
-            if (!sidebarOpen) { sidebar.style.width = "min(320px, 88vw)"; sidebarOpen = true; }
-            else { sidebar.style.width = "0"; sidebarOpen = false; }
+            if (!sidebarOpen) { sidebar.style.width = "min(320px, 88vw)"; sidebar.classList.add('active'); sidebarOpen = true; }
+            else { sidebar.style.width = "0"; sidebar.classList.remove('active'); sidebarOpen = false; }
             document.body.classList.toggle('sb-open', sidebarOpen);
         }
         // FS FIX: ketuk link di sidebar langsung menutup sidebar (biar tidak menutupi konten)
@@ -4526,7 +4527,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
             const c = document.createElement('div');
             c.className = 'tw' + (def.wide ? ' wide' : '') + (def.full ? ' full' : '') + (inst.c ? ' collapsed' : '');
             c.dataset.id = inst.id; c.dataset.type = inst.type; c._inst = inst; c._board = board;
-            c.innerHTML = `<div class="tw-head"><span class="tw-grip" title="Geser untuk pindah">⠿</span><span class="tw-title">${def.i ? def.i + ' ' : ''}${esc(def.t)}</span><button class="tw-hb col" title="Ciutkan">${inst.c ? '▾' : '▴'}</button>${board.remove ? '<button class="tw-hb x" title="Hapus widget"> aria-label="Hapus widget"<i class="fs-ico fs-ico-x" aria-hidden="true"></i></button>' : ''}</div><div class="tw-body" style="${def.h ? 'height:' + def.h + 'px' : ''}"><div class="tw-load">MEMUAT…</div></div>`;
+            c.innerHTML = `<div class="tw-head"><span class="tw-grip" title="Geser untuk pindah">⠿</span><span class="tw-title">${def.i ? def.i + ' ' : ''}${esc(def.t)}</span><button class="tw-hb col" title="Ciutkan">${inst.c ? '▾' : '▴'}</button>${board.remove ? '<button class="tw-hb x" title="Hapus widget" aria-label="Hapus widget"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button>' : ''}</div><div class="tw-body" style="${def.h ? 'height:' + def.h + 'px' : ''}"><div class="tw-load">MEMUAT…</div></div>`;
             if (board.remove) $('.x', c).onclick = () => removeWidget(inst.id);
             $('.col', c).onclick = e => { inst.c = !inst.c; c.classList.toggle('collapsed', inst.c); e.currentTarget.textContent = inst.c ? '▾' : '▴'; board.save(); };
             bindDrag(c, board);
@@ -4880,7 +4881,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 let fbNote = false; // true bila jawaban terakhir lewat fallback Pollinations (LLM7 penuh)
                 const provider = () => ls.get(K_PV, fsOn() ? 'fs' : 'poll');
                 const customUrl = () => (window.FS_AI_ENDPOINT || ls.get(K_EP, '') || '').trim();
-                body.innerHTML = `<div style="display:flex;justify-content:flex-end;gap:2px;padding:4px 8px;border-bottom:1px solid var(--border)"><button class="tw-hb" data-a="cfg" title="Pengaturan AI"> aria-label="Pengaturan AI"<i class="fs-ico fs-ico-gear" aria-hidden="true"></i></button><button class="tw-hb" data-a="reset" title="Mulai ulang">↻</button></div>
+                body.innerHTML = `<div style="display:flex;justify-content:flex-end;gap:2px;padding:4px 8px;border-bottom:1px solid var(--border)"><button class="tw-hb" data-a="cfg" title="Pengaturan AI" aria-label="Pengaturan AI"><i class="fs-ico fs-ico-gear" aria-hidden="true"></i></button><button class="tw-hb" data-a="reset" title="Mulai ulang">↻</button></div>
                 <div class="cf" style="display:none;padding:10px 12px;border-bottom:1px solid var(--border)">
                     <div class="tw-note" style="margin:0 0 8px;color:#FF3347;border:1px solid rgba(225,29,46,0.35);background:rgba(225,29,46,0.08);border-radius:8px;padding:8px 10px;"><b>Keamanan kunci:</b> API key yang kamu tempel hanya tersimpan di browser HP/komputer kamu sendiri, tidak dikirim ke server FS. Jangan tempel kunci milik orang lain, dan hapus jika sudah tidak dipakai. Paling aman: pakai <b>Freedom AI (gratis, tanpa key)</b>.</div>
                     <label class="tw-lbl">Sumber AI</label>
@@ -4893,7 +4894,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border)"><input class="tw-in ai-sym" placeholder="BTCUSDT" title="Simbol Binance: BTCUSDT, ETHUSDT, PAXGUSDT (proxy emas)" style="width:100px;font-size:12px"><select class="tw-sel ai-tf" style="width:68px"><option>15m</option><option>1h</option><option>4h</option><option>1d</option></select><label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px"><input type="checkbox" class="ai-cm" checked>Data live</label><label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px"><input type="checkbox" class="ai-cj">Jurnal</label></div>
                 <div class="ai-log"></div>
                 <div class="ai-sug">${['Analisa trend saat ini', 'Support & resistance key level', 'Review Jurnal Saya', 'Risiko yang perlu diperhatikan'].map(s => `<button><i class="fs-ico fs-ico-sparkles" aria-hidden="true"></i> ${s}</button>`).join('')}</div>
-                <div class="ai-in"><label class="ai-ph">Photo<input type="file" accept="image/*" style="display:none"></label><input class="tw-in" placeholder="Tanya apa saja…" style="font-size:14px"><button class="ai-send"> aria-label="Kirim pesan"<i class="fs-ico fs-ico-arrow-right" aria-hidden="true"></i></button></div>`;
+                <div class="ai-in"><label class="ai-ph">Photo<input type="file" accept="image/*" style="display:none"></label><input class="tw-in" placeholder="Tanya apa saja…" style="font-size:14px"><button class="ai-send" aria-label="Kirim pesan"><i class="fs-ico fs-ico-arrow-right" aria-hidden="true"></i></button></div>`;
                 const log = $('.ai-log', body), inp = $('.ai-in .tw-in', body);
                 const eSym = $('.ai-sym', body), eTf = $('.ai-tf', body), eCm = $('.ai-cm', body), eCj = $('.ai-cj', body); let ctx = '';
                 eSym.value = ls.get('fs_ai_sym', 'BTCUSDT'); eTf.value = ls.get('fs_ai_tf', '1h');
@@ -5467,7 +5468,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                 function board() {
                     return Object.keys(RNAME).map(k => {
                         const L = rules[k], on = L.filter(r => r.on).length;
-                        return `<div class="tr-cat ${k} ${shut[k] ? 'shut' : ''}"><div class="tr-ch" data-s="${k}"><span class="dot"></span>${RNAME[k]}<span class="sp"></span><span class="ct">${on}/${L.length}</span><span class="cv">⌃</span></div><div class="tr-cb">${L.map(r => editing === r.id ? `<div class="tr-form"><textarea data-e="${r.id}" rows="2">${esc(r.t)}</textarea><div class="bt"><button class="ok" data-es="${k}|${r.id}">Simpan</button><button class="no" data-ec="1">Batal</button></div></div>` : `<div class="tr-it ${r.on ? '' : 'off'}"><button class="tr-tg ${r.on ? 'on' : ''}" data-t="${k}|${r.id}">${r.on ? '✓' : ''}</button><span class="tx">${esc(r.t)}</span><button class="tr-ib" data-ed="${r.id}"> aria-label="Ubah transaksi"<i class="fs-ico fs-ico-edit" aria-hidden="true"></i></button><button class="tr-ib d" data-d="${k}|${r.id}"> aria-label="Hapus transaksi"<i class="fs-ico fs-ico-x" aria-hidden="true"></i></button></div>`).join('')}
+                        return `<div class="tr-cat ${k} ${shut[k] ? 'shut' : ''}"><div class="tr-ch" data-s="${k}"><span class="dot"></span>${RNAME[k]}<span class="sp"></span><span class="ct">${on}/${L.length}</span><span class="cv">⌃</span></div><div class="tr-cb">${L.map(r => editing === r.id ? `<div class="tr-form"><textarea data-e="${r.id}" rows="2">${esc(r.t)}</textarea><div class="bt"><button class="ok" data-es="${k}|${r.id}">Simpan</button><button class="no" data-ec="1">Batal</button></div></div>` : `<div class="tr-it ${r.on ? '' : 'off'}"><button class="tr-tg ${r.on ? 'on' : ''}" data-t="${k}|${r.id}">${r.on ? '✓' : ''}</button><span class="tx">${esc(r.t)}</span><button class="tr-ib" data-ed="${r.id}" aria-label="Ubah transaksi"><i class="fs-ico fs-ico-edit" aria-hidden="true"></i></button><button class="tr-ib d" data-d="${k}|${r.id}" aria-label="Hapus transaksi"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button></div>`).join('')}
                         ${adding === k ? `<div class="tr-form"><textarea id="tr-new" rows="2" placeholder="Tulis rule… (Enter untuk simpan)"></textarea><div class="bt"><button class="ok" data-as="${k}">Tambah</button><button class="no" data-ac="1">Batal</button></div></div>` : `<div class="tr-add" data-a="${k}"><i class="fs-ico fs-ico-plus" aria-hidden="true"></i> Add rule</div>`}</div></div>`;
                     }).join('');
                 }
@@ -5477,7 +5478,7 @@ const FREE_TABS=['home-tab','account2-tab','vip-tab','donasi-tab','community-tab
                     let h = `<div class="pc-top"><span>${done ? 'Selesai' : 'Step ' + (st.i + 1) + ' / ' + n}</span><b>${pass} lulus</b></div><div class="pc-bar"><i style="width:${Math.round(st.res.length / n * 100)}%"></i></div><div class="pc-start"><i class="fs-ico fs-ico-play" aria-hidden="true"></i> START</div><div class="pc-line ${st.i > 0 ? 'on' : ''}"></div>`;
                     F.forEach((r, i) => {
                         const cls = i < st.res.length ? (st.res[i] ? 'ok' : 'bad') : i === st.i ? 'cur' : '';
-                        h += `<div class="pc-step ${cls}"><span class="pc-n">${cls === 'ok' ? '✓' : cls === 'bad' ? '✕' : i + 1}</span><span class="pc-cat ${r.k}">${r.k[0].toUpperCase() + r.k.slice(1)}</span><span class="pc-tx">${esc(r.t)}</span><button class="pc-b ${cls === 'ok' ? 'on-ok' : ''}" data-p="1"> aria-label="Sesuai rencana"<i class="fs-ico fs-ico-check" aria-hidden="true"></i></button><button class="pc-b ${cls === 'bad' ? 'on-bad' : ''}" data-p="0"> aria-label="Tidak sesuai rencana"<i class="fs-ico fs-ico-x" aria-hidden="true"></i></button></div>${i < n - 1 ? `<div class="pc-line ${i < st.res.length ? 'on' : ''}"></div>` : ''}`;
+                        h += `<div class="pc-step ${cls}"><span class="pc-n">${cls === 'ok' ? '✓' : cls === 'bad' ? '✕' : i + 1}</span><span class="pc-cat ${r.k}">${r.k[0].toUpperCase() + r.k.slice(1)}</span><span class="pc-tx">${esc(r.t)}</span><button class="pc-b ${cls === 'ok' ? 'on-ok' : ''}" data-p="1" aria-label="Sesuai rencana"><i class="fs-ico fs-ico-check" aria-hidden="true"></i></button><button class="pc-b ${cls === 'bad' ? 'on-bad' : ''}" data-p="0" aria-label="Tidak sesuai rencana"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button></div>${i < n - 1 ? `<div class="pc-line ${i < st.res.length ? 'on' : ''}"></div>` : ''}`;
                     });
                     if (done) { const ok = pass === n; h += `<div class="pc-verdict ${ok ? 'ok' : 'bad'}">${ok ? '<b>Semua rule terpenuhi.</b><br>Setup valid, eksekusi sesuai rencana.' : '<b>' + (n - pass) + ' rule belum terpenuhi.</b><br>Jangan entry sampai semua rule lulus.'}</div>`; }
                     return h;

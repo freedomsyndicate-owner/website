@@ -28,7 +28,8 @@
 // SPLASH v54.15 17 Des 2026: fs-v24 -> fs-v25 (durasi opening 5 detik).
 // SIDEBAR+SPLASH v54.16 17 Des 2026: fs-v25 -> fs-v26.
 // POPUP v54.17 17 Des 2026: fs-v26 -> fs-v27 (popup tengah transparan FS).
-var FS_CACHE = 'fs-v27';
+// JOURNAL v54.18 20 Des 2026: fs-v27 -> fs-v28 (sidebar Journal tampil lagi di HP + teks aria-label bocor dibersihkan).
+var FS_CACHE = 'fs-v28';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/trading.html', '/lainnya.html', '/garapan.html', '/journal.html',
