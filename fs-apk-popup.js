@@ -1,7 +1,7 @@
-/* FS APK install popup v54.20 — muncul sesuai halaman website.
+/* FS APK install popup v54.29 dua jalan — muncul sesuai halaman website.
    Versi/tautan HANYA dari config resmi per aplikasi; tidak ada fallback basi.
    Config gagal/kosong -> popup tidak menawarkan unduhan.
-   Pasang: <script src="fs-apk-popup.js?v=4" defer></script> sebelum </body>. */
+   Pasang: <script src="fs-apk-popup.js?v=5" defer></script> sebelum </body>. */
 (function () {
   'use strict';
   var CONFIG_BASE = 'https://freedomsyndicatecloud-default-rtdb.firebaseio.com/config/panel/';
@@ -41,7 +41,8 @@
     }
     var gated = cfg.updateDonationRequired === true;
     return { state: 'ready', version: cfg.latestVersion,
-             url: (gated && key) ? 'update.html?app=' + key : cfg.apkUrl,
+             url: cfg.apkUrl,
+             updateUrl: key ? 'update.html?app=' + key : null,
              donationGate: gated };
   }
 
@@ -80,16 +81,22 @@
     }
     var maintenance = d.state === 'maintenance';
     var gateNote = (!maintenance && d.donationGate)
-      ? '<div style="font-size:12px;color:rgba(255,255,255,.72);margin-top:8px;line-height:1.55">Aplikasi ini memakai gerbang donasi update, jadi tombol di bawah menuju halaman update, bukan tautan APK langsung.</div>' : '';
+      ? '<div style="font-size:12px;color:rgba(255,255,255,.72);margin-top:8px;line-height:1.55">Pengguna baru unduh gratis. Sudah punya versi lama? Update lewat gerbang donasi di halaman update.</div>' : '';
+    var btnMain = 'display:block;text-align:center;background:linear-gradient(90deg,#E11D2E,#c40f22);color:#fff;font-weight:800;text-decoration:none;' +
+      'padding:13px;border-radius:13px;font-size:15px;box-shadow:0 10px 26px rgba(225,29,46,.42),inset 0 1px 0 rgba(255,255,255,.28)';
+    var btnAlt = 'display:block;text-align:center;background:rgba(255,255,255,.06);color:#fff;font-weight:700;text-decoration:none;' +
+      'padding:13px;border-radius:13px;font-size:14px;border:1px solid rgba(255,255,255,.22)';
+    var btnLater = '<button id="fs-apk-later" style="width:100%;background:transparent;color:rgba(255,255,255,.75);' +
+      'border:0;padding:6px;border-radius:13px;font-size:14px;cursor:pointer;font-family:inherit">Nanti</button>';
     var actions = maintenance
       ? '<button id="fs-apk-later" style="flex:1;text-align:center;background:rgba(255,255,255,.08);color:#fff;font-weight:800;' +
         'padding:13px;border-radius:13px;font-size:15px;border:1px solid rgba(255,255,255,.2);cursor:pointer;font-family:inherit">Mengerti</button>'
-      : '<a id="fs-apk-install" href="' + esc(d.url) + '" rel="noopener" style="flex:1;text-align:center;' +
-        'background:linear-gradient(90deg,#E11D2E,#c40f22);color:#fff;font-weight:800;text-decoration:none;' +
-        'padding:13px;border-radius:13px;font-size:15px;box-shadow:0 10px 26px rgba(225,29,46,.42),inset 0 1px 0 rgba(255,255,255,.28)">' + (d.donationGate ? 'Unduh lewat gerbang donasi' : 'Install Sekarang') + '</a>' +
-        '<button id="fs-apk-later" style="flex:0 0 auto;background:rgba(255,255,255,.06);' +
-        'color:#fff;border:1px solid rgba(255,255,255,.18);padding:13px 18px;border-radius:13px;' +
-        'font-size:14px;cursor:pointer;font-family:inherit">Nanti</button>';
+      : '<div style="flex:1;display:flex;flex-direction:column;gap:10px;min-width:0">' +
+        '<a id="fs-apk-install" href="' + esc(d.url) + '" rel="noopener" style="' + btnMain + '">' +
+          (d.donationGate ? 'Unduh gratis \u2014 pengguna baru' : 'Install Sekarang') + '</a>' +
+        (d.updateUrl ? '<a id="fs-apk-update" href="' + esc(d.updateUrl) + '" style="' + btnAlt + '">' +
+          (d.donationGate ? 'Update dari versi lama \u2014 gerbang donasi' : 'Info update') + '</a>' : '') +
+        btnLater + '</div>';
     wrap.innerHTML =
       '<div style="position:relative;width:100%;max-width:420px;box-sizing:border-box;border-radius:24px;padding:22px 20px 20px;' +
         'background:linear-gradient(165deg,rgba(255,255,255,.10),rgba(16,10,11,.72) 45%,rgba(225,29,46,.10));' +
@@ -121,6 +128,8 @@
     if (later) later.onclick = function () { snooze(key, 0.25); close(); };
     var install = document.getElementById('fs-apk-install');
     if (install) install.onclick = function () { snooze(key, 30); };
+    var upd = document.getElementById('fs-apk-update');
+    if (upd) upd.onclick = function () { snooze(key, 30); };
   }
 
   function fetchConfig(key) {
