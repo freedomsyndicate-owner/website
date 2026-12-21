@@ -163,7 +163,7 @@ function _fsFetchJson(url, ms) {
     <link rel="stylesheet" href="fs-bento.css?v=v54">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fs-v6.css?v=7">
-</head>
+<style>.fs-apk-shot{margin:0;width:132px;flex:0 0 132px}.fs-apk-shot img{width:132px;height:264px;object-fit:cover;object-position:top;border-radius:18px;border:1px solid rgba(255,255,255,.16);display:block}.fs-apk-shot figcaption{font-size:10px;line-height:1.35;color:#B3A9A6;margin-top:6px}.fs-apk-shot-empty{height:264px;border:1px dashed rgba(255,255,255,.25);border-radius:18px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;color:#B3A9A6;font-size:11px;line-height:1.5;box-sizing:border-box}</style></head>
 <body>
     <header class="topbar"><button class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu"><i class="fs-ico fs-ico-menu" aria-hidden="true"></i></button><span class="topbar-title">FREEDOM <b>SYNDICATE</b></span><button class="topbar-ai" onclick="location.href='ai.html'"><i class="fs-ico fs-ico-robot" aria-hidden="true"></i> <span class="tb-lbl">Agent Ai</span></button></header>
 
@@ -192,7 +192,7 @@ function _fsFetchJson(url, ms) {
             <li><button onclick="openTab('tools', this)" class="active-tab"><i class="fs-ico fs-ico-tools" aria-hidden="true"></i> Tools</button></li>
             <li><button onclick="openTab('download', this)"><i class="fs-ico fs-ico-download" aria-hidden="true"></i> Download App</button></li>
             <li class="side-label">LAINNYA</li>
-            <li><button onclick="location.href='lainnya.html#mod'"><i class="fs-ico fs-ico-phone" aria-hidden="true"></i> Aplikasi Mod</button></li>
+            <li><button onclick="openTab('cloud', this)"><i class="fs-ico fs-ico-download" aria-hidden="true"></i> Cloud</button></li>
         </ul>
     </nav>
 
@@ -1352,6 +1352,15 @@ fsIpCheck();
             </script>
         </div>
 
+<div id="cloud" class="tab-content" style="padding:14px 14px 24px;">
+<div class="tab-head fsb-section"><div class="tab-kicker">Freedom Syndicate</div><h3>FS CLOUD</h3><p>Foto, video, dan dokumen tersimpan di Telegram kamu sendiri. Folder jadi galeri, Brankas terenkripsi, kunci PIN.</p></div>
+<div style="display:flex;gap:16px;align-items:flex-start">
+<div class="fs-apk-shot fs-apk-shot-empty"><span>Foto isi aplikasi menyusul dari FS-APP</span></div>
+<ul class="fs-apk-feats" style="text-align:left"><li>Simpan di Telegram sendiri</li><li>Folder jadi galeri</li><li>Brankas terenkripsi</li><li>Kunci PIN</li></ul></div>
+<p class="fs-apk-status" id="fsCloudVer">Memeriksa config resmi…</p>
+<div class="fs-apk-actions" id="fsCloudAct"></div>
+<script>fetch('https://freedomsyndicatecloud-default-rtdb.firebaseio.com/config/panel/cloud.json',{cache:'no-store'}).then(r=>r.json()).then(c=>{document.getElementById('fsCloudVer').textContent='FS CLOUD v'+c.latestVersion;document.getElementById('fsCloudAct').innerHTML='<a class="fs-apk-btn" href="'+c.apkUrl+'">Download FS CLOUD v'+c.latestVersion+'</a>'}).catch(()=>{document.getElementById('fsCloudVer').textContent='Versi terbaru belum diumumkan'});</script>
+</div>
 <div id="download" class="tab-content">
             <div class="tab-head fsb-section"><div class="tab-kicker">Freedom Syndicate</div><h3>DOWNLOAD APP</h3><p>Aplikasi resmi Freedom Syndicate untuk Android. Versi dan tautan unduh dibaca langsung dari config resmi, jadi selalu mengikuti rilis terbaru.</p></div>
             <style>
@@ -1484,11 +1493,11 @@ $('fs39-chunk-go').onclick=function(){var gb=parseFloat($('fs39-chunk-gb').value
               'use strict';
               var CONFIG_BASE='https://freedomsyndicatecloud-default-rtdb.firebaseio.com/config/panel/';
               var APPS=[
-                {key:'tradeview',feats:['Chart 11 tipe · 109 indikator','26 alat gambar','Live Signal & Micin Radar','Journal, backtest, paper trading','Alert harga & tren'],web:'fstradeview.html',name:'FS TradeView',icon:'fs-ico-trending-up',desc:'Chart, watchlist, dan analisa trading langsung dari HP.'},
+                {key:'tradeview',shot:'apk-foto-tradeview.jpg',shotAlt:'Foto asli isi aplikasi FS TradeView',feats:['Chart 11 tipe · 109 indikator','26 alat gambar','Live Signal & Micin Radar','Journal, backtest, paper trading','Alert harga & tren'],web:'fstradeview.html',name:'FS TradeView',icon:'fs-ico-trending-up',desc:'Chart, watchlist, dan analisa trading langsung dari HP.'},
                 {key:'music',feats:['Putar lagu penuh','Playlist & unduhan offline','Sleep timer & tempo','Statistik dengar'],web:'hiburan.html#musik',name:'FS MUSIC',icon:'fs-ico-music',desc:'Musik favorit, playlist, dan unduhan offline dari HP.'},
                 {key:'tv',feats:['25 channel Nasional','TV Indonesia & dunia','Favorit & terakhir ditonton','Mode anak + PIN'],web:'hiburan.html#tvchannel',name:'FS TV',icon:'fs-ico-tv',desc:'Nonton TV Indonesia dan dunia langsung dari HP, ringan dan cepat.'},
                 {key:'agent',feats:['31 provider AI, banyak akun','Tiap akun terpisah sesinya','Broadcast & Memori Bersama','Monitor, Sesi, backup, kunci'],web:'ai.html',name:'FS AGENT',icon:'fs-ico-robot',desc:'Agen AI Freedom Syndicate dalam satu aplikasi Android.'},
-                {key:'game',feats:['Kuis Jepang N5–N1','Duel Cepat 10 soal','Shiritori & teman lokal','Sertifikat simulasi latihan'],web:'game.html',name:'FS GAME',icon:'fs-ico-gamepad',desc:'Game Freedom Syndicate langsung dari HP.'},
+                {key:'game',shot:'apk-foto-game.jpg',shotAlt:'Render desain v4 FS GAME, belum screenshot APK asli',feats:['Kuis Jepang N5–N1','Duel Cepat 10 soal','Shiritori & teman lokal','Sertifikat simulasi latihan'],web:'game.html',name:'FS GAME',icon:'fs-ico-gamepad',desc:'Game Freedom Syndicate langsung dari HP.'},
                 {key:'cloud',feats:['Simpan di Telegram sendiri','Folder jadi galeri','Brankas terenkripsi','Kunci PIN'],web:'tools.html#download',name:'FS CLOUD',svg:"<svg viewBox='0 0 48 48' width='30' height='30' aria-hidden='true'><g fill='none' stroke='#E11D2E' stroke-width='4' stroke-linecap='round'><path d='M24 4a20 20 0 0 1 17.3 10'/><path d='M44 24a20 20 0 0 1-10 17.3'/><path d='M24 44A20 20 0 0 1 6.7 34'/><path d='M4 24A20 20 0 0 1 14 6.7'/></g><path d='M17 33h15a6 6 0 0 0 .8-11.9A9 9 0 0 0 15.4 24 5.5 5.5 0 0 0 17 33z' fill='#fff'/></svg>",desc:'Foto, video, dan dokumen tersimpan di Telegram kamu sendiri. Folder jadi galeri, Brankas terenkripsi, kunci PIN.'}
               ];
               var grid=document.getElementById('fsApkGrid');
@@ -1520,7 +1529,7 @@ $('fs39-chunk-go').onclick=function(){var gb=parseFloat($('fs39-chunk-gb').value
                   '<span class="fs-apk-ver" data-ver>Memuat versi&hellip;</span>'+
                   '</div></div>'+
                   '<p class="fs-apk-desc">'+esc(app.desc)+'</p>'+
-                  '<div class="fs-apk-preview"><div class="fs-apk-phone" aria-hidden="true"><img src="icon-512.png?v=54.11" alt=""><div class="ph-ico">'+(app.svg||'<i class="fs-ico '+app.icon+'"></i>')+'</div><div class="ph-name">'+esc(app.name)+'</div><div class="ph-bar red"></div><div class="ph-bar"></div><div class="ph-bar"></div></div>'+
+                  '<div class="fs-apk-preview">'+(app.shot?'<figure class="fs-apk-shot"><img src="'+app.shot+'" alt="'+esc(app.shotAlt)+'"><figcaption>'+esc(app.shotAlt)+'</figcaption></figure>':'<div class="fs-apk-shot fs-apk-shot-empty"><span>Foto isi aplikasi menyusul dari FS-APP</span></div>')+
                   '<ul class="fs-apk-feats">'+(app.feats||[]).map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul></div>'+
                   '<p class="fs-apk-status" data-status>Memeriksa config resmi&hellip;</p>'+
                   '<p class="fs-apk-announce" data-announce hidden></p>'+
