@@ -45,11 +45,12 @@
 // BERANDA v54.42 21 Des 2026: fs-v51 -> fs-v52 (dashboard fs-dash dibuang dari Beranda saja, hero manifesto paling atas).
 // TICKER v54.43 21 Des 2026: fs-v52 -> fs-v53 (tulisan berjalan pengumuman Beranda).
 // DASHBOARD v54.45 21 Des 2026: fs-v54 -> fs-v55 (dashboard fs-dash dihapus dari semua tab, perintah Asep).
+// UNDANGAN v54.46 21 Des 2026: fs-v55 -> fs-v56 (contoh undangan digital undangan.html masuk shell).
 // BROKER LOCK v54.44 21 Des 2026: fs-v53 -> fs-v54 (eksekusi order live dikunci ulang menunggu San langsung).
-var FS_CACHE = 'fs-v55';
+var FS_CACHE = 'fs-v56';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
-  '/ai.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=6', '/lainnya.html', '/garapan.html', '/journal.html',
+  '/ai.html', '/undangan.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=6', '/lainnya.html', '/garapan.html', '/journal.html',
   '/style.css', '/fs-v49.css', '/fs-v49.js', '/tv.js', '/manifest.webmanifest', '/manifest.json', '/icon-192.png?v=54.11', '/icon-512.png?v=54.11',
   '/icon-maskable-512.png?v=54.11', '/apple-touch-icon.png?v=54.11'
 ];
