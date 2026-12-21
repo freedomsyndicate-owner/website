@@ -1,0 +1,23 @@
+name: Combine APK 1.3.1
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  combine:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Combine and upload
+        run: |
+          set -eux
+          gh release download game-v1.3.1 -R freedomsyndicate-owner/website -p 'FS-GAME-1.3.1.apk.part-*'
+          ls -l FS-GAME-1.3.1.apk.part-*
+          cat FS-GAME-1.3.1.apk.part-00 FS-GAME-1.3.1.apk.part-01 FS-GAME-1.3.1.apk.part-02 > FS-GAME-1.3.1.apk
+          test "$(stat -c%s FS-GAME-1.3.1.apk)" = "186494860"
+          echo "82f8d134e9f380342cab00f04c678f041081e465ec45e6686c63807ad8a2e328  FS-GAME-1.3.1.apk" | sha256sum -c -
+          gh release upload game-v1.3.1 FS-GAME-1.3.1.apk -R freedomsyndicate-owner/website --clobber
+          gh release delete-asset game-v1.3.1 FS-GAME-1.3.1.apk.part-00 -R freedomsyndicate-owner/website --yes
+          gh release delete-asset game-v1.3.1 FS-GAME-1.3.1.apk.part-01 -R freedomsyndicate-owner/website --yes
+          gh release delete-asset game-v1.3.1 FS-GAME-1.3.1.apk.part-02 -R freedomsyndicate-owner/website --yes
