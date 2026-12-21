@@ -46,8 +46,9 @@
 // TICKER v54.43 21 Des 2026: fs-v52 -> fs-v53 (tulisan berjalan pengumuman Beranda).
 // DASHBOARD v54.45 21 Des 2026: fs-v54 -> fs-v55 (dashboard fs-dash dihapus dari semua tab, perintah Asep).
 // UNDANGAN v54.46 21 Des 2026: fs-v55 -> fs-v56 (contoh undangan digital undangan.html masuk shell).
+// UNDANGAN v54.47 21 Des 2026: fs-v56 -> fs-v57 (nama tamu bawaan sampul netral Bapak/Ibu/Saudara/i kecuali ?to=).
 // BROKER LOCK v54.44 21 Des 2026: fs-v53 -> fs-v54 (eksekusi order live dikunci ulang menunggu San langsung).
-var FS_CACHE = 'fs-v56';
+var FS_CACHE = 'fs-v57';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/undangan.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=6', '/lainnya.html', '/garapan.html', '/journal.html',

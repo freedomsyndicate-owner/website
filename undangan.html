@@ -162,8 +162,8 @@ footer .fs{color:#f7ead9}
     </svg>
     <h1>Aruna <span class="amp">&amp;</span> Bima</h1>
     <p class="date">Sabtu · 20 Februari 2027</p>
-    <p class="guest">Kepada Yth. Bapak/Ibu/Saudara/i
-      <b id="guestName">Tamu Undangan</b>
+    <p class="guest">Kepada Yth.
+      <b id="guestName">Bapak/Ibu/Saudara/i</b>
       di tempat</p>
     <button class="btn" id="openBtn" type="button">Buka Undangan</button>
   </div>
@@ -361,9 +361,9 @@ footer .fs{color:#f7ead9}
   "use strict";
   var $ = function(id){ return document.getElementById(id); };
 
-  /* nama tamu dari ?to= */
+  /* nama tamu dari ?to=, tanpa parameter tetap netral Bapak/Ibu/Saudara/i */
   try{
-    var to = new URLSearchParams(location.search).get("to");
+    var to = (new URLSearchParams(location.search).get("to") || "").trim();
     if(to) $("guestName").textContent = to.slice(0,60);
   }catch(e){}
 
