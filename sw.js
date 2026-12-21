@@ -46,10 +46,11 @@
 // TICKER v54.43 21 Des 2026: fs-v52 -> fs-v53 (tulisan berjalan pengumuman Beranda).
 // DASHBOARD v54.45 21 Des 2026: fs-v54 -> fs-v55 (dashboard fs-dash dihapus dari semua tab, perintah Asep).
 // UNDANGAN v54.46 21 Des 2026: fs-v55 -> fs-v56 (contoh undangan digital undangan.html masuk shell).
+// CLOUD UNLIMITED v54.49 22 Des 2026: fs-v58 -> fs-v59 (Cloud Unlimited di atas, galeri foto APK, penjelasan perinci).
 // FOTO APK+CLOUD v54.48 22 Des 2026: fs-v57 -> fs-v58 (foto isi APK, Aplikasi Mod dihapus, tab Cloud).
 // UNDANGAN v54.47 21 Des 2026: fs-v56 -> fs-v57 (nama tamu bawaan sampul netral Bapak/Ibu/Saudara/i kecuali ?to=).
 // BROKER LOCK v54.44 21 Des 2026: fs-v53 -> fs-v54 (eksekusi order live dikunci ulang menunggu San langsung).
-var FS_CACHE = 'fs-v58';
+var FS_CACHE = 'fs-v59';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/undangan.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=6', '/lainnya.html', '/garapan.html', '/journal.html',
