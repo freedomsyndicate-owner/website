@@ -8,16 +8,16 @@
     <!-- FS-HARDEN: Content-Security-Policy (permisif, situs memakai inline script + stream http; jangan tambah upgrade-insecure-requests karena akan mematikan channel http) -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: http: data: blob:; script-src 'self' https: blob: 'unsafe-inline' 'unsafe-eval'; style-src 'self' https: 'unsafe-inline'; img-src 'self' https: http: data: blob:; connect-src 'self' https: http: wss: ws:; font-src 'self' https: data:; media-src 'self' https: http: blob: data:; frame-src https: http:; object-src 'none'; base-uri 'self'">
     <title>Freedom Syndicate | Agent Ai</title>
-    <meta name="description" content="Agent Ai Freedom Syndicate: login pakai akun AI pilihanmu, multi-akun seperti FS AGENT.">
+    <meta name="description" content="Agent Ai Freedom Syndicate: unduh aplikasi FS AGENT untuk login banyak akun AI pilihanmu.">
     <meta property="og:title" content="Freedom Syndicate | Agent Ai">
-    <meta property="og:description" content="Agent Ai Freedom Syndicate: login pakai akun AI pilihanmu, multi-akun seperti FS AGENT.">
+    <meta property="og:description" content="Agent Ai Freedom Syndicate: unduh aplikasi FS AGENT untuk login banyak akun AI pilihanmu.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://freedomsyndicate.my.id/ai.html">
     <meta name="keywords" content="agent ai, multi akun ai, fs agent">
     <meta property="og:image" content="https://freedomsyndicate.my.id/icon-512.png?v=54.11">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Freedom Syndicate | Agent Ai">
-    <meta name="twitter:description" content="Agent Ai Freedom Syndicate: login pakai akun AI pilihanmu, multi-akun seperti FS AGENT.">
+    <meta name="twitter:description" content="Agent Ai Freedom Syndicate: unduh aplikasi FS AGENT untuk login banyak akun AI pilihanmu.">
     <link rel="canonical" href="https://freedomsyndicate.my.id/ai.html">
 
     <script>
@@ -245,441 +245,75 @@ function _fsFetchJson(url, ms) {
 
 <div id="chatai" class="tab-content active">
 <style>
-.fsa{max-width:980px;margin:0 auto;padding:14px;color:#fff;font-family:inherit}
-.fsa-head{display:flex;gap:12px;align-items:center;margin:8px 0 14px}.fsa-head img{width:54px;height:54px;border-radius:16px}
-.fsa-title{font-size:26px;font-weight:900}.fsa-sub{color:rgba(255,255,255,.72);font-size:13px;line-height:1.5}
-.fsa-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}.fsa-tab{flex:1 0 auto;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-weight:800;cursor:pointer}
-.fsa-tab.on{background:linear-gradient(90deg,#E11D2E,#c40f22);border-color:transparent}
-.fsa-pane{display:none}.fsa-pane.on{display:block}
-.fsa-card{background:linear-gradient(165deg,rgba(255,255,255,.08),rgba(16,10,11,.78));border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px;margin:12px 0}
-.fsa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.fsa-prov{text-align:left;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff;cursor:pointer;font-weight:800}
-.fsa-prov small{display:block;color:rgba(255,255,255,.65);font-weight:600;margin-top:4px}
-.fsa input,.fsa select,.fsa textarea{width:100%;box-sizing:border-box;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.45);color:#fff;margin:5px 0 10px;font-family:inherit}
-.fsa label{font-size:12px;font-weight:800;color:rgba(255,255,255,.8)}
-.fsa-btn{padding:11px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font-weight:800;cursor:pointer;margin:4px 4px 4px 0}
-.fsa-btn.red{background:linear-gradient(90deg,#E11D2E,#c40f22);border-color:transparent}
-.fsa-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.fsa-dot{width:14px;height:14px;border-radius:50%;flex:none}
-.fsa-chat{min-height:300px;max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:6px}
-.fsa-msg{max-width:88%;padding:11px 13px;border-radius:16px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
-.fsa-msg.user{align-self:flex-end;background:#E11D2E}.fsa-msg.ai{align-self:flex-start;background:rgba(255,255,255,.09)}
-.fsa-msg.err{align-self:flex-start;background:rgba(225,29,46,.16);border:1px solid rgba(225,29,46,.5)}
-.fsa-note{font-size:12.5px;color:rgba(255,255,255,.7);line-height:1.6}
-.fsa-lock{position:fixed;inset:0;background:rgba(5,4,5,.96);z-index:9999;display:none;align-items:center;justify-content:center;padding:20px}
-.fsa-lock.on{display:flex}.fsa-lock .fsa-card{width:min(380px,100%)}
-@media(max-width:480px){.fsa{padding:10px}.fsa-title{font-size:22px}.fsa-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}}
-/* v54.39 darurat tata letak Agent Ai: override global yang menengahkan/menimpa */
 .main-wrapper{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))!important}
 .fs-hero-title{display:none!important}
-#fsAgent{text-align:left!important;max-width:980px;margin:0 auto;padding:18px 16px 8px;box-sizing:border-box}
-#fsAgent *{box-sizing:border-box}
-#fsAgent .fsa-head{display:flex;align-items:center;gap:14px;margin:4px 0 16px;padding:16px;border:1px solid rgba(225,29,46,.35);border-radius:22px;background:linear-gradient(150deg,rgba(225,29,46,.16),rgba(255,255,255,.04) 55%,rgba(0,0,0,.35));text-align:left}
-#fsAgent .fsa-head img{width:56px;height:56px;flex:0 0 56px;border-radius:16px;object-fit:cover}
-#fsAgent .fsa-title{font-size:28px;line-height:1.1;letter-spacing:.2px}
-#fsAgent .fsa-sub{margin-top:5px;font-size:13.5px}
-#fsAgent .fsa-tabs{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 12px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-#fsAgent .fsa-tabs::-webkit-scrollbar{display:none}
-#fsAgent .fsa-tab{flex:0 0 auto;scroll-snap-align:start;min-height:46px;padding:11px 18px;white-space:nowrap}
-#fsAgent .fsa-card{margin:0 0 14px;padding:16px;text-align:left}
-#fsAgent .fsa-card>b{display:block;font-size:16px;margin-bottom:10px}
-#fsAgent .fsa-chat{min-height:118px;max-height:46dvh;padding:4px 2px 10px}
-#fsAgent .fsa-msg{text-align:left;font-size:14.5px}
-#fsAgent .fsa-composer{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:flex-end;gap:8px;margin-top:10px;padding:8px;border:1px solid rgba(255,255,255,.18);border-radius:18px;background:rgba(13,10,11,.94);backdrop-filter:blur(16px);box-shadow:0 16px 42px rgba(0,0,0,.55)}
-#fsAgent .fsa-composer textarea{flex:1;min-width:0;margin:0;min-height:46px;max-height:110px;resize:vertical}
-#fsAgent .fsa-composer .fsa-btn{flex:0 0 auto;margin:0;min-height:46px}
-#fsAgent .fsa-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-#fsAgent .fsa-actions .fsa-btn{margin:0}
-#fsAgent label{display:block;margin:12px 0 6px}
-#fsAgent input,#fsAgent select,#fsAgent textarea{margin:0 0 4px;min-height:46px;font-size:15px}
-#fsAgent input[type=color]{padding:4px;height:46px}
-#fsAgent .fsa-grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px;margin-top:12px}
-#fsAgent .fsa-prov{min-height:64px;text-align:left}
-#fsAgent .fs-sync{margin:18px 0 4px;padding:16px;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:rgba(255,255,255,.04);text-align:left}
-#fsAgent .fs-sync nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-#fsAgent .fs-sync nav a{display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;border:1px solid rgba(255,255,255,.2);border-radius:999px;color:#fff!important;text-decoration:none;font-weight:800;font-size:13px;background:rgba(255,255,255,.06)}
-#fsAgent .fs-sync nav a.fs-sync-main{background:linear-gradient(90deg,#E11D2E,#c40f22);border-color:transparent}
-body .fs-footer{margin-bottom:0}
-@media(max-width:480px){#fsAgent{padding:12px 12px 4px}#fsAgent .fsa-head{padding:14px;gap:12px}#fsAgent .fsa-head img{width:48px;height:48px;flex-basis:48px}#fsAgent .fsa-title{font-size:24px}#fsAgent .fsa-card{padding:14px}#fsAgent .fsa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#fsAgent .fsa-composer{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
-
-
-#fsAgent .fsa-dash-greet{font-size:22px;font-weight:900;line-height:1.2}
-#fsAgent .fsa-dash-date{color:rgba(255,255,255,.68);font-size:13px;margin-top:4px}
-#fsAgent .fsa-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
-#fsAgent .fsa-stat{padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.13);background:linear-gradient(160deg,rgba(225,29,46,.18),rgba(255,255,255,.04))}
-#fsAgent .fsa-stat b{display:block;font-size:26px;line-height:1}
-#fsAgent .fsa-stat span{display:block;margin-top:6px;font-size:12px;color:rgba(255,255,255,.72);font-weight:700}
-#fsAgent .fsa-dash-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}
-#fsAgent .fsa-task{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}
-#fsAgent .fsa-task i{flex:0 0 auto;width:10px;height:10px;margin-top:5px;border-radius:50%;background:#E11D2E;box-shadow:0 0 10px rgba(225,29,46,.8)}
-#fsAgent .fsa-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:12px}
-#fsAgent .fsa-cal b{color:rgba(255,255,255,.55);padding:5px 0}
-#fsAgent .fsa-cal span{padding:7px 0;border-radius:9px;background:rgba(255,255,255,.04)}
-#fsAgent .fsa-cal span.today{background:#E11D2E;color:#fff;font-weight:900}
-#fsAgent .fsa-cal span.empty{background:transparent}
-@media(max-width:640px){#fsAgent .fsa-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#fsAgent .fsa-dash-grid{grid-template-columns:1fr}}
+.fsa-dl{max-width:760px;margin:0 auto;padding:22px 16px 10px;color:#fff;text-align:left;box-sizing:border-box}
+.fsa-dl *{box-sizing:border-box}
+.fsa-dl-card{padding:26px 22px;border:1px solid rgba(225,29,46,.38);border-radius:24px;background:linear-gradient(155deg,rgba(225,29,46,.18),rgba(255,255,255,.04) 55%,rgba(0,0,0,.4));box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.fsa-dl-head{display:flex;align-items:center;gap:16px}
+.fsa-dl-head img{width:64px;height:64px;flex:0 0 64px;border-radius:18px;object-fit:cover}
+.fsa-dl h1{margin:0;font-size:32px;line-height:1.1;font-weight:900}
+.fsa-dl-ver{margin-top:6px;color:rgba(255,255,255,.72);font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.fsa-dl p{margin:18px 0 0;font-size:15.5px;line-height:1.65;color:rgba(255,255,255,.88)}
+.fsa-dl ul{margin:18px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fsa-dl li{padding:12px 14px;border:1px solid rgba(255,255,255,.13);border-radius:14px;background:rgba(255,255,255,.045);font-size:13.5px;font-weight:700;line-height:1.45}
+.fsa-dl-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.fsa-dl-btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:13px 22px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff!important;text-decoration:none;font-weight:900;font-size:15px;cursor:pointer;font-family:inherit}
+.fsa-dl-btn.red{background:linear-gradient(90deg,#E11D2E,#c40f22);border-color:transparent;box-shadow:0 12px 30px rgba(225,29,46,.35)}
+.fsa-dl-note{margin-top:14px;font-size:13px;line-height:1.6;color:rgba(255,255,255,.68)}
+@media(max-width:560px){.fsa-dl{padding:14px 12px 6px}.fsa-dl-card{padding:20px 16px}.fsa-dl h1{font-size:26px}.fsa-dl-head img{width:52px;height:52px;flex-basis:52px}.fsa-dl ul{grid-template-columns:1fr}.fsa-dl-btn{flex:1 1 100%}}
 </style>
-<div class="fsa" id="fsAgent">
-  <div class="fsa-head"><img src="icon-512.png?v=54.11" alt="Logo Freedom Syndicate"><div>
-    <div class="fsa-title">Agent Ai</div>
-    <div class="fsa-sub">Login pakai akun AI yang kamu pilih, seperti FS AGENT di APK. Label akun dan memori tersimpan hanya di browser ini.</div>
-  </div></div>
-  <div class="fsa-tabs" role="tablist">
-    <button class="fsa-tab on" data-pane="agen">Akun</button><button class="fsa-tab" data-pane="monitor">Monitor</button>
-    <button class="fsa-tab" data-pane="memori">Memori</button><button class="fsa-tab" data-pane="sesi">Sesi</button>
-    <button class="fsa-tab" data-pane="bangunkan">Bangunkan Semua</button><button class="fsa-tab" data-pane="pengaturan">Pengaturan</button>
+<section class="fsa-dl" aria-label="Agent Ai">
+  <div class="fsa-dl-card">
+    <div class="fsa-dl-head"><img src="icon-512.png?v=54.11" alt="Logo Freedom Syndicate"><div>
+      <h1>Agent Ai</h1>
+      <div class="fsa-dl-ver" id="fsaDlVer">FS AGENT</div>
+    </div></div>
+    <p>Login AI pilihanmu hanya bisa jalan penuh di aplikasi FS AGENT. Di website provider mengunci tampilan, jadi unduh aplikasinya untuk pakai Agent Ai tanpa batas tab.</p>
+    <p>FS AGENT adalah aplikasi login banyak akun AI pilihan sendiri dalam satu tempat — 31 provider, tiap akun terpisah sesinya. Ada Broadcast, Memori Bersama, Monitor dan Sesi, backup akun, dan kunci aplikasi. Di website ini tidak bisa, karena provider mengunci tampilan dan sesi loginnya; pakai aplikasinya.</p>
+    <ul>
+      <li>31 provider AI, banyak akun</li>
+      <li>Tiap akun terpisah sesinya</li>
+      <li>Broadcast ke banyak akun</li>
+      <li>Memori Bersama antar akun</li>
+      <li>Monitor dan Sesi</li>
+      <li>Backup dan kunci aplikasi</li>
+    </ul>
+    <div class="fsa-dl-act" id="fsaDlAct"><span class="fsa-dl-note">Memuat tautan unduhan…</span></div>
+    <div class="fsa-dl-note" id="fsaDlNote"></div>
   </div>
-
-  <section class="fsa-pane on" id="pane-agen">
-    <div class="fsa-card" id="fsaStageCard">
-      <div class="fsa-row"><b style="flex:1" id="fsaStageTitle">Pilih akun AI untuk login</b><span class="fsa-note" id="fsaActiveLabel">Belum ada akun aktif</span></div>
-      <p class="fsa-note" id="fsaStageNote">Pilih provider di bawah, buat label akun, lalu login dengan akun AI milikmu sendiri di halaman resmi provider. FS tidak punya form password provider dan tidak menyimpan kredensialmu.</p>
-      <div id="fsaEmbedWrap" style="display:none;margin-top:12px">
-        <iframe id="fsaEmbed" title="Login provider resmi" style="width:100%;height:min(68dvh,640px);border:1px solid rgba(255,255,255,.18);border-radius:16px;background:#fff" referrerpolicy="no-referrer"></iframe>
-        <p class="fsa-note" id="fsaEmbedNote"></p>
-      </div>
-      <div class="fsa-actions"><button class="fsa-btn red" id="fsaOpenOfficial" disabled>Buka halaman login resmi</button>
-      <div class="fsa-actions"><a class="fsa-btn" href="fs-agent-extension.zip" download style="text-decoration:none">Unduh extension FS Agent</a>
-      <span class="fsa-note">Pasang di Chrome/Edge desktop: unzip, buka chrome://extensions, nyalakan Developer mode, Load unpacked, pilih folder hasil unzip. Di HP tidak bisa extension — pakai aplikasi FS AGENT.</span></div>
-      <span class="fsa-note" id="fsaExtNote">Provider yang mengunci tampilan di dalam tab dibuka di jendela resmi dari tombol ini. Bila extension pendamping FS Agent terpasang, tombol membuka hub extension.</span></div>
-      <div id="fsaApiChat" style="display:none;margin-top:14px">
-        <b>Chat akun API saya</b>
-        <div class="fsa-chat" id="fsaChat" aria-live="polite"></div>
-        <div class="fsa-composer"><textarea id="fsaInput" rows="1" placeholder="Tulis pesan ke akun API saya..."></textarea>
-        <button class="fsa-btn red" id="fsaSend">Kirim</button></div>
-        <div class="fsa-actions"><button class="fsa-btn" id="fsaClear">Hapus obrolan</button>
-        <span class="fsa-note" id="fsaStatus"></span></div>
-      </div>
-    </div>
-    <div class="fsa-card"><b>Akun saya</b><div id="fsaAccounts"></div>
-      <div class="fsa-row"><button class="fsa-btn" id="fsaWake">Bangunkan Semua</button>
-      <button class="fsa-btn" id="fsaBroadcastBtn">Broadcast</button></div>
-      <div id="fsaWakeOut" class="fsa-note"></div>
-      <div id="fsaBroadcast" style="display:none">
-        <label>Pesan broadcast</label><textarea id="fsaBcText" rows="3"></textarea>
-        <div id="fsaBcList"></div><div id="fsaBcPreview" class="fsa-note"></div>
-        <button class="fsa-btn" id="fsaBcPreviewBtn">Pratinjau</button>
-        <button class="fsa-btn red" id="fsaBcSend" disabled>Kirim setelah konfirmasi</button>
-        <div id="fsaBcOut" class="fsa-note"></div>
-      </div>
-    </div>
-    <div class="fsa-card"><b>Tambah agen / akun</b>
-      <p class="fsa-note">Pilih provider. Login akunmu sendiri hanya di situs resmi provider di tab baru — FS tidak punya form password provider dan tidak menyimpan kredensial provider. Atau pakai API key milikmu sendiri, terenkripsi di browser ini.</p>
-      <input id="fsaProvSearch" placeholder="Cari provider...">
-      <div class="fsa-grid" id="fsaProviders"></div>
-      <div id="fsaAddForm" style="display:none;margin-top:12px">
-        <b id="fsaAddTitle"></b>
-        <label>Label akun</label><input id="fsaLabel" placeholder="Contoh: Akun utama">
-        <label>Warna aksen</label><input id="fsaColor" type="color" value="#E11D2E">
-        <label>Cara pakai</label><select id="fsaMode"><option value="web">Situs resmi provider (tab baru)</option><option value="api">API key saya sendiri</option></select>
-        <div id="fsaApiFields" style="display:none">
-          <label>Format API</label><select id="fsaFormat"><option value="openai">OpenAI-compatible</option><option value="gemini">Gemini</option><option value="claude">Claude</option></select>
-          <label>Alamat API (endpoint)</label><input id="fsaEndpoint" placeholder="https://...">
-          <label>Model</label><input id="fsaModel" placeholder="nama model">
-          <label>API key saya</label><input id="fsaKey" type="password" autocomplete="off">
-          <label>Passphrase enkripsi kunci (di browser ini saja)</label><input id="fsaPass" type="password" autocomplete="off">
-        </div>
-        <div id="fsaCustomFields" style="display:none"><label>Alamat web agen kustom</label><input id="fsaCustomUrl" placeholder="https://..."></div>
-        <button class="fsa-btn red" id="fsaSaveAccount">Simpan akun</button>
-        <span class="fsa-note" id="fsaAddOut"></span>
-      </div>
-    </div>
-  </section>
-
-  <section class="fsa-pane" id="pane-monitor"><div id="fsaMonitor"></div></section>
-
-  <section class="fsa-pane" id="pane-memori"><div class="fsa-card"><b>Memori Bersama</b>
-    <p class="fsa-note">Rooms dan dokumen tersimpan lokal di browser ini. AI tidak membacanya otomatis — hanya bila kamu mengirimnya sebagai konteks.</p>
-    <input id="fsaMemSearch" placeholder="Cari memori / dokumen...">
-    <label>Nama room</label><input id="fsaRoomName"><button class="fsa-btn red" id="fsaRoomAdd">Buat room</button>
-    <label>Room tujuan dokumen</label><select id="fsaDocRoom"></select>
-    <label>Judul dokumen</label><input id="fsaDocTitle"><label>Isi dokumen / memori</label><textarea id="fsaDocBody" rows="4"></textarea>
-    <button class="fsa-btn red" id="fsaDocAdd">Simpan dokumen</button>
-    <div id="fsaMemory"></div></div></section>
-
-  <section class="fsa-pane" id="pane-sesi"><div class="fsa-card"><b>Sesi</b>
-    <p class="fsa-note">Di website, sesi login provider tetap di situs resmi provider pada tab browsermu; isolasi cookie per akun dan tab hangat khusus aplikasi HP. Di sini daftar akun lokal dan terakhir dibuka.</p>
-    <div id="fsaSessions"></div></div></section>
-
-  <section class="fsa-pane" id="pane-bangunkan"><div class="fsa-card"><b>Bangunkan Semua</b>
-    <p class="fsa-note">Membuka halaman resmi akun web satu per satu di jendela browsermu supaya sesi loginmu tetap hidup. Isolasi cookie per akun seperti APK hanya bisa di aplikasi HP; di website sesi mengikuti browser ini.</p>
-    <button class="fsa-btn red" id="fsaWake2">Bangunkan Sekarang</button><div id="fsaWakeOut2" class="fsa-note"></div></div></section>
-
-  <section class="fsa-pane" id="pane-pengaturan"><div class="fsa-card"><b>Pengaturan</b>
-    <div id="fsaPro" class="fsa-note"></div>
-    <label>Loop Bangunkan (menit, hanya selama halaman terbuka)</label><input id="fsaLoopMin" type="number" min="1" value="30">
-    <button class="fsa-btn" id="fsaLoopBtn">Mulai loop lokal</button><span class="fsa-note" id="fsaLoopOut"></span>
-    <hr><b>Cadangkan / Pulihkan lokal</b><br>
-    <button class="fsa-btn" id="fsaBackup">Unduh cadangan JSON</button>
-    <label>Pulihkan dari JSON</label><input id="fsaRestore" type="file" accept="application/json">
-    <hr><b>Kunci PIN lokal</b>
-    <label>PIN baru (kosongkan untuk menghapus)</label><input id="fsaPin" type="password" inputmode="numeric">
-    <button class="fsa-btn" id="fsaPinSave">Simpan PIN</button><span class="fsa-note" id="fsaPinOut"></span>
-    <p class="fsa-note">Cadangan Google Drive dan kunci biometrik khusus aplikasi HP.</p>
-  </div></section>
-
-  <aside class="fs-sync" aria-label="Terhubung dengan FS AGENT"><b>Terhubung dengan FS AGENT</b><p>Agent Ai di website dan aplikasi FS AGENT terhubung ke daftar aplikasi dan info update yang sama dari config resmi.</p><nav><a class="fs-sync-main" href="tools.html#download-agent">Download App &mdash; FS AGENT</a><a href="update.html?app=agent">Info update FS AGENT</a><a href="trading.html">Trading di website</a><a href="hiburan.html">Hiburan di website</a></nav></aside>
-</div>
-<div class="fsa-lock" id="fsaLock"><div class="fsa-card"><b>Agent Ai terkunci</b>
-<label>PIN</label><input id="fsaLockPin" type="password" inputmode="numeric">
-<button class="fsa-btn red" id="fsaUnlock">Buka</button><div class="fsa-note" id="fsaLockOut"></div></div></div>
-</div>
+</section>
 <script>
 (function(){
-'use strict';
-var PROVIDERS=[
-['Muse','chat','https://muse.ai'],['Claude','chat','https://claude.ai'],['Gemini','chat','https://gemini.google.com'],
-['ChatGPT','chat','https://chatgpt.com'],['Copilot','chat','https://copilot.microsoft.com'],['DeepSeek','chat','https://chat.deepseek.com'],
-['Grok','chat','https://grok.com'],['Perplexity','chat','https://www.perplexity.ai'],['Today','chat','https://today.ai/login'],
-['Meta AI','chat','https://meta.ai'],['Qwen','chat','https://chat.qwen.ai'],['Kimi','chat','https://www.kimi.com'],
-['Z.ai','chat','https://chat.z.ai'],['Mistral Le Chat','chat','https://chat.mistral.ai'],['Poe','chat','https://poe.com'],
-['HuggingChat','chat','https://huggingface.co/chat'],['NotebookLM','chat','https://notebooklm.google.com'],['Manus','chat','https://manus.im'],
-['Genspark','chat','https://www.genspark.ai'],['Character.AI','chat','https://character.ai'],
-['Dream Render','kreasi','https://dreamrender.ai'],['Google Flow','kreasi','https://labs.google/flow'],['Kling AI','kreasi','https://klingai.com'],
-['Runway','kreasi','https://runwayml.com'],['Pika','kreasi','https://pika.art'],['Hailuo AI','kreasi','https://hailuoai.video'],
-['Dreamina','kreasi','https://dreamina.capcut.com'],['Leonardo','kreasi','https://leonardo.ai'],['Krea','kreasi','https://www.krea.ai'],
-['Suno','kreasi','https://suno.com'],['ElevenLabs','kreasi','https://elevenlabs.io'],
-['Agen Kustom','kustom','']];
-var API_PRESET={Claude:['claude','https://api.anthropic.com/v1/messages','claude-sonnet-4-5'],
-Gemini:['gemini','https://generativelanguage.googleapis.com/v1beta/models','gemini-2.5-flash'],
-ChatGPT:['openai','https://api.openai.com/v1/chat/completions','gpt-4o-mini'],
-Grok:['openai','https://api.x.ai/v1/chat/completions','grok-4'],
-DeepSeek:['openai','https://api.deepseek.com/chat/completions','deepseek-chat'],
-Perplexity:['openai','https://api.perplexity.ai/chat/completions','sonar'],
-'Meta AI':['openai','',''],'Agen Kustom':['openai','','']};
-function $(id){return document.getElementById(id)}
-function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
-function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-var accounts=load('fsAgentAccounts',[]), rooms=load('fsAgentRooms',[]), docs=load('fsAgentDocs',[]);
-var history=load('fsAgentHistory',[]), stats=load('fsAgentStats',{sent:0,ok:0,fail:0,days:{}});
-var activeId=localStorage.getItem('fsAgentActive')||'', chosen=null, sessionPass='', busy=false, loopTimer=null;
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-function active(){return accounts.filter(function(a){return a.id===activeId})[0]||null}
-document.querySelectorAll('.fsa-tab').forEach(function(b){b.onclick=function(){
- document.querySelectorAll('.fsa-tab').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
- document.querySelectorAll('.fsa-pane').forEach(function(x){x.classList.remove('on')});
- $('pane-'+b.dataset.pane).classList.add('on');renderAll();}});
-function bubble(role,text){var d=document.createElement('div');d.className='fsa-msg '+role;d.textContent=text;
- $('fsaChat').appendChild(d);$('fsaChat').scrollTop=1e9;return d}
-function renderChat(){$('fsaChat').innerHTML='';
- if(!history.length)bubble('ai','Akun API aktif. Tulis pesanmu di bawah.');
- history.forEach(function(m){bubble(m.role==='user'?'user':'ai',m.content)});}
-function renderProviders(){var q=($('fsaProvSearch').value||'').toLowerCase();
- $('fsaProviders').innerHTML=PROVIDERS.filter(function(p){return p[0].toLowerCase().indexOf(q)>-1}).map(function(p,i){
-  return '<button class="fsa-prov" data-prov="'+esc(p[0])+'">'+esc(p[0])+'<small>'+(p[1]==='chat'?'Chat':p[1]==='kreasi'?'Kreasi':'Web / API sendiri')+'</small></button>'}).join('');
- document.querySelectorAll('[data-prov]').forEach(function(b){b.onclick=function(){chooseProvider(b.dataset.prov)}});}
-function chooseProvider(name){chosen=PROVIDERS.filter(function(p){return p[0]===name})[0];
- $('fsaAddForm').style.display='block';$('fsaAddTitle').textContent='Tambah akun '+name;
- $('fsaLabel').value=name;$('fsaCustomFields').style.display=name==='Agen Kustom'?'block':'none';
- var pre=API_PRESET[name];if(pre){$('fsaFormat').value=pre[0];$('fsaEndpoint').value=pre[1];$('fsaModel').value=pre[2]}
- $('fsaAddForm').scrollIntoView({behavior:'smooth',block:'nearest'});}
-$('fsaProvSearch').oninput=renderProviders;
-$('fsaMode').onchange=function(){$('fsaApiFields').style.display=this.value==='api'?'block':'none'};
-async function deriveKey(pass,salt){var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
- return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:210000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-function b64(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf)))}
-function unb64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
-async function encryptKey(plain,pass){var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
- var k=await deriveKey(pass,salt);var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(plain));
- return {salt:b64(salt),iv:b64(iv),ct:b64(ct)}}
-async function decryptKey(enc,pass){var k=await deriveKey(pass,unb64(enc.salt));
- var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(enc.iv)},k,unb64(enc.ct));
- return new TextDecoder().decode(pt)}
-$('fsaSaveAccount').onclick=async function(){if(!chosen)return;
- var mode=$('fsaMode').value,a={id:uid(),provider:chosen[0],kind:chosen[1],label:$('fsaLabel').value.trim()||chosen[0],
- color:$('fsaColor').value,mode:mode,url:chosen[0]==='Agen Kustom'?$('fsaCustomUrl').value.trim():chosen[2],
- created:Date.now(),lastUsed:0};
- if(mode==='api'){var key=$('fsaKey').value.trim(),pass=$('fsaPass').value;
-  if(!key||!pass){$('fsaAddOut').textContent='Isi API key dan passphrase enkripsi.';return}
-  a.format=$('fsaFormat').value;a.endpoint=$('fsaEndpoint').value.trim();a.model=$('fsaModel').value.trim();
-  a.keyEnc=await encryptKey(key,pass);sessionPass=pass;$('fsaKey').value='';}
- accounts.push(a);save('fsAgentAccounts',accounts);activeId=a.id;localStorage.setItem('fsAgentActive',activeId);
- $('fsaAddOut').textContent='Akun tersimpan di browser ini.';renderAll();};
-function renderAccounts(){var el=$('fsaAccounts');
- el.innerHTML=accounts.length?accounts.map(function(a){
-  return '<div class="fsa-row" style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)">'+
-  '<span class="fsa-dot" style="background:'+esc(a.color)+'"></span><b style="flex:1">'+esc(a.label)+'</b>'+
-  '<span class="fsa-note">'+esc(a.provider)+' · '+(a.mode==='api'?'API key saya':'Situs resmi')+'</span>'+
-  '<button class="fsa-btn" data-use="'+a.id+'">Pakai</button>'+
-  (a.url?'<button class="fsa-btn" data-open="'+a.id+'">Buka resmi</button>':'')+
-  '<button class="fsa-btn" data-del="'+a.id+'">Hapus</button></div>'}).join('')
- :'<p class="fsa-note">Belum ada akun. Pilih provider di bawah untuk login pakai akun AI milikmu.</p>';
- el.querySelectorAll('[data-use]').forEach(function(b){b.onclick=function(){activeId=b.dataset.use;
-  localStorage.setItem('fsAgentActive',activeId);renderAll()}});
- el.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){var a=accounts.filter(function(x){return x.id===b.dataset.open})[0];
-  bukaProvider(a)}});
- el.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){accounts=accounts.filter(function(x){return x.id!==b.dataset.del});
-  if(activeId===b.dataset.del)activeId='';save('fsAgentAccounts',accounts);renderAll()}});
- tandaiExtension();var a=active();$('fsaActiveLabel').textContent=a?('Aktif: '+a.label):'Belum ada akun aktif';
- $('fsaApiChat').style.display=a&&a.mode==='api'?'block':'none';
- $('fsaOpenOfficial').disabled=!(a&&a.url);
- $('fsaStageTitle').textContent=a?('Login '+a.provider+' — '+a.label):'Pilih akun AI untuk login';
- var EMBED_OK={'Kimi':1,'Kling AI':1,'Agen Kustom':1};
- if(a&&a.mode==='web'&&a.url&&EMBED_OK[a.provider]){$('fsaEmbedWrap').style.display='block';
-  if($('fsaEmbed').dataset.src!==a.url){$('fsaEmbed').dataset.src=a.url;$('fsaEmbed').src=a.url;
-   $('fsaEmbedNote').textContent='Provider ini mengizinkan tampil di dalam tab. Bila login pihak ketiga ditolak, tekan Buka halaman login resmi.';}}
- else if(a&&a.mode==='web'&&a.url){$('fsaEmbedWrap').style.display='none';$('fsaEmbed').removeAttribute('src');$('fsaEmbed').dataset.src='';
-  $('fsaStageNote').textContent=a.provider+' mengunci tampilan di dalam tab website (atau belum terverifikasi bisa ditampilkan), jadi login dibuka di jendela resmi provider dari tombol di bawah. Sesi loginmu tersimpan di browser ini.';}
- else{$('fsaEmbedWrap').style.display='none';$('fsaEmbed').removeAttribute('src');$('fsaEmbed').dataset.src='';}}
-async function callApi(a,messages){
- var pass=sessionPass||prompt('Passphrase enkripsi kunci untuk '+a.label);
- if(!pass)throw new Error('Passphrase kosong');
- sessionPass=pass;var key=await decryptKey(a.keyEnc,pass),res,data;
- if(a.format==='gemini'){var url=a.endpoint.replace(/\/$/,'')+'/'+encodeURIComponent(a.model)+':generateContent?key='+encodeURIComponent(key);
-  res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({contents:messages.filter(function(m){return m.role!=='system'}).map(function(m){
-    return{role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}})})});
-  data=await res.json();if(!res.ok)throw new Error('HTTP '+res.status);
-  return data.candidates[0].content.parts.map(function(p){return p.text||''}).join('')}
- if(a.format==='claude'){res=await fetch(a.endpoint,{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,
-   'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-   body:JSON.stringify({model:a.model,max_tokens:1024,messages:messages.filter(function(m){return m.role!=='system'})})});
-  data=await res.json();if(!res.ok)throw new Error('HTTP '+res.status);
-  return data.content.map(function(c){return c.text||''}).join('')}
- res=await fetch(a.endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
-  body:JSON.stringify({model:a.model,messages:messages,stream:false})});
- data=await res.json();if(!res.ok)throw new Error('HTTP '+res.status);
- return data.choices[0].message.content;}
-async function ask(text,context){
- var sys='Kamu adalah Agent Ai FREEDOM SYNDICATE. Jawab selalu Bahasa Indonesia, ringkas dan jelas. Jangan mengarang angka atau fakta.'+(context?'\n\nKonteks dari Memori Bersama pengguna:\n'+context:'');
- var msgs=[{role:'system',content:sys}].concat(history.slice(-12)).concat([{role:'user',content:text}]);
- var a=active();
- if(a&&a.mode==='api')return callApi(a,msgs);
- throw new Error('Pilih akun API milikmu dulu');}
-$('fsaSend').onclick=async function(){if(busy)return;var text=$('fsaInput').value.trim();if(!text)return;
- var a=active(); if(!a||a.mode!=='api')return;
- busy=true;$('fsaSend').disabled=true;$('fsaInput').value='';bubble('user',text);
- history.push({role:'user',content:text});save('fsAgentHistory',history.slice(-30));
- var wait=bubble('ai','Menjawab...');
- stats.sent++;var day=new Date().toISOString().slice(0,10);stats.days[day]=(stats.days[day]||0)+1;
- try{var reply=await ask(text,'');wait.textContent=reply;history.push({role:'assistant',content:reply});stats.ok++;}
- catch(e){wait.className='fsa-msg err';wait.textContent='Akun API gagal menjawab ('+(e&&e.message?e.message:e)+'). Coba lagi sebentar.';stats.fail++;}
- save('fsAgentHistory',history.slice(-30));save('fsAgentStats',stats);
- $('fsaStatus').textContent='';busy=false;$('fsaSend').disabled=false;renderAll();};
-$('fsaClear').onclick=function(){history=[];save('fsAgentHistory',history);renderChat()};
-$('fsaWake').onclick=function(){var web=accounts.filter(function(a){return a.mode==='web'&&a.url});
- $('fsaWakeOut').textContent=web.length?('Membuka '+web.length+' situs resmi akun web di tab baru. Akun API siap dipakai di panel akunnya. Browser bisa memblokir tab beruntun; buka satu-satu dari daftar akun bila perlu.')
- :'Belum ada akun web. Akun API siap dipakai di panel akunnya.';
- web.slice(0,5).forEach(function(a){a.lastUsed=Date.now();window.open(a.url,'_blank','noopener')});
- save('fsAgentAccounts',accounts);renderAll();};
-$('fsaBroadcastBtn').onclick=function(){var el=$('fsaBroadcast');el.style.display=el.style.display==='none'?'block':'none';
- $('fsaBcList').innerHTML=accounts.map(function(a){
-  var ok=a.mode==='api'&&a.kind!=='kreasi';
-  return '<label style="display:block;padding:6px 0"><input type="checkbox" class="fsaBcPick" value="'+a.id+'" '+(ok?'':'disabled')+
-  ' style="width:auto"> '+esc(a.label)+' ('+esc(a.provider)+')'+(ok?'':' — dilewati: bukan akun API chat')+'</label>'}).join('')||'<p class="fsa-note">Belum ada akun.</p>';};
-$('fsaBcPreviewBtn').onclick=function(){var picks=[].slice.call(document.querySelectorAll('.fsaBcPick:checked'));
- $('fsaBcPreview').textContent='Pratinjau: pesan dikirim ke '+picks.length+' akun API terpilih. Periksa isi pesan, lalu tekan Kirim.';
- $('fsaBcSend').disabled=!picks.length||!$('fsaBcText').value.trim();};
-$('fsaBcSend').onclick=async function(){var picks=[].slice.call(document.querySelectorAll('.fsaBcPick:checked'))
- .map(function(c){return accounts.filter(function(a){return a.id===c.value})[0]});
- $('fsaBcSend').disabled=true;var out=[];
- for(var i=0;i<picks.length;i++){try{var r=await callApi(picks[i],[{role:'user',content:$('fsaBcText').value}]);
-   out.push(picks[i].label+': '+String(r).slice(0,300));}catch(e){out.push(picks[i].label+': gagal ('+e.message+')')}
-  $('fsaBcOut').textContent=out.join('\n');}
- $('fsaBcOut').style.whiteSpace='pre-wrap';};
-function renderMemory(){var q=($('fsaMemSearch').value||'').toLowerCase();
- $('fsaDocRoom').innerHTML=rooms.map(function(r){return '<option value="'+r.id+'">'+esc(r.name)+'</option>'}).join('');
- $('fsaMemory').innerHTML=rooms.map(function(r){var ds=docs.filter(function(d){return d.roomId===r.id&&
-   (d.title+' '+d.body).toLowerCase().indexOf(q)>-1});
-  return '<div class="fsa-card"><b>'+esc(r.name)+'</b> <button class="fsa-btn" data-roomdel="'+r.id+'">Hapus room</button>'+
-  ds.map(function(d){return '<div style="padding:8px 0;border-top:1px solid rgba(255,255,255,.08)"><b>'+esc(d.title)+'</b>'+
-   '<div class="fsa-note">'+esc(d.body.slice(0,400))+'</div>'+
-   '<button class="fsa-btn" data-ctx="'+d.id+'">Kirim sebagai konteks</button>'+
-   '<button class="fsa-btn" data-docdel="'+d.id+'">Hapus</button></div>'}).join('')+'</div>'}).join('')
-  ||'<p class="fsa-note">Belum ada room.</p>';
- document.querySelectorAll('[data-roomdel]').forEach(function(b){b.onclick=function(){
-  rooms=rooms.filter(function(r){return r.id!==b.dataset.roomdel});docs=docs.filter(function(d){return d.roomId!==b.dataset.roomdel});
-  save('fsAgentRooms',rooms);save('fsAgentDocs',docs);renderMemory()}});
- document.querySelectorAll('[data-docdel]').forEach(function(b){b.onclick=function(){
-  docs=docs.filter(function(d){return d.id!==b.dataset.docdel});save('fsAgentDocs',docs);renderMemory()}});
- document.querySelectorAll('[data-ctx]').forEach(function(b){b.onclick=async function(){
-  var d=docs.filter(function(x){return x.id===b.dataset.ctx})[0];if(!d)return;
-  document.querySelector('[data-pane="agen"]').click();
-  bubble('user','Pakai konteks: '+d.title);var wait=bubble('ai','Menjawab dengan konteks...');
-  try{wait.textContent=await ask('Ringkas dan siap pakai konteks ini untuk pertanyaan berikutnya.',d.body.slice(0,1900))}
-  catch(e){wait.className='fsa-msg err';wait.textContent='Jalur jawaban sedang gagal teknis. Coba lagi sebentar.'}}});}
-$('fsaMemSearch').oninput=renderMemory;
-$('fsaRoomAdd').onclick=function(){var n=$('fsaRoomName').value.trim();if(!n)return;
- rooms.push({id:uid(),name:n});$('fsaRoomName').value='';save('fsAgentRooms',rooms);renderMemory()};
-$('fsaDocAdd').onclick=function(){if(!rooms.length){alert('Buat room dulu.');return}
- docs.push({id:uid(),roomId:$('fsaDocRoom').value,title:$('fsaDocTitle').value.trim()||'Tanpa judul',body:$('fsaDocBody').value});
- $('fsaDocTitle').value='';$('fsaDocBody').value='';save('fsAgentDocs',docs);renderMemory()};
-function renderMonitor(){
- var now=new Date(),wib=new Date(now.toLocaleString('en-US',{timeZone:'Asia/Jakarta'}));
- var h=wib.getHours(),greet=h<11?'Selamat pagi':h<15?'Selamat siang':h<19?'Selamat sore':'Selamat malam';
- var dateStr=wib.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- var web=accounts.filter(function(a){return a.mode==='web'}).length,api=accounts.length-web;
- var tasks=[];
- if(!accounts.length)tasks.push('Pilih provider dan login pakai akun AI milikmu');
- accounts.filter(function(a){return !a.lastUsed}).forEach(function(a){tasks.push('Buka/login akun '+a.label+' ('+a.provider+')')});
- if(accounts.length&&!docs.length)tasks.push('Isi Memori Bersama pertama untuk konteks proyekmu');
- if(accounts.length)tasks.push('Bangunkan Semua supaya sesi akun tetap hidup');
- tasks.push('Periksa pembaruan FS AGENT dari config resmi');
- var y=wib.getFullYear(),m=wib.getMonth(),first=new Date(y,m,1),start=(first.getDay()+6)%7;
- var dim=new Date(y,m+1,0).getDate(),cal='';
- ['Sen','Sel','Rab','Kam','Jum','Sab','Min'].forEach(function(d){cal+='<b>'+d+'</b>'});
- for(var i=0;i<start;i++)cal+='<span class="empty"></span>';
- for(var d=1;d<=dim;d++)cal+='<span class="'+(d===wib.getDate()?'today':'')+'">'+d+'</span>';
- function stat(n,l){return '<div class="fsa-stat"><b>'+n+'</b><span>'+l+'</span></div>'}
- $('fsaMonitor').innerHTML='<div class="fsa-card"><div class="fsa-dash-greet">'+greet+'</div>'+
- '<div class="fsa-dash-date">'+dateStr+' · WIB</div>'+
- '<div class="fsa-stats">'+stat(accounts.length,'Akun AI saya')+stat(web+' / '+api,'Web / API key')+
- stat(rooms.length+' / '+docs.length,'Room / dokumen memori')+stat(stats.ok+' / '+stats.sent,'Pesan API berhasil / terkirim')+'</div>'+
- '<p class="fsa-note">Status dari data lokal browser ini. Provider tersedia 31 + Agen Kustom. RAM/storage dan layanan latar khusus aplikasi HP.</p></div>'+
- '<div class="fsa-dash-grid"><div class="fsa-card"><b>Tugas hari ini</b>'+
- tasks.slice(0,6).map(function(t){return '<div class="fsa-task"><i></i><span>'+esc(t)+'</span></div>'}).join('')+'</div>'+
- '<div class="fsa-card"><b>'+wib.toLocaleDateString('id-ID',{month:'long',year:'numeric'})+'</b><div class="fsa-cal">'+cal+'</div></div></div>';}
-function renderSessions(){$('fsaSessions').innerHTML=accounts.length?accounts.map(function(a){
- return '<div class="fsa-row" style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)"><span class="fsa-dot" style="background:'+esc(a.color)+'"></span><b style="flex:1">'+esc(a.label)+'</b><span class="fsa-note">'+
- (a.lastUsed?('Terakhir dibuka '+new Date(a.lastUsed).toLocaleString('id-ID')):'Belum dibuka')+'</span>'+
- '<button class="fsa-btn" data-reset="'+a.id+'">Reset sesi lokal</button></div>'}).join('')
- :'<p class="fsa-note">Belum ada akun.</p>';
- document.querySelectorAll('[data-reset]').forEach(function(b){b.onclick=function(){
-  var a=accounts.filter(function(x){return x.id===b.dataset.reset})[0];a.lastUsed=0;save('fsAgentAccounts',accounts);renderSessions()}});}
-$('fsaLoopBtn').onclick=function(){if(loopTimer){clearInterval(loopTimer);loopTimer=null;
-  $('fsaLoopBtn').textContent='Mulai loop lokal';$('fsaLoopOut').textContent='Loop berhenti.';return}
- var min=Math.max(1,+$('fsaLoopMin').value||30);
- loopTimer=setInterval(function(){$('fsaWake').click()},min*60000);
- $('fsaLoopBtn').textContent='Hentikan loop';
- $('fsaLoopOut').textContent='Loop tiap '+min+' menit selama halaman ini terbuka. Browser tidak bisa membangunkan akun saat halaman tertutup.';};
-$('fsaBackup').onclick=function(){var blob=new Blob([JSON.stringify({accounts:accounts,rooms:rooms,docs:docs,history:history},null,2)],{type:'application/json'});
- var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='agent-ai-cadangan.json';a.click();};
-$('fsaRestore').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();
- r.onload=function(){try{var d=JSON.parse(r.result);accounts=d.accounts||[];rooms=d.rooms||[];docs=d.docs||[];history=d.history||[];
-  save('fsAgentAccounts',accounts);save('fsAgentRooms',rooms);save('fsAgentDocs',docs);save('fsAgentHistory',history);
-  renderAll();renderChat();alert('Cadangan dipulihkan.')}catch(e){alert('File cadangan tidak terbaca.')}};r.readAsText(f);};
-async function sha(s){var h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
- return Array.from(new Uint8Array(h)).map(function(b){return b.toString(16).padStart(2,'0')}).join('')}
-$('fsaPinSave').onclick=async function(){var pin=$('fsaPin').value.trim();
- if(!pin){localStorage.removeItem('fsAgentPinHash');$('fsaPinOut').textContent='PIN dihapus.';return}
- localStorage.setItem('fsAgentPinHash',await sha(pin));$('fsaPin').value='';$('fsaPinOut').textContent='PIN tersimpan. Berlaku saat halaman dibuka lagi.';};
-$('fsaUnlock').onclick=async function(){if(await sha($('fsaLockPin').value.trim())===localStorage.getItem('fsAgentPinHash')){
-  $('fsaLock').classList.remove('on')}else $('fsaLockOut').textContent='PIN salah.'};
-fetch('https://freedomsyndicatecloud-default-rtdb.firebaseio.com/config/panel/agent.json')
- .then(function(r){return r.json()}).then(function(c){
-  $('fsaPro').textContent=c?('FS AGENT resmi versi '+(c.latestVersion||'-')+(c.announcement?(' · '+c.announcement):'')+
-   '. Semua fitur Agent Ai di website ini bisa dipakai.'):'Info FS AGENT resmi belum tersedia.';})
- .catch(function(){$('fsaPro').textContent='Info FS AGENT resmi belum bisa dibaca.';});
-function renderAll(){renderAccounts();renderMonitor();renderMemory();renderSessions()}
-var EXT_ID={'Muse':'muse','Claude':'claude','Gemini':'gemini','ChatGPT':'chatgpt','Copilot':'copilot','DeepSeek':'deepseek','Grok':'grok','Perplexity':'perplexity','Today':'today','Meta AI':'meta-ai','Qwen':'qwen','Kimi':'kimi','Z.ai':'zai','Mistral Le Chat':'mistral','Poe':'poe','HuggingChat':'huggingchat','NotebookLM':'notebooklm','Manus':'manus','Genspark':'genspark','Character.AI':'character','Dream Render':'dream-render','Google Flow':'google-flow','Kling AI':'kling','Runway':'runway','Pika':'pika','Hailuo AI':'hailuo','Dreamina':'dreamina','Leonardo':'leonardo','Krea':'krea','Suno':'suno','ElevenLabs':'elevenlabs'};
-function fsAgentExtensionAda(){return !!document.documentElement.getAttribute('data-fs-agent-extension')}
-function tandaiExtension(){var ada=fsAgentExtensionAda();
- $('fsaOpenOfficial').textContent=ada?'Buka di hub FS Agent':'Buka halaman login resmi';
- $('fsaExtNote').textContent=ada?'Extension pendamping FS Agent terdeteksi — tombol membuka hub extension, login akunmu tampil di dalam hub.':'Provider yang mengunci tampilan di dalam tab dibuka di jendela resmi dari tombol ini. Bila extension pendamping FS Agent terpasang, tombol membuka hub extension.';}
-window.addEventListener('fs-agent-extension-ready',tandaiExtension);
-function bukaProvider(a){a.lastUsed=Date.now();save('fsAgentAccounts',accounts);
- var pid=EXT_ID[a.provider];
- if(fsAgentExtensionAda()&&pid){window.postMessage({type:'fs-agent-open',provider:pid},'https://freedomsyndicate.my.id');}
- else if(a.url){window.open(a.url,'_blank','noopener');}
- renderAll();}
-$('fsaOpenOfficial').onclick=function(){var a=active();if(a)bukaProvider(a)};
-$('fsaWake2').onclick=function(){$('fsaWake').click();$('fsaWakeOut2').textContent=$('fsaWakeOut').textContent};
-renderProviders();renderChat();renderAll();
-if(localStorage.getItem('fsAgentPinHash'))$('fsaLock').classList.add('on');
+  var act=document.getElementById('fsaDlAct'),ver=document.getElementById('fsaDlVer'),note=document.getElementById('fsaDlNote');
+  var ua=navigator.userAgent||'';
+  var isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+  if(isIOS){
+    act.innerHTML='<button type="button" class="fsa-dl-btn red" data-fs-iphone-guide>Versi iPhone — panduan pasang</button>';
+    note.textContent='iPhone tidak bisa memasang file APK. Pasang Freedom Syndicate dari Safari: Bagikan, Tambah ke Layar Utama, Tambah.';
+  }
+  fetch('https://freedomsyndicatecloud-default-rtdb.firebaseio.com/config/panel/agent.json',{cache:'no-store'})
+   .then(function(r){return r.ok?r.json():null})
+   .then(function(c){
+     if(!c||!c.latestVersion){ if(!isIOS){act.innerHTML='';note.textContent='Versi terbaru belum diumumkan.';} return; }
+     ver.textContent='FS AGENT v'+c.latestVersion;
+     if(isIOS) return;
+     if(c.maintenance===true){act.innerHTML='';note.textContent=c.maintenanceMessage||'Sedang perawatan. Unduhan ditutup sementara.';return;}
+     var ok=typeof c.apkUrl==='string'&&c.apkUrl.indexOf('https://')===0;
+     if(!ok){act.innerHTML='';note.textContent='Versi terbaru belum diumumkan.';return;}
+     if(c.updateDonationRequired===true){
+       act.innerHTML='<a class="fsa-dl-btn red" href="'+esc(c.apkUrl)+'" rel="noopener">Download FS AGENT — pengguna baru</a>'
+         +'<a class="fsa-dl-btn" href="update.html?app=agent">Update dari versi lama</a>';
+     }else{
+       act.innerHTML='<a class="fsa-dl-btn red" href="'+esc(c.apkUrl)+'" rel="noopener">Download FS AGENT</a>';
+     }
+     if(c.announcement)note.textContent=c.announcement;
+   })
+   .catch(function(){ if(!isIOS){act.innerHTML='';note.textContent='Versi terbaru belum diumumkan.';} });
 })();
 </script>
-
-<!-- ===== MUSIK TAB (Audius, open source, API publik gratis, tanpa kunci) ===== -->
+</div>
 
             <footer class="fs-footer">
   <div class="fs-footer__wrap">
