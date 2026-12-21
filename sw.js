@@ -44,7 +44,8 @@
 // IPHONE v54.41 21 Des 2026: fs-v50 -> fs-v51 (versi iPhone Safari Tambah ke Layar Utama, iOS tanpa tombol APK).
 // BERANDA v54.42 21 Des 2026: fs-v51 -> fs-v52 (dashboard fs-dash dibuang dari Beranda saja, hero manifesto paling atas).
 // TICKER v54.43 21 Des 2026: fs-v52 -> fs-v53 (tulisan berjalan pengumuman Beranda).
-var FS_CACHE = 'fs-v53';
+// BROKER LOCK v54.44 21 Des 2026: fs-v53 -> fs-v54 (eksekusi order live dikunci ulang menunggu San langsung).
+var FS_CACHE = 'fs-v54';
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=6', '/lainnya.html', '/garapan.html', '/journal.html',

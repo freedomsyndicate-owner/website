@@ -556,9 +556,9 @@ footer{border-top:1px solid var(--fs-line);padding:14px 16px;font-size:12px;colo
 
     <div class="card plus-card" id="brokerApiCard" style="border:2px solid var(--fs-accent)">
       <h2>Broker API &mdash; Kunci Hanya di Browser Ini</h2>
-      <p class="note" style="margin-top:0">Keputusan Owner: koneksi API resmi exchange boleh dari website. API key + secret dienkripsi <b>AES-GCM</b> dengan kunci turunan passphrase kamu dan hanya tersimpan di <b>localStorage browser ini</b> &mdash; tidak pernah dikirim atau disimpan di server FS, tidak masuk log. Koneksi dan saldo bersifat <b>read-only</b>; <b>order live uang asli aktif</b> dan hanya terkirim sesudah modal konfirmasi eksplisit dicentang. Periksa symbol, sisi, jumlah, dan estimasi sebelum mengirim &mdash; order market yang sudah terkirim tidak bisa dibatalkan dari halaman ini. <b>Tidak ada form password MT5.</b> Pakai kunci izin <b>trade-only, tanpa withdraw</b>, batasi IP bila exchange mendukung. Exness/MT5 dan broker tanpa API browser resmi: belum bisa dari website, tidak diproxy lewat server FS.</p>
+      <p class="note" style="margin-top:0">Keputusan Owner: koneksi API resmi exchange boleh dari website. API key + secret dienkripsi <b>AES-GCM</b> dengan kunci turunan passphrase kamu dan hanya tersimpan di <b>localStorage browser ini</b> &mdash; tidak pernah dikirim atau disimpan di server FS, tidak masuk log. Koneksi dan saldo bersifat <b>read-only</b> dan tetap bisa dipakai. <b>Eksekusi order live terkunci &mdash; menunggu konfirmasi San langsung.</b> Formulir dan pratinjau konfirmasi hanya untuk memeriksa rencana order; tombol kirim tidak bisa mengaktifkan pengiriman, dicentang pun order tidak terkirim. <b>Tidak ada form password MT5.</b> Pakai kunci izin <b>trade-only, tanpa withdraw</b>, batasi IP bila exchange mendukung. Exness/MT5 dan broker tanpa API browser resmi: belum bisa dari website, tidak diproxy lewat server FS.</p>
       <p class="meta" id="brokerState">Memeriksa kunci tersimpan&hellip;</p>
-      <p id="brokerLiveLock" role="alert" style="border:1px solid var(--fs-accent);border-radius:12px;padding:10px 12px;background:var(--fs-surface-2)"><b>Peringatan uang asli: order live aktif.</b> Order hanya terkirim ke exchange resmi pilihanmu sesudah kamu mencentang konfirmasi dan menekan Kirim Order. Pakai kunci <b>trade-only tanpa withdraw</b>; kunci terenkripsi hanya di browser ini dan tidak pernah dikirim ke server FS. <b>Tidak ada form password MT5.</b></p>
+      <p id="brokerLiveLock" role="alert" style="border:1px solid var(--fs-accent);border-radius:12px;padding:10px 12px;background:var(--fs-surface-2)"><b>Eksekusi order live terkunci &mdash; menunggu konfirmasi San langsung.</b> Koneksi dan saldo read-only tetap jalan; order tidak akan terkirim dari halaman ini sampai San mengonfirmasi langsung. Pakai kunci <b>trade-only tanpa withdraw</b>; kunci terenkripsi hanya di browser ini dan tidak pernah dikirim ke server FS. <b>Tidak ada form password MT5.</b></p>
       <form class="plus-form" id="brokerSaveForm" autocomplete="off">
         <select id="brokerEx" aria-label="Exchange resmi"><option value="binance">Binance</option><option value="bybit">Bybit</option><option value="okx">OKX</option></select>
         <input id="brokerKey" type="password" placeholder="API key" aria-label="API key" autocomplete="off">
@@ -594,7 +594,7 @@ footer{border-top:1px solid var(--fs-line);padding:14px 16px;font-size:12px;colo
         <b>Konfirmasi order uang asli</b>
         <p id="brokerConfirmText" style="margin:8px 0"></p>
         <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px"><input type="checkbox" id="brokerConfirmCheck" style="margin-top:4px"> Saya paham ini order <b>uang asli</b> dan harga isi mengikuti pasar exchange. Saya sudah memeriksa symbol, sisi, jumlah, dan estimasi di atas.</label>
-        <div class="chiprow"><button type="button" class="btn" id="brokerSendBtn" disabled aria-disabled="true" title="Centang konfirmasi dulu">Kirim Order Live</button><button type="button" class="btn ghost" id="brokerCancelBtn">Batal</button></div>
+        <div class="chiprow"><button type="button" class="btn" id="brokerSendBtn" disabled aria-disabled="true" title="Eksekusi order live terkunci — menunggu konfirmasi San langsung">Kirim Order (Terkunci)</button><button type="button" class="btn ghost" id="brokerCancelBtn">Batal</button></div>
       </div>
       <div id="brokerHistoryWrap" style="margin-top:12px"><b>Riwayat order lokal</b><p class="meta" style="margin:4px 0">Tersimpan hanya di browser ini, tanpa API key/secret. Bukan bukti resmi exchange &mdash; cek riwayat exchange untuk kepastian.</p><ul id="brokerHistory" style="margin:6px 0;padding-left:18px"></ul></div>
       <p class="err" id="brokerErr" role="alert"></p>
@@ -2110,15 +2110,15 @@ renderWawasan(); renderHeat(); renderKom();
 <script>
 /* ===== v54.35 Broker API order live + widget + edukasi offline + WebAuthn =====
    Kunci TIDAK pernah ke server FS: enkripsi AES-GCM (PBKDF2 passphrase)
-   di localStorage, dekripsi hanya memori sesi. Order live uang asli aktif
-   atas perintah Asep, wajib modal konfirmasi eksplisit + centang. */
+   di localStorage, dekripsi hanya memori sesi. Eksekusi order live DIKUNCI ULANG v54.44 (FS-INTI):
+   menunggu konfirmasi San langsung; koneksi/saldo read-only tetap. */
 (function(){
 'use strict';
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 var BK='fs_broker_key_v1', WA='fs_webauthn_cred_v1', OH='fs_broker_orders_v1';
 var session=null, pendingOrder=null, sendingOrder=false;
-var LIVE_ORDER_ENABLED=true; // order live aktif atas perintah Asep 20 Des 2026
+var LIVE_ORDER_ENABLED=false; // KUNCI KERAS v54.44: eksekusi order live terkunci menunggu konfirmasi San langsung
 var MAX_QTY=1000000, MAX_PRICE=1000000000, MAX_ESTIMATE=1000000;
 function b64(buf){var b=new Uint8Array(buf),s='';for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s);}
 function ub64(s){var bin=atob(s),b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b;}
@@ -2247,14 +2247,14 @@ $('brokerOrderForm').addEventListener('submit',function(e){
  if(!isFinite(estimate)||estimate>MAX_ESTIMATE){err.textContent='Estimasi nilai order '+estimate.toLocaleString('id-ID')+' melebihi batas pengaman '+MAX_ESTIMATE.toLocaleString('id-ID')+'. Kecilkan jumlah atau periksa harga acuan. Order tidak disiapkan.';return;}
  pendingOrder={exchange:session.exchange,market:$('boMarket').value,symbol:sym,side:$('boSide').value,qty:qty,price:price,estimate:Math.round(estimate*100)/100};
  $('brokerConfirmText').textContent=pendingOrder.exchange.toUpperCase()+' · '+pendingOrder.market.toUpperCase()+' · '+pendingOrder.side+' '+qty+' '+sym+' · order MARKET uang asli · harga acuan '+price.toLocaleString('id-ID')+' · estimasi nilai '+pendingOrder.estimate.toLocaleString('id-ID')+' (harga isi mengikuti pasar exchange, bisa berbeda).';
- $('brokerConfirmCheck').checked=false;$('brokerSendBtn').disabled=true;$('brokerSendBtn').setAttribute('aria-disabled','true');$('brokerSendBtn').textContent='Kirim Order Live';
+ $('brokerConfirmCheck').checked=false;$('brokerSendBtn').disabled=true;$('brokerSendBtn').setAttribute('aria-disabled','true');$('brokerSendBtn').textContent='Kirim Order (Terkunci)';
  $('brokerConfirm').hidden=false;
- $('brokerMeta').textContent='Order belum terkirim. Centang konfirmasi untuk mengaktifkan tombol Kirim Order Live.';
+ $('brokerMeta').textContent='Pratinjau saja: eksekusi order live terkunci menunggu konfirmasi San langsung. Dicentang pun order tidak terkirim.';
 });
-$('brokerConfirmCheck').addEventListener('change',function(){var on=$('brokerConfirmCheck').checked&&!!pendingOrder&&!sendingOrder;$('brokerSendBtn').disabled=!on;$('brokerSendBtn').setAttribute('aria-disabled',String(!on));$('brokerMeta').textContent=on?'Konfirmasi dicentang. Tekan Kirim Order Live untuk mengirim order uang asli ini.':'Order belum terkirim. Centang konfirmasi untuk mengaktifkan tombol Kirim Order Live.';});
+$('brokerConfirmCheck').addEventListener('change',function(){$('brokerSendBtn').disabled=true;$('brokerSendBtn').setAttribute('aria-disabled','true');$('brokerMeta').textContent='Eksekusi order live terkunci menunggu konfirmasi San langsung. Dicentang pun order tidak terkirim.';});
 $('brokerCancelBtn').addEventListener('click',function(){pendingOrder=null;$('brokerConfirm').hidden=true;$('brokerMeta').textContent='Order dibatalkan, tidak terkirim.';});
 async function sendOrder(o){
- if(!LIVE_ORDER_ENABLED)throw new Error('Eksekusi order live nonaktif. Order tidak terkirim.');
+ if(!LIVE_ORDER_ENABLED)throw new Error('Eksekusi order live terkunci menunggu konfirmasi San langsung. Order tidak terkirim.');
  var ts=Date.now();
  if(o.exchange==='binance'){
   var base=o.market==='futures'?'https://fapi.binance.com/fapi/v1/order':'https://api.binance.com/api/v3/order';
@@ -2276,7 +2276,7 @@ async function sendOrder(o){
 $('brokerSendBtn').addEventListener('click',async function(){
  var err=$('brokerErr'),meta=$('brokerMeta');err.textContent='';
  if(sendingOrder)return;
- if(!LIVE_ORDER_ENABLED){err.textContent='Eksekusi order live nonaktif. Order tidak terkirim.';return;}
+ if(!LIVE_ORDER_ENABLED){err.textContent='Eksekusi order live terkunci menunggu konfirmasi San langsung. Order tidak terkirim.';return;}
  if(!pendingOrder||!$('brokerConfirmCheck').checked){err.textContent='Konfirmasi belum dicentang. Order tidak terkirim.';return;}
  if(!session){err.textContent='Sesi terkunci. Order tidak terkirim.';return;}
  var o=pendingOrder;
@@ -2302,8 +2302,8 @@ $('brokerSendBtn').addEventListener('click',async function(){
   err.textContent='Order gagal / ditolak / belum terbukti terkirim: '+String(ex2&&ex2.message||ex2)+' Periksa riwayat order di exchange sebelum mengulang supaya tidak dobel.';
   meta.textContent='';
  }finally{
-  sendingOrder=false;btn.textContent='Kirim Order Live';
-  var on=!!pendingOrder&&$('brokerConfirmCheck').checked;btn.disabled=!on;btn.setAttribute('aria-disabled',String(!on));
+  sendingOrder=false;btn.textContent='Kirim Order (Terkunci)';
+  btn.disabled=true;btn.setAttribute('aria-disabled','true');
  }
 });
 async function webauthnVerify(){
