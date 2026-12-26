@@ -391,6 +391,8 @@ a:hover .v2-tautan svg{transform:translateX(4px)}
   }
 </style>
 <style>
+/* Splash hanya kunjungan pertama v54.59 */
+.fs-splash-seen #fsSplash{display:none!important}
 /* Ticker pengumuman Beranda v54.43 pilihan 1: putih teks hitam pemisah merah */
 .fs-ticker{margin:0 -18px 14px;overflow:hidden;white-space:nowrap;background:#fff;color:#111;border-top:1px solid rgba(255,255,255,.25);border-bottom:1px solid rgba(255,255,255,.25);padding:8px 0;position:relative;z-index:5}
 .fs-ticker-track{display:inline-block;white-space:nowrap;animation:fsTickerJalan 28s linear infinite;font-size:12px;font-weight:700;will-change:transform}
@@ -401,7 +403,8 @@ a:hover .v2-tautan svg{transform:translateX(4px)}
 </style>
 </head>
 <body>
-<!-- SPLASH LOGO PUZZLE 3D v54.16 -->
+<!-- SPLASH LOGO PUZZLE 3D v54.16 — hanya kunjungan pertama v54.59 -->
+<script>try{if(localStorage.getItem('fsSplashSeen'))document.documentElement.classList.add('fs-splash-seen');}catch(e){}</script>
 <div id="fsSplash" role="presentation" aria-hidden="true">
   <div class="logoWrap">
     <div class="halo"></div>
@@ -420,6 +423,7 @@ a:hover .v2-tautan svg{transform:translateX(4px)}
 <script>
 (function(){
   var splash=document.getElementById('fsSplash');
+  try{if(localStorage.getItem('fsSplashSeen')){splash.remove();return;}localStorage.setItem('fsSplashSeen','1');}catch(e){}
   // logo dipecah 16 kepingan puzzle 4x4, terbang masuk 3D lalu menyatu
   var tiles=document.getElementById('tiles'),N=4,order=[];
   for(var i=0;i<N*N;i++)order.push(i);
@@ -478,18 +482,19 @@ a:hover .v2-tautan svg{transform:translateX(4px)}
     <nav class="sidebar" id="sidebar">
         <button class="sidebar-close" onclick="toggleSidebar()" aria-label="Tutup menu"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button>
         <ul class="sidebar-menu">
-            <li class="side-label">MENU UTAMA</li>
             <li><button onclick="openTab('home', this)" class="active-tab"><i class="fs-ico fs-ico-home" aria-hidden="true"></i> Beranda</button></li>
-            <li><button onclick="location.href='trading.html'"><i class="fs-ico fs-ico-trending-up" aria-hidden="true"></i> Trading</button></li>
+            <li class="side-label"><i class="fs-ico fs-ico-trending-up" aria-hidden="true"></i> TRADING</li>
+            <li><button onclick="location.href='trading.html'"><i class="fs-ico fs-ico-trending-up" aria-hidden="true"></i> Market Hub</button></li>
+            <li><button onclick="location.href='ai.html'"><i class="fs-ico fs-ico-robot" aria-hidden="true"></i> Agent Ai</button></li>
+            <li class="side-label"><i class="fs-ico fs-ico-wallet" aria-hidden="true"></i> GARAPAN</li>
             <li><button onclick="bukaGarapan()"><i class="fs-ico fs-ico-wallet" aria-hidden="true"></i> Info Garapan</button></li>
             <li class="side-label"><i class="fs-ico fs-ico-clapper" aria-hidden="true"></i> HIBURAN</li>
-            <li><button onclick="location.href='hiburan.html#tvchannel'"><i class="fs-ico fs-ico-tv" aria-hidden="true"></i> TV Channel</button></li>
-            <li><button onclick="location.href='hiburan.html#movie'"><i class="fs-ico fs-ico-clapper" aria-hidden="true"></i> Movie</button></li>
             <li><button onclick="location.href='hiburan.html#musik'"><i class="fs-ico fs-ico-music" aria-hidden="true"></i> Musik</button></li>
+            <li><button onclick="location.href='hiburan.html#movie'"><i class="fs-ico fs-ico-clapper" aria-hidden="true"></i> Movie</button></li>
+            <li><button onclick="location.href='hiburan.html#livetv'"><i class="fs-ico fs-ico-tv" aria-hidden="true"></i> Live TV</button></li>
             <li><button onclick="location.href='hiburan.html#komik'"><i class="fs-ico fs-ico-book" aria-hidden="true"></i> Komik</button></li>
+            <li><button onclick="location.href='hiburan.html#nobar'"><i class="fs-ico fs-ico-clapper" aria-hidden="true"></i> Nobar</button></li>
             <li><button onclick="location.href='game.html'"><i class="fs-ico fs-ico-gamepad" aria-hidden="true"></i> Game</button></li>
-            <li class="side-label"><i class="fs-ico fs-ico-robot" aria-hidden="true"></i> AI</li>
-            <li><button onclick="location.href='ai.html'"><i class="fs-ico fs-ico-robot" aria-hidden="true"></i> Agent Ai</button></li>
             <li class="side-label"><i class="fs-ico fs-ico-mosque" aria-hidden="true"></i> IBADAH</li>
             <li><button onclick="location.href='ibadah.html'"><i class="fs-ico fs-ico-book" aria-hidden="true"></i> Al Qur'an</button></li>
             <li><button onclick="location.href='ibadah.html#jawa'">ꦗ Jawa</button></li>
@@ -497,14 +502,13 @@ a:hover .v2-tautan svg{transform:translateX(4px)}
             <li><button onclick="location.href='tools.html'"><i class="fs-ico fs-ico-tools" aria-hidden="true"></i> Tools</button></li>
             <li><button onclick="location.href='tools.html#cloud'"><i class="fs-ico fs-ico-download" aria-hidden="true"></i> Cloud Unlimited</button></li>
             <li><button onclick="location.href='tools.html#download'"><i class="fs-ico fs-ico-download" aria-hidden="true"></i> Download App</button></li>
-            <li class="side-label">LAINNYA</li>
             <li><button onclick="location.href='lainnya.html#keluhkesah'"><i class="fs-ico fs-ico-megaphone" aria-hidden="true"></i> Keluh Kesah</button></li>
         </ul>
     </nav>
 
     <div class="main-wrapper fs-home">
         <div id="home" class="tab-content active fs-home-v2">
-<div class="fs-ticker" aria-label="Pengumuman Freedom Syndicate"><div class="fs-ticker-track">Selamat datang di Freedom Syndicate<i>◆</i>Download aplikasi FS terbaru di menu Tools<i>◆</i>Agent Ai sudah live — login AI pilihanmu<i>◆</i>Update APK hari ini juga tampil di website<i>◆</i>Selamat datang di Freedom Syndicate<i>◆</i>Download aplikasi FS terbaru di menu Tools<i>◆</i>Agent Ai sudah live — login AI pilihanmu<i>◆</i>Update APK hari ini juga tampil di website<i>◆</i></div></div>
+<div class="fs-ticker" aria-label="Pengumuman Freedom Syndicate"><div class="fs-ticker-track">Selamat datang di Freedom Syndicate<i>◆</i>Download aplikasi FS terbaru di menu Tools<i>◆</i>Agent Ai di aplikasi FS AGENT — unduh di menu Tools<i>◆</i>Update APK hari ini juga tampil di website<i>◆</i>Selamat datang di Freedom Syndicate<i>◆</i>Download aplikasi FS terbaru di menu Tools<i>◆</i>Agent Ai di aplikasi FS AGENT — unduh di menu Tools<i>◆</i>Update APK hari ini juga tampil di website<i>◆</i></div></div>
 <section class="v2-hero">
   <div>
     <p class="v2-kicker v2-naik v2-d1">Hub Freedom Syndicate</p>
@@ -515,10 +519,11 @@ a:hover .v2-tautan svg{transform:translateX(4px)}
         <p class="v2-tag">Beyond The Limits</p>
       </div>
     </div>
-    <p class="v2-manifesto v2-naik v2-d3"><b>Freedom Syndicate</b> didirikan sebagai persekutuan jiwa-jiwa bebas yang berani mendobrak batas. Di sini, kami menyatukan kerasnya dunia <b>Trading</b> dengan peluang <b>Garapan</b> yang sudah dicek, harmoni <b>Musik</b> lagu penuh yang membebaskan, <b>Movie</b>, <b>Live TV</b>, <b>Komik</b>, <b>Anime</b>, dan <b>Game</b>, sampai ketenangan <b>Ibadah</b> dan <b>Al-Qur&rsquo;an</b>. Kami adalah rumah tanpa sekat untuk melepas <b>Keluh Kesah</b>, bertanya lewat <b>Agent Ai</b>, mencatat perjalanan di <b>Journal VIP</b>, dan berkumpul bersama <b>komunitas</b>. Di Syndicate, <span class="v2-hukum">kebebasan Anda adalah hukum tertinggi kami.</span></p>
+    <p class="v2-manifesto v2-naik v2-d3">Hub <b>Trading</b>, <b>Garapan</b> gratis yang sudah dicek, dan hiburan — semua dalam satu tempat, <span class="v2-hukum">kebebasan Anda hukum tertinggi kami.</span></p>
     <p class="v2-beyond v2-naik v2-d4">BEYOND <b>THE LIMITS</b></p>
     <div class="v2-aksi v2-naik v2-d4">
-      <a class="v2-cta" href="#isi-hub">Masuk ke Hub <span aria-hidden="true">→</span></a>
+      <a class="v2-cta" href="trading.html">Buka Market Hub <span aria-hidden="true">→</span></a>
+      <a class="v2-cta2" href="garapan.html">Lihat Garapan</a>
     </div>
   </div>
 
@@ -528,14 +533,14 @@ a:hover .v2-tautan svg{transform:translateX(4px)}
       <a href="trading.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 4-5 3 3 5-7"/></svg>Trading</a>
       <a href="garapan.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5S12 3 12 8zm0 0s4 0 4-2.5S12 3 12 8z"/></svg>Garapan gratis</a>
       <a href="ai.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-linecap="round"/></svg>Agent Ai</a>
-      <a href="hiburan.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>Musik</a>
-      <a href="hiburan.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.5 5 2.5-5 2.5z"/></svg>Movie</a>
-      <a href="hiburan.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="m8 3 4 4 4-4"/></svg>Live TV</a>
-      <a href="hiburan.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1z"/><path d="M5 16a1 1 0 0 1 1-1h13"/></svg>Komik</a>
+      <a href="hiburan.html#musik"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>Musik</a>
+      <a href="hiburan.html#movie"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.5 5 2.5-5 2.5z"/></svg>Movie</a>
+      <a href="hiburan.html#livetv"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="m8 3 4 4 4-4"/></svg>Live TV</a>
+      <a href="hiburan.html#komik"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1z"/><path d="M5 16a1 1 0 0 1 1-1h13"/></svg>Komik</a>
       <a href="game.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 8h10a5 5 0 0 1 5 5c0 2.8-2.2 5-5 5-1.5 0-2.4-.7-3.2-1.6H10.2C9.4 17.3 8.5 18 7 18a5 5 0 0 1-5-5 5 5 0 0 1 5-5z"/><path d="M7.5 11v4M5.5 13h4" stroke-linecap="round"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18.5" cy="14" r=".6" fill="currentColor"/></svg>Game</a>
       <a href="ibadah.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 5c-2-1.6-4.5-2-8-2v16c3.5 0 6 .4 8 2 2-1.6 4.5-2 8-2V3c-3.5 0-6 .4-8 2zm0 0v16"/></svg>Al Qur&rsquo;an</a>
       <a href="lainnya.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.3-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.7-9 9-9 9z"/></svg>Keluh Kesah</a>
-      <a href="hiburan.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 15.4c1.4.8 2.3 2.3 2.6 4.6"/></svg>Nobar</a>
+      <a href="hiburan.html#nobar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 15.4c1.4.8 2.3 2.3 2.6 4.6"/></svg>Nobar</a>
       <a href="tools.html#download"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19h16"/></svg>Download App</a>
     </div>
     <p>Garapan yang tampil hanya yang <b>gratis dan sudah dicek</b> — bukan daftar asal tempel.</p>
@@ -543,10 +548,6 @@ a:hover .v2-tautan svg{transform:translateX(4px)}
 </section>
 
 
-<div class="v2-ticker" aria-hidden="true"><div class="v2-ticker-isi">
-<span>Trading</span><b>◆</b><span>Garapan Gratis</span><b>◆</b><span>Agent Ai</span><b>◆</b><span>Musik Full</span><b>◆</b><span>Live TV</span><b>◆</b><span>Movie</span><b>◆</b><span>Komik</span><b>◆</b><span>Al Qur&rsquo;an</span><b>◆</b><span>Game</span><b>◆</b><span>Nobar</span><b>◆</b>
-<span>Trading</span><b>◆</b><span>Garapan Gratis</span><b>◆</b><span>Agent Ai</span><b>◆</b><span>Musik Full</span><b>◆</b><span>Live TV</span><b>◆</b><span>Movie</span><b>◆</b><span>Komik</span><b>◆</b><span>Al Qur&rsquo;an</span><b>◆</b><span>Game</span><b>◆</b><span>Nobar</span><b>◆</b>
-</div></div>
 <nav class="v2-sosial" aria-label="Media sosial Freedom Syndicate">
   <span>Ikuti juga:</span>
   <a href="https://t.me/freedom_syndicate_Bot"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.9 6.6-1.6 7.6c-.1.5-.4.7-.9.4l-2.5-1.8-1.2 1.1c-.1.1-.2.2-.5.2l.2-2.5 4.6-4.2c.2-.2 0-.3-.3-.1l-5.7 3.6-2.4-.8c-.5-.2-.5-.5.1-.8l9.5-3.7c.4-.1.8.1.7.7Z"/></svg>Telegram</a>
@@ -559,7 +560,7 @@ a:hover .v2-tautan svg{transform:translateX(4px)}
 
 <section class="v2-seksi">
   <h2>Mulai dari yang paling sering dibuka</h2>
-  <p class="v2-antar">Tiga pintu utama hub ini. Market Hub untuk analisa, Agent Ai untuk tanya cepat, Info Garapan untuk peluang gratis yang sudah dicek.</p>
+  <p class="v2-antar">Tiga pintu utama hub ini. Market Hub untuk analisa, Agent Ai untuk unduh aplikasi FS AGENT, Info Garapan untuk peluang gratis yang sudah dicek.</p>
   <div class="v2-kartu">
     <a class="v2-utama" href="trading.html">
       <span class="v2-ikon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 4-5 3 3 5-7"/></svg></span>
@@ -585,8 +586,8 @@ a:hover .v2-tautan svg{transform:translateX(4px)}
     <a class="v2-kecil" href="ai.html">
       <span class="v2-ikon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-linecap="round"/></svg></span>
       <h3>Agent Ai</h3>
-      <p>Asisten AI gratis tanpa API key. Tanya apa saja, termasuk analisa chart XAUUSD &amp; BTC.</p>
-      <span class="v2-tautan">Tanya Agent Ai <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m0 0-6-6m6 6-6 6"/></svg></span>
+      <p>FS AGENT di aplikasi Android: login banyak akun AI pilihanmu di satu aplikasi. Di website ini hanya unduh aplikasinya.</p>
+      <span class="v2-tautan">Unduh FS AGENT <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m0 0-6-6m6 6-6 6"/></svg></span>
     </a>
     <a class="v2-kecil" href="garapan.html">
       <span class="v2-ikon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5S12 3 12 8zm0 0s4 0 4-2.5S12 3 12 8z"/></svg></span>
@@ -601,9 +602,9 @@ a:hover .v2-tautan svg{transform:translateX(4px)}
             <section id="faq" class="fs-home-section fsb-section">
                 <h2 class="fsb-section__title">Sering ditanyakan</h2>
                 <details class="fs-faq"><summary>Apa itu FREEDOM SYNDICATE?</summary><p>FREEDOM SYNDICATE itu komunitas dan hub online: trading, garapan gratis, musik, game, movie, Live TV, komik, Agent Ai, Al Qur'an, sampai ruang Keluh Kesah. Sebagian besar gratis, di satu website ini.</p></details>
-                <details class="fs-faq"><summary>Apakah semua fitur di website ini gratis?</summary><p>Tidak semua. Gratis tanpa login: Live TV, Musik, Movie, Komik, Game, Tools, Al-Qur'an, dan Garapan. Agent Ai dipakai dengan login akun AI pilihanmu sendiri. Garapan yang kami bagikan juga hanya yang gratis dan sudah dicek: tanpa modal, tanpa gas, tanpa deposit. Kalau ada yang meminta bayaran atas nama kami, itu bukan dari Freedom Syndicate.</p></details>
+                <details class="fs-faq"><summary>Apakah semua fitur di website ini gratis?</summary><p>Tidak semua. Gratis tanpa login: Live TV, Musik, Movie, Komik, Game, Tools, Al-Qur'an, dan Garapan. Agent Ai dipakai lewat aplikasi FS AGENT yang diunduh dari website ini; login akun AI dilakukan di dalam aplikasi, bukan di website. Garapan yang kami bagikan juga hanya yang gratis dan sudah dicek: tanpa modal, tanpa gas, tanpa deposit. Kalau ada yang meminta bayaran atas nama kami, itu bukan dari Freedom Syndicate.</p></details>
                 <details class="fs-faq"><summary>Bagaimana cara gabung ke Telegram / Discord?</summary><p>Klik tombol Telegram atau Discord di Beranda. Telegram: channel @freedomsyndicate dan bot @freedom_syndicate_Bot. Discord: discord.gg/hUf7D4jaNJ. Ada juga channel WhatsApp, TikTok, dan Instagram kami.</p></details>
-                <details class="fs-faq"><summary>Apa itu Agent Ai dan Tools?</summary><p><a href="ai.html">Agent Ai</a>: tab AI seperti di aplikasi FS AGENT — pilih AI-nya, login pakai akun AI yang mau kamu loginkan, lalu pakai dari tab itu. <a href="tools.html">Tools</a>: alat gratis seperti PDF Tools, Translator, Cek IP &amp; VPN, Skor Bola, Podcast, dan Kirim WhatsApp.</p></details>
+                <details class="fs-faq"><summary>Apa itu Agent Ai dan Tools?</summary><p><a href="ai.html">Agent Ai</a>: halaman unduh aplikasi FS AGENT — login banyak akun AI pilihanmu dilakukan di dalam aplikasi Android-nya, bukan di website. <a href="tools.html">Tools</a>: alat gratis seperti PDF Tools, Translator, Cek IP &amp; VPN, Skor Bola, Podcast, dan Kirim WhatsApp.</p></details>
                 <details class="fs-faq"><summary>Bagaimana cara install aplikasi Freedom Syndicate di HP?</summary><p>Di Android: buka freedomsyndicate.my.id di Chrome HP, ketuk titik tiga di kanan atas, lalu pilih "Instal aplikasi", situs ini PWA, jadi langsung jadi aplikasi tanpa download APK. Di iPhone: buka situs ini di Safari, ketuk Bagikan, lalu Tambah ke Layar Utama — ikon FS muncul dan terbuka layar penuh seperti aplikasi (versi web untuk iPhone, bukan aplikasi App Store). Atau unduh APK Android-nya di <a href="tools.html#download">Tools → Download App</a>.</p></details>
                 <details class="fs-faq"><summary>Apakah Al-Qur'an bisa dibaca offline?</summary><p>Bisa. Teks surah, Arab, Latin, dan terjemahan Indonesia, bisa dibaca offline setelah pertama kali dibuka, karena datanya tersimpan di HP. Murotal/audio per ayat tetap butuh internet.</p></details>
             </section>

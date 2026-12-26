@@ -50,7 +50,7 @@
 // FOTO APK+CLOUD v54.48 22 Des 2026: fs-v57 -> fs-v58 (foto isi APK, Aplikasi Mod dihapus, tab Cloud).
 // UNDANGAN v54.47 21 Des 2026: fs-v56 -> fs-v57 (nama tamu bawaan sampul netral Bapak/Ibu/Saudara/i kecuali ?to=).
 // BROKER LOCK v54.44 21 Des 2026: fs-v53 -> fs-v54 (eksekusi order live dikunci ulang menunggu San langsung).
-var FS_CACHE = 'fs-v68'; // v54.58 26 Des 2026: kartu SOSMED dihapus permanen.
+var FS_CACHE = 'fs-v69'; // v54.59 26 Des 2026: tahap 1 brief (hero, menu 5 kelompok, anchor hiburan, 1 ticker, splash kunjungan pertama).
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/undangan.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=6', '/lainnya.html', '/garapan.html', '/journal.html',
