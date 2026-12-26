@@ -1570,15 +1570,19 @@ $('fs39-chunk-go').onclick=function(){var gb=parseFloat($('fs39-chunk-gb').value
                       '<a class="fs-apk-link" href="'+app.web+'">Buka di website</a>';
                     return;
                   }
-                  var gated=cfg.updateDonationRequired===true;
-                  stEl.innerHTML=gated
+                  var gated=cfg.updateDonationRequired===true && app.key!=='sosmed';
+                  var sizeTxt=(typeof cfg.apkSize==='number'&&cfg.apkSize>0)
+                    ? ' Ukuran APK \u00b1'+(cfg.apkSize/1048576).toFixed(1).replace('.',',')+' MB.' : '';
+                  stEl.innerHTML=(app.key==='sosmed'
+                    ? '<b>Pengguna lama unduh penuh dari website sekali ini</b> \u2014 jalur update di dalam aplikasi versi lama sedang bermasalah, jadi pasang file terbaru ini langsung dari tombol Unduh APK.'
+                    : gated
                     ? '<b>Pengguna baru unduh gratis.</b> Sudah punya versi lama? Update lewat <b>gerbang donasi</b> di halaman update.'
-                    : 'Android. Update langsung dari dalam aplikasi.';
+                    : 'Android. Update langsung dari dalam aplikasi.')+sizeTxt;
                   actEl.innerHTML=gated
                     ? '<a class="fs-apk-btn" href="'+esc(cfg.apkUrl)+'" rel="noopener">Unduh gratis \u2014 pengguna baru</a>'+
                       '<a class="fs-apk-link" href="update.html?app='+app.key+'">Update dari versi lama \u2014 gerbang donasi</a>'
                     : '<a class="fs-apk-btn" href="'+esc(cfg.apkUrl)+'" rel="noopener">Unduh APK</a>'+
-                      '<a class="fs-apk-link" href="update.html?app='+app.key+'">Info update</a>';
+                      (app.key==='sosmed'?'':'<a class="fs-apk-link" href="update.html?app='+app.key+'">Info update</a>');
                 }).catch(function(){
                   verEl.textContent='Versi terbaru belum diumumkan';
                   stEl.textContent='Config resmi gagal dimuat. Coba muat ulang halaman ini.';
