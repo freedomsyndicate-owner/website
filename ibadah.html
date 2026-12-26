@@ -1584,5 +1584,41 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ 
 </script>
     <script src="tv.js"></script>
 <script src="fs-v6.js?v=4" defer></script>
+
+<style id="fs5460-style">
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.fs-skip{position:fixed;left:12px;top:-60px;z-index:10020;background:#fff;color:#111;padding:10px 14px;border-radius:10px;font-weight:800}
+.fs-skip:focus{top:12px}
+.fs5460{max-width:980px;margin:18px auto;padding:0 16px;color:#fff;font-family:inherit}
+.fs5460-card{background:linear-gradient(145deg,rgba(225,29,46,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px;margin:14px 0}
+.fs5460 h2{font-size:1.15rem;margin:0 0 8px}.fs5460 p{color:#d6d0cb;line-height:1.55}
+.fs5460-row{display:flex;gap:8px;flex-wrap:wrap}.fs5460-badge{border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:800}
+.fs5460-btn{background:#e11d2e;color:#fff;border:0;border-radius:12px;padding:11px 14px;font-weight:800;cursor:pointer}
+.fs-global-search{position:fixed;right:16px;bottom:86px;z-index:10010;background:#e11d2e;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:11px 15px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer}
+.fs-search-overlay2{position:fixed;inset:0;z-index:10015;background:rgba(0,0,0,.88);display:none;align-items:flex-start;justify-content:center;padding:70px 14px}
+.fs-search-overlay2.open{display:flex}.fs-search-box2{width:100%;max-width:560px;background:#1b1713;border:1px solid rgba(225,29,46,.5);border-radius:16px;padding:14px}
+.fs-search-box2 input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #555;background:#0f0d0b;color:#fff;font-size:1rem}
+.fs-search-box2 a{display:block;color:#fff;text-decoration:none;padding:11px 8px;border-bottom:1px solid rgba(255,255,255,.08);font-weight:700}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+<a class="fs-skip" href="#fs-main">Lewati ke isi utama</a>
+<button class="fs-global-search" type="button" aria-label="Buka pencarian global" onclick="fsGlobalSearchOpen()">Cari</button>
+<div id="fsGlobalSearch" class="fs-search-overlay2" role="dialog" aria-modal="true" aria-label="Pencarian global" onclick="if(event.target===this)fsGlobalSearchClose()">
+ <div class="fs-search-box2"><label for="fsGlobalSearchInput" style="color:#fff;font-weight:800">Pencarian global</label>
+ <input id="fsGlobalSearchInput" type="search" placeholder="Cari Market Hub, garapan, musik, download..." autocomplete="off" oninput="fsGlobalSearchRun(this.value)">
+ <div id="fsGlobalSearchResults" aria-live="polite"></div>
+ <button class="fs5460-btn" type="button" onclick="fsGlobalSearchClose()">Tutup</button></div>
+</div>
+<script id="fs5460-script">
+var FS_GLOBAL_INDEX=[["Beranda","index.html"],["Market Hub","trading.html"],["Agent Ai — unduh FS AGENT","ai.html"],["Info Garapan","garapan.html"],["Musik","hiburan.html#musik"],["Movie","hiburan.html#movie"],["Live TV","hiburan.html#livetv"],["Komik","hiburan.html#komik"],["Nobar","hiburan.html#nobar"],["Al Qur'an","ibadah.html"],["Tools","tools.html"],["Cloud Unlimited","tools.html#cloud"],["Download App","tools.html#download"]];
+function fsGlobalSearchOpen(){var o=document.getElementById('fsGlobalSearch');o.classList.add('open');fsGlobalSearchRun('');setTimeout(function(){document.getElementById('fsGlobalSearchInput').focus()},30)}
+function fsGlobalSearchClose(){document.getElementById('fsGlobalSearch').classList.remove('open')}
+function fsGlobalSearchRun(q){q=(q||'').toLowerCase();var r=FS_GLOBAL_INDEX.filter(function(x){return x[0].toLowerCase().indexOf(q)>-1});document.getElementById('fsGlobalSearchResults').innerHTML=r.length?r.map(function(x){return '<a href="'+x[1]+'">'+x[0]+'</a>'}).join(''):'<p style="color:#ccc">Tidak ditemukan.</p>'}
+document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();fsGlobalSearchOpen()}if(e.key==='Escape')fsGlobalSearchClose()});
+document.querySelectorAll('img:not([loading])').forEach(function(i){i.loading='lazy';i.decoding='async'});
+if(!document.getElementById('fs-main')){var m=document.querySelector('main')||document.body;m.id='fs-main'}
+async function fsNotifyOptIn(){var s=document.getElementById('fsNotifyStatus');if(!('Notification' in window)){s.textContent='Notifikasi tidak didukung browser ini.';return}var p=await Notification.requestPermission();s.textContent=p==='granted'?'Notifikasi aktif di perangkat ini.':'Notifikasi belum diizinkan.';if(p==='granted'&&navigator.serviceWorker){var r=await navigator.serviceWorker.ready;r.showNotification('Freedom Syndicate',{body:'Notifikasi perangkat aktif.'})}}
+</script>
+
 </body>
 </html>
