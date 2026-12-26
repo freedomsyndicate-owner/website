@@ -1410,7 +1410,7 @@ fsIpCheck();
                 <button type="button" class="fs-ip-btn fs-iphone-guide-cta" data-fs-iphone-guide>Buka versi iPhone — panduan pasang</button>
             </section>
             <div class="fs-apk-grid" id="fsApkGrid" aria-live="polite"></div>
-            <p class="fs-apk-note">Bila sebuah aplikasi memakai gerbang donasi update, ada dua jalan: pengguna baru unduh gratis langsung, sedangkan update dari versi lama lewat gerbang donasi di halaman update. Kalau muncul peringatan &quot;Install dari sumber tidak dikenal&quot;, izinkan di pengaturan HP.</p>
+            <p class="fs-apk-note">Pengecualian FS SOSMED: tanpa donasi, pengguna lama unduh penuh dari website sekali ini. Bila aplikasi lain memakai gerbang donasi update, ada dua jalan: pengguna baru unduh gratis langsung, sedangkan update dari versi lama lewat gerbang donasi di halaman update. Kalau muncul peringatan &quot;Install dari sumber tidak dikenal&quot;, izinkan di pengaturan HP.</p>
             <!-- v54.39 padanan web FS CLOUD 1.0.2 -->
 <style>
 .fs39{box-sizing:border-box;max-width:980px;margin:18px auto 0;padding:16px;border-radius:18px;color:#fff;text-align:left;background:linear-gradient(165deg,#241417,#100a0b 52%,#2a0d12);border:1px solid rgba(255,255,255,.14)}
@@ -1572,7 +1572,7 @@ $('fs39-chunk-go').onclick=function(){var gb=parseFloat($('fs39-chunk-gb').value
                   }
                   var gated=cfg.updateDonationRequired===true && app.key!=='sosmed';
                   var sizeTxt=(typeof cfg.apkSize==='number'&&cfg.apkSize>0)
-                    ? ' Ukuran APK \u00b1'+(cfg.apkSize/1048576).toFixed(1).replace('.',',')+' MB.' : '';
+                    ? ' Ukuran APK '+String(cfg.apkSize).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' byte (\u00b1'+(cfg.apkSize/1048576).toFixed(1).replace('.',',')+' MB).' : '';
                   stEl.innerHTML=(app.key==='sosmed'
                     ? '<b>Pengguna lama unduh penuh dari website sekali ini</b> \u2014 jalur update di dalam aplikasi versi lama sedang bermasalah, jadi pasang file terbaru ini langsung dari tombol Unduh APK.'
                     : gated
