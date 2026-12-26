@@ -379,5 +379,29 @@ if(!document.getElementById('fs-main')){var m=document.querySelector('main')||do
 async function fsNotifyOptIn(){var s=document.getElementById('fsNotifyStatus');if(!('Notification' in window)){s.textContent='Notifikasi tidak didukung browser ini.';return}var p=await Notification.requestPermission();s.textContent=p==='granted'?'Notifikasi aktif di perangkat ini.':'Notifikasi belum diizinkan.';if(p==='granted'&&navigator.serviceWorker){var r=await navigator.serviceWorker.ready;r.showNotification('Freedom Syndicate',{body:'Notifikasi perangkat aktif.'})}}
 </script>
 
+
+<style id="fs5461-trading">
+/* v54.61: tab Trading bisa disentuh + digeser di HP.
+ Penyebab: overlay/splash/popup fixed bisa menutup layar & touch-action tidak eksplisit. */
+html,body{touch-action:pan-x pan-y;overscroll-behavior-y:auto}
+body{overflow-x:clip}
+.page-overlay{pointer-events:none}
+.page-overlay.active{pointer-events:auto}
+.main-wrapper,.tab-content,.content-box,.fs-sync{position:relative;z-index:1;touch-action:pan-y}
+.main-wrapper a,.main-wrapper button,.sidebar-menu button,.menu-toggle,.topbar-ai{touch-action:manipulation;-webkit-tap-highlight-color:rgba(225,29,46,.25)}
+.sidebar{touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.intro-splash{pointer-events:none}
+/* Popup install APK tidak boleh mengunci sentuh/scroll halaman Trading:
+   area luar kartu tembus sentuh, kartu + tombol tetap bisa ditekan. */
+#fs-apk-popup{pointer-events:none;touch-action:pan-y}
+#fs-apk-popup>div{pointer-events:auto;touch-action:manipulation}
+</style>
+<script id="fs5461-trading-js">
+(function(){
+ // Overlay yang tidak aktif tidak boleh menelan sentuhan; splash lama dibersihkan.
+ document.querySelectorAll('.page-overlay:not(.active)').forEach(function(o){o.style.pointerEvents='none'});
+ setTimeout(function(){document.querySelectorAll('.intro-splash').forEach(function(s){s.style.pointerEvents='none'})},1200);
+})();
+</script>
 </body>
 </html>

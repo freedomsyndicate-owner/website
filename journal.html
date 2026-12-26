@@ -6717,7 +6717,8 @@ function docHtml(rows,kind){
  var note='Freedom Syndicate — Journal · diunduh '+new Date().toLocaleString('id-ID')+' WIB · '+countsText(d)+' Foto before/after hanya ikut di Export JSON.';
  var inner=tableHtml(rows,'Journal Freedom Syndicate',note);
  if(kind==='xls'){
-  return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>th{background:#E11D2E;color:#fff}td,th{font-family:Calibri,Arial,sans-serif;font-size:11pt}</style></head><body>'+inner+'</body></html>';
+  return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>th{background:#E11D2E;color:#fff}td,th{font-family:Calibri,Arial,sans-serif;font-size:11pt}</style></head><body>'+inner+'
+</body></html>';
  }
  return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="UTF-8"><style>body{font-family:Calibri,Arial,sans-serif}table{border-collapse:collapse}th{background:#E11D2E;color:#fff}td,th{padding:4px 6px;font-size:10pt}</style></head><body>'+inner+'</body></html>';
 }
@@ -7478,5 +7479,28 @@ else init();
 })();
 </script>
 <script src="fs-v6.js?v=4" defer></script>
+
+<style id="fs5461-journal">
+/* v54.61: hamburger Journal terang terbaca + konten tidak terpotong kiri */
+.menu-toggle{color:#fff!important;background:linear-gradient(145deg,#E11D2E,#8f0a1a)!important;border:1px solid rgba(255,255,255,.45);box-shadow:0 6px 20px rgba(225,29,46,.45);font-weight:900}
+html,body{overflow-x:clip!important;max-width:100%}
+body{width:100%}
+.content-container,.tab-content,.fixed-top{max-width:100%;box-sizing:border-box;overflow-x:clip}
+.tab-content{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.inner-padding,.tm-wrap{box-sizing:border-box;max-width:100%;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+img,table,canvas,iframe{max-width:100%}
+@media(max-width:1023px){
+ /* fs-v6.css memberi .sidebar lebar 248px + transform keluar layar;
+    override Journal transform:none membuatnya terbuka menutup konten kiri. */
+ #mySidebar{width:0;max-width:88vw;left:0;top:0;bottom:0;border-radius:0;padding:0;border-right:0;visibility:hidden}
+ #mySidebar.active{visibility:visible;border-right:1px solid var(--border)}
+ #mySidebar.active{width:min(320px,88vw)}
+}
+@media(max-width:768px){
+ .fixed-top{padding-left:60px;padding-right:12px}
+ .logo{font-size:1rem;letter-spacing:1px;overflow-wrap:anywhere}
+ .ticker-wrap{max-width:100%}
+}
+</style>
 </body>
 </html>

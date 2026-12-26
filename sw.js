@@ -1,7 +1,7 @@
 // FS PWA — service worker: cache shell situs + data Qur'an, cache jawaban
 // API Qur'an/jadwal sholat yang sudah pernah dimuat (offline). Jangan
 // sentuh stream audio/video, APK, atau request non-GET.
-// FS-TV-CLEAN 20 Nov 2026: fs-v49 -> fs-v49 supaya semua browser pengunjung
+// FS-TV-CLEAN 20 Nov 2026: fs-v41 -> fs-v49 supaya semua browser pengunjung
 // langsung mengambil hiburan.html baru (daftar TV bersih); cache lama dihapus
 // otomatis saat aktivasi. FS TV MODE 22 Nov 2026: fs-v49 -> fs-v49 (tv.js baru).
 // FS TV MODE v2.1 23 Nov 2026: fs-v49 -> fs-v49 (perbaiki tv.js: kartu
@@ -50,7 +50,7 @@
 // FOTO APK+CLOUD v54.48 22 Des 2026: fs-v57 -> fs-v58 (foto isi APK, Aplikasi Mod dihapus, tab Cloud).
 // UNDANGAN v54.47 21 Des 2026: fs-v56 -> fs-v57 (nama tamu bawaan sampul netral Bapak/Ibu/Saudara/i kecuali ?to=).
 // BROKER LOCK v54.44 21 Des 2026: fs-v53 -> fs-v54 (eksekusi order live dikunci ulang menunggu San langsung).
-var FS_CACHE = 'fs-v70'; // v54.59 26 Des 2026: tahap 1 brief (hero, menu 5 kelompok, anchor hiburan, 1 ticker, splash kunjungan pertama).
+var FS_CACHE = 'fs-v71'; // v54.61 26 Des 2026: tahap 1 brief (hero, menu 5 kelompok, anchor hiburan, 1 ticker, splash kunjungan pertama).
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/undangan.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=6', '/lainnya.html', '/garapan.html', '/journal.html',

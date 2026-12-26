@@ -929,5 +929,45 @@ if(!document.getElementById('fs-main')){var m=document.querySelector('main')||do
 async function fsNotifyOptIn(){var s=document.getElementById('fsNotifyStatus');if(!('Notification' in window)){s.textContent='Notifikasi tidak didukung browser ini.';return}var p=await Notification.requestPermission();s.textContent=p==='granted'?'Notifikasi aktif di perangkat ini.':'Notifikasi belum diizinkan.';if(p==='granted'&&navigator.serviceWorker){var r=await navigator.serviceWorker.ready;r.showNotification('Freedom Syndicate',{body:'Notifikasi perangkat aktif.'})}}
 </script>
 
+
+<style id="fs5461-anim">
+/* v54.61 — 10 animasi teks wajib (nama persis):
+ 1 Fade Up 2 Gradient Shine 3 Word Stagger 4 Letter Reveal 5 Ticker Marquee
+ 6 Ticker Pause on Touch 7 Count Up 8 Number Pop 9 Underline Sweep 10 Glow Pulse */
+@keyframes fsFadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes fsShine{0%{background-position:0% 50%}100%{background-position:220% 50%}}
+@keyframes fsWordIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fsLetterIn{from{opacity:0;letter-spacing:.35em}to{opacity:1;letter-spacing:.12em}}
+@keyframes fsMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes fsNumPop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes fsUnderline{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes fsGlow{0%,100%{text-shadow:0 0 0 rgba(255,51,71,0)}50%{text-shadow:0 0 18px rgba(255,51,71,.65)}}
+.fs-anim-fade-up{animation:fsFadeUp .7s ease both}
+.fs-anim-shine{background:linear-gradient(100deg,#fff,#FF8A94 45%,#E11D2E 70%,#fff);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fsShine 5s linear infinite}
+.fs-anim-word{display:inline-block;opacity:0;animation:fsWordIn .5s ease both}
+.fs-anim-letter{animation:fsLetterIn 1s ease both}
+.fs-anim-marquee{animation:fsMarquee 28s linear infinite}
+.fs-anim-pause-touch:active,.fs-anim-pause-touch:hover{animation-play-state:paused}
+.fs-anim-countup{font-variant-numeric:tabular-nums}
+.fs-anim-number-pop{display:inline-block;animation:fsNumPop .6s ease both}
+.fs-anim-underline{position:relative}
+.fs-anim-underline::after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:100%;background:#E11D2E;transform-origin:left;animation:fsUnderline .8s ease both}
+.fs-anim-glow{animation:fsGlow 2.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.fs-anim-fade-up,.fs-anim-shine,.fs-anim-word,.fs-anim-letter,.fs-anim-marquee,.fs-anim-number-pop,.fs-anim-glow{animation:none;opacity:1}.fs-anim-underline::after{animation:none}}
+</style>
+<script id="fs5461-anim-js">
+(function(){
+ var h=document.querySelector('.v2-hero h1'); if(h){h.classList.add('fs-anim-fade-up'); var b=h.querySelector('b'); if(b)b.classList.add('fs-anim-shine');}
+ var k=document.querySelector('.v2-kicker'); if(k)k.classList.add('fs-anim-letter');
+ var tag=document.querySelector('.v2-tag'); if(tag)tag.classList.add('fs-anim-glow');
+ var m=document.querySelector('.v2-manifesto');
+ if(m&&!m.dataset.fsWord){m.dataset.fsWord=1; var idx=0; Array.prototype.slice.call(m.childNodes).forEach(function(n){ if(n.nodeType===3){ var frag=document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach(function(part){ if(!part)return; if(/^\s+$/.test(part)){frag.appendChild(document.createTextNode(' '));} else {var sp=document.createElement('span'); sp.className='fs-anim-word'; sp.style.animationDelay=(idx++*60)+'ms'; sp.textContent=part; frag.appendChild(sp);} }); m.replaceChild(frag,n);} else if(n.nodeType===1){ n.classList.add('fs-anim-word'); n.style.animationDelay=(idx++*60)+'ms'; } });}
+ var t=document.querySelector('.fs-ticker-track'); if(t)t.classList.add('fs-anim-marquee','fs-anim-pause-touch');
+ document.querySelectorAll('.v2-cta,.v2-tautan').forEach(function(a){a.classList.add('fs-anim-underline')});
+ // Count Up + Number Pop pada angka versi Baru hari ini saat config termuat
+ var baru=document.getElementById('fsBaruHariIni');
+ if(baru){new MutationObserver(function(){baru.classList.add('fs-anim-countup','fs-anim-number-pop')}).observe(baru,{childList:true,characterData:true,subtree:true});}
+})();
+</script>
 </body>
 </html>
