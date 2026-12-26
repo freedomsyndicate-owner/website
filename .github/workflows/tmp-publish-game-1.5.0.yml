@@ -1,0 +1,47 @@
+name: tmp-publish-game-1.5.0
+"on":
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download, join, verify and upload assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p parts patches out
+          curl -fL --retry 3 -o parts/aa "https://muse.ai/files/1411222622077149/1506326785005115/9mi4df8a45tfjm5adojn8iep/FS-GAME-1.5.0.apk.part-aa"
+          curl -fL --retry 3 -o parts/ab "https://muse.ai/files/1411222622077149/2292406761623171/n78vdne9j9guaw3v7qkeybgy/FS-GAME-1.5.0.apk.part-ab"
+          curl -fL --retry 3 -o parts/ac "https://muse.ai/files/1411222622077149/1682342973621343/ep5ho9iqis760mg7730jnwyf/FS-GAME-1.5.0.apk.part-ac"
+          curl -fL --retry 3 -o parts/ad "https://muse.ai/files/1411222622077149/1188023477349074/lu2uk333k234i7oinqduhsf5/FS-GAME-1.5.0.apk.part-ad"
+          ls -l parts
+          cat parts/aa parts/ab parts/ac parts/ad > out/FS-GAME-1.5.0.apk
+          size=$(stat -c%s out/FS-GAME-1.5.0.apk)
+          echo "APK size: $size"
+          test "$size" = "188711573"
+          echo "669b7e6604af2f02851c463d19a59b0beec2a5d02088c6b12b034dca5ac78f0f  out/FS-GAME-1.5.0.apk" | sha256sum -c -
+          sha256sum out/FS-GAME-1.5.0.apk
+          urls=(
+            "https://muse.ai/files/1411222622077149/1232480615772733/znv708w7tpq0omeqd6os9t8t/FS-GAME-1.2.1-ke-1.5.0.fspatch"
+            "https://muse.ai/files/1411222622077149/29753257444302670/x5i55yq30eyydvhjz671aukv/FS-GAME-1.2.4-ke-1.5.0.fspatch"
+            "https://muse.ai/files/1411222622077149/1873386220669537/4a5ow13lgja7s7ssx3qfkfq3/FS-GAME-1.2.2-ke-1.5.0.fspatch"
+            "https://muse.ai/files/1411222622077149/1696336142234780/e1q4yer2gtwktkzoqaky07yq/FS-GAME-1.2.3-ke-1.5.0.fspatch"
+            "https://muse.ai/files/1411222622077149/1654908309657125/925nf5apmuak1iq94ke0j6b9/FS-GAME-1.2.5-ke-1.5.0.fspatch"
+            "https://muse.ai/files/1411222622077149/2719143481879153/q212oabtmvxqqhbxkhb6kuxw/FS-GAME-1.2.6-ke-1.5.0.fspatch"
+            "https://muse.ai/files/1411222622077149/1495374855367111/t0u6y2s4zps0ob9jmh27kift/FS-GAME-1.2.7-ke-1.5.0.fspatch"
+            "https://muse.ai/files/1411222622077149/2274522593470984/w2u1rwdroh9qa2ow54snl7o9/FS-GAME-1.2.8-ke-1.5.0.fspatch"
+            "https://muse.ai/files/1411222622077149/2293495074545972/8awlwv3i1sxrkzblgjcjxvq9/FS-GAME-1.2.9-ke-1.5.0.fspatch"
+            "https://muse.ai/files/1411222622077149/1461748716030799/fn1qgbo4le0k1ek8s3iqbt57/FS-GAME-1.2.10-ke-1.5.0.fspatch"
+            "https://muse.ai/files/1411222622077149/1189717263458823/1je28tx2d186jq1egloj6ih9/FS-GAME-1.3.0-ke-1.5.0.fspatch"
+          )
+          for url in "${urls[@]}"; do
+            curl -fL --retry 3 -o "patches/$(basename "$url")" "$url"
+          done
+          ls -l out patches
+          test "$(find patches -type f | wc -l)" = "11"
+          gh release upload game-v1.5.0 out/FS-GAME-1.5.0.apk patches/*.fspatch --clobber --repo "$GITHUB_REPOSITORY"
+          gh release view game-v1.5.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | "\(.name) \(.size)"' | sort
