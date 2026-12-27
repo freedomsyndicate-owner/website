@@ -531,13 +531,16 @@ function rcDrawScene() {
 }
 function racingDrawIdle() {
     rcDrawScene();
-    rcCtx.fillStyle = 'rgba(10,8,9,.45)'; rcCtx.fillRect(0, 200, 360, 110);
+    /* v54.69: teks merah dipecah 2 baris + maxWidth 328 (canvas 360, padding 16/sisi)
+       supaya tidak terpotong kanan di HP 390/360 dengan font apa pun. */
+    rcCtx.fillStyle = 'rgba(10,8,9,.45)'; rcCtx.fillRect(0, 196, 360, 124);
     rcCtx.fillStyle = '#F7F3F1'; rcCtx.font = 'bold 24px sans-serif'; rcCtx.textAlign = 'center';
-    rcCtx.fillText('FS RACING', 180, 242);
+    rcCtx.fillText('FS RACING', 180, 238, 328);
     rcCtx.font = '14px sans-serif'; rcCtx.fillStyle = '#D8CFCA';
-    rcCtx.fillText('Tekan "Mulai Balapan" untuk bermain', 180, 270);
+    rcCtx.fillText('Tekan "Mulai Balapan" untuk bermain', 180, 264, 328);
     rcCtx.fillStyle = '#E11D2E'; rcCtx.font = 'bold 12px sans-serif';
-    rcCtx.fillText('Balapan 3D • Hindari lalu lintas • Kumpulkan koin F', 180, 292);
+    rcCtx.fillText('Balapan 3D • Hindari lalu lintas', 180, 286, 328);
+    rcCtx.fillText('Kumpulkan koin F', 180, 304, 328);
 }
 function racingReset() { racingStop(); rc.dist = 0; rc.coins = 0; rc.obs = []; rc.coinObjs = []; rc.trees = []; rc.lane = 1; rc.px = 0; rc.speed = 0; rc.over = false; updateRcHud(); racingDrawIdle(); }
 function racingStop() { rc.run = false; if (rc.raf) cancelAnimationFrame(rc.raf); rc.raf = 0; }
@@ -604,11 +607,11 @@ function racingGameOver() {
     document.getElementById('rcStartBtn').textContent = '▶ Mulai Balapan';
     rcCtx.fillStyle = 'rgba(10,8,9,.85)'; rcCtx.fillRect(0, 180, 360, 140);
     rcCtx.fillStyle = '#F87171'; rcCtx.font = 'bold 26px sans-serif'; rcCtx.textAlign = 'center';
-    rcCtx.fillText('TABRAKAN!', 180, 225);
+    rcCtx.fillText('TABRAKAN!', 180, 225, 328);
     rcCtx.fillStyle = '#F7F3F1'; rcCtx.font = '15px sans-serif';
-    rcCtx.fillText('Jarak: ' + Math.floor(rc.dist) + ' m  •  Koin: ' + rc.coins, 180, 258);
+    rcCtx.fillText('Jarak: ' + Math.floor(rc.dist) + ' m  •  Koin: ' + rc.coins, 180, 258, 328);
     rcCtx.fillStyle = '#E11D2E';
-    rcCtx.fillText('Rekor: ' + rc.best + ' m', 180, 288);
+    rcCtx.fillText('Rekor: ' + rc.best + ' m', 180, 288, 328);
     updateRcHud();
 }
 function racingSteer(d) { rc.steer = d; }
