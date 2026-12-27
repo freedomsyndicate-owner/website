@@ -1,0 +1,36 @@
+name: temp-fs-game-1-5-6
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Unduh gabung verifikasi dan unggah
+        run: |
+          set -euxo pipefail
+          mkdir -p out parts patches
+          curl -fL --retry 3 -o parts/aa "https://muse.ai/files/1411222622077149/1515900683477623/teizpvxxw1tmham9y402zkox/FS-GAME-1.5.6.apk.part-aa"
+          curl -fL --retry 3 -o parts/ab "https://muse.ai/files/1411222622077149/1607910624715652/6vknnirla943zf1sorv1y344/FS-GAME-1.5.6.apk.part-ab"
+          curl -fL --retry 3 -o parts/ac "https://muse.ai/files/1411222622077149/1210607851526950/c737brfy86hqiw6la98ybc16/FS-GAME-1.5.6.apk.part-ac"
+          curl -fL --retry 3 -o parts/ad "https://muse.ai/files/1411222622077149/1486432956347773/scj6ffjx2tun1l3g8qdvi6rh/FS-GAME-1.5.6.apk.part-ad"
+          curl -fL --retry 3 -o parts/ae "https://muse.ai/files/1411222622077149/1704136911211420/xb2mt2z7f0a9chr0xszsa2l5/FS-GAME-1.5.6.apk.part-ae"
+          cat parts/aa parts/ab parts/ac parts/ad parts/ae > out/FS-GAME-1.5.6.apk
+          test "$(stat -c%s out/FS-GAME-1.5.6.apk)" = "192401061"
+          echo "c8bb69da9865c339668c3fd40664b68fd5149e57f9f3ad1bc753e94a4feaa560  out/FS-GAME-1.5.6.apk" | sha256sum -c -
+          curl -fL --retry 3 -o patches/FS-GAME-1.2.1-ke-1.5.6.fspatch "https://muse.ai/files/1411222622077149/2356821111835059/atuvji68h4rzcgq6sanw4yf9/FS-GAME-1.2.1-ke-1.5.6.fspatch"
+          curl -fL --retry 3 -o patches/FS-GAME-1.2.2-ke-1.5.6.fspatch "https://muse.ai/files/1411222622077149/1386183313539772/281zebb0zrafv4eu85nq8dv6/FS-GAME-1.2.2-ke-1.5.6.fspatch"
+          curl -fL --retry 3 -o patches/FS-GAME-1.2.3-ke-1.5.6.fspatch "https://muse.ai/files/1411222622077149/1196845042834298/pau15x4x9dyhlwps91d3r09v/FS-GAME-1.2.3-ke-1.5.6.fspatch"
+          curl -fL --retry 3 -o patches/FS-GAME-1.2.4-ke-1.5.6.fspatch "https://muse.ai/files/1411222622077149/2476379096233001/qvpnhzxeoawolwfkh59okd76/FS-GAME-1.2.4-ke-1.5.6.fspatch"
+          curl -fL --retry 3 -o patches/FS-GAME-1.2.5-ke-1.5.6.fspatch "https://muse.ai/files/1411222622077149/1475985907953558/b38i0ybnelz7lkpj6zbhd1a3/FS-GAME-1.2.5-ke-1.5.6.fspatch"
+          curl -fL --retry 3 -o patches/FS-GAME-1.2.6-ke-1.5.6.fspatch "https://muse.ai/files/1411222622077149/2091377404845173/tl0kvyu6t1ublj99x0holo2l/FS-GAME-1.2.6-ke-1.5.6.fspatch"
+          curl -fL --retry 3 -o patches/FS-GAME-1.2.7-ke-1.5.6.fspatch "https://muse.ai/files/1411222622077149/4662644440684933/8ppds7h2xv9gib2gr48e256h/FS-GAME-1.2.7-ke-1.5.6.fspatch"
+          curl -fL --retry 3 -o patches/FS-GAME-1.2.8-ke-1.5.6.fspatch "https://muse.ai/files/1411222622077149/28013618611669673/ekvqvq6b04dq1r4yb5ijl6b9/FS-GAME-1.2.8-ke-1.5.6.fspatch"
+          curl -fL --retry 3 -o patches/FS-GAME-1.2.9-ke-1.5.6.fspatch "https://muse.ai/files/1411222622077149/3039231563099550/w9fxze04yrgay54k2ri8b0c7/FS-GAME-1.2.9-ke-1.5.6.fspatch"
+          curl -fL --retry 3 -o patches/FS-GAME-1.2.10-ke-1.5.6.fspatch "https://muse.ai/files/1411222622077149/1000939856204194/pelni2s10deg5dgycgno596h/FS-GAME-1.2.10-ke-1.5.6.fspatch"
+          curl -fL --retry 3 -o patches/FS-GAME-1.3.0-ke-1.5.6.fspatch "https://muse.ai/files/1411222622077149/1845232313199926/tm5glkpf4pn9r14bbl5svtiq/FS-GAME-1.3.0-ke-1.5.6.fspatch"
+          ls -l out patches
+          gh release upload game-v1.5.6 out/FS-GAME-1.5.6.apk patches/*.fspatch --repo freedomsyndicate-owner/website --clobber
