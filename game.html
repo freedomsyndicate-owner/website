@@ -157,44 +157,55 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
 <section class="fscat" id="katalog" aria-label="Katalog FS GAME">
 <h2>Katalog FS GAME <span data-fs-ver="game">v1.6.0</span></h2>
 <p>1.605 game karya orang dari Threads per genre dan tier S/A/B, bisa dicari. Yang bisa langsung dibuka tampil duluan; yang link mainnya belum ada tombolnya abu nonaktif jujur dan urutannya di belakang.</p>
-<div class="stats"><div class="stat"><b>1.605</b><span>total katalog</span></div><div class="stat"><b>923</b><span>bisa langsung dibuka</span></div><div class="stat"><b>682</b><span>link belum ada</span></div></div>
+<div class="stats"><div class="stat"><b id="fscat-total">1.605</b><span>total katalog</span></div><div class="stat"><b id="fscat-linked">923</b><span>bisa langsung dibuka</span></div><div class="stat"><b id="fscat-unlinked">682</b><span>link belum ada</span></div></div>
 <input id="fscat-q" type="search" placeholder="Cari game di katalog…" aria-label="Cari game di katalog">
 <div class="grid" id="fscat-grid"></div>
-<p class="note" id="fscat-note">Daftar lengkap 1.605 game ada di aplikasi FS GAME; di website contoh game yang bisa dibuka tampil duluan, game baru tanpa link main tampil abu.</p>
+<button class="play" id="fscat-more" type="button" style="width:100%;margin-top:12px;border:0;cursor:pointer" hidden>Tampilkan lagi</button>
+<p class="note" id="fscat-note">Memuat katalog penuh…</p>
 </section>
 <script>
 (function(){'use strict';
-/* Katalog: data penuh dari FS-APP (game-catalog.json bila tersedia: [{name,genre,tier,url}]);
-   tanpa data itu, tampil contoh jujur: 3 game web langsung + game baru dari catatan rilis config tanpa link (abu).
-   Urutan selalu: link langsung duluan, tanpa link di belakang. */
+/* Katalog penuh FS-APP game-catalog.json: {game:[{n,g,t,u,d,a}]}.
+   Urutan: 923 berlink langsung duluan, 682 tanpa link abu di belakang.
+   Render bertahap 120 supaya HP tidak berat; pencarian menelusuri semua data. */
 var fallback=[
  {name:'FS Racing',genre:'Balap',tier:'Web',url:'game.html#racing'},
  {name:'FS Starfighter',genre:'Tembak',tier:'Web',url:'game.html#starfighter'},
- {name:'FS Football Manager',genre:'Manajer',tier:'Web',url:'game.html#fm'},
- {name:'KRL War',genre:'Baru di 1.6.0',tier:'',url:''},
- {name:'Komodo Kings',genre:'Baru di 1.6.0',tier:'',url:''},
- {name:'Rantopia',genre:'Baru di 1.6.0',tier:'',url:''},
- {name:'Sound Horeg Simulator',genre:'Baru di 1.6.0',tier:'',url:''}
+ {name:'FS Football Manager',genre:'Manajer',tier:'Web',url:'game.html#fm'}
 ];
-var grid=document.getElementById('fscat-grid'),q=document.getElementById('fscat-q'),note=document.getElementById('fscat-note'),data=fallback;
+var grid=document.getElementById('fscat-grid'),q=document.getElementById('fscat-q'),note=document.getElementById('fscat-note'),more=document.getElementById('fscat-more'),data=fallback,shown=120,loaded=false;
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function valid(u){return typeof u==='string'&&(/^(https:\/\/|game\.html#)/.test(u))}
+function valid(u){return typeof u==='string'&&(/^(https?:\/\/|game\.html#)/.test(u))}
+function fmt(n){return n.toLocaleString('id-ID')}
 function render(){
  var term=(q.value||'').trim().toLowerCase();
  var list=data.filter(function(it){return !term||(it.name+' '+(it.genre||'')+' '+(it.tier||'')).toLowerCase().indexOf(term)>=0});
  list=list.slice().sort(function(a,b){return (valid(b.url)?1:0)-(valid(a.url)?1:0)});
- grid.innerHTML=list.map(function(it){
+ var linked=data.filter(function(it){return valid(it.url)}).length;
+ document.getElementById('fscat-total').textContent=fmt(data.length);
+ document.getElementById('fscat-linked').textContent=fmt(linked);
+ document.getElementById('fscat-unlinked').textContent=fmt(data.length-linked);
+ grid.innerHTML=list.slice(0,shown).map(function(it){
   var meta=[it.genre,it.tier?('Tier '+it.tier):''].filter(Boolean).join(' · ');
   var btn=valid(it.url)?'<a class="play" href="'+esc(it.url)+'" target="_blank" rel="noopener">Main Sekarang</a>'
    :'<button class="play" type="button" disabled aria-disabled="true">Link belum ada</button>';
   return '<div class="item"><b>'+esc(it.name)+'</b><small>'+esc(meta||'Katalog FS GAME')+'</small>'+btn+'</div>';
  }).join('')||'<p>Tidak ada game cocok dengan pencarian.</p>';
+ more.hidden=shown>=list.length;
+ if(!more.hidden)more.textContent='Tampilkan lagi ('+fmt(list.length-shown)+' game tersisa)';
+ note.textContent=loaded?('Katalog penuh '+fmt(data.length)+' game dimuat: '+fmt(linked)+' bisa langsung dibuka tampil duluan, '+fmt(data.length-linked)+' tanpa link tampil abu di belakang. Menampilkan '+fmt(Math.min(shown,list.length))+' dari '+fmt(list.length)+' hasil.')
+  :'Memuat katalog penuh…';
 }
-q.addEventListener('input',render);render();
+q.addEventListener('input',function(){shown=120;render()});
+more.addEventListener('click',function(){shown+=240;render()});
+render();
 fetch('game-catalog.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
- var arr=Array.isArray(j)?j:(j&&Array.isArray(j.games)?j.games:null);
- if(arr&&arr.length){data=arr;note.textContent='Katalog penuh '+arr.length+' game dimuat; yang bisa dibuka tampil duluan.';render();}
-}).catch(function(){});
+ var arr=Array.isArray(j)?j:(j&&Array.isArray(j.game)?j.game:(j&&Array.isArray(j.games)?j.games:null));
+ if(arr&&arr.length){
+  data=arr.map(function(it){return{name:it.name||it.n||'',genre:it.genre||it.g||'',tier:it.tier||it.t||'',url:it.url||it.u||'',author:it.author||it.a||''}});
+  loaded=true;shown=120;render();
+ }
+}).catch(function(){note.textContent='Katalog penuh belum termuat; coba muat ulang halaman.'});
 })();
 </script>
             <!-- v54.39 padanan web FS GAME 1.2.4 Materi & Game Jepang -->

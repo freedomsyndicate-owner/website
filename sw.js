@@ -50,7 +50,7 @@
 // FOTO APK+CLOUD v54.48 22 Des 2026: fs-v57 -> fs-v58 (foto isi APK, Aplikasi Mod dihapus, tab Cloud).
 // UNDANGAN v54.47 21 Des 2026: fs-v56 -> fs-v57 (nama tamu bawaan sampul netral Bapak/Ibu/Saudara/i kecuali ?to=).
 // BROKER LOCK v54.44 21 Des 2026: fs-v53 -> fs-v54 (eksekusi order live dikunci ulang menunggu San langsung).
-var FS_CACHE = 'fs-v80'; // v54.69 27 Des 2026: teks canvas FS Racing wrap 2 baris, tidak terpotong di HP.
+var FS_CACHE = 'fs-v81'; // v54.71 27 Des 2026: katalog penuh FS GAME 1.605 game.
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
   '/ai.html', '/undangan.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=6', '/lainnya.html', '/garapan.html', '/journal.html',
