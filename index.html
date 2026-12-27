@@ -969,5 +969,61 @@ async function fsNotifyOptIn(){var s=document.getElementById('fsNotifyStatus');i
  if(baru){new MutationObserver(function(){baru.classList.add('fs-anim-countup','fs-anim-number-pop')}).observe(baru,{childList:true,characterData:true,subtree:true});}
 })();
 </script>
+<style id="fs5466-anim">
+/* v54.66 — preview animasi skill-link disetujui San 27 Des 2026:
+   Mask reveal (judul hero) + Blur-in (manifesto, logo, panel isi hub)
+   + Counting (angka versi Baru hari ini dari config resmi).
+   10 animasi teks v54.61 tetap berjalan. Tanpa library eksternal. */
+@keyframes fsMaskReveal{from{clip-path:inset(0 100% 0 0);-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 100%);mask-image:linear-gradient(90deg,#000 55%,transparent 100%)}to{clip-path:inset(0 0 0 0);-webkit-mask-image:linear-gradient(90deg,#000 100%,transparent 100%);mask-image:linear-gradient(90deg,#000 100%,transparent 100%)}}
+@keyframes fsBlurIn{from{opacity:0;filter:blur(14px);transform:translateY(10px)}to{opacity:1;filter:blur(0);transform:none}}
+/* !important: style.css HP mematikan animasi h1 tak berujung (anti-lag);
+   Mask reveal sekali jalan 1,15 dtk, bukan denyut terus. */
+.v2-hero h1.fs-anim-mask-reveal{animation:fsMaskReveal 1.15s cubic-bezier(.22,.8,.24,1) both!important}
+.fs-anim-blur-in{animation:fsBlurIn .9s ease both}
+.fs-anim-blur-in-lambat{animation:fsBlurIn 1.1s ease .18s both}
+.fs-anim-counting{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){.v2-hero h1.fs-anim-mask-reveal,.fs-anim-blur-in,.fs-anim-blur-in-lambat{animation:none!important;opacity:1;filter:none;clip-path:none;-webkit-mask-image:none;mask-image:none}}
+</style>
+<script id="fs5466-anim-js">
+(function(){
+ var kurangGerak=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var h=document.querySelector('.v2-hero h1');
+ if(h)h.classList.add('fs-anim-mask-reveal');
+ var m=document.querySelector('.v2-manifesto');
+ if(m)m.classList.add('fs-anim-blur-in');
+ var logo=document.querySelector('.v2-emblem img');
+ if(logo)logo.classList.add('fs-anim-blur-in');
+ var panel=document.querySelector('.v2-hero .v2-panel');
+ if(panel)panel.classList.add('fs-anim-blur-in-lambat');
+ /* Counting: angka versi pada Baru hari ini dihitung naik sekali saat
+    teks config resmi termuat, lalu berhenti persis pada teks aslinya.
+    Teks akhir tidak diubah; reduced-motion melewati hitungan. */
+ var baru=document.getElementById('fsBaruHariIni');
+ if(!baru||kurangGerak)return;
+ var selesai=false;
+ var obs=new MutationObserver(function(){
+  if(selesai)return;
+  var asli=baru.textContent;
+  if(!/\d/.test(asli)||/Memuat/.test(asli))return;
+  selesai=true;obs.disconnect();
+  baru.classList.add('fs-anim-counting');
+  var bagian=asli.split(/(\d+)/);
+  var target=bagian.map(function(s){return /^\d+$/.test(s)?parseInt(s,10):null});
+  var t0=null,durasi=950;
+  function langkah(t){
+   if(!t0)t0=t;
+   var p=Math.min(1,(t-t0)/durasi);
+   var e=1-Math.pow(1-p,3);
+   baru.textContent=bagian.map(function(s,i){
+    return target[i]===null?s:String(Math.round(target[i]*e));
+   }).join('');
+   if(p<1)requestAnimationFrame(langkah);
+   else baru.textContent=asli;
+  }
+  requestAnimationFrame(langkah);
+ });
+ obs.observe(baru,{childList:true,characterData:true,subtree:true});
+})();
+</script>
 </body>
 </html>
