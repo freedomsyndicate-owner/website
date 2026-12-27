@@ -50,10 +50,10 @@
 // FOTO APK+CLOUD v54.48 22 Des 2026: fs-v57 -> fs-v58 (foto isi APK, Aplikasi Mod dihapus, tab Cloud).
 // UNDANGAN v54.47 21 Des 2026: fs-v56 -> fs-v57 (nama tamu bawaan sampul netral Bapak/Ibu/Saudara/i kecuali ?to=).
 // BROKER LOCK v54.44 21 Des 2026: fs-v53 -> fs-v54 (eksekusi order live dikunci ulang menunggu San langsung).
-var FS_CACHE = 'fs-v81'; // v54.71 27 Des 2026: katalog penuh FS GAME 1.605 game.
+var FS_CACHE = 'fs-v82'; // v54.72 28 Des 2026: popup APK tidak menutup klik menu navigasi.
 var FS_SHELL = [
   '/', '/index.html', '/hiburan.html', '/tools.html', '/ibadah.html',
-  '/ai.html', '/undangan.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=6', '/lainnya.html', '/garapan.html', '/journal.html',
+  '/ai.html', '/undangan.html', '/trading.html', '/game.html', '/update.html', '/fs-apk-popup.js?v=7', '/lainnya.html', '/garapan.html', '/journal.html',
   '/style.css', '/fs-v49.css', '/fs-v49.js', '/tv.js', '/manifest.webmanifest', '/manifest.json', '/icon-192.png?v=54.11', '/icon-512.png?v=54.11',
   '/icon-maskable-512.png?v=54.11', '/apple-touch-icon.png?v=54.11'
 ];

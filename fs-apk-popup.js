@@ -1,4 +1,4 @@
-/* FS APK install popup v54.41 versi iPhone (iOS tanpa tombol APK, standalone diam); v54.36 FS CLOUD tampil; v54.29 dua jalan — muncul sesuai halaman website.
+/* FS APK install popup v54.72 navigasi tetap bisa diklik (backdrop pointer-events:none, z di bawah topbar/sidebar/bottomnav; hanya kartu popup menerima klik); v54.41 versi iPhone (iOS tanpa tombol APK, standalone diam); v54.36 FS CLOUD tampil; v54.29 dua jalan — muncul sesuai halaman website.
    Versi/tautan HANYA dari config resmi per aplikasi; tidak ada fallback basi.
    Config gagal/kosong -> popup tidak menawarkan unduhan.
    Pasang: <script src="fs-apk-popup.js?v=5" defer></script> sebelum </body>. */
@@ -77,7 +77,7 @@
     wrap.id = 'fs-apk-popup';
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-label', 'Install ' + app.name);
-    wrap.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;' +
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:850;pointer-events:none;touch-action:pan-y;display:flex;' +
       'align-items:center;justify-content:center;padding:20px;box-sizing:border-box;' +
       'background:rgba(5,2,3,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);' +
       'font-family:inherit;animation:fsPopFade .35s ease both';
@@ -111,7 +111,7 @@
           (d.donationGate ? 'Update dari versi lama \u2014 gerbang donasi' : 'Info update') + '</a>' : '') +
         btnLater + '</div>';
     wrap.innerHTML =
-      '<div style="position:relative;width:100%;max-width:420px;box-sizing:border-box;border-radius:24px;padding:22px 20px 20px;' +
+      '<div style="position:relative;pointer-events:auto;touch-action:manipulation;width:100%;max-width:420px;box-sizing:border-box;border-radius:24px;padding:22px 20px 20px;' +
         'background:linear-gradient(165deg,rgba(255,255,255,.10),rgba(16,10,11,.72) 45%,rgba(225,29,46,.10));' +
         'border:1px solid rgba(255,255,255,.16);color:#fff;' +
         'backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);' +
