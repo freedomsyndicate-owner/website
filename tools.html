@@ -1395,7 +1395,11 @@ fsIpCheck();
             .fs-apk-status b{color:#fff}
             .fs-apk-announce{margin:10px 0 0;padding:10px 12px;border-radius:12px;font-size:12.5px;line-height:1.6;color:#fff;background:rgba(225,29,46,.14);border:1px solid rgba(225,29,46,.45);overflow-wrap:anywhere}
             .fs-apk-announce b{color:#ff8b96;letter-spacing:.6px}
-            .fs-apk-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+            .fs-apk-actions{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+            .fs-dl-row{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+            .fs-dl-label{flex:0 0 100%;font-size:11px;font-weight:800;letter-spacing:.14em;color:#ff8b96;text-transform:uppercase}
+            .fs-dl-tv .fs-apk-btn{background:linear-gradient(90deg,#fff,#e8e2e2);color:#111}
+            .fs-dl-tv .fs-apk-btn[aria-disabled="true"]{background:rgba(255,255,255,.08);color:rgba(255,255,255,.55)}
             .fs-apk-btn{flex:1 1 160px;text-align:center;background:linear-gradient(90deg,#E11D2E,#c40f22);color:#fff;font-weight:800;text-decoration:none;
               padding:13px 16px;border-radius:13px;font-size:15px;border:0;cursor:pointer;font-family:inherit;
               box-shadow:0 10px 26px rgba(225,29,46,.4),inset 0 1px 0 rgba(255,255,255,.28)}
@@ -1411,7 +1415,7 @@ fsIpCheck();
                 <button type="button" class="fs-ip-btn fs-iphone-guide-cta" data-fs-iphone-guide>Buka versi iPhone — panduan pasang</button>
             </section>
             <div class="fs-apk-grid" id="fsApkGrid" aria-live="polite"></div>
-            <p class="fs-apk-note">Bila aplikasi memakai gerbang donasi update, ada dua jalan: pengguna baru unduh gratis langsung, sedangkan update dari versi lama lewat gerbang donasi di halaman update. Kalau muncul peringatan &quot;Install dari sumber tidak dikenal&quot;, izinkan di pengaturan HP.</p>
+            <p class="fs-apk-note">Bila aplikasi memakai gerbang donasi update, ada dua jalan: pengguna baru unduh gratis langsung, sedangkan update dari versi lama lewat gerbang donasi di halaman update. Tiap kartu punya dua jalan unduh: Android (HP) untuk ponsel dan Android TV untuk TV; slot Android TV aktif hanya bila config resminya sudah mengumumkan versi dan tautan APK TV. Kalau muncul peringatan &quot;Install dari sumber tidak dikenal&quot;, izinkan di pengaturan HP.</p>
             <!-- v54.39 padanan web FS CLOUD 1.0.2 -->
 <style>
 .fs39{box-sizing:border-box;max-width:980px;margin:18px auto 0;padding:16px;border-radius:18px;color:#fff;text-align:left;background:linear-gradient(165deg,#241417,#100a0b 52%,#2a0d12);border:1px solid rgba(255,255,255,.14)}
@@ -1533,7 +1537,7 @@ $('fs39-chunk-go').onclick=function(){var gb=parseFloat($('fs39-chunk-gb').value
                   '<ul class="fs-apk-feats">'+(app.feats||[]).map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul></div>'+
                   '<p class="fs-apk-status" data-status>Memeriksa config resmi&hellip;</p>'+
                   '<p class="fs-apk-announce" data-announce hidden></p>'+
-                  '<div class="fs-apk-actions" data-actions></div>';
+                  '<div class="fs-apk-actions"><div class="fs-dl-row fs-dl-android"><span class="fs-dl-label">Android (HP)</span><span data-actions style="display:contents"></span></div><div class="fs-dl-row fs-dl-tv"><span class="fs-dl-label">Android TV</span><span data-actions-tv style="display:contents"><span class="fs-apk-btn" aria-disabled="true">Android TV \u2014 segera</span></span></div></div>';
                 grid.appendChild(el); return el;
               }
               function fetchConfig(key){
@@ -1546,6 +1550,14 @@ $('fs39-chunk-go').onclick=function(){var gb=parseFloat($('fs39-chunk-gb').value
               }
               APPS.forEach(function(app){
                 var el=card(app);
+                var tvEl=el.querySelector('[data-actions-tv]');
+                fetchConfig(app.key+'tv').then(function(cfg){
+                  var validTv=cfg && typeof cfg==='object' && typeof cfg.latestVersion==='string' && /^\d+\.\d+\.\d+$/.test(cfg.latestVersion) &&
+                            typeof cfg.apkUrl==='string' && cfg.apkUrl.indexOf('https://')===0;
+                  if(!validTv){ tvEl.innerHTML='<span class="fs-apk-btn" aria-disabled="true">Android TV \u2014 segera</span>'; return; }
+                  if(cfg.maintenance===true){ tvEl.innerHTML='<span class="fs-apk-btn" aria-disabled="true">Android TV v'+esc(cfg.latestVersion)+' \u2014 perawatan</span>'; return; }
+                  tvEl.innerHTML='<a class="fs-apk-btn" href="'+esc(cfg.apkUrl)+'" rel="noopener">Android TV \u2014 Unduh APK v'+esc(cfg.latestVersion)+'</a>';
+                }).catch(function(){ tvEl.innerHTML='<span class="fs-apk-btn" aria-disabled="true">Android TV \u2014 segera</span>'; });
                 var verEl=el.querySelector('[data-ver]'), stEl=el.querySelector('[data-status]'), actEl=el.querySelector('[data-actions]'), annEl=el.querySelector('[data-announce]');
                 function showAnnounce(cfg){ var a=cfg&&typeof cfg.announcement==='string'?cfg.announcement.trim():''; if(a&&annEl){ annEl.innerHTML='<b>PENGUMUMAN RESMI</b><br>'+esc(a); annEl.hidden=false; } }
                 fetchConfig(app.key).then(function(cfg){
@@ -1578,9 +1590,9 @@ $('fs39-chunk-go').onclick=function(){var gb=parseFloat($('fs39-chunk-gb').value
                     ? '<b>Pengguna baru unduh gratis.</b> Sudah punya versi lama? Update lewat <b>gerbang donasi</b> di halaman update.'
                     : 'Android. Update langsung dari dalam aplikasi.')+sizeTxt;
                   actEl.innerHTML=gated
-                    ? '<a class="fs-apk-btn" href="'+esc(cfg.apkUrl)+'" rel="noopener">Unduh gratis \u2014 pengguna baru</a>'+
+                    ? '<a class="fs-apk-btn" href="'+esc(cfg.apkUrl)+'" rel="noopener">Android (HP) \u2014 Unduh gratis, pengguna baru</a>'+
                       '<a class="fs-apk-link" href="update.html?app='+app.key+'">Update dari versi lama \u2014 gerbang donasi</a>'
-                    : '<a class="fs-apk-btn" href="'+esc(cfg.apkUrl)+'" rel="noopener">Unduh APK</a>'+
+                    : '<a class="fs-apk-btn" href="'+esc(cfg.apkUrl)+'" rel="noopener">Android (HP) \u2014 Unduh APK</a>'+
                       '<a class="fs-apk-link" href="update.html?app='+app.key+'">Info update</a>';
                 }).catch(function(){
                   verEl.textContent='Versi terbaru belum diumumkan';
