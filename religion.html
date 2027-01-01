@@ -11,6 +11,9 @@
 <meta name="description" content="Religion Freedom Syndicate: Islam/Al-Qur'an, Kejawen, Kristen Protestan, Katolik, Hindu, Buddha, Konghucu — sejarah, ajaran pokok, kitab, tempat ibadah, hari besar, praktik. Netral dan hormat untuk semua.">
 <link rel="canonical" href="https://freedomsyndicate.my.id/religion.html">
 <link rel="stylesheet" href="fs-v6.css?v=7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&display=swap">
 <style>
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -78,6 +81,12 @@ body{margin:0;background:#070607;color:#f5f1ea;font-family:system-ui,-apple-syst
 #fsFatihah .id{line-height:1.8;margin:0 0 14px}
 .rel-src{margin-top:16px;line-height:1.7}
 @media(max-width:480px){.rel-body{padding:18px 18px 22px}.rel-head{padding:20px 18px 16px}.rel-cols p{font-size:15px;line-height:1.82}}
+
+/* v54.79: font Arab + chip tidak terpotong */
+[lang="ar"],.ar,.fs-surah-tile .ar,#fsFatihah .ar,#fsQuranSurahArab,#fsQuranBismillah{font-family:'Amiri','Scheherazade New',serif}
+.fs-surah-tile .ar{direction:rtl;unicode-bidi:isolate}
+.rel-nav{margin:10px 0 0;padding:14px 4px 14px 64px;scroll-padding-left:64px;max-width:100%}
+.rel-nav a:first-child{margin-left:0}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Javanese:wght@400;700&display=swap">
 <style>
@@ -334,12 +343,13 @@ function tandai(){
   links.forEach(function(a,i){a.classList.toggle('on',i===aktif)});
 }
 window.addEventListener('scroll',tandai,{passive:true});tandai();
+var _rn=document.getElementById('relNav');if(_rn)_rn.scrollLeft=0;window.addEventListener('load',function(){if(_rn)_rn.scrollLeft=0});
 /* Al-Fatihah dari sumber terverifikasi api.alquran.cloud */
 fetch('https://api.alquran.cloud/v1/surah/1/editions/quran-uthmani,id.indonesian')
 .then(function(r){return r.json()})
 .then(function(j){
   var ar=j.data[0].ayahs,id=j.data[1].ayahs,html='<p class="judul">Surah Al-Fatihah (1) — 7 ayat · api.alquran.cloud</p>';
-  ar.forEach(function(a,i){html+='<div class="ar">'+a.text+'</div><div class="id">'+(i+1)+'. '+id[i].text+'</div>';});
+  ar.forEach(function(a,i){html+='<div class="ar" lang="ar" dir="rtl">'+a.text+'</div><div class="id">'+(i+1)+'. '+id[i].text+'</div>';});
   document.getElementById('fsFatihah').innerHTML=html;
 })
 .catch(function(){document.getElementById('fsFatihah').innerHTML='<p class="id">Teks Al-Fatihah belum termuat (jaringan). Baca lengkap di daftar surah di bawah ini.</p>';});
@@ -484,7 +494,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
                     var card = document.createElement('div');
                     card.className = 'fs-quran-pop';
                     card.innerHTML =
-                        '<div class="ar">' + esc(String(s.name || '').replace(/^سُورَةُ\s*/,'')) + '</div>' +
+                        '<div class="ar" lang="ar" dir="rtl">' + esc(String(s.name || '').replace(/^سُورَةُ\s*/,'')) + '</div>' +
                         '<div class="nm">' + esc(s.englishName || '') + '</div>' +
                         '<div class="mt">Surah ' + s.number + ' • ' + s.numberOfAyahs + ' ayat</div>';
                     card.onclick = function(){ fsQuranOpen(s.number, 0); };
@@ -526,7 +536,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
                     tile.innerHTML =
                         '<div class="no">' + s.number + '</div>' +
                         '<div class="nm">' + esc(s.englishName || '') + '</div>' +
-                        '<div class="ar">' + esc(String(s.name || '').replace(/^سُورَةُ\s*/,'')) + '</div>' +
+                        '<div class="ar" lang="ar" dir="rtl">' + esc(String(s.name || '').replace(/^سُورَةُ\s*/,'')) + '</div>' +
                         '<div class="mt">' + esc(s.englishNameTranslation || '') + '</div>' +
                         '<div class="mt">' + s.numberOfAyahs + ' ayat • ' + (s.revelationType === 'Meccan' ? 'Makkiyah' : 'Madaniyah') + '</div>';
                     tile.onclick = function(){ fsQuranOpen(s.number, 0); };
