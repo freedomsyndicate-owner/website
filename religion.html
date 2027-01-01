@@ -79,6 +79,12 @@ body{margin:0;background:#070607;color:#f5f1ea;font-family:system-ui,-apple-syst
 .rel-src{margin-top:16px;line-height:1.7}
 @media(max-width:480px){.rel-body{padding:18px 18px 22px}.rel-head{padding:20px 18px 16px}.rel-cols p{font-size:15px;line-height:1.82}}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Javanese:wght@400;700&display=swap">
+<style>
+.fsb-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px;margin-top:14px}
+.fsb-card input,.fsb-card select{background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:9px 11px;font-family:inherit}
+.fsb-card button{font-family:inherit}
+</style>
 </head>
 <body>
 <main class="rel-wrap">
@@ -108,9 +114,75 @@ body{margin:0;background:#070607;color:#f5f1ea;font-family:system-ui,-apple-syst
 <div><h3>Hari besar</h3><ul><li>Idulfitri (1 Syawal) — penutup puasa Ramadan</li><li>Iduladha (10 Zulhijah) — kurban, mengenang Nabi Ibrahim</li><li>Maulid Nabi, Isra Mikraj, Tahun Baru Hijriah</li></ul></div>
 <div><h3>Praktik umum</h3><ul><li>Salat berjamaah, salat Jumat, tarawih di Ramadan</li><li>Pengajian, tahlilan, sedekah dan zakat</li><li>Pesantren dan madrasah sebagai lembaga pendidikan</li></ul></div>
 </div>
-<div class="rel-aksi"><a class="btn" href="ibadah.html#quran">Baca Al-Qur'an lengkap di tab Ibadah</a></div>
+<div class="rel-aksi"><a class="btn" href="#fsQuranListView">Baca Al-Qur'an lengkap di bawah ini</a></div>
 <div id="fsFatihah"><p class="judul">Memuat Surah Al-Fatihah dari sumber terverifikasi…</p></div>
-<p class="rel-src">Teks Al-Qur'an di halaman ini dimuat langsung dari api.alquran.cloud (edisi Utsmani + terjemahan Bahasa Indonesia), sumber yang sama dengan tab Ibadah. Tidak ada ayat yang dikarang.</p>
+<p class="rel-src">Teks Al-Qur'an di halaman ini dimuat langsung dari api.alquran.cloud (edisi Utsmani + terjemahan Bahasa Indonesia), sumber resmi yang sama seperti sebelumnya. Tidak ada ayat yang dikarang.</p>
+<h3 style="margin-top:22px">Baca Al-Qur'an lengkap</h3>
+<div id="fsQuranListView" class="fsb-card">
+                <!-- Lanjutkan Membaca (tersimpan lokal di HP) -->
+                <div id="fsQuranContinue" style="display:none;background:rgba(225,29,46,0.2);border:1px solid rgba(225,29,46,0.45);border-radius:14px;padding:12px 14px;margin-top:6px;">
+                    <div style="font-size:0.55rem;letter-spacing:3px;color:#FF8A94;font-weight:700;"><i class="fs-ico fs-ico-play" aria-hidden="true"></i> LANJUTKAN MEMBACA</div>
+                    <div id="fsQuranContinueText" style="font-size:0.85rem;font-weight:800;color:#fff;margin-top:4px;"></div>
+                    <button onclick="fsQuranContinueOpen()" style="margin-top:8px;background:#E11D2E;color:#fff;border:none;border-radius:10px;padding:9px 16px;font-weight:900;font-size:0.75rem;cursor:pointer;font-family:inherit;">Buka</button>
+                </div>
+
+                <!-- Cari surah -->
+                <div style="margin-top:14px;">
+                    <input id="fsQuranSearch" type="text" placeholder="Cari surah / nomor / arti..."
+                        style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.07);border:1px solid rgba(225,29,46,0.35);border-radius:10px;padding:10px 14px;color:#fff;font-size:0.9rem;outline:none;min-height:48px;"
+                        oninput="fsQuranRenderList()" />
+                    <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+                        <button onclick="fsQuranFilter('all',this)" class="fs-cat-btn active" style="border-color:rgba(225,29,46,0.4);">Semua</button>
+                        <button onclick="fsQuranFilter('Meccan',this)" class="fs-cat-btn">Makkiyah</button>
+                        <button onclick="fsQuranFilter('Medinan',this)" class="fs-cat-btn">Madaniyah</button>
+                    </div>
+                </div>
+
+                <!-- Surah populer (diisi JS dari daftar 114 surah) -->
+                <div style="margin-top:14px;">
+                    <div style="font-size:0.6rem;letter-spacing:3px;color:#FF8A94;font-weight:700;margin-bottom:8px;">SURAH POPULER</div>
+                    <div id="fsQuranPopular" class="fs-quran-strip"></div>
+                </div>
+                <!-- Pemilih juz (chip digeser, diisi JS) -->
+                <div style="margin-top:6px;">
+                    <div style="font-size:0.6rem;letter-spacing:3px;color:#FF8A94;font-weight:700;margin-bottom:8px;">PILIH JUZ</div>
+                    <div id="fsQuranJuzRow" class="fs-juz-row"></div>
+                </div>
+                <div id="fsQuranStatus" style="font-size:0.7rem;color:#B3A9A6;text-align:center;padding:8px 0 6px;"><i class="fs-ico fs-ico-loader" aria-hidden="true"></i> Memuat daftar surah...</div>
+                <div id="fsQuranList"></div>
+            </div>
+
+            <!-- Pembaca surah -->
+            <div id="fsQuranReader" class="fsb-card" style="display:none;">
+                <button onclick="fsQuranBack()" style="background:rgba(225,29,46,0.12);border:1px solid rgba(225,29,46,0.4);color:#F7F3F1;border-radius:10px;padding:9px 14px;font-size:0.75rem;font-weight:800;cursor:pointer;font-family:inherit;">← Daftar Surah</button>
+                <div style="text-align:center;margin-top:14px;">
+                    <div id="fsQuranSurahArab" style="font-family:'Amiri',serif;font-size:1.9rem;color:#fff;line-height:1.6;"></div>
+                    <div id="fsQuranSurahTitle" style="font-size:1rem;font-weight:800;color:#fff;margin-top:4px;"></div>
+                    <div id="fsQuranSurahMeta" style="font-size:0.68rem;color:#B3A9A6;margin-top:4px;"></div>
+                </div>
+                <div id="fsQuranBismillah" style="display:none;text-align:center;font-family:'Amiri',serif;font-size:1.35rem;color:#F7F3F1;margin:16px 0 4px;line-height:2;">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+                <!-- Kontrol murotal -->
+                <div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:14px;flex-wrap:wrap;">
+                    <button onclick="fsQuranStep(-1)" aria-label="Ayat sebelumnya" style="min-width:44px;min-height:44px;background:rgba(225,29,46,0.12);border:1px solid rgba(225,29,46,0.4);color:#F7F3F1;border-radius:50%;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-prev" aria-hidden="true"></i></button>
+                    <button id="fsQuranPlayBtn" onclick="fsQuranTogglePlay()" aria-label="Putar atau jeda murotal" style="min-width:56px;min-height:56px;background:#E11D2E;color:#fff;border:none;border-radius:50%;font-size:1.25rem;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(225,29,46,0.4);"><i class="fs-ico fs-ico-play" aria-hidden="true"></i></button>
+                    <button onclick="fsQuranStep(1)" aria-label="Ayat berikutnya" style="min-width:44px;min-height:44px;background:rgba(225,29,46,0.12);border:1px solid rgba(225,29,46,0.4);color:#F7F3F1;border-radius:50%;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-next" aria-hidden="true"></i></button>
+                    <button onclick="fsQuranStop()" aria-label="Berhenti murotal" style="min-width:44px;min-height:44px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;border-radius:50%;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-stop" aria-hidden="true"></i></button>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center;justify-content:center;">
+                    <select id="fsQuranEdition" onchange="fsQuranChangeEdition(this.value)" style="background:rgba(255,255,255,0.07);border:1px solid rgba(225,29,46,0.35);border-radius:8px;color:#F7F3F1;font-size:0.72rem;padding:8px 10px;outline:none;font-family:inherit;">
+                        <option value="id.indonesian">Terjemahan Indonesia</option>
+                        <option value="id.muntakhab">Quraish Shihab</option>
+                        <option value="id.jalalayn">Tafsir Jalalayn</option>
+                    </select>
+                    <input id="fsQuranJump" type="number" min="1" placeholder="Ayat ke-" style="width:84px;background:rgba(255,255,255,0.07);border:1px solid rgba(225,29,46,0.35);border-radius:8px;color:#fff;font-size:0.72rem;padding:8px 10px;outline:none;font-family:inherit;">
+                    <button onclick="fsQuranJump()" style="background:rgba(225,29,46,0.15);border:1px solid rgba(225,29,46,0.4);color:#F7F3F1;border-radius:8px;padding:8px 14px;font-size:0.72rem;font-weight:800;cursor:pointer;font-family:inherit;">Lompat</button>
+                </div>
+                <div id="fsQuranReaderStatus" style="font-size:0.65rem;color:#B3A9A6;text-align:center;margin-top:10px;">Ketuk <i class="fs-ico fs-ico-play" aria-hidden="true"></i> di tiap ayat untuk mendengarkan, atau <i class="fs-ico fs-ico-play" aria-hidden="true"></i> besar untuk murotal satu surah penuh.</div>
+                <div id="fsQuranAyahs" style="display:flex;flex-direction:column;gap:10px;margin-top:10px;"></div>
+                <audio id="fsQuranAudio" preload="none" style="display:none;"></audio>
+            </div>
+
+            <div style="font-size:0.58rem;color:#B3A9A6;margin-top:14px;text-align:center;">Sumber: AlQuran Cloud • Murotal: Mishary Rashid Alafasy • Teks tersimpan di HP, bisa dibaca offline; audio butuh internet.</div>
 </div>
 </section>
 
@@ -129,8 +201,28 @@ body{margin:0;background:#070607;color:#f5f1ea;font-family:system-ui,-apple-syst
 <div><h3>Hari &amp; momen penting</h3><ul><li>1 Suro — tahun baru Jawa, malam tirakatan</li><li>Slametan kelahiran, pernikahan, kematian (7–1000 hari)</li><li>Ziarah makam leluhur dan wali</li></ul></div>
 <div><h3>Praktik umum</h3><ul><li>Semedi/meditasi, puasa mutih dan tirakat lain</li><li>Slametan dan kenduri sebagai syukur bersama</li><li>Perhitungan weton untuk pernikahan dan hajatan</li></ul></div>
 </div>
-<div class="rel-aksi"><a class="btn" href="ibadah.html#jawa">Lihat weton, neptu &amp; aksara Jawa</a></div>
+<div class="rel-aksi"><a class="btn" href="#fsJawaWeton">Weton, neptu &amp; aksara Jawa di bawah ini</a></div>
 <p class="rel-src">Penjelasan faktual umum. Kejawen tidak memiliki satu kitab suci tunggal yang disepakati semua aliran, jadi tidak ada kutipan kitab di bagian ini.</p>
+<h3 style="margin-top:22px">Weton, pasaran &amp; wejangan Jawa</h3>
+<div class="tab-head fsb-section"><div class="tab-kicker">Freedom Syndicate</div><h3>ꦗ JAWA</h3><p>Pasaran, weton, dan wejangan Jawa hari ini.</p></div>
+
+            <!-- ===== PASARAN HARI INI ===== -->
+            <div class="fsb-card" style="background:rgba(225,29,46,0.12);border:1px solid rgba(225,29,46,0.35);border-radius:20px;padding:20px;margin-top:10px;text-align:center;">
+                <div style="font-size:0.6rem;letter-spacing:2px;color:#FF3347;font-weight:800;"><i class="fs-ico fs-ico-calendar" aria-hidden="true"></i> PASARAN HARI INI</div>
+                <div id="fsJawaGreg" style="font-size:0.85rem;font-weight:800;color:#fff;margin-top:8px;"></div>
+                <div id="fsJawaWeton" style="font-size:1.6rem;font-weight:900;color:#FF3347;margin-top:4px;line-height:1.3;"></div>
+                <div id="fsJawaDate" style="font-size:0.8rem;color:#F7F3F1;margin-top:2px;"></div>
+                <div id="fsJawaNeptu" style="display:inline-block;font-size:0.7rem;font-weight:800;color:#fff;background:#FF3347;border-radius:999px;padding:4px 12px;margin-top:10px;"></div>
+                <div id="fsJawaStrip" style="display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap;"></div>
+            </div>
+
+            <!-- ===== WEJANGAN DINA IKI (HANACARAKA) ===== -->
+            <div class="fsb-card" style="background:rgba(225,29,46,0.10);border:1px solid rgba(225,29,46,0.35);border-radius:20px;padding:20px;margin-top:10px;text-align:center;">
+                <div style="font-size:0.6rem;letter-spacing:2px;color:#FF3347;font-weight:800;"><i class="fs-ico fs-ico-sparkles" aria-hidden="true"></i> WEJANGAN DINA IKI</div>
+                <div id="fsJawaAksara" style="font-family:'Noto Sans Javanese',sans-serif;font-size:2.6rem;color:#fff;line-height:1.6;margin-top:8px;"></div>
+                <div id="fsJawaLatin" style="font-size:1.05rem;font-weight:800;color:#FF3347;"></div>
+                <div id="fsJawaArti" style="font-size:0.8rem;color:#D8CFCA;line-height:1.6;margin-top:8px;"></div>
+            </div>
 </div>
 </section>
 
@@ -250,9 +342,817 @@ fetch('https://api.alquran.cloud/v1/surah/1/editions/quran-uthmani,id.indonesian
   ar.forEach(function(a,i){html+='<div class="ar">'+a.text+'</div><div class="id">'+(i+1)+'. '+id[i].text+'</div>';});
   document.getElementById('fsFatihah').innerHTML=html;
 })
-.catch(function(){document.getElementById('fsFatihah').innerHTML='<p class="id">Teks Al-Fatihah belum termuat (jaringan). Baca lengkap di <a href="ibadah.html#quran" style="color:#fff">tab Ibadah</a>.</p>';});
+.catch(function(){document.getElementById('fsFatihah').innerHTML='<p class="id">Teks Al-Fatihah belum termuat (jaringan). Baca lengkap di daftar surah di bawah ini.</p>';});
 })();
 </script>
 <script src="fs-v6.js?v=4" defer></script>
+<script>
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+</script>
+<script>
+            // --- AL QUR'AN (AlQuran Cloud, API publik gratis tanpa kunci, CORS *) ---
+            var FS_QURAN_API = 'https://api.alquran.cloud/v1';
+            var FS_QURAN_LIST_FALLBACK = [{"number":1,"name":"سُورَةُ ٱلْفَاتِحَةِ","englishName":"Al-Faatiha","englishNameTranslation":"The Opening","numberOfAyahs":7,"revelationType":"Meccan"},{"number":2,"name":"سُورَةُ البَقَرَةِ","englishName":"Al-Baqara","englishNameTranslation":"The Cow","numberOfAyahs":286,"revelationType":"Medinan"},{"number":3,"name":"سُورَةُ آلِ عِمۡرَانَ","englishName":"Aal-i-Imraan","englishNameTranslation":"The Family of Imraan","numberOfAyahs":200,"revelationType":"Medinan"},{"number":4,"name":"سُورَةُ النِّسَاءِ","englishName":"An-Nisaa","englishNameTranslation":"The Women","numberOfAyahs":176,"revelationType":"Medinan"},{"number":5,"name":"سُورَةُ المَائـِدَةِ","englishName":"Al-Maaida","englishNameTranslation":"The Table","numberOfAyahs":120,"revelationType":"Medinan"},{"number":6,"name":"سُورَةُ الأَنۡعَامِ","englishName":"Al-An'aam","englishNameTranslation":"The Cattle","numberOfAyahs":165,"revelationType":"Meccan"},{"number":7,"name":"سُورَةُ الأَعۡرَافِ","englishName":"Al-A'raaf","englishNameTranslation":"The Heights","numberOfAyahs":206,"revelationType":"Meccan"},{"number":8,"name":"سُورَةُ الأَنفَالِ","englishName":"Al-Anfaal","englishNameTranslation":"The Spoils of War","numberOfAyahs":75,"revelationType":"Medinan"},{"number":9,"name":"سُورَةُ التَّوۡبَةِ","englishName":"At-Tawba","englishNameTranslation":"The Repentance","numberOfAyahs":129,"revelationType":"Medinan"},{"number":10,"name":"سُورَةُ يُونُسَ","englishName":"Yunus","englishNameTranslation":"Jonas","numberOfAyahs":109,"revelationType":"Meccan"},{"number":11,"name":"سُورَةُ هُودٍ","englishName":"Hud","englishNameTranslation":"Hud","numberOfAyahs":123,"revelationType":"Meccan"},{"number":12,"name":"سُورَةُ يُوسُفَ","englishName":"Yusuf","englishNameTranslation":"Joseph","numberOfAyahs":111,"revelationType":"Meccan"},{"number":13,"name":"سُورَةُ الرَّعۡدِ","englishName":"Ar-Ra'd","englishNameTranslation":"The Thunder","numberOfAyahs":43,"revelationType":"Medinan"},{"number":14,"name":"سُورَةُ إِبۡرَاهِيمَ","englishName":"Ibrahim","englishNameTranslation":"Abraham","numberOfAyahs":52,"revelationType":"Meccan"},{"number":15,"name":"سُورَةُ الحِجۡرِ","englishName":"Al-Hijr","englishNameTranslation":"The Rock","numberOfAyahs":99,"revelationType":"Meccan"},{"number":16,"name":"سُورَةُ النَّحۡلِ","englishName":"An-Nahl","englishNameTranslation":"The Bee","numberOfAyahs":128,"revelationType":"Meccan"},{"number":17,"name":"سُورَةُ الإِسۡرَاءِ","englishName":"Al-Israa","englishNameTranslation":"The Night Journey","numberOfAyahs":111,"revelationType":"Meccan"},{"number":18,"name":"سُورَةُ الكَهۡفِ","englishName":"Al-Kahf","englishNameTranslation":"The Cave","numberOfAyahs":110,"revelationType":"Meccan"},{"number":19,"name":"سُورَةُ مَرۡيَمَ","englishName":"Maryam","englishNameTranslation":"Mary","numberOfAyahs":98,"revelationType":"Meccan"},{"number":20,"name":"سُورَةُ طه","englishName":"Taa-Haa","englishNameTranslation":"Taa-Haa","numberOfAyahs":135,"revelationType":"Meccan"},{"number":21,"name":"سُورَةُ الأَنبِيَاءِ","englishName":"Al-Anbiyaa","englishNameTranslation":"The Prophets","numberOfAyahs":112,"revelationType":"Meccan"},{"number":22,"name":"سُورَةُ الحَجِّ","englishName":"Al-Hajj","englishNameTranslation":"The Pilgrimage","numberOfAyahs":78,"revelationType":"Medinan"},{"number":23,"name":"سُورَةُ المُؤۡمِنُونَ","englishName":"Al-Muminoon","englishNameTranslation":"The Believers","numberOfAyahs":118,"revelationType":"Meccan"},{"number":24,"name":"سُورَةُ النُّورِ","englishName":"An-Noor","englishNameTranslation":"The Light","numberOfAyahs":64,"revelationType":"Medinan"},{"number":25,"name":"سُورَةُ الفُرۡقَانِ","englishName":"Al-Furqaan","englishNameTranslation":"The Criterion","numberOfAyahs":77,"revelationType":"Meccan"},{"number":26,"name":"سُورَةُ الشُّعَرَاءِ","englishName":"Ash-Shu'araa","englishNameTranslation":"The Poets","numberOfAyahs":227,"revelationType":"Meccan"},{"number":27,"name":"سُورَةُ النَّمۡلِ","englishName":"An-Naml","englishNameTranslation":"The Ant","numberOfAyahs":93,"revelationType":"Meccan"},{"number":28,"name":"سُورَةُ القَصَصِ","englishName":"Al-Qasas","englishNameTranslation":"The Stories","numberOfAyahs":88,"revelationType":"Meccan"},{"number":29,"name":"سُورَةُ العَنكَبُوتِ","englishName":"Al-Ankaboot","englishNameTranslation":"The Spider","numberOfAyahs":69,"revelationType":"Meccan"},{"number":30,"name":"سُورَةُ الرُّومِ","englishName":"Ar-Room","englishNameTranslation":"The Romans","numberOfAyahs":60,"revelationType":"Meccan"},{"number":31,"name":"سُورَةُ لُقۡمَانَ","englishName":"Luqman","englishNameTranslation":"Luqman","numberOfAyahs":34,"revelationType":"Meccan"},{"number":32,"name":"سُورَةُ السَّجۡدَةِ","englishName":"As-Sajda","englishNameTranslation":"The Prostration","numberOfAyahs":30,"revelationType":"Meccan"},{"number":33,"name":"سُورَةُ الأَحۡزَابِ","englishName":"Al-Ahzaab","englishNameTranslation":"The Clans","numberOfAyahs":73,"revelationType":"Medinan"},{"number":34,"name":"سُورَةُ سَبَإٍ","englishName":"Saba","englishNameTranslation":"Sheba","numberOfAyahs":54,"revelationType":"Meccan"},{"number":35,"name":"سُورَةُ فَاطِرٍ","englishName":"Faatir","englishNameTranslation":"The Originator","numberOfAyahs":45,"revelationType":"Meccan"},{"number":36,"name":"سُورَةُ يسٓ","englishName":"Yaseen","englishNameTranslation":"Yaseen","numberOfAyahs":83,"revelationType":"Meccan"},{"number":37,"name":"سُورَةُ الصَّافَّاتِ","englishName":"As-Saaffaat","englishNameTranslation":"Those drawn up in Ranks","numberOfAyahs":182,"revelationType":"Meccan"},{"number":38,"name":"سُورَةُ صٓ","englishName":"Saad","englishNameTranslation":"The letter Saad","numberOfAyahs":88,"revelationType":"Meccan"},{"number":39,"name":"سُورَةُ الزُّمَرِ","englishName":"Az-Zumar","englishNameTranslation":"The Groups","numberOfAyahs":75,"revelationType":"Meccan"},{"number":40,"name":"سُورَةُ غَافِرٍ","englishName":"Ghafir","englishNameTranslation":"The Forgiver","numberOfAyahs":85,"revelationType":"Meccan"},{"number":41,"name":"سُورَةُ فُصِّلَتۡ","englishName":"Fussilat","englishNameTranslation":"Explained in detail","numberOfAyahs":54,"revelationType":"Meccan"},{"number":42,"name":"سُورَةُ الشُّورَىٰ","englishName":"Ash-Shura","englishNameTranslation":"Consultation","numberOfAyahs":53,"revelationType":"Meccan"},{"number":43,"name":"سُورَةُ الزُّخۡرُفِ","englishName":"Az-Zukhruf","englishNameTranslation":"Ornaments of gold","numberOfAyahs":89,"revelationType":"Meccan"},{"number":44,"name":"سُورَةُ الدُّخَانِ","englishName":"Ad-Dukhaan","englishNameTranslation":"The Smoke","numberOfAyahs":59,"revelationType":"Meccan"},{"number":45,"name":"سُورَةُ الجَاثِيَةِ","englishName":"Al-Jaathiya","englishNameTranslation":"Crouching","numberOfAyahs":37,"revelationType":"Meccan"},{"number":46,"name":"سُورَةُ الأَحۡقَافِ","englishName":"Al-Ahqaf","englishNameTranslation":"The Dunes","numberOfAyahs":35,"revelationType":"Meccan"},{"number":47,"name":"سُورَةُ مُحَمَّدٍ","englishName":"Muhammad","englishNameTranslation":"Muhammad","numberOfAyahs":38,"revelationType":"Medinan"},{"number":48,"name":"سُورَةُ الفَتۡحِ","englishName":"Al-Fath","englishNameTranslation":"The Victory","numberOfAyahs":29,"revelationType":"Medinan"},{"number":49,"name":"سُورَةُ الحُجُرَاتِ","englishName":"Al-Hujuraat","englishNameTranslation":"The Inner Apartments","numberOfAyahs":18,"revelationType":"Medinan"},{"number":50,"name":"سُورَةُ قٓ","englishName":"Qaaf","englishNameTranslation":"The letter Qaaf","numberOfAyahs":45,"revelationType":"Meccan"},{"number":51,"name":"سُورَةُ الذَّارِيَاتِ","englishName":"Adh-Dhaariyat","englishNameTranslation":"The Winnowing Winds","numberOfAyahs":60,"revelationType":"Meccan"},{"number":52,"name":"سُورَةُ الطُّورِ","englishName":"At-Tur","englishNameTranslation":"The Mount","numberOfAyahs":49,"revelationType":"Meccan"},{"number":53,"name":"سُورَةُ النَّجۡمِ","englishName":"An-Najm","englishNameTranslation":"The Star","numberOfAyahs":62,"revelationType":"Meccan"},{"number":54,"name":"سُورَةُ القَمَرِ","englishName":"Al-Qamar","englishNameTranslation":"The Moon","numberOfAyahs":55,"revelationType":"Meccan"},{"number":55,"name":"سُورَةُ الرَّحۡمَٰن","englishName":"Ar-Rahmaan","englishNameTranslation":"The Beneficent","numberOfAyahs":78,"revelationType":"Medinan"},{"number":56,"name":"سُورَةُ الوَاقِعَةِ","englishName":"Al-Waaqia","englishNameTranslation":"The Inevitable","numberOfAyahs":96,"revelationType":"Meccan"},{"number":57,"name":"سُورَةُ الحَدِيدِ","englishName":"Al-Hadid","englishNameTranslation":"The Iron","numberOfAyahs":29,"revelationType":"Medinan"},{"number":58,"name":"سُورَةُ المُجَادلَةِ","englishName":"Al-Mujaadila","englishNameTranslation":"The Pleading Woman","numberOfAyahs":22,"revelationType":"Medinan"},{"number":59,"name":"سُورَةُ الحَشۡرِ","englishName":"Al-Hashr","englishNameTranslation":"The Exile","numberOfAyahs":24,"revelationType":"Medinan"},{"number":60,"name":"سُورَةُ المُمۡتَحنَةِ","englishName":"Al-Mumtahana","englishNameTranslation":"She that is to be examined","numberOfAyahs":13,"revelationType":"Medinan"},{"number":61,"name":"سُورَةُ الصَّفِّ","englishName":"As-Saff","englishNameTranslation":"The Ranks","numberOfAyahs":14,"revelationType":"Medinan"},{"number":62,"name":"سُورَةُ الجُمُعَةِ","englishName":"Al-Jumu'a","englishNameTranslation":"Friday","numberOfAyahs":11,"revelationType":"Medinan"},{"number":63,"name":"سُورَةُ المُنَافِقُونَ","englishName":"Al-Munaafiqoon","englishNameTranslation":"The Hypocrites","numberOfAyahs":11,"revelationType":"Medinan"},{"number":64,"name":"سُورَةُ التَّغَابُنِ","englishName":"At-Taghaabun","englishNameTranslation":"Mutual Disillusion","numberOfAyahs":18,"revelationType":"Medinan"},{"number":65,"name":"سُورَةُ الطَّلَاقِ","englishName":"At-Talaaq","englishNameTranslation":"Divorce","numberOfAyahs":12,"revelationType":"Medinan"},{"number":66,"name":"سُورَةُ التَّحۡرِيمِ","englishName":"At-Tahrim","englishNameTranslation":"The Prohibition","numberOfAyahs":12,"revelationType":"Medinan"},{"number":67,"name":"سُورَةُ المُلۡكِ","englishName":"Al-Mulk","englishNameTranslation":"The Sovereignty","numberOfAyahs":30,"revelationType":"Meccan"},{"number":68,"name":"سُورَةُ القَلَمِ","englishName":"Al-Qalam","englishNameTranslation":"The Pen","numberOfAyahs":52,"revelationType":"Meccan"},{"number":69,"name":"سُورَةُ الحَاقَّةِ","englishName":"Al-Haaqqa","englishNameTranslation":"The Reality","numberOfAyahs":52,"revelationType":"Meccan"},{"number":70,"name":"سُورَةُ المَعَارِجِ","englishName":"Al-Ma'aarij","englishNameTranslation":"The Ascending Stairways","numberOfAyahs":44,"revelationType":"Meccan"},{"number":71,"name":"سُورَةُ نُوحٍ","englishName":"Nooh","englishNameTranslation":"Noah","numberOfAyahs":28,"revelationType":"Meccan"},{"number":72,"name":"سُورَةُ الجِنِّ","englishName":"Al-Jinn","englishNameTranslation":"The Jinn","numberOfAyahs":28,"revelationType":"Meccan"},{"number":73,"name":"سُورَةُ المُزَّمِّلِ","englishName":"Al-Muzzammil","englishNameTranslation":"The Enshrouded One","numberOfAyahs":20,"revelationType":"Meccan"},{"number":74,"name":"سُورَةُ المُدَّثِّرِ","englishName":"Al-Muddaththir","englishNameTranslation":"The Cloaked One","numberOfAyahs":56,"revelationType":"Meccan"},{"number":75,"name":"سُورَةُ القِيَامَةِ","englishName":"Al-Qiyaama","englishNameTranslation":"The Resurrection","numberOfAyahs":40,"revelationType":"Meccan"},{"number":76,"name":"سُورَةُ الإِنسَانِ","englishName":"Al-Insaan","englishNameTranslation":"Man","numberOfAyahs":31,"revelationType":"Medinan"},{"number":77,"name":"سُورَةُ المُرۡسَلَاتِ","englishName":"Al-Mursalaat","englishNameTranslation":"The Emissaries","numberOfAyahs":50,"revelationType":"Meccan"},{"number":78,"name":"سُورَةُ النَّبَإِ","englishName":"An-Naba","englishNameTranslation":"The Announcement","numberOfAyahs":40,"revelationType":"Meccan"},{"number":79,"name":"سُورَةُ النَّازِعَاتِ","englishName":"An-Naazi'aat","englishNameTranslation":"Those who drag forth","numberOfAyahs":46,"revelationType":"Meccan"},{"number":80,"name":"سُورَةُ عَبَسَ","englishName":"Abasa","englishNameTranslation":"He frowned","numberOfAyahs":42,"revelationType":"Meccan"},{"number":81,"name":"سُورَةُ التَّكۡوِيرِ","englishName":"At-Takwir","englishNameTranslation":"The Overthrowing","numberOfAyahs":29,"revelationType":"Meccan"},{"number":82,"name":"سُورَةُ الانفِطَارِ","englishName":"Al-Infitaar","englishNameTranslation":"The Cleaving","numberOfAyahs":19,"revelationType":"Meccan"},{"number":83,"name":"سُورَةُ المُطَفِّفِينَ","englishName":"Al-Mutaffifin","englishNameTranslation":"Defrauding","numberOfAyahs":36,"revelationType":"Meccan"},{"number":84,"name":"سُورَةُ الانشِقَاقِ","englishName":"Al-Inshiqaaq","englishNameTranslation":"The Splitting Open","numberOfAyahs":25,"revelationType":"Meccan"},{"number":85,"name":"سُورَةُ البُرُوجِ","englishName":"Al-Burooj","englishNameTranslation":"The Constellations","numberOfAyahs":22,"revelationType":"Meccan"},{"number":86,"name":"سُورَةُ الطَّارِقِ","englishName":"At-Taariq","englishNameTranslation":"The Morning Star","numberOfAyahs":17,"revelationType":"Meccan"},{"number":87,"name":"سُورَةُ الأَعۡلَىٰ","englishName":"Al-A'laa","englishNameTranslation":"The Most High","numberOfAyahs":19,"revelationType":"Meccan"},{"number":88,"name":"سُورَةُ الغَاشِيَةِ","englishName":"Al-Ghaashiya","englishNameTranslation":"The Overwhelming","numberOfAyahs":26,"revelationType":"Meccan"},{"number":89,"name":"سُورَةُ الفَجۡرِ","englishName":"Al-Fajr","englishNameTranslation":"The Dawn","numberOfAyahs":30,"revelationType":"Meccan"},{"number":90,"name":"سُورَةُ البَلَدِ","englishName":"Al-Balad","englishNameTranslation":"The City","numberOfAyahs":20,"revelationType":"Meccan"},{"number":91,"name":"سُورَةُ الشَّمۡسِ","englishName":"Ash-Shams","englishNameTranslation":"The Sun","numberOfAyahs":15,"revelationType":"Meccan"},{"number":92,"name":"سُورَةُ اللَّيۡلِ","englishName":"Al-Lail","englishNameTranslation":"The Night","numberOfAyahs":21,"revelationType":"Meccan"},{"number":93,"name":"سُورَةُ الضُّحَىٰ","englishName":"Ad-Dhuhaa","englishNameTranslation":"The Morning Hours","numberOfAyahs":11,"revelationType":"Meccan"},{"number":94,"name":"سُورَةُ الشَّرۡحِ","englishName":"Ash-Sharh","englishNameTranslation":"The Consolation","numberOfAyahs":8,"revelationType":"Meccan"},{"number":95,"name":"سُورَةُ التِّينِ","englishName":"At-Tin","englishNameTranslation":"The Fig","numberOfAyahs":8,"revelationType":"Meccan"},{"number":96,"name":"سُورَةُ العَلَقِ","englishName":"Al-Alaq","englishNameTranslation":"The Clot","numberOfAyahs":19,"revelationType":"Meccan"},{"number":97,"name":"سُورَةُ القَدۡرِ","englishName":"Al-Qadr","englishNameTranslation":"The Power, Fate","numberOfAyahs":5,"revelationType":"Meccan"},{"number":98,"name":"سُورَةُ البَيِّنَةِ","englishName":"Al-Bayyina","englishNameTranslation":"The Evidence","numberOfAyahs":8,"revelationType":"Medinan"},{"number":99,"name":"سُورَةُ الزَّلۡزَلَةِ","englishName":"Az-Zalzala","englishNameTranslation":"The Earthquake","numberOfAyahs":8,"revelationType":"Medinan"},{"number":100,"name":"سُورَةُ العَادِيَاتِ","englishName":"Al-Aadiyaat","englishNameTranslation":"The Chargers","numberOfAyahs":11,"revelationType":"Meccan"},{"number":101,"name":"سُورَةُ القَارِعَةِ","englishName":"Al-Qaari'a","englishNameTranslation":"The Calamity","numberOfAyahs":11,"revelationType":"Meccan"},{"number":102,"name":"سُورَةُ التَّكَاثُرِ","englishName":"At-Takaathur","englishNameTranslation":"Competition","numberOfAyahs":8,"revelationType":"Meccan"},{"number":103,"name":"سُورَةُ العَصۡرِ","englishName":"Al-Asr","englishNameTranslation":"The Declining Day, Epoch","numberOfAyahs":3,"revelationType":"Meccan"},{"number":104,"name":"سُورَةُ الهُمَزَةِ","englishName":"Al-Humaza","englishNameTranslation":"The Traducer","numberOfAyahs":9,"revelationType":"Meccan"},{"number":105,"name":"سُورَةُ الفِيلِ","englishName":"Al-Fil","englishNameTranslation":"The Elephant","numberOfAyahs":5,"revelationType":"Meccan"},{"number":106,"name":"سُورَةُ قُرَيۡشٍ","englishName":"Quraish","englishNameTranslation":"Quraysh","numberOfAyahs":4,"revelationType":"Meccan"},{"number":107,"name":"سُورَةُ المَاعُونِ","englishName":"Al-Maa'un","englishNameTranslation":"Almsgiving","numberOfAyahs":7,"revelationType":"Meccan"},{"number":108,"name":"سُورَةُ الكَوۡثَرِ","englishName":"Al-Kawthar","englishNameTranslation":"Abundance","numberOfAyahs":3,"revelationType":"Meccan"},{"number":109,"name":"سُورَةُ الكَافِرُونَ","englishName":"Al-Kaafiroon","englishNameTranslation":"The Disbelievers","numberOfAyahs":6,"revelationType":"Meccan"},{"number":110,"name":"سُورَةُ النَّصۡرِ","englishName":"An-Nasr","englishNameTranslation":"Divine Support","numberOfAyahs":3,"revelationType":"Medinan"},{"number":111,"name":"سُورَةُ المَسَدِ","englishName":"Al-Masad","englishNameTranslation":"The Palm Fibre","numberOfAyahs":5,"revelationType":"Meccan"},{"number":112,"name":"سُورَةُ الإِخۡلَاصِ","englishName":"Al-Ikhlaas","englishNameTranslation":"Sincerity","numberOfAyahs":4,"revelationType":"Meccan"},{"number":113,"name":"سُورَةُ الفَلَقِ","englishName":"Al-Falaq","englishNameTranslation":"The Dawn","numberOfAyahs":5,"revelationType":"Meccan"},{"number":114,"name":"سُورَةُ النَّاسِ","englishName":"An-Naas","englishNameTranslation":"Mankind","numberOfAyahs":6,"revelationType":"Meccan"}];
+            var _fsQuranInit = false;
+            var _fsQuranList = [];
+            var _fsQuranFilter = 'all';
+            var _fsQuranJuz = 0;
+            // Juz tempat ayat pertama tiap surah berada (surah 1..114),
+            // dari metadata AlQuran Cloud (juzs references).
+            var FS_QURAN_JUZ_AWAL = [1, 1, 3, 4, 6, 7, 8, 9, 10, 11, 11, 12, 13, 13, 14, 14, 15, 15, 16, 16, 17, 17, 18, 18, 18, 19, 19, 20, 20, 21, 21, 21, 21, 22, 22, 22, 23, 23, 23, 24, 24, 25, 25, 25, 25, 26, 26, 26, 26, 26, 26, 27, 27, 27, 27, 27, 27, 28, 28, 28, 28, 28, 28, 28, 28, 28, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30];
+            var _fsQuranSurah = 0;
+            var _fsQuranAyahs = [];
+            var _fsQuranEdition = 'id.indonesian';
+            var _fsQuranPlayIdx = -1;
+            var _fsQuranPlayAll = false;
+            var _fsQuranScrollTo = 0;
+
+            function fsQuranInit() {
+                if (_fsQuranInit) return;
+                _fsQuranInit = true;
+                // Huruf Arab Amiri (dipakai QuranKu), dimuat hanya saat tab dibuka.
+                if (!document.getElementById('fsQuranFont')) {
+                    var l = document.createElement('link');
+                    l.id = 'fsQuranFont'; l.rel = 'stylesheet';
+                    l.href = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap';
+                    document.head.appendChild(l);
+                }
+                document.getElementById('fsQuranAudio').addEventListener('ended', function(){
+                    if (_fsQuranPlayAll) fsQuranStep(1);
+                    else { _fsQuranPlayIdx = -1; fsQuranMarkPlaying(); var b = document.getElementById('fsQuranPlayBtn'); if (b) b.textContent = '▶'; }
+                });
+                document.getElementById('fsQuranAudio').addEventListener('play', function(){
+                    var b = document.getElementById('fsQuranPlayBtn'); if (b) b.textContent = '⏸';
+                });
+                document.getElementById('fsQuranAudio').addEventListener('pause', function(){
+                    var b = document.getElementById('fsQuranPlayBtn'); if (b) b.textContent = '▶';
+                });
+                fsQuranContinueRender();
+                // Daftar surah: pakai cache dulu biar langsung tampil, lalu segarkan.
+                try {
+                    var cached = JSON.parse(localStorage.getItem('fsQuranList') || 'null');
+                    if (cached && cached.length === 114) { _fsQuranList = cached; fsQuranRenderList(); }
+                } catch(e) {}
+                // Kalau tidak ada cache, tampilkan dulu daftar cadangan yang
+                // tertanam di halaman supaya surah langsung muncul, API
+                // menyegarkan datanya sesudahnya.
+                if (!_fsQuranList.length && typeof FS_QURAN_LIST_FALLBACK !== 'undefined' && FS_QURAN_LIST_FALLBACK.length === 114) {
+                    _fsQuranList = FS_QURAN_LIST_FALLBACK;
+                    fsQuranRenderList();
+                }
+                // Daftar surah: timeout 8 dtk + coba 2x; kalau API tetap diam,
+                // pakai daftar cadangan yang sudah tertanam di halaman (114 surah).
+                var _qTries = 0;
+                (function _qFetch(){
+                    _qTries++;
+                    var _ctl = null, _to = null;
+                    try { _ctl = new AbortController(); _to = setTimeout(function(){ try { _ctl.abort(); } catch(e) {} }, 8000); } catch(e) {}
+                    var _opts = _ctl ? { signal: _ctl.signal } : {};
+                    fetch(FS_QURAN_API + '/surah', _opts).then(function(r){ if (_to) clearTimeout(_to); return r.json(); }).then(function(d){
+                        if (d && d.data && d.data.length === 114) {
+                            _fsQuranList = d.data;
+                            try { localStorage.setItem('fsQuranList', JSON.stringify(d.data)); } catch(e) {}
+                            fsQuranRenderList();
+                        } else if (_qTries < 2) { setTimeout(_qFetch, 2000); }
+                        else { _qUseFallback(); }
+                    }).catch(function(){
+                        if (_to) clearTimeout(_to);
+                        if (_qTries < 2) { setTimeout(_qFetch, 2000); }
+                        else { _qUseFallback(); }
+                    });
+                })();
+                function _qUseFallback() {
+                    // Jangan timpa status kalau pengguna sedang mencari,
+                    // hitungan hasil cari lebih penting dari catatan offline.
+                    var _q = '';
+                    try { _q = (document.getElementById('fsQuranSearch').value || '').trim(); } catch(e) {}
+                    if (_fsQuranList.length) {
+                        var st0 = document.getElementById('fsQuranStatus');
+                        if (!_q && st0) st0.textContent = '114 surah (daftar offline, API tidak merespons; murotal butuh API, coba lagi nanti).';
+                        return;
+                    }
+                    if (typeof FS_QURAN_LIST_FALLBACK !== 'undefined' && FS_QURAN_LIST_FALLBACK.length === 114) {
+                        _fsQuranList = FS_QURAN_LIST_FALLBACK;
+                        fsQuranRenderList();
+                        var st = document.getElementById('fsQuranStatus');
+                        if (!_q && st) st.textContent = '114 surah (daftar offline, API tidak merespons; murotal butuh API, coba lagi nanti).';
+                    } else {
+                        var st2 = document.getElementById('fsQuranStatus');
+                        if (st2) st2.textContent = '⚠️ Gagal memuat daftar surah. Cek koneksi lalu buka lagi tab ini.';
+                    }
+                }
+                // Muat data Qur'an lokal di latar (sekali saja) supaya
+                // surah bisa dibuka offline di kunjungan berikutnya.
+                fsQuranLoadLocal().catch(function(){});
+                // Fitur islami: jadwal sholat, ayat harian, tasbih.
+                
+                
+                
+            }
+
+            function fsQuranFilter(type, btn) {
+                _fsQuranFilter = type;
+                var bar = btn ? btn.parentElement : null;
+                if (bar) bar.querySelectorAll('.fs-cat-btn').forEach(function(b){ b.classList.remove('active'); });
+                if (btn) btn.classList.add('active');
+                fsQuranRenderList();
+            }
+
+
+            function fsQuranJuzFilter(j, btn) {
+                _fsQuranJuz = j;
+                var chips = document.querySelectorAll('#fsQuranJuzRow .fs-juz-chip');
+                for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('active', parseInt(chips[i].getAttribute('data-juz'), 10) === j);
+                fsQuranRenderList();
+            }
+            function fsQuranRenderJuzChips() {
+                var row = document.getElementById('fsQuranJuzRow');
+                if (!row || row.children.length) return;
+                var html = '<button type="button" class="fs-juz-chip active" data-juz="0" onclick="fsQuranJuzFilter(0,this)">Semua Juz</button>';
+                for (var j = 1; j <= 30; j++) html += '<button type="button" class="fs-juz-chip" data-juz="' + j + '" onclick="fsQuranJuzFilter(' + j + ',this)">Juz ' + j + '</button>';
+                row.innerHTML = html;
+            }
+            function fsQuranRenderPopular() {
+                var strip = document.getElementById('fsQuranPopular');
+                if (!strip || !_fsQuranList.length) return;
+                var pop = [1, 18, 36, 67, 55, 112];
+                strip.innerHTML = '';
+                pop.forEach(function(n){
+                    var s = null;
+                    for (var i = 0; i < _fsQuranList.length; i++) if (_fsQuranList[i].number === n) { s = _fsQuranList[i]; break; }
+                    if (!s) return;
+                    var card = document.createElement('div');
+                    card.className = 'fs-quran-pop';
+                    card.innerHTML =
+                        '<div class="ar">' + esc(String(s.name || '').replace(/^سُورَةُ\s*/,'')) + '</div>' +
+                        '<div class="nm">' + esc(s.englishName || '') + '</div>' +
+                        '<div class="mt">Surah ' + s.number + ' • ' + s.numberOfAyahs + ' ayat</div>';
+                    card.onclick = function(){ fsQuranOpen(s.number, 0); };
+                    strip.appendChild(card);
+                });
+            }
+            function fsQuranRenderList() {
+                var list = document.getElementById('fsQuranList');
+                var st = document.getElementById('fsQuranStatus');
+                var q = (document.getElementById('fsQuranSearch').value || '').toLowerCase().trim();
+                // Normalisasi ejaan: buang spasi/tanda baca, samakan huruf ganda,
+                // buang 'h' akhir, plus cocok tanpa vokal, supaya "yasin" ketemu
+                // "Yaseen", "baqarah" ketemu "Al-Baqara", "rahman" ketemu "Ar-Rahmaan".
+                var _qn = function(x){ return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/(.)\1+/g, '$1').replace(/h$/, ''); };
+                var _qv = function(x){ return _qn(x).replace(/[aeiou]/g, ''); };
+                var qn = _qn(q), qv = _qv(q);
+                fsQuranRenderJuzChips();
+                fsQuranRenderPopular();
+                var items = _fsQuranList.filter(function(s){
+                    if (_fsQuranFilter !== 'all' && s.revelationType !== _fsQuranFilter) return false;
+                    if (_fsQuranJuz && FS_QURAN_JUZ_AWAL[s.number - 1] !== _fsQuranJuz) return false;
+                    if (!q) return true;
+                    if (String(s.number) === q || ('surah' + s.number) === qn) return true;
+                    if (!qn) return true;
+                    if (_qn(s.englishName).indexOf(qn) !== -1
+                        || _qn(s.englishNameTranslation).indexOf(qn) !== -1) return true;
+                    if (qv.length >= 3 && (_qv(s.englishName).indexOf(qv) !== -1
+                        || _qv(s.englishNameTranslation).indexOf(qv) !== -1)) return true;
+                    return false;
+                });
+                if (st) st.textContent = _fsQuranList.length
+                    ? (items.length + ' dari 114 surah' + (_fsQuranJuz ? ' • Juz ' + _fsQuranJuz : '') + (q ? ' untuk "' + q + '"' : ''))
+                    : '⏳ Memuat daftar surah...';
+                list.innerHTML = '';
+                items.forEach(function(s){
+                    var tile = document.createElement('div');
+                    tile.className = 'fs-surah-tile';
+                    tile.setAttribute('data-surah', s.number);
+                    tile.innerHTML =
+                        '<div class="no">' + s.number + '</div>' +
+                        '<div class="nm">' + esc(s.englishName || '') + '</div>' +
+                        '<div class="ar">' + esc(String(s.name || '').replace(/^سُورَةُ\s*/,'')) + '</div>' +
+                        '<div class="mt">' + esc(s.englishNameTranslation || '') + '</div>' +
+                        '<div class="mt">' + s.numberOfAyahs + ' ayat • ' + (s.revelationType === 'Meccan' ? 'Makkiyah' : 'Madaniyah') + '</div>';
+                    tile.onclick = function(){ fsQuranOpen(s.number, 0); };
+                    list.appendChild(tile);
+                });
+                if (!items.length) {
+                    var kosong = document.createElement('div');
+                    kosong.style.cssText = 'grid-column:1/-1;text-align:center;color:#B3A9A6;font-size:0.78rem;padding:18px 8px;';
+                    kosong.textContent = 'Tidak ada surah yang cocok. Coba kata lain atau reset filter juz.';
+                    list.appendChild(kosong);
+                }
+            }
+
+            // ===== DATA QUR'AN LOKAL (offline): data/quran.json =====
+            // Seluruh teks Arab (Uthmani) + Latin + terjemahan Indonesia
+            // (6236 ayat, 114 surah, ~3,1 MB / ~0,8 MB gzip) tersimpan di
+            // situs sendiri, sumbernya AlQuran Cloud. Setelah file ini
+            // sekali termuat (di latar saat tab dibuka), semua surah bisa
+            // dibaca TANPA internet. Audio murotal tetap butuh internet
+            // (file audio per ayat, terlalu besar untuk dibundel).
+            var _fsQuranLocal = null;
+            var _fsQuranLocalLoading = null;
+            function fsQuranLoadLocal() {
+                if (_fsQuranLocal) return Promise.resolve(_fsQuranLocal);
+                if (_fsQuranLocalLoading) return _fsQuranLocalLoading;
+                _fsQuranLocalLoading = fetch('data/quran.json').then(function(r){
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    return r.json();
+                }).then(function(d){
+                    if (!d || !d.ar || d.ar.length !== 114) throw new Error('bad local data');
+                    _fsQuranLocal = d;
+                    return d;
+                }).catch(function(e){
+                    _fsQuranLocalLoading = null;
+                    throw e;
+                });
+                return _fsQuranLocalLoading;
+            }
+            function fsQuranAyahsFromLocal(n, edition) {
+                var d = _fsQuranLocal;
+                if (!d) return null;
+                // Bundle lokal hanya berisi terjemahan Indonesia.
+                if (edition !== 'id.indonesian') return null;
+                var ar = d.ar[n-1], lat = d.lat[n-1], tr = d.id[n-1];
+                if (!ar || !lat || !tr) return null;
+                var base = 0;
+                for (var i = 0; i < n-1; i++) base += (d.ar[i] ? d.ar[i].length : 0);
+                var out = [];
+                for (var j = 0; j < ar.length; j++) {
+                    out.push({
+                        n: j + 1, arab: ar[j], latin: lat[j], tr: tr[j] || '',
+                        audio: 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/' + (base + j + 1) + '.mp3'
+                    });
+                }
+                return out;
+            }
+            function fsQuranScrollToAyah() {
+                if (_fsQuranScrollTo > 0) {
+                    var el = document.getElementById('fsQuranAyah-' + _fsQuranScrollTo);
+                    if (el) setTimeout(function(){ el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 100);
+                    _fsQuranScrollTo = 0;
+                }
+            }
+
+            function fsQuranOpen(n, scrollAyah) {
+                _fsQuranSurah = n;
+                _fsQuranScrollTo = scrollAyah || 0;
+                fsQuranStop();
+                document.getElementById('fsQuranListView').style.display = 'none';
+                document.getElementById('fsQuranReader').style.display = 'block';
+                var s = null;
+                _fsQuranList.forEach(function(x){ if (x.number === n) s = x; });
+                document.getElementById('fsQuranSurahArab').textContent = s ? s.name : '';
+                document.getElementById('fsQuranSurahTitle').textContent = s ? (s.englishName + ' • Surah ke-' + s.number) : ('Surah ke-' + n);
+                document.getElementById('fsQuranSurahMeta').textContent = s ? (s.englishNameTranslation + ' • ' + s.numberOfAyahs + ' ayat • ' + (s.revelationType === 'Meccan' ? 'Makkiyah' : 'Madaniyah')) : '';
+                document.getElementById('fsQuranBismillah').style.display = (n !== 1 && n !== 9) ? 'block' : 'none';
+                document.getElementById('fsQuranReaderStatus').textContent = '⏳ Memuat surah...';
+                document.getElementById('fsQuranAyahs').innerHTML = '';
+                window.scrollTo({ top: 0 });
+                // 1) Coba data lokal dulu (tersimpan di situs, jalan offline).
+                fsQuranLoadLocal().then(function(){
+                    var local = fsQuranAyahsFromLocal(n, _fsQuranEdition);
+                    if (!local) throw new Error('no local');
+                    _fsQuranAyahs = local;
+                    fsQuranRenderAyahs();
+                    document.getElementById('fsQuranReaderStatus').textContent = _fsQuranAyahs.length + ' ayat • 📴 Tersimpan offline, ketuk ▶ di tiap ayat untuk mendengarkan (audio butuh internet), atau ▶ besar untuk murotal satu surah penuh.';
+                    fsQuranScrollToAyah();
+                }).catch(function(){
+                    // 2) Gagal / edisi terjemahan lain: API seperti dulu (perlu internet).
+                    fetch(FS_QURAN_API + '/surah/' + n + '/editions/quran-uthmani,en.transliteration,' + _fsQuranEdition + ',ar.alafasy')
+                        .then(function(r){ return r.json(); })
+                        .then(function(d){
+                            if (!d || !d.data || d.data.length < 4) throw new Error('bad data');
+                            var arab = d.data[0].ayahs || [], latin = d.data[1].ayahs || [], tr = d.data[2].ayahs || [], au = d.data[3].ayahs || [];
+                            _fsQuranAyahs = arab.map(function(a, i){
+                                return { n: a.numberInSurah, arab: a.text, latin: (latin[i] && latin[i].text) || '', tr: (tr[i] && tr[i].text) || '', audio: (au[i] && au[i].audio) || '' };
+                            });
+                            fsQuranRenderAyahs();
+                            document.getElementById('fsQuranReaderStatus').textContent = _fsQuranAyahs.length + ' ayat • Ketuk ▶ di tiap ayat untuk mendengarkan, atau ▶ besar untuk murotal satu surah penuh.';
+                            fsQuranScrollToAyah();
+                        })
+                        .catch(function(){
+                            document.getElementById('fsQuranReaderStatus').textContent = '⚠️ Gagal memuat surah. Cek koneksi lalu buka lagi.';
+                        });
+                });
+            }
+
+            function fsQuranRenderAyahs() {
+                var wrap = document.getElementById('fsQuranAyahs');
+                wrap.innerHTML = '';
+                _fsQuranAyahs.forEach(function(a, i){
+                    var card = document.createElement('div');
+                    card.id = 'fsQuranAyah-' + a.n;
+                    card.style.cssText = 'background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.13);border-radius:14px;padding:12px 14px;';
+                    card.innerHTML =
+                        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                            '<span style="min-width:30px;height:30px;border-radius:50%;background:rgba(225,29,46,0.15);border:1px solid rgba(225,29,46,0.4);color:#FF8A94;display:inline-flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:800;">' + a.n + '</span>' +
+                            '<span>' +
+                                '<button onclick="fsQuranPlayAyah(' + i + ', false)" style="background:#E11D2E;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:0.72rem;font-weight:900;cursor:pointer;font-family:inherit;margin-right:6px;"><i class="fs-ico fs-ico-play" aria-hidden="true"></i> Dengar</button>' +
+                                '<button onclick="fsQuranBookmark(' + a.n + ')" title="Tandai terakhir dibaca" aria-label="Tandai terakhir dibaca" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.2);color:#FF3347;border-radius:8px;padding:7px 10px;font-size:0.72rem;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-bookmark" aria-hidden="true"></i></button>' +
+                            '</span>' +
+                        '</div>' +
+                        '<div style="font-family:\'Amiri\',serif;font-size:1.55rem;line-height:2.1;text-align:right;direction:rtl;color:#fff;margin-top:8px;">' + esc(a.arab) + '</div>' +
+                        (a.latin ? '<div style="font-size:0.68rem;color:#B3A9A6;font-style:italic;line-height:1.6;margin-top:6px;">' + esc(a.latin) + '</div>' : '') +
+                        (a.tr ? '<div style="font-size:0.75rem;color:#D8CFCA;line-height:1.7;margin-top:6px;">' + esc(a.tr) + '</div>' : '');
+                    wrap.appendChild(card);
+                });
+                fsQuranMarkPlaying();
+            }
+
+            function fsQuranMarkPlaying() {
+                var cards = document.querySelectorAll('#fsQuranAyahs > div');
+                cards.forEach(function(c, i){
+                    c.style.borderColor = (i === _fsQuranPlayIdx) ? 'rgba(225,29,46,0.7)' : 'rgba(255,255,255,0.13)';
+                });
+            }
+
+            function fsQuranPlayAyah(i, auto) {
+                if (i < 0 || i >= _fsQuranAyahs.length) { fsQuranStop(); return; }
+                var a = _fsQuranAyahs[i];
+                if (!a.audio) return;
+                if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                    var _st0 = document.getElementById('fsQuranReaderStatus');
+                    if (_st0) _st0.textContent = '⚠️ Audio butuh internet, teks surah tetap bisa dibaca offline.';
+                    return;
+                }
+                _fsQuranPlayIdx = i;
+                _fsQuranPlayAll = !!auto;
+                fsQuranMarkPlaying();
+                var audio = document.getElementById('fsQuranAudio');
+                audio.src = a.audio;
+                var p = audio.play();
+                if (p && p.catch) p.catch(function(){});
+                var st = document.getElementById('fsQuranReaderStatus');
+                if (st) st.textContent = '🔊 Ayat ' + a.n + (_fsQuranPlayAll ? ' • Murotal berjalan...' : '');
+            }
+
+            function fsQuranTogglePlay() {
+                var audio = document.getElementById('fsQuranAudio');
+                if (!audio.paused) { audio.pause(); return; }
+                if (_fsQuranPlayIdx >= 0 && audio.src) { var p = audio.play(); if (p && p.catch) p.catch(function(){}); return; }
+                if (_fsQuranAyahs.length) fsQuranPlayAyah(0, true);
+            }
+
+            function fsQuranStep(d) {
+                if (!_fsQuranAyahs.length) return;
+                var next = (_fsQuranPlayIdx < 0 ? 0 : _fsQuranPlayIdx + d);
+                if (next < 0) next = 0;
+                if (next >= _fsQuranAyahs.length) { fsQuranStop(); return; }
+                fsQuranPlayAyah(next, _fsQuranPlayAll || d !== 0);
+            }
+
+            function fsQuranStop() {
+                _fsQuranPlayAll = false;
+                _fsQuranPlayIdx = -1;
+                var audio = document.getElementById('fsQuranAudio');
+                try { audio.pause(); } catch(e) {}
+                var b = document.getElementById('fsQuranPlayBtn'); if (b) b.textContent = '▶';
+                fsQuranMarkPlaying();
+            }
+
+            function fsQuranChangeEdition(v) {
+                _fsQuranEdition = v;
+                if (_fsQuranSurah) fsQuranOpen(_fsQuranSurah, 0);
+            }
+
+            function fsQuranJump() {
+                var v = parseInt((document.getElementById('fsQuranJump').value || ''), 10);
+                if (!v || v < 1 || v > _fsQuranAyahs.length) return;
+                var el = document.getElementById('fsQuranAyah-' + v);
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            function fsQuranBookmark(n) {
+                var s = null;
+                _fsQuranList.forEach(function(x){ if (x.number === _fsQuranSurah) s = x; });
+                try {
+                    localStorage.setItem('fsQuranLast', JSON.stringify({ surah: _fsQuranSurah, ayah: n, name: s ? s.englishName : ('Surah ke-' + _fsQuranSurah) }));
+                } catch(e) {}
+                fsQuranContinueRender();
+                var st = document.getElementById('fsQuranReaderStatus');
+                if (st) st.textContent = '🔖 Ditandai: ' + (s ? s.englishName : '') + ' ayat ' + n + ', tersimpan di HP.';
+            }
+
+            function fsQuranContinueRender() {
+                var box = document.getElementById('fsQuranContinue');
+                var txt = document.getElementById('fsQuranContinueText');
+                if (!box || !txt) return;
+                var last = null;
+                try { last = JSON.parse(localStorage.getItem('fsQuranLast') || 'null'); } catch(e) {}
+                if (last && last.surah) {
+                    box.style.display = 'block';
+                    txt.textContent = (last.name || ('Surah ke-' + last.surah)) + ', ayat ' + (last.ayah || 1);
+                } else {
+                    box.style.display = 'none';
+                }
+            }
+
+            function fsQuranContinueOpen() {
+                var last = null;
+                try { last = JSON.parse(localStorage.getItem('fsQuranLast') || 'null'); } catch(e) {}
+                if (last && last.surah) fsQuranOpen(last.surah, last.ayah || 0);
+            }
+
+            function fsQuranBack() {
+                fsQuranStop();
+                document.getElementById('fsQuranReader').style.display = 'none';
+                document.getElementById('fsQuranListView').style.display = 'block';
+                fsQuranContinueRender();
+                window.scrollTo({ top: 0 });
+            }
+
+            // Tab Qur'an aktif saat halaman Ibadah dibuka, muat daftar surah sekarang.
+            // (Sebelumnya fungsi init ini tidak pernah dipanggil, jadi daftar surah
+            // stuck di "Memuat..." selamanya.)
+            fsQuranInit();
+            </script>
+<script>
+            // --- TAB JAWA (pasaran + wejangan harian; deterministik, tanpa server) ---
+            // 1 Nov 2026 = Minggu Pahing (20 Jumadilawal 1960, neptu 14) • 15 Nov 2026 =
+            // Minggu Legi (4 Jumadilakir 1960, neptu 10) • 28 Nov 2026 = Sabtu Wage
+            // (17 Jumadilakir 1960, neptu 13) • 29 Nov 2026 = Minggu Kliwon
+            // (18 Jumadilakir 1960, neptu 13) • 30 Nov 2026 = Senin Legi
+            // (19 Jumadilakir 1960, neptu 9). Urutan siklus: Legi-Pahing-Pon-Wage-Kliwon.
+            var FS_JAWA_PASARAN = ['Legi','Pahing','Pon','Wage','Kliwon'];
+            var FS_JAWA_HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+            var FS_JAWA_HARI_S = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+            var FS_JAWA_BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+            var FS_JAWA_NEPTU_HARI = {Minggu:5,Senin:4,Selasa:3,Rabu:7,Kamis:8,Jumat:6,Sabtu:9};
+            var FS_JAWA_NEPTU_PASARAN = {Legi:5,Pahing:9,Pon:7,Wage:4,Kliwon:8};
+            var FS_JAWA_ANCHOR = Date.UTC(2026,10,29); // 29 Nov 2026 = Kliwon (indeks 4)
+            var FS_JAWA_ANCHOR_IDX = 4;
+            function fsJawaWibParts(){
+                try {
+                    var p = new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',year:'numeric',month:'numeric',day:'numeric',weekday:'long'}).formatToParts(new Date());
+                    var o = {}; p.forEach(function(x){ o[x.type] = x.value; });
+                    return {y:+o.year, m:+o.month, d:+o.day, wd:o.weekday};
+                } catch(e){ var n = new Date(); return {y:n.getFullYear(), m:n.getMonth()+1, d:n.getDate(), wd:FS_JAWA_HARI[n.getDay()]}; }
+            }
+            function fsJawaPasaranIdx(y,m,d){
+                var diff = Math.round((Date.UTC(y,m-1,d) - FS_JAWA_ANCHOR) / 86400000);
+                return ((FS_JAWA_ANCHOR_IDX + diff) % 5 + 5) % 5; // normalisasi mod negatif (JS % mentah bisa negatif)
+            }
+            // Tanggal Jawa dari anchor 1 Nov 2026 = 20 Jumadilawal 1960. Urutan bulan
+            // tahun Jawa: Sura, Sapar, Mulud, Bakdamulud, Jumadilawal, Jumadilakir,
+            // Rejeb, Ruwah, Poso, Sawal, Selo, Besar; panjang selang-seling 30/29.
+            var FS_JAWA_BLN = [['Sura',30],['Sapar',29],['Mulud',30],['Bakdamulud',29],['Jumadilawal',30],['Jumadilakir',29],['Rejeb',30],['Ruwah',29],['Poso',30],['Sawal',29],['Selo',30],['Besar',29]];
+            function fsJawaDate(y,m,d){
+                var diff = Math.round((Date.UTC(y,m-1,d) - Date.UTC(2026,10,1)) / 86400000);
+                var day = 20 + diff, mi = 4, yr = 1960; // mulai: Jumadilawal (indeks 4) 1960
+                if (day > 0) {
+                    while (day > FS_JAWA_BLN[mi][1]) { day -= FS_JAWA_BLN[mi][1]; mi++; if (mi >= 12) { mi = 0; yr++; } }
+                } else {
+                    while (day <= 0) { mi--; if (mi < 0) { mi = 11; yr--; } day += FS_JAWA_BLN[mi][1]; }
+                }
+                return day + ' ' + FS_JAWA_BLN[mi][0] + ' ' + yr;
+            }
+            // 315 wejangan unik — rotasi harian deterministik: index =
+            // floor(hariWIB sejak epoch / 1 hari) mod 315 — tanggal sama =
+            // wejangan sama, besok = wejangan lain. TIDAK pakai acak.
+            var FS_JAWA_WORDS = [
+            {j:'ꦱꦧꦂ ꦆꦏꦸ ꦧꦼꦕꦶꦏ꧀',l:'Sabar Iku Becik',a:'Sabar iku becik — sabar itu baik; orang yang sabar tidak gampang bikin masalah baru dari masalah yang sudah ada.'},
+            {j:'ꦤꦿꦶꦩꦺꦴ ꦆꦏꦸ ꦄꦪꦼꦩ꧀',l:'Nrimo Iku Ayem',a:'Nrimo iku ayem — menerima dengan ikhlas itu bikin hati ayem; yang bikin susah biasanya bukan keadaan, tapi penolakan kita terhadap keadaan.'},
+            {j:'ꦄꦠꦶ ꦊꦒꦺꦴꦮꦺꦴ ꦈꦫꦶꦥ꧀ ꦄꦪꦼꦩ꧀',l:'Ati Legowo Urip Ayem',a:'Ati legowo urip ayem — hati yang legowo bikin hidup ayem; kalau sudah lapang menerima apa pun yang datang, tidak ada lagi yang bisa bikin hati sesak.'},
+            {j:'ꦌꦭꦶꦁ ꦩꦫꦁ ꦒꦸꦱ꧀ꦠꦶ',l:'Eling Marang Gusti',a:'Eling marang Gusti — ingat kepada Gusti dalam tiap langkah; orang yang eling tidak gampang kebablasan, karena sadar semua yang diperbuat akan dipertanggungjawabkan.'},
+            {j:'ꦮꦱ꧀ꦥꦢ ꦆꦏꦸ ꦱ꧀ꦭꦩꦼꦠ꧀',l:'Waspada Iku Slamet',a:'Waspada iku slamet — orang yang waspada itu selamat; bahaya paling sering datang bukan karena musuh kuat, tapi karena kita lengah.'},
+            {j:'ꦠꦼꦤꦁ ꦆꦏꦸ ꦩꦼꦤꦁ',l:'Tenang Iku Menang',a:'Tenang iku menang — orang yang tenang itu yang menang; kepala dingin bisa melihat jalan keluar yang tidak kelihatan saat panik.'},
+            {j:'ꦱꦤ꧀ꦠꦻ ꦤꦔꦶꦁ ꦮꦱ꧀ꦥꦢ',l:'Santai Nanging Waspada',a:'Santai nanging waspada — santai boleh, lengah jangan; kerjakan dengan rileks tapi mata tetap awas, supaya tidak kecolongan di hal kecil.'},
+            {j:'ꦆꦏ꧀ꦭꦱ꧀ ꦆꦏꦸ ꦄꦪꦼꦩ꧀',l:'Ikhlas Iku Ayem',a:'Ikhlas iku ayem — ikhlas itu bikin ayem; kalau sudah memberi atau merelakan tanpa pamrih, hati tidak lagi ditagih rasa kecewa.'},
+            {j:'ꦱꦸꦩꦼꦭꦺꦃ ꦆꦏꦸ ꦠꦼꦤ꧀ꦠꦿꦼꦩ꧀',l:'Sumeleh Iku Tentrem',a:'Sumeleh iku tentrem — pasrah yang tenang itu tenteram; setelah berusaha sekuat tenaga, serahkan hasilnya dan hati tidak lagi gelisah menagih hasil.'},
+            {j:'ꦄꦤ꧀ꦠꦼꦥ꧀ ꦆꦏꦸ ꦠꦼꦒꦸꦃ',l:'Antep Iku Teguh',a:'Antep iku teguh — hati yang mantap itu teguh; orang antep tidak gampang goyah hanya karena omongan atau godaan sesaat.'},
+            {j:'ꦄꦪꦼꦩ꧀ ꦆꦏꦸ ꦫꦲꦪꦸ',l:'Ayem Iku Rahayu',a:'Ayem iku rahayu — hati yang ayem itu penuh rahayu; damai di dalam diri lebih berharga daripada ramai di luar yang tidak menenangkan.'},
+            {j:'ꦠꦼꦤ꧀ꦠꦿꦼꦩ꧀ ꦆꦏꦸ ꦩꦸꦭꦾ',l:'Tentrem Iku Mulya',a:'Tentrem iku mulya — tenteram itu mulia; orang yang hatinya tentrem tidak perlu membuktikan apa-apa kepada siapa pun, dan justru itu yang membuatnya dihormati.'},
+            {j:'ꦢꦩꦻ ꦆꦏꦸ ꦱꦤ꧀ꦠꦺꦴꦱ',l:'Damai Iku Santosa',a:'Damai iku santosa — hidup damai itu kuat; rumah dan kampung yang rukun tidak gampang dipecah dari luar.'},
+            {j:'ꦲꦼꦤꦶꦁ ꦆꦏꦸ ꦮꦼꦤꦶꦁ',l:'Hening Iku Wening',a:'Hening iku wening — hening itu bikin hati bening; dalam sunyi, pikiran yang keruh bisa mengendap dan jalan yang benar kelihatan lagi.'},
+            {j:'ꦫꦶꦭ ꦆꦏꦸ ꦊꦒꦺꦴꦮꦺꦴ',l:'Rila Iku Legowo',a:'Rila iku legowo — rela itu lapang dada; yang sudah dirilakan tidak lagi jadi beban, dan hati jadi ringan untuk melangkah.'},
+            {j:'ꦱꦧꦂ ꦆꦏꦸ ꦭꦸꦲꦸꦂ',l:'Sabar Iku Luhur',a:'Sabar iku luhur — sabar itu mulia; orang sabar derajatnya tinggi bukan karena diam saja, tapi karena kuat menahan diri justru saat paling sulit menahan.'},
+            {j:'ꦄꦭꦺꦴꦤ꧀ ꦄꦭꦺꦴꦤ꧀ ꦄꦱꦭ꧀ ꦏꦼꦭꦏꦺꦴꦤ꧀',l:'Alon-Alon Asal Kelakon',a:'Alon-alon asal kelakon — pelan-pelan asal kelakon; jangan malu jalan pelan, yang penting sampai, bukan paling cepat tapi kandas di tengah jalan.'},
+            {j:'ꦎꦗꦺꦴ ꦏꦼꦱꦸꦱꦸ',l:'Ojo Kesusu',a:'Ojo kesusu — jangan terburu-buru; keputusan yang diambil sambil tergesa-gesa paling sering jadi penyesalan yang paling lama.'},
+            {j:'ꦎꦗꦺꦴ ꦒꦩ꧀ꦥꦁ ꦤꦼꦱꦸ',l:'Ojo Gampang Nesu',a:'Ojo gampang nesu — jangan gampang marah atas hal sepele; marah yang cepat datang biasanya pergi membawa penyesalan.'},
+            {j:'ꦩꦼꦤꦁ ꦠꦤ꧀ꦥ ꦔꦱꦺꦴꦫꦏꦺ',l:'Menang Tanpa Ngasorake',a:'Menang tanpa ngasorake — menang tanpa merendahkan lawan; kemenangan yang sejati tidak butuh membuat orang lain kecil, karena harga diri lawan yang dijaga justru membuat kemenanganmu dihormati.'},
+            {j:'ꦔꦭꦃ ꦢꦸꦢꦸ ꦏꦭꦃ',l:'Ngalah Dudu Kalah',a:'Ngalah dudu kalah — mengalah bukan berarti kalah; kadang mengalah adalah cara orang kuat menjaga damai, bukan tanda orang lemah menyerah.'},
+            {j:'ꦄꦗ ꦒꦸꦩꦸꦤꦤ꧀',l:'Aja Gumunan',a:'Aja gumunan — jangan mudah heran atau kagum berlebihan; orang yang gampang gumun gampang pula silau, dan yang silau gampang ditipu.'},
+            {j:'ꦄꦗ ꦏꦒꦼꦠꦤ꧀',l:'Aja Kagetan',a:'Aja kagetan — jangan mudah kaget dan panik menghadapi hal baru; orang yang tenang saat terkejut bisa berpikir jernih, orang yang panik hanya bisa bereaksi.'},
+            {j:'ꦄꦗ ꦢꦸꦩꦺꦃ',l:'Aja Dumeh',a:'Aja dumeh — jangan mentang-mentang; jabatan, harta, dan kepandaian itu titipan, jangan dipakai menindas orang yang di bawah.'},
+            {j:'ꦱꦥ ꦱꦧꦂ ꦧꦏꦭꦺ ꦱꦸꦧꦸꦂ',l:'Sapa Sabar Bakale Subur',a:'Sapa sabar bakale subur — siapa sabar akan subur; seperti tanaman, hasil tidak datang sehari, tapi orang yang sabar merawat pasti memetik pada waktunya.'},
+            {j:'ꦒꦼꦩꦠꦶ ꦩꦫꦁ ꦱꦼꦢꦸꦭꦸꦂ',l:'Gemati Marang Sedulur',a:'Gemati marang sedulur — perhatian dan sayang kepada saudara; sedulur yang dirawat dengan gemati tidak akan jauh saat kita susah, karena kebaikan itu pulang kepada yang menanamnya.'},
+            {j:'ꦄꦤ꧀ꦝꦥ꧀ ꦄꦱꦺꦴꦂ',l:'Andhap Asor',a:'Andhap asor — rendah hati dan tidak sombong; orang yang andhap asor dihormati tanpa harus meninggikan diri, dan ilmunya gampang masuk karena hatinya tidak tertutup.'},
+            {j:'ꦠꦁꦒꦥ꧀ ꦆꦏꦸ ꦮꦶꦕꦏ꧀ꦱꦤ',l:'Tanggap Iku Wicaksana',a:'Tanggap iku wicaksana — cepat paham keadaan itu bijaksana; orang tanggap tidak asal bereaksi, ia membaca situasi dulu baru bertindak.'},
+            {j:'ꦮꦶꦕꦏ꧀ꦱꦤ ꦆꦏꦸ ꦭꦸꦲꦸꦂ',l:'Wicaksana Iku Luhur',a:'Wicaksana iku luhur — bijaksana itu mulia; keputusan yang dipikir matang tidak merugikan diri sendiri dan tidak menyakiti orang lain.'},
+            {j:'ꦩꦮꦱ꧀ ꦢꦶꦫꦶ',l:'Mawas Diri',a:'Mawas diri — kenali kekuranganmu sendiri sebelum menilai orang lain; orang yang mawas diri tidak gampang menyalahkan, karena ia tahu dari mana masalahnya bermula.'},
+            {j:'ꦔꦼꦤ꧀ꦝꦭꦺꦤꦶ ꦢꦶꦫꦶ',l:'Ngendhaleni Diri',a:'Ngendhaleni diri — kendalikan dirimu sebelum emosi mengendalikanmu; orang yang bisa mengendalikan diri tidak gampang dipermainkan keadaan.'},
+            {j:'ꦤꦲꦤ꧀ ꦤꦼꦱꦸ',l:'Nahan Nesu',a:'Nahan nesu — tahan marahmu sebelum jadi kata kasar; kata yang sudah keluar tidak bisa ditarik lagi, dan luka dari kata sering lebih lama sembuhnya daripada luka lain.'},
+            {j:'ꦄꦗ ꦤꦼꦱꦸ',l:'Aja Nesu',a:'Aja nesu — jangan marah, tenangkan dulu hatimu; marah yang ditahan sebentar sering hilang sendiri, marah yang dilepas jarang selesai dengan baik.'},
+            {j:'ꦌꦭꦶꦁ ꦭꦤ꧀ ꦮꦱ꧀ꦥꦢ',l:'Eling Lan Waspada',a:'Eling lan waspada — ingat dan waspada dalam setiap langkah; orang yang eling tahu ke mana ia pergi, orang yang waspada tahu apa yang mengintai di jalan.'},
+            {j:'ꦈꦫꦶꦥ꧀ ꦆꦏꦸ ꦏꦸꦢꦸ ꦱꦧꦂ',l:'Urip Iku Kudu Sabar',a:'Urip iku kudu sabar — hidup itu harus sabar; ujian datang silih berganti, dan hanya orang sabar yang masih berdiri saat ujian itu lewat.'},
+            {j:'ꦱꦧꦂ ꦆꦏꦸ ꦏꦸꦚ꧀ꦕꦶ',l:'Sabar Iku Kunci',a:'Sabar iku kunci — sabar adalah kunci keberhasilan dan ketenangan; pintu yang tidak bisa dibuka dengan paksa, sering terbuka sendiri saat kita sabar menunggu.'},
+            {j:'ꦄꦭꦺꦴꦤ꧀ ꦤꦔꦶꦁ ꦥꦱ꧀ꦠꦶ',l:'Alon Nanging Pasti',a:'Alon nanging pasti — pelan namun pasti sampai pada tujuan; langkah kecil yang terus berjalan mengalahkan langkah besar yang berhenti di tengah jalan.'},
+            {j:'ꦎꦫ ꦏꦼꦱꦸꦱꦸ',l:'Ora Kesusu',a:'Ora kesusu — tidak terburu-buru, semua ada waktunya; yang dipaksa matang sebelum waktunya biasanya tidak manis hasilnya.'},
+            {j:'ꦄꦠꦶꦤꦺ ꦄꦢꦼꦩ꧀',l:'Atine Adem',a:'Atine adem — hati yang adem tidak gampang panas; orang yang hatinya sejuk bisa menenangkan orang lain, bukan ikut memanaskan suasana.'},
+            {j:'ꦄꦠꦶ ꦱꦶꦁ ꦊꦒꦺꦴꦮꦺꦴ',l:'Ati Sing Legowo',a:'Ati sing legowo — hati yang lapang menerima segala keadaan; orang yang legowo tidak menyimpan dendam, dan karena itu tidurnya pun nyenyak.'},
+            {j:'ꦠꦼꦠꦼꦒ꧀ ꦆꦏꦸ ꦏꦸꦏꦸꦃ',l:'Teteg Iku Kukuh',a:'Teteg iku kukuh — teguh pendirian itu kokoh; orang teteg tidak gampang goyah hanya karena angin omongan orang.'},
+            {j:'ꦏꦸꦏꦸꦃ ꦆꦏꦸ ꦠꦼꦒꦸꦃ',l:'Kukuh Iku Teguh',a:'Kukuh iku teguh — kokoh itu teguh; seperti watu, pendirian yang kukuh tidak gampang digeser badai.'},
+            {j:'ꦠꦼꦒꦸꦃ ꦆꦏꦸ ꦱꦼꦠꦾ',l:'Teguh Iku Setya',a:'Teguh iku setya — teguh itu setia; orang teguh memegang janji dan pendirian yang benar, tidak berubah-ubah mengikuti angin.'},
+            {j:'ꦩꦤ꧀ꦠꦥ꧀ ꦆꦏꦸ ꦄꦤ꧀ꦠꦼꦥ꧀',l:'Mantap Iku Antep',a:'Mantap iku antep — yakin itu mantap; kalau hati sudah antep, langkah jadi mantap dan tidak ragu-ragu di tengah jalan.'},
+            {j:'ꦄꦤ꧀ꦠꦼꦁ ꦆꦏꦸ ꦠꦼꦤ꧀ꦠꦿꦼꦩ꧀',l:'Anteng Iku Tentrem',a:'Anteng iku tentrem — diam yang tenang itu tenteram; orang anteng tidak gelisah, ia menunggu dengan hati yang sudah tenang.'},
+            {j:'ꦊꦉꦩ꧀ ꦆꦏꦸ ꦄꦢꦼꦩ꧀',l:'Lerem Iku Adem',a:'Lerem iku adem — reda itu sejuk; amarah yang sudah lerem bikin hati adem kembali, dan keputusan yang diambil sesudah itu jauh lebih jernih.'},
+            {j:'ꦄꦢꦼꦩ꧀ ꦄꦪꦼꦩ꧀',l:'Adem Ayem',a:'Adem ayem — sejuk dan damai, hidup tanpa kegelisahan; hati yang adem ayem tidak perlu dicari jauh-jauh, ia tumbuh dari cara kita menerima hidup apa adanya.'},
+            {j:'ꦄꦪꦼꦩ꧀ ꦠꦼꦤ꧀ꦠꦿꦼꦩ꧀',l:'Ayem Tentrem',a:'Ayem tentrem — damai dan tenteram dalam hidup sehari-hari; bukan karena tidak ada masalah, tapi karena hati sudah tidak lagi ribut menghadapi masalah.'},
+            {j:'ꦱꦧꦂ ꦭꦤ꧀ ꦠꦮꦏꦭ꧀',l:'Sabar Lan Tawakal',a:'Sabar lan tawakal — sabar dan berserah diri setelah berusaha; usaha tanpa tawakal bikin gelisah, tawakal tanpa usaha hanya alasan untuk malas.'},
+            {j:'ꦔꦼꦩ꧀ꦥꦼꦠ꧀ ꦤꦥ꧀ꦱꦸ ꦆꦏꦸ ꦧꦼꦕꦶꦏ꧀',l:'Ngempet Nafsu Iku Becik',a:'Ngempet nafsu iku becik — menahan nafsu itu baik; orang yang bisa ngempet tidak diperbudak keinginan sesaat, dan rezekinya tidak habis untuk hal yang tidak perlu.'},
+            {j:'ꦔꦭꦃ ꦆꦏꦸ ꦧꦼꦕꦶꦏ꧀',l:'Ngalah Iku Becik',a:'Ngalah iku becik — mengalah itu baik; kadang mengalah bukan menyerah, tapi menjaga damai supaya tidak ada yang hancur hanya karena gengsi.'},
+            {j:'ꦔꦥꦸꦫ ꦆꦏꦸ ꦭꦸꦲꦸꦂ',l:'Ngapura Iku Luhur',a:'Ngapura iku luhur — memaafkan itu mulia; orang yang bisa ngapura membebaskan dirinya sendiri dari dendam, bukan cuma membebaskan orang yang salah.'},
+            {j:'ꦥꦔꦥꦸꦫ ꦄꦒꦮꦺ ꦫꦸꦏꦸꦤ꧀',l:'Pangapura Agawe Rukun',a:'Pangapura agawe rukun — maaf itu bikin rukun; satu pangapura yang tulus bisa menyambung lagi hubungan yang hampir putus.'},
+            {j:'ꦭꦶꦭ ꦆꦏꦸ ꦆꦏ꧀ꦭꦱ꧀',l:'Lila Iku Ikhlas',a:'Lila iku ikhlas — rela itu ikhlas; memberi atau merelakan dengan lila, tanpa beban dan tanpa hitung-hitungan, bikin hati ringan.'},
+            {j:'ꦫꦸꦏꦸꦤ꧀ ꦄꦒꦮꦺ ꦄꦪꦼꦩ꧀',l:'Rukun Agawe Ayem',a:'Rukun agawe ayem — rukun itu bikin ayem; keluarga dan kampung yang rukun tidak gampang diadu domba, dan kerja berat jadi ringan dikerjakan bersama.'},
+            {j:'ꦒꦸꦪꦸꦧ꧀ ꦆꦏꦸ ꦫꦸꦏꦸꦤ꧀',l:'Guyub Iku Rukun',a:'Guyub iku rukun — kebersamaan yang hangat itu rukun; orang yang guyub tidak membiarkan tetangganya susah sendirian.'},
+            {j:'ꦱꦧꦂ ꦔꦼꦤ꧀ꦠꦼꦤꦶ',l:'Sabar Ngenteni',a:'Sabar ngenteni — sabar menunggu tanpa mengeluh dan gelisah; yang ditunggu dengan sabar datangnya terasa manis, yang ditunggu sambil mengeluh datangnya pun terasa pahit.'},
+            {j:'ꦔꦼꦤ꧀ꦠꦼꦤꦶ ꦏꦤ꧀ꦛꦶ ꦱꦧꦂ',l:'Ngenteni Kanthi Sabar',a:'Ngenteni kanthi sabar — menunggu dengan sabar dan tenang; waktu tidak bisa dipercepat, tapi hati yang sabar membuat penantian tidak terasa berat.'},
+            {j:'ꦎꦫ ꦒꦩ꧀ꦥꦁ ꦤꦼꦱꦸ',l:'Ora Gampang Nesu',a:'Ora gampang nesu — tidak mudah marah meski dipancing; orang yang tidak gampang nesu tidak bisa dikendalikan oleh orang yang sengaja memancingnya.'},
+            {j:'ꦄꦗ ꦕꦼꦏꦏ꧀ ꦄꦠꦶ',l:'Aja Cekak Ati',a:'Aja cekak ati — jangan sempit hati dan mudah tersinggung; hati yang cekak melihat semua omongan sebagai serangan, hati yang jembar melihatnya sebagai angin lalu.'},
+            {j:'ꦗꦼꦩ꧀ꦧꦂ ꦄꦠꦶꦤꦺ',l:'Jembar Atine',a:'Jembar atine — lapang hatinya; orang yang jembar atine gampang memaafkan, tidak menyimpan dendam, dan tidak gampang tersinggung hal kecil.'},
+            {j:'ꦄꦠꦶ ꦗꦼꦩ꧀ꦧꦂ',l:'Ati Jembar',a:'Ati jembar — hati lapang, tidak menyimpan dendam; orang yang atine jembar tidurnya nyenyak, karena tidak ada yang ia bawa ke dalam mimpi.'},
+            {j:'ꦤꦿꦶꦩꦺꦴ ꦆꦁ ꦥꦤ꧀ꦢꦸꦩ꧀',l:'Nrimo Ing Pandum',a:'Nrimo ing pandum — menerima pemberian dan takdir dengan ikhlas; yang nrimo ing pandum tidak iri pada rezeki orang lain, karena ia tahu bagiannya sendiri sudah ada takarannya.'},
+            {j:'ꦱꦥ ꦱꦶꦁ ꦤꦿꦶꦩꦺꦴ ꦧꦏꦭ꧀ ꦄꦪꦼꦩ꧀',l:'Sapa Sing Nrimo Bakal Ayem',a:'Sapa sing nrimo bakal ayem — wong sing bisa nrimo apa anane, atine ayem lan uripe ora kebak sambat.'},
+            {j:'ꦔꦸꦏꦸꦂ ꦢꦶꦫꦶ ꦄꦗ ꦔꦸꦏꦸꦂ ꦮꦺꦴꦁ ꦭꦶꦪ',l:'Ngukur Diri Aja Ngukur Wong Liya',a:'Ngukur diri aja ngukur wong liya — sadurunge ngomentari wong liya, ukur dhisik awakmu dhewe; wong sing ngerti kekurangane dhewe ora gampang nyalahke wong.'},
+            {j:'ꦠꦶꦠꦶ ꦱꦧꦼꦤ꧀ ꦭꦁꦏꦃ',l:'Titi Saben Langkah',a:'Titi saben langkah — urip iku kaya mlaku ing dalan sing lunyu, saben langkah kudu dititi supaya ora kepleset.'},
+            {j:'ꦠꦤ꧀ꦱꦃ ꦮꦱ꧀ꦥꦢ ꦄꦗ ꦔꦤ꧀ꦠꦶ ꦭꦭꦶ',l:'Tansah Waspada Aja Nganti Lali',a:'Tansah waspada aja nganti lali — waspada iku kudu saben dina, dudu mung pas ana masalah; wong sing tansah eling luwih slamet tinimbang wong sing lali.'},
+            {j:'ꦔꦠꦶꦲꦠꦶ ꦱꦧꦼꦤ꧀ ꦠꦸꦩꦶꦤ꧀ꦝꦏ꧀',l:'Ngati-Ati Saben Tumindak',a:'Ngati-ati saben tumindak — pikir dhisik sadurunge tumindak, amarga tumindak sing kesusu asring gawe getun ing mburi.'},
+            {j:'ꦏꦊꦩ꧀ ꦆꦏꦸ ꦏꦸꦮꦠ꧀',l:'Kalem Iku Kuwat',a:'Kalem iku kuwat — wong kalem dudu wong lemah; sing bisa njaga atine tetep adem pas kahanan panas, iku sing tenan kuwat.'},
+            {j:'ꦄꦭꦸꦱ꧀ ꦠꦼꦩ꧀ꦧꦸꦁ ꦄꦭꦸꦱ꧀ ꦄꦠꦶ',l:'Alus Tembung Alus Ati',a:'Alus tembung alus ati — tembung sing alus metu saka ati sing alus; yen atimu becik, omonganmu uga becik.'},
+            {j:'ꦄꦠꦶꦤꦺ ꦄꦭꦸꦱ꧀ ꦈꦫꦶꦥ꧀ ꦄꦪꦼꦩ꧀',l:'Atine Alus Urip Ayem',a:'Atine alus urip ayem — ati sing alus ora gampang panas lan ora gampang nyakiti; urip sing kaya ngono luwih ayem tinimbang urip sing kebak nesu.'},
+            {j:'ꦭꦏꦸ ꦧꦼꦕꦶꦏ꧀ ꦮꦺꦴꦲꦶꦁ ꦧꦼꦕꦶꦏ꧀',l:'Laku Becik Wohing Becik',a:'Laku becik wohing becik — apa sing koktandur, iku sing kokunduh; lakumu sing becik dina iki bakal bali becik ing mburi.'},
+            {j:'ꦱꦧꦼꦤ꧀ ꦢꦶꦤ ꦱꦧꦂ',l:'Saben Dina Sabar',a:'Saben dina sabar — sabar iku ora bisa dadakan, kudu dilatih saben dina saka perkara cilik; sing sabar saben dina, atine saya kuwat.'},
+            {j:'ꦏꦸꦢꦸ ꦱꦧꦂ ꦄꦗ ꦏꦼꦱꦸꦱꦸ',l:'Kudu Sabar Aja Kesusu',a:'Kudu sabar aja kesusu — kabeh ana wektune dhewe; wong sing kesusu asring kepleset, wong sing sabar tekan panggonan kanthi slamet.'},
+            {j:'ꦱꦶꦁ ꦱꦧꦂ ꦎꦫ ꦫꦸꦒꦶ',l:'Sing Sabar Ora Rugi',a:'Sing sabar ora rugi — wong sing sabar ora bakal rugi; sing ketok kalah saiki, ing mburi malah sing menang.'},
+            {j:'ꦱꦧꦂ ꦎꦫ ꦄꦤ ꦮꦠꦼꦱꦺ',l:'Sabar Ora Ana Watese',a:'Sabar ora ana watese — sabar iku ora ana enteke; saya akeh sabarmu, saya jembar atimu.'},
+            {j:'ꦈꦫꦶꦥ꧀ ꦏꦸꦢꦸ ꦤꦿꦶꦩꦺꦴ',l:'Urip Kudu Nrimo',a:'Urip kudu nrimo — urip kudu nrimo apa sing diparingake Gusti; wong sing nrimo ora gampang sambat lan atine luwih ayem.'},
+            {j:'ꦱꦥ ꦔꦼꦩ꧀ꦥꦼꦠ꧀ ꦤꦥ꧀ꦱꦸ ꦧꦏꦭ꧀ ꦩꦼꦤꦁ',l:'Sapa Ngempet Nafsu Bakal Menang',a:'Sapa ngempet nafsu bakal menang — nafsu iku mungsuh sing paling cedhak; sapa sing bisa ngempet nafsune, dheweke sing tenan menang.'},
+            {j:'ꦤꦲꦤ꧀ ꦲꦮ ꦤꦥ꧀ꦱꦸ ꦄꦠꦶ ꦢꦢꦶ ꦠꦼꦤ꧀ꦠꦿꦼꦩ꧀',l:'Nahan Hawa Nafsu Ati Dadi Tentrem',a:'Nahan hawa nafsu, ati dadi tentrem — nafsu sing ditahan nganggo akal lan sabar gawe ati tentrem; nafsu sing diumbar malah gawe urip ruwet.'},
+            {j:'ꦏꦼꦤ꧀ꦝꦭꦶ ꦢꦶꦫꦶ ꦏꦸꦚ꧀ꦕꦶ ꦄꦪꦼꦩ꧀',l:'Kendhali Diri Kunci Ayem',a:'Kendhali diri kunci ayem — sapa sing bisa ngendhaleni awake dhewe, dheweke sing bisa ngendhaleni uripe; ayem iku asale saka kendhali, dudu saka kahanan.'},
+            {j:'ꦔꦼꦤ꧀ꦝꦭꦺꦤꦶ ꦤꦥ꧀ꦱꦸ ꦄꦗ ꦢꦢꦶ ꦧꦸꦝꦏꦺ ꦤꦥ꧀ꦱꦸ',l:'Ngendhaleni Nafsu Aja Dadi Budhake Nafsu',a:'Ngendhaleni nafsu, aja dadi budhake nafsu — nafsu iku kudu dikendhaleni, dudu dituruti; yen nafsu sing mrentah, uripmu bakal dadi budhake.'},
+            {j:'ꦱꦿꦼꦒꦼꦥ꧀ ꦱꦧꦂ ꦉꦗꦼꦏꦶ ꦎꦫ ꦄꦢꦺꦴꦃ',l:'Sregep Sabar Rejeki Ora Adoh',a:'Sregep sabar, rejeki ora adoh — wong sing sregep lan sabar, rejekine ora bakal adoh; Gusti ora bakal nyia-nyiakake wong sing sregep nyambut gawe kanthi sabar.'},
+            {j:'ꦎꦫ ꦒꦸꦩꦸꦤꦤ꧀ ꦄꦠꦶ ꦠꦼꦠꦼꦥ꧀ ꦠꦼꦤ꧀ꦠꦿꦼꦩ꧀',l:'Ora Gumunan Ati Tetep Tentrem',a:'Ora gumunan, ati tetep tentrem — aja gampang gumun karo perkara anyar; wong sing ora gumunan atine tetep tentrem, ora gampang goyah.'},
+            {j:'ꦎꦫ ꦏꦒꦼꦠꦤ꧀ ꦄꦠꦶ ꦢꦢꦶ ꦄꦤ꧀ꦠꦼꦥ꧀',l:'Ora Kagetan Ati Dadi Antep',a:'Ora kagetan, ati dadi antep — wong sing ora gampang kaget, atine antep; apa wae sing teka, diadhepi kanthi tenang.'},
+            {j:'ꦧꦼꦕꦶꦏ꧀ ꦄꦠꦶꦤꦺ ꦮꦺꦴꦁ ꦧꦏꦭ꧀ ꦒꦼꦩꦠꦶ',l:'Becik Atine Wong Bakal Gemati',a:'Becik atine, wong bakal gemati — ati sing becik katon saka laku; wong sing becik atine bakal disayang lan digemateni wong liya.'},
+            {j:'ꦱꦸꦩꦼꦭꦺꦃ ꦭꦤ꧀ ꦤꦿꦶꦩꦺꦴ',l:'Sumeleh Lan Nrimo',a:'Sumeleh lan nrimo — pasrah lan nrimo kanthi tenang; yen wis tumindak sing sak bisane, pasrahake asile marang Gusti.'},
+            {j:'ꦠꦼꦤ꧀ꦠꦿꦼꦩ꧀ ꦄꦠꦶꦤꦺ ꦏꦸꦚ꧀ꦕꦶ ꦈꦫꦶꦥ꧀ ꦄꦪꦼꦩ꧀',l:'Tentrem Atine Kunci Urip Ayem',a:'Tentrem atine kunci urip ayem — ati sing tentrem iku kuncine urip ayem; urip ayem dudu saka bandha akeh, nanging saka ati sing tentrem.'},
+            {j:'ꦢꦩꦻ ꦄꦠꦶꦤꦺ ꦈꦫꦶꦥ꧀ ꦢꦢꦶ ꦄꦪꦼꦩ꧀',l:'Damai Atine Urip Dadi Ayem',a:'Damai atine, urip dadi ayem — ati sing damai ora nyimpen dendam lan ora nyimpen nesu; urip sing kaya ngono luwih ayem tinimbang urip sing kebak gething.'},
+            {j:'ꦩꦼꦤꦼꦁ ꦆꦏꦸ ꦌꦩꦱ꧀',l:'Meneng Iku Emas',a:'Meneng iku emas — kadhang kala meneng luwih becik tinimbang ngomong sing mung gawe ruwet.'},
+            {j:'ꦩꦼꦤꦼꦁ ꦮꦲꦺ ꦄꦗ ꦏꦼꦱꦸꦱꦸ ꦔꦺꦴꦩꦺꦴꦁ',l:'Meneng Wae Aja Kesusu Ngomong',a:'Meneng wae, aja kesusu ngomong — yen atimu lagi panas, meneng dhisik; omongan sing metu pas lagi nesu asring gawe getun.'},
+            {j:'ꦎꦗꦺꦴ ꦤꦼꦱꦸꦤꦼꦱꦸ ꦤꦼꦱꦸ ꦎꦫ ꦧꦼꦕꦶꦏ꧀',l:'Ojo Nesu-Nesu Nesu Ora Becik',a:'Ojo nesu-nesu, nesu ora becik — nesu iku ora ngrampungake masalah, malah nambah masalah; wong sing bisa nahan nesu, dheweke sing menang.'},
+            {j:'ꦄꦗ ꦥꦤꦱ꧀ ꦄꦠꦶꦤꦺ ꦄꦠꦶ ꦥꦤꦱ꧀ ꦎꦫ ꦧꦼꦕꦶꦏ꧀',l:'Aja Panas Atine Ati Panas Ora Becik',a:'Aja panas atine, ati panas ora becik — ati sing panas gawe pikiran peteng lan tumindak salah; adhemna atimu dhisik sadurunge mutusake apa-apa.'},
+            {j:'ꦥꦤꦱ꧀ ꦄꦠꦶ ꦎꦫ ꦧꦼꦕꦶꦏ꧀',l:'Panas Ati Ora Becik',a:'Panas ati ora becik — ati sing panas mung gawe rugi awakmu dhewe; wong sing panas atine ora bakal bisa mikir kanthi bening.'},
+            {j:'ꦱꦧꦂ ꦆꦏꦸ ꦎꦧꦠ꧀',l:'Sabar Iku Obat',a:'Sabar iku obat — sabar iku obate ati sing gelisah; yen atimu lagi ruwet, sabar dhisik, aja kesusu.'},
+            {j:'ꦱꦧꦂ ꦭꦤ꧀ ꦆꦏ꧀ꦭꦱ꧀',l:'Sabar Lan Ikhlas',a:'Sabar lan ikhlas — sabar lan ikhlas iku kunci loro ketenangan ati; yen loro-lorone kokgawa, uripmu luwih ayem.'},
+            {j:'ꦈꦁꦒꦃꦈꦁꦒꦸꦃ ꦆꦏꦸ ꦧꦸꦢꦶ ꦭꦸꦲꦸꦂ',l:'Unggah-Ungguh Iku Budi Luhur',a:'Unggah-ungguh iku budi luhur — unggah-ungguh iku cermin budi; wong sing ngerti unggah-ungguh bakal diajeni ing ngendi wae.'},
+            {j:'ꦠꦼꦥ ꦱꦼꦭꦶꦫ ꦆꦏꦸ ꦏꦸꦚ꧀ꦕꦶ ꦫꦸꦏꦸꦤ꧀',l:'Tepa Selira Iku Kunci Rukun',a:'Tepa selira iku kunci rukun — tepa selira iku bisa ngerteni wong liya sadurunge tumindak; wong sing tepa selira, srawunge rukun.'},
+            {j:'ꦠꦠ ꦏꦿꦩ ꦮꦺꦴꦁ ꦧꦏꦭ꧀ ꦔꦗꦼꦤꦶ',l:'Tata Krama Wong Bakal Ngajeni',a:'Tata krama, wong bakal ngajeni — wong sing njaga tata krama bakal diajeni wong liya; tata krama iku dalan supaya dihormati tanpa njaluk dihormati.'},
+            {j:'ꦱꦺꦴꦥꦤ꧀ ꦱꦤ꧀ꦠꦸꦤ꧀ ꦮꦺꦴꦁ ꦧꦏꦭ꧀ ꦔꦸꦂꦩꦠꦶ',l:'Sopan Santun Wong Bakal Ngurmati',a:'Sopan santun, wong bakal ngurmati — wong sing sopan santun bakal diurmati; sopan iku ora larang, nanging regane larang.'},
+            {j:'ꦧꦸꦢꦶ ꦥꦼꦏꦼꦂꦠꦶ ꦭꦸꦲꦸꦂ ꦈꦫꦶꦥ꧀ ꦧꦏꦭ꧀ ꦩꦸꦭꦾ',l:'Budi Pekerti Luhur Urip Bakal Mulya',a:'Budi pekerti luhur, urip bakal mulya — budi pekerti sing luhur gawe urip mulya; wong mulya dudu sing sugih bandha, nanging sing luhur budine.'},
+            {j:'ꦔꦗꦼꦤꦶ ꦮꦺꦴꦁ ꦭꦶꦪ ꦄꦗ ꦫꦸꦩꦁꦱ ꦢꦸꦮꦸꦂ',l:'Ngajeni Wong Liya Aja Rumangsa Duwur',a:'Ngajeni wong liya, aja rumangsa duwur — ajenana wong liya kaya kowe pengin diajeni; wong sing rumangsa duwur dhewe, malah sing paling asor ing ngarepe wong.'},
+            {j:'ꦔꦸꦂꦩꦠꦶ ꦮꦺꦴꦁ ꦠꦸꦮ ꦈꦫꦶꦥ꧀ ꦧꦏꦭ꧀ ꦧꦼꦂꦏꦃ',l:'Ngurmati Wong Tuwa Urip Bakal Berkah',a:'Ngurmati wong tuwa, urip bakal berkah — wong sing ngurmati wong tuwa, uripe bakal berkah; berkah iku metu saka bekti, dudu saka bandha.'},
+            {j:'ꦧꦼꦏ꧀ꦠꦶ ꦆꦏꦸ ꦭꦏꦸ ꦭꦸꦲꦸꦂ',l:'Bekti Iku Laku Luhur',a:'Bekti iku laku luhur — bekti marang wong tuwa lan guru iku laku sing paling luhur; wong sing bekti ora bakal kelangan arah.'},
+            {j:'ꦠꦸꦭꦸꦱ꧀ ꦆꦏ꧀ꦭꦱ꧀ ꦄꦗ ꦔꦉꦥ꧀ ꦥꦩꦿꦶꦃ',l:'Tulus Ikhlas Aja Ngarep Pamrih',a:'Tulus ikhlas, aja ngarep pamrih — tumindak becik sing tulus iku ora ngarep pamrih; yen becikmu nganggo pamrih, becikmu dadi dagangan.'},
+            {j:'ꦗꦸꦗꦸꦂ ꦆꦏꦸ ꦩꦸꦭꦾ ꦮꦺꦴꦁ ꦧꦏꦭ꧀ ꦔꦗꦼꦤꦶ',l:'Jujur Iku Mulya Wong Bakal Ngajeni',a:'Jujur iku mulya, wong bakal ngajeni — wong jujur iku mulya lan bakal diajeni; kejujuran iku bandha sing ora bisa dituku nganggo dhuwit.'},
+            {j:'ꦭꦼꦫꦼꦱ꧀ ꦄꦠꦶ ꦭꦼꦫꦼꦱ꧀ ꦭꦏꦸ',l:'Leres Ati Leres Laku',a:'Leres ati, leres laku — yen atimu leres, lakumu uga leres; laku sing bengkong asale saka ati sing bengkong.'},
+            {j:'ꦱꦌ ꦄꦠꦶꦤꦺ ꦱꦌ ꦭꦏꦸꦤꦺ',l:'Sae Atine Sae Lakune',a:'Sae atine, sae lakune — ati sing sae metu dadi laku sing sae; wong sing sae atine, srawunge uga sae.'},
+            {j:'ꦈꦫꦶꦥ꧀ ꦥꦿꦱꦗ ꦄꦠꦶ ꦄꦪꦼꦩ꧀',l:'Urip Prasaja Ati Ayem',a:'Urip prasaja, ati ayem — urip prasaja iku ora kekurangan, nanging kecukupan; wong sing prasaja atine ayem amarga ora kebak kepengin.'},
+            {j:'ꦭꦼꦩ꧀ꦧꦸꦠ꧀ ꦠꦼꦩ꧀ꦧꦸꦁ ꦄꦪꦼꦩ꧀ ꦄꦠꦶ',l:'Lembut Tembung Ayem Ati',a:'Lembut tembung, ayem ati — tembung sing lembut gawe ati sing ngrungokake ayem; tembung kasar mung gawe ati panas lan srawung rusak.'},
+            {j:'ꦄꦗꦶꦤꦶꦁ ꦢꦶꦫꦶ ꦢꦸꦩꦸꦤꦸꦁ ꦄꦤ ꦆꦁ ꦭꦛꦶ',l:'Ajining Diri Dumunung Ana Ing Lathi',a:'Ajining diri dumunung ana ing lathi — regane wong dumunung ing omongane; wong sing njaga lathine, bakal njaga ajine dhewe.'},
+            {j:'ꦱꦺꦴꦥꦤ꧀ ꦩꦫꦁ ꦱꦥ ꦮꦲꦺ',l:'Sopan Marang Sapa Wae',a:'Sopan marang sapa wae — sopan marang sapa wae, ora mung marang wong sing duwur; wong sing sopan marang kabeh, bakal diajeni kabeh.'},
+            {j:'ꦭꦼꦒꦮ ꦄꦠꦶ ꦄꦪꦼꦩ꧀ ꦈꦫꦶꦥ꧀',l:'Legawa Ati Ayem Urip',a:'Legawa ati, ayem urip — ati sing legawa ora gampang sambat lan ora gampang nuntut; wong sing legawa uripe ayem amarga ora diuber kepengin.'},
+            {j:'ꦤꦫꦶꦩ ꦄꦠꦶ ꦢꦢꦶ ꦄꦪꦼꦩ꧀',l:'Narima Ati Dadi Ayem',a:'Narima Ati Dadi Ayem — wong sing narima apa anane, atine dadi ayem; narima dudu kalah, nanging menang nglawan karep sing ora ana enteke.'},
+            {j:'ꦌꦭꦶꦁ ꦆꦏꦸ ꦏꦸꦚ꧀ꦕꦶ ꦱ꧀ꦭꦩꦼꦠ꧀',l:'Eling Iku Kunci Slamet',a:'Eling iku kunci slamet — wong sing eling marang Gusti lan eling marang awake dhewe, uripe slamet; eling iku kunci supaya ora kepleset.'},
+            {j:'ꦱꦿꦮꦸꦁ ꦱꦶꦁ ꦧꦼꦕꦶꦏ꧀ ꦈꦫꦶꦥ꧀ ꦢꦢꦶ ꦫꦸꦏꦸꦤ꧀',l:'Srawung Sing Becik Urip Dadi Rukun',a:'Srawung sing becik, urip dadi rukun — srawung sing becik gawe urip rukun; wong sing bisa srawung, uripe ora bakal sepi saka sedulur.'},
+            {j:'ꦭꦸꦲꦸꦂ ꦧꦸꦢꦶꦤꦺ ꦩꦸꦭꦾ ꦈꦫꦶꦥ꧀',l:'Luhur Budine Mulya Urip',a:'Luhur budine, mulya urip — wong sing luhur budine, uripe mulya; mulya iku ora saka pangkat, nanging saka budi.'},
+            {j:'ꦩꦸꦭꦾ ꦆꦏꦸ ꦎꦫ ꦱꦏ ꦧꦤ꧀ꦝ',l:'Mulya Iku Ora Saka Bandha',a:'Mulya iku ora saka bandha — mulya iku ora saka bandha lan ora saka pangkat; wong mulya iku sing becik budine lan migunani tumrap wong liya.'},
+            {j:'ꦈꦠꦩ ꦆꦏꦸ ꦧꦸꦢꦶ ꦭꦸꦲꦸꦂ',l:'Utama Iku Budi Luhur',a:'Utama iku budi luhur — sing paling utama ing urip iku budi sing luhur; bandha bisa ilang, pangkat bisa ilang, nanging budi luhur tetep dikenang.'},
+            {j:'ꦫꦲꦪꦸ ꦆꦏꦸ ꦱꦏ ꦭꦏꦸ ꦧꦼꦕꦶꦏ꧀',l:'Rahayu Iku Saka Laku Becik',a:'Rahayu iku saka laku becik — rahayu iku ora teka dhewe, nanging saka laku becik sing koktindakake saben dina.'},
+            {j:'ꦱ꧀ꦭꦩꦼꦠ꧀ ꦆꦏꦸ ꦱꦏ ꦌꦭꦶꦁ ꦭꦤ꧀ ꦮꦱ꧀ꦥꦢ',l:'Slamet Iku Saka Eling Lan Waspada',a:'Slamet iku saka eling lan waspada — slamet iku saka eling lan waspada; wong sing eling lan waspada, uripe luwih slamet tinimbang wong sing sembrono.'},
+            {j:'ꦮꦶꦭꦸꦗꦼꦁ ꦆꦏꦸ ꦢꦺꦴꦔ ꦏꦁ ꦧꦼꦕꦶꦏ꧀',l:'Wilujeng Iku Donga Kang Becik',a:'Wilujeng iku donga kang becik — wilujeng iku donga supaya slamet; yen kowe ngucapake wilujeng, kowe lagi ndongakake becik kanggo wong liya.'},
+            {j:'ꦱꦸꦒꦼꦁ ꦆꦏꦸ ꦢꦺꦴꦔ ꦏꦁ ꦠꦸꦭꦸꦱ꧀',l:'Sugeng Iku Donga Kang Tulus',a:'Sugeng iku donga kang tulus — sugeng iku donga kang tulus kanggo wong liya; salam sing tulus iku wiwitane srawung sing becik.'},
+            {j:'ꦩꦠꦸꦂ ꦤꦸꦮꦸꦤ꧀ ꦆꦏꦸ ꦠꦤ꧀ꦝ ꦧꦸꦢꦶ ꦭꦸꦲꦸꦂ',l:'Matur Nuwun Iku Tanda Budi Luhur',a:'Matur nuwun iku tanda budi luhur — wong sing bisa matur nuwun iku tandha budine luhur; matur nuwun iku cilik, nanging regane gedhe.'},
+            {j:'ꦤꦸꦮꦸꦤ꧀ ꦱꦼꦮꦸ ꦄꦗ ꦭꦭꦶ ꦠꦠ ꦏꦿꦩ',l:'Nuwun Sewu Aja Lali Tata Krama',a:'Nuwun sewu, aja lali tata krama — nuwun sewu iku tandha tata krama; wong sing ngerti nuwun sewu, bakal diajeni ing ngendi wae.'},
+            {j:'ꦏꦸꦭ ꦤꦸꦮꦸꦤ꧀ ꦆꦏꦸ ꦱꦺꦴꦥꦤ꧀ ꦱꦤ꧀ꦠꦸꦤ꧀',l:'Kula Nuwun Iku Sopan Santun',a:'Kula nuwun iku sopan santun — kula nuwun iku wujud sopan santun; mlebu omah wong tanpa kula nuwun iku kaya mlebu tanpa tata krama.'},
+            {j:'ꦄꦗ ꦆꦱꦶꦤ꧀ ꦚꦸꦮꦸꦤ꧀ ꦥꦔꦥꦸꦤ꧀ꦠꦼꦤ꧀',l:'Aja Isin Nyuwun Pangapunten',a:'Aja isin nyuwun pangapunten — aja isin nyuwun pangapunten yen kowe salah; wong sing wani njaluk pangapura iku wong sing wani lan luhur, dudu wong sing asor.'},
+            {j:'ꦮꦺꦴꦁ ꦱꦭꦃ ꦏꦸꦢꦸ ꦮꦤꦶ ꦚꦸꦮꦸꦤ꧀ ꦥꦔꦥꦸꦤ꧀ꦠꦼꦤ꧀',l:'Wong Salah Kudu Wani Nyuwun Pangapunten',a:'Wong salah kudu wani nyuwun pangapunten — orang yang salah harus berani minta maaf; gengsi yang dipertahankan hanya membuat luka makin dalam, sedangkan satu kata maaf bisa memperbaiki segalanya.'},
+            {j:'ꦄꦗ ꦏꦸꦩꦶꦤ꧀ꦠꦼꦂ',l:'Aja Kuminter',a:'Aja kuminter — jangan merasa paling pintar sendiri; orang yang merasa paling pintar justru berhenti belajar dan akhirnya ketinggalan.'},
+            {j:'ꦄꦗ ꦫꦸꦩꦁꦱ ꦧꦶꦱ',l:'Aja Rumangsa Bisa',a:'Aja rumangsa bisa — jangan merasa sudah bisa segalanya; selalu ada yang belum kita tahu dan selalu ada orang yang lebih pandai dari kita.'},
+            {j:'ꦔꦸꦤ꧀ꦢꦸꦃ ꦮꦺꦴꦲꦶꦁ ꦥꦏꦂꦠꦶ',l:'Ngunduh Wohing Pakarti',a:'Ngunduh wohing pakarti — apa yang kita petik hari ini adalah buah dari perbuatan kita sendiri; yang baik berbuah baik, yang buruk pun akan kembali.'},
+            {j:'ꦧꦼꦕꦶꦏ꧀ ꦏꦼꦠꦶꦠꦶꦏ꧀ ꦄꦭ ꦏꦼꦠꦫ',l:'Becik Ketitik Ala Ketara',a:'Becik ketitik ala ketara — kebaikan akan terlihat, keburukan pun akan tampak pada akhirnya; jangan lelah berbuat baik hanya karena belum ada yang melihat.'},
+            {j:'ꦱꦼꦥꦶ ꦆꦁ ꦥꦩ꧀ꦫꦶꦃ ꦫꦩꦺ ꦆꦁ ꦒꦮꦺ',l:'Sepi Ing Pamrih Rame Ing Gawe',a:'Sepi ing pamrih rame ing gawe — giat bekerja tanpa mengharap pamrih; orang yang bekerja karena tulus tidak mudah kecewa, karena ia tidak menunggu pujian.'},
+            {j:'ꦩꦶꦏꦸꦭ꧀ ꦝꦸꦮꦸꦂ ꦩꦼꦤ꧀ꦝꦼꦩ꧀ ꦗꦼꦫꦺꦴ',l:'Mikul Dhuwur Mendhem Jero',a:'Mikul dhuwur mendhem jero — junjung tinggi nama baik orang tua dan tutupi kekurangannya; anak yang memuliakan orang tuanya akan dimuliakan pula.'},
+            {j:'ꦄꦗ ꦏꦒꦼꦠꦤ꧀ ꦄꦗ ꦒꦸꦩꦸꦤꦤ꧀',l:'Aja Kagetan Aja Gumunan',a:'Aja kagetan aja gumunan — jangan mudah terkejut dan heran berlebihan; hadapi hal baru dengan tenang, karena yang tenang lebih cepat menemukan jalan.'},
+            {j:'ꦱꦥ ꦤꦤ꧀ꦢꦸꦂ ꦧꦏꦭ꧀ ꦔꦸꦤ꧀ꦢꦸꦃ',l:'Sapa Nandur Bakal Ngunduh',a:'Sapa nandur bakal ngunduh — siapa menanam akan menuai; jangan iri pada panen orang lain, lihatlah apa yang ia tanam dulu.'},
+            {j:'ꦫꦸꦏꦸꦤ꧀ ꦄꦒꦮꦺ ꦱꦤ꧀ꦠꦺꦴꦱ',l:'Rukun Agawe Santosa',a:'Rukun agawe santosa — kerukunan mendatangkan kekuatan dan ketenteraman; keluarga dan kampung yang rukun lebih kuat dari harta apa pun.'},
+            {j:'ꦕꦿꦃ ꦄꦒꦮꦺ ꦧꦸꦧꦿꦃ',l:'Crah Agawe Bubrah',a:'Crah agawe bubrah — pertengkaran hanya mendatangkan kehancuran; sekali pecah, susah menyatukannya kembali.'},
+            {j:'ꦄꦧꦺꦴꦠ꧀ ꦌꦤ꧀ꦛꦼꦁ ꦢꦶꦥꦶꦏꦸꦭ꧀ ꦧꦫꦼꦁ',l:'Abot Entheng Dipikul Bareng',a:'Abot entheng dipikul bareng — berat maupun ringan, pikullah bersama-sama; pekerjaan yang berat jadi ringan kalau dikerjakan gotong royong.'},
+            {j:'ꦱꦥ ꦠꦸꦭꦸꦁ ꦧꦏꦭ꧀ ꦢꦶꦠꦸꦭꦸꦁ',l:'Sapa Tulung Bakal Ditulung',a:'Sapa tulung bakal ditulung — siapa menolong akan ditolong; jangan ragu mengulurkan tangan, karena pertolonganmu hari ini bisa kembali padamu di saat susah.'},
+            {j:'ꦄꦱꦃ ꦄꦱꦶꦃ ꦄꦱꦸꦃ',l:'Asah Asih Asuh',a:'Asah asih asuh — saling mengasah ilmu, saling mengasihi, dan saling mengasuh; begitu caranya hidup rukun, di keluarga maupun di masyarakat.'},
+            {j:'ꦮꦼꦭꦱ꧀ ꦄꦱꦶꦃ ꦩꦫꦁ ꦱꦥꦝꦥꦝ',l:'Welas Asih Marang Sapadha',a:'Welas asih marang sapadha — kasih sayang kepada sesama adalah modal hidup yang tak pernah habis; orang yang penyayang akan selalu dikelilingi orang baik.'},
+            {j:'ꦈꦱꦲ ꦝꦶꦱꦶꦏ꧀ ꦥꦱꦿꦃ ꦏꦼꦫꦶ',l:'Usaha Dhisik Pasrah Keri',a:'Usaha dhisik pasrah keri — berusahalah sekuat tenaga dulu, baru berserah; pasrah tanpa usaha itu bukan tawakal, tapi malas.'},
+            {j:'ꦤꦫꦶꦩ ꦆꦁ ꦥꦤ꧀ꦢꦸꦩ꧀',l:'Narima Ing Pandum',a:'Narima ing pandum — terimalah pemberian dan takdirmu dengan syukur; orang yang narima hidupnya tenang, orang yang selalu menuntut hidupnya gelisah.'},
+            {j:'ꦱꦥ ꦭꦏꦸ ꦧꦼꦕꦶꦏ꧀ ꦧꦏꦭ꧀ ꦏꦼꦠꦼꦩꦸ ꦧꦼꦕꦶꦏ꧀',l:'Sapa Laku Becik Bakal Ketemu Becik',a:'Sapa laku becik bakal ketemu becik — siapa berjalan di jalan kebaikan, kebaikan juga yang akan menemuinya; kebaikan tak pernah salah alamat.'},
+            {j:'ꦠꦸꦩꦶꦤ꧀ꦢꦏ꧀ ꦧꦼꦕꦶꦏ꧀ ꦎꦫ ꦧꦏꦭ꧀ ꦫꦸꦒꦶ',l:'Tumindak Becik Ora Bakal Rugi',a:'Tumindak becik ora bakal rugi — berbuat baik tidak pernah merugikan; kalaupun balasannya tak langsung datang, hatimu sendiri yang pertama tenang.'},
+            {j:'ꦮꦺꦴꦁ ꦄꦤ꧀ꦝꦥ꧀ ꦧꦏꦭ꧀ ꦢꦶꦈꦁꦒꦲꦏꦺ',l:'Wong Andhap Bakal Diunggahake',a:'Wong andhap bakal diunggahake — orang yang rendah hati akan ditinggikan; yang meninggikan diri sendiri justru direndahkan orang.'},
+            {j:'ꦄꦱꦺꦴꦂ ꦆꦁ ꦠꦠ ꦭꦸꦲꦸꦂ ꦆꦁ ꦧꦸꦢꦶ',l:'Asor Ing Tata Luhur Ing Budi',a:'Asor ing tata luhur ing budi — rendah hati dalam sikap, mulia dalam budi; orang besar justru yang tak pernah meninggikan diri.'},
+            {j:'ꦔꦸꦁꦒꦲꦏꦺ ꦮꦺꦴꦁ ꦭꦶꦪ ꦎꦫ ꦧꦏꦭ꧀ ꦔꦱꦺꦴꦫꦏꦺ ꦄꦮꦏꦺ ꦝꦼꦮꦺ',l:'Ngunggahake Wong Liya Ora Bakal Ngasorake Awake Dhewe',a:'Ngunggahake wong liya ora bakal ngasorake awake dhewe — meninggikan orang lain tidak akan merendahkan dirimu sendiri; justru orang yang suka mengangkat orang lain yang paling dihormati.'},
+            {j:'ꦈꦫꦶꦥ꧀ ꦠꦠ ꦄꦠꦶ ꦠꦼꦤ꧀ꦠꦿꦼꦩ꧀',l:'Urip Tata Ati Tentrem',a:'Urip tata ati tentrem — hidup yang tertata rapi membuat hati tenteram; kekacauan di luar sering berawal dari ketidakteraturan di dalam.'},
+            {j:'ꦏꦿꦩ ꦄꦭꦸꦱ꧀ ꦄꦠꦶ ꦭꦸꦮꦶꦃ ꦄꦭꦸꦱ꧀',l:'Krama Alus Ati Luwih Alus',a:'Krama alus ati luwih alus — tutur yang halus melahirkan hati yang halus; orang dinilai dari bahasanya sebelum dinilai dari hartanya.'},
+            {j:'ꦄꦢꦧ꧀ ꦱꦢꦸꦫꦸꦔꦺ ꦆꦭ꧀ꦩꦸ',l:'Adab Sadurunge Ilmu',a:'Adab sadurunge ilmu — adab sebelum ilmu; ilmu tanpa adab hanya membuat orang pintar tapi menyakiti, sedangkan adab membuat ilmu jadi berkah.'},
+            {j:'ꦧꦸꦢꦶ ꦭꦸꦲꦸꦂ ꦆꦏꦸ ꦧꦤ꧀ꦝ ꦱꦼꦗꦠꦶ',l:'Budi Luhur Iku Bandha Sejati',a:'Budi luhur iku bandha sejati — budi yang mulia adalah harta yang sebenarnya; harta bisa habis, tapi budi luhur dikenang selamanya.'},
+            {j:'ꦥꦼꦏꦼꦂꦠꦶ ꦧꦼꦕꦶꦏ꧀ ꦎꦫ ꦧꦏꦭ꧀ ꦆꦭꦁ',l:'Pekerti Becik Ora Bakal Ilang',a:'Pekerti becik ora bakal ilang — perangai baik tidak akan hilang; orang boleh lupa hartamu, tapi tidak akan lupa kebaikanmu.'},
+            {j:'ꦱꦥ ꦥꦿꦶꦲꦠꦶꦤ꧀ ꦧꦏꦭ꧀ ꦏꦼꦠꦼꦩꦸ ꦢꦭꦤꦺ',l:'Sapa Prihatin Bakal Ketemu Dalane',a:'Sapa prihatin bakal ketemu dalane — siapa mau menahan diri dan hidup sederhana demi tujuan, jalannya akan terbuka; prihatin hari ini adalah bekal esok hari.'},
+            {j:'ꦭꦏꦸ ꦥꦿꦶꦲꦠꦶꦤ꧀',l:'Laku Prihatin',a:'Laku prihatin — jalani hidup dengan pengendalian diri dan kesederhanaan; orang yang biasa prihatin tidak mudah goyah ketika susah datang.'},
+            {j:'ꦎꦫ ꦔꦺꦴꦪꦺꦴ',l:'Ora Ngoyo',a:'Ora ngoyo — jangan memaksakan diri dan jangan serakah mengejar sesuatu; kerjakan sekuatmu, sisanya serahkan, karena yang dipaksakan biasanya justru berantakan.'},
+            {j:'ꦩꦁꦒ ꦢꦢꦶ ꦠꦤ꧀ꦝ ꦄꦤ꧀ꦝꦥ꧀ ꦄꦱꦺꦴꦂ',l:'Mangga Dadi Tandha Andhap Asor',a:'Mangga dadi tandha andhap asor — sepatah \'silakan\' saja sudah menunjukkan rendah hati; kesopanan kecil seperti ini yang membuat orang betah di dekatmu.'},
+            {j:'ꦱꦸꦒꦼꦁ ꦫꦮꦸꦃ ꦠꦩꦸ ꦆꦏꦸ ꦧꦼꦂꦏꦃ',l:'Sugeng Rawuh Tamu Iku Berkah',a:'Sugeng rawuh tamu iku berkah — sambutlah tamu dengan hangat; tamu yang datang membawa rezeki dan pulang membawa doa.'},
+            {j:'ꦌꦤ꧀ꦗꦶꦁ ꦆꦏꦸ ꦮꦼꦏ꧀ꦠꦸ ꦱꦶꦁ ꦥꦭꦶꦁ ꦧꦼꦕꦶꦏ꧀ ꦏꦁꦒꦺꦴ ꦩꦶꦮꦶꦠꦶ',l:'Enjing Iku Wektu Sing Paling Becik Kanggo Miwiti',a:'Enjing iku wektu sing paling becik kanggo miwiti — pagi adalah waktu paling baik untuk memulai; siapa memulai pagi dengan niat baik, harinya cenderung ikut baik.'},
+            {j:'ꦱꦺꦴꦤ꧀ꦠꦼꦤ꧀ ꦆꦏꦸ ꦮꦼꦏ꧀ꦠꦸ ꦏꦁꦒꦺꦴ ꦱꦾꦸꦏꦸꦂ ꦭꦤ꧀ ꦭꦼꦫꦼꦤ꧀',l:'Sonten Iku Wektu Kanggo Syukur Lan Leren',a:'Sonten iku wektu kanggo syukur lan leren — sore adalah waktu untuk bersyukur dan beristirahat; jangan bawa lelah seharian sampai ke meja makan.'},
+            {j:'ꦢꦭꦸ ꦆꦏꦸ ꦮꦼꦏ꧀ꦠꦸ ꦏꦁꦒꦺꦴ ꦩꦼꦤꦼꦁ ꦭꦤ꧀ ꦌꦭꦶꦁ',l:'Dalu Iku Wektu Kanggo Meneng Lan Eling',a:'Dalu iku wektu kanggo meneng lan eling — malam adalah waktu untuk diam dan merenung; sebelum tidur, hitunglah kebaikan hari ini, bukan kesalahan orang lain.'},
+            {j:'ꦮꦶꦭꦸꦗꦼꦁ ꦆꦏꦸ ꦢꦺꦴꦔ ꦢꦸꦢꦸ ꦩꦸꦁ ꦠꦼꦩ꧀ꦧꦸꦁ',l:'Wilujeng Iku Donga Dudu Mung Tembung',a:'Wilujeng iku donga dudu mung tembung — ucapan \'selamat\' itu doa, bukan sekadar kata; ucapkanlah dengan tulus, karena doa yang tulus akan kembali kepadamu.'},
+            {j:'ꦌꦤ꧀ꦗꦶꦁ ꦱꦶꦁ ꦮꦶꦭꦸꦗꦼꦁ ꦆꦏꦸ ꦮꦶꦮꦶꦠꦤ꧀ ꦱꦶꦁ ꦧꦼꦕꦶꦏ꧀',l:'Enjing Sing Wilujeng Iku Wiwitan Sing Becik',a:'Enjing sing wilujeng iku wiwitan sing becik — pagi yang selamat adalah awal yang baik; mulailah hari dengan doa dan niat baik, sisanya akan mengikuti.'},
+            {j:'ꦔꦸꦂꦩꦠꦶ ꦒꦸꦫꦸ',l:'Ngurmati Guru',a:'Ngurmati guru — hormatilah guru yang telah memberi ilmu; ilmu yang berkah lahir dari murid yang tahu berterima kasih.'},
+            {j:'ꦔꦸꦂꦩꦠꦶ ꦮꦺꦴꦁ ꦠꦸꦮ',l:'Ngurmati Wong Tuwa',a:'Ngurmati wong tuwa — hormatilah orang tua; ridha orang tua adalah pintu rezeki dan keselamatan anak.'},
+            {j:'ꦧꦼꦏ꧀ꦠꦶ ꦩꦫꦁ ꦮꦺꦴꦁ ꦠꦸꦮ',l:'Bekti Marang Wong Tuwa',a:'Bekti marang wong tuwa — berbaktilah kepada orang tua selagi mereka masih ada; bakti yang tertunda sering berubah menjadi penyesalan.'},
+            {j:'ꦱꦸꦁꦏꦼꦩꦤ꧀ ꦆꦏꦸ ꦢꦭꦤ꧀ ꦏꦁꦒꦺꦴ ꦥꦔꦥꦸꦫ ꦭꦤ꧀ ꦫꦼꦱ꧀ꦠꦸ',l:'Sungkeman Iku Dalan Kanggo Pangapura Lan Restu',a:'Sungkeman iku dalan kanggo pangapura lan restu — bersimpuh memohon maaf dan restu adalah jalan yang tak pernah merendahkan; restu orang tua adalah bekal paling kuat dalam hidup.'},
+            {j:'ꦔꦧꦼꦏ꧀ꦠꦶ ꦆꦏꦸ ꦭꦏꦸ ꦱꦶꦁ ꦎꦫ ꦧꦏꦭ꧀ ꦫꦸꦒꦶ',l:'Ngabekti Iku Laku Sing Ora Bakal Rugi',a:'Ngabekti iku laku sing ora bakal rugi — mengabdi dan berbakti dengan tulus tidak pernah merugikan; orang yang berbakti akan selalu diingat dan didoakan.'},
+            {j:'ꦈꦫꦶꦥ꧀ ꦆꦏꦸ ꦈꦫꦸꦥ꧀',l:'Urip Iku Urup',a:'Urip iku urup — hidup itu harus menyala dan memberi manfaat bagi sesama; hidup yang hanya untuk diri sendiri seperti lilin yang tak pernah dinyalakan.'},
+            {j:'ꦩꦼꦩꦪꦸ ꦲꦪꦸꦤꦶꦁ ꦧꦮꦤ',l:'Memayu Hayuning Bawana',a:'Memayu hayuning bawana — perindahlah dunia dengan kebaikan; jagalah keharmonisan dengan sesama dan alam, karena dunia yang indah dimulai dari perbuatan kecil kita.'},
+            {j:'ꦱꦸꦫ ꦢꦶꦫ ꦗꦪ ꦤꦶꦁꦫꦠ꧀ ꦭꦼꦧꦸꦂ ꦢꦼꦤꦶꦁ ꦥꦔꦱ꧀ꦠꦸꦠꦶ',l:'Sura Dira Jaya Ningrat Lebur Dening Pangastuti',a:'Sura dira jaya ningrat lebur dening pangastuti — keberanian dan keangkuhan yang membabi buta hanya luluh oleh kelembutan dan kebaikan hati; menang dengan kelembutan lebih mulia daripada menang dengan kekerasan.'},
+            {j:'ꦄꦗ ꦄꦢꦶꦒꦁ ꦄꦢꦶꦒꦸꦁ ꦄꦢꦶꦒꦸꦤ',l:'Aja Adigang Adigung Adiguna',a:'Aja adigang adigung adiguna — jangan mengandalkan kekuatan, kedudukan, dan kepandaian untuk menindas orang lain; yang ditindas hari ini bisa menjadi penolongmu esok hari.'},
+            {j:'ꦩꦔꦤ꧀ ꦎꦫ ꦩꦔꦤ꧀ ꦱꦶꦁ ꦥꦼꦤ꧀ꦠꦶꦁ ꦏꦸꦩ꧀ꦥꦸꦭ꧀',l:'Mangan Ora Mangan Sing Penting Kumpul',a:'Mangan ora mangan sing penting kumpul — makan atau tidak, yang penting berkumpul; kebersamaan keluarga lebih utama daripada harta dan hidangan.'},
+            {j:'ꦔ꧀ꦭꦸꦫꦸꦏ꧀ ꦠꦤ꧀ꦥ ꦧꦭ ꦩꦼꦤꦁ ꦠꦤ꧀ꦥ ꦔꦱꦺꦴꦫꦏꦺ',l:'Ngluruk Tanpa Bala Menang Tanpa Ngasorake',a:'Ngluruk tanpa bala menang tanpa ngasorake — berani maju tanpa pasukan dan menang tanpa merendahkan lawan; kemenangan yang bermartabat adalah kemenangan yang tidak melukai.'},
+            {j:'ꦄꦗ ꦏꦼꦠꦸꦁꦏꦸꦭ꧀ ꦩꦫꦁ ꦏꦭꦸꦁꦒꦸꦲꦤ꧀',l:'Aja Ketungkul Marang Kalungguhan',a:'Aja ketungkul marang kalungguhan — jangan terlena oleh jabatan dan kedudukan; jabatan itu titipan yang bisa dicabut kapan saja, sedangkan budi baik tetap tinggal.'},
+            {j:'ꦏꦼꦂꦗ ꦆꦏꦸ ꦆꦧꦢꦃ ꦪꦺꦤ꧀ ꦢꦶꦭꦏꦺꦴꦤꦶ ꦏꦤ꧀ꦛꦶ ꦆꦏ꧀ꦭꦱ꧀',l:'Kerja Iku Ibadah Yen Dilakoni Kanthi Ikhlas',a:'Kerja iku ibadah yen dilakoni kanthi ikhlas — kerja itu ibadah jika dijalani dengan ikhlas; jangan hanya menunggu gaji, kerjakan dengan niat baik dan hasilnya akan mengikuti.'},
+            {j:'ꦉꦗꦼꦏꦶ ꦎꦫ ꦧꦏꦭ꧀ ꦏꦼꦠꦸꦏꦼꦂ',l:'Rejeki Ora Bakal Ketuker',a:'Rejeki ora bakal ketuker — rezeki tidak akan tertukar; jangan iri melihat rezeki orang lain, karena bagianmu sudah disiapkan dan tak akan diambil orang.'},
+            {j:'ꦠꦼꦏꦸꦤ꧀ ꦭꦤ꧀ ꦠꦼꦭꦠꦼꦤ꧀ ꦲꦱꦶꦭ꧀ ꦧꦏꦭ꧀ ꦏꦼꦠꦺꦴꦏ꧀',l:'Tekun Lan Telaten Hasil Bakal Ketok',a:'Tekun lan telaten hasil bakal ketok — tekun dan telatenlah, hasilnya pasti terlihat; kerja yang dikerjakan setengah-setengah tidak pernah menghasilkan apa-apa.'},
+            {j:'ꦈꦊꦠ꧀ ꦆꦏꦸ ꦠꦤ꧀ꦝ ꦮꦺꦴꦁ ꦱꦶꦁ ꦎꦫ ꦒꦩ꧀ꦥꦁ ꦚꦼꦫꦃ',l:'Ulet Iku Tandha Wong Sing Ora Gampang Nyerah',a:'Ulet iku tandha wong sing ora gampang nyerah — keuletan adalah tanda orang yang tak mudah menyerah; jalan yang sulit justru yang paling banyak mengajarkan.'},
+            {j:'ꦲꦼꦩꦠ꧀ ꦆꦏꦸ ꦢꦸꦢꦸ ꦥꦼꦭꦶꦠ꧀ ꦤꦔꦶꦁ ꦔꦼꦂꦠꦶ ꦉꦒꦤꦺ ꦧꦤ꧀ꦝ',l:'Hemat Iku Dudu Pelit Nanging Ngerti Regane Bandha',a:'Hemat iku dudu pelit nanging ngerti regane bandha — hemat bukan pelit, melainkan tahu harga harta; orang hemat hidupnya cukup, orang boros selalu merasa kurang.'},
+            {j:'ꦱꦾꦸꦏꦸꦂ ꦆꦏꦸ ꦏꦸꦚ꧀ꦕꦶ ꦱꦸꦥꦪ ꦉꦗꦼꦏꦶ ꦠꦩ꧀ꦧꦃ',l:'Syukur Iku Kunci Supaya Rejeki Tambah',a:'Syukur iku kunci supaya rejeki tambah — syukur adalah kunci agar rezeki bertambah; yang sedikit bila disyukuri terasa cukup, yang banyak bila dikeluhkan terasa kurang.'},
+            {j:'ꦱꦥ ꦠꦤꦶ ꦏꦤ꧀ꦛꦶ ꦠꦼꦏꦸꦤ꧀ ꦧꦏꦭ꧀ ꦥꦤꦺꦤ꧀',l:'Sapa Tani Kanthi Tekun Bakal Panen',a:'Sapa tani kanthi tekun bakal panen — siapa bertani dengan tekun akan panen; hidup pun begitu, siapa mau merawat prosesnya akan memetik hasilnya.'},
+            {j:'ꦢꦒꦁ ꦆꦏꦸ ꦭꦏꦸ ꦱꦶꦁ ꦏꦸꦢꦸ ꦗꦸꦗꦸꦂ',l:'Dagang Iku Laku Sing Kudu Jujur',a:'Dagang iku laku sing kudu jujur — berdagang itu laku yang harus jujur; pembeli yang kecewa sekali akan pergi selamanya, tapi pembeli yang percaya akan datang berkali-kali.'},
+            {j:'ꦈꦱꦲ ꦎꦫ ꦧꦏꦭ꧀ ꦔꦶꦪꦤꦠꦶ ꦲꦱꦶꦭ꧀',l:'Usaha Ora Bakal Ngiyanati Hasil',a:'Usaha ora bakal ngiyanati hasil — usaha tidak akan mengkhianati hasil; mungkin hasilnya lambat, tapi ia tidak pernah salah alamat.'},
+            {j:'ꦫꦗꦶꦤ꧀ ꦥꦁꦏꦭ꧀ ꦱꦸꦒꦶꦃ',l:'Rajin Pangkal Sugih',a:'Rajin pangkal sugih — rajin adalah pangkal kaya; orang malas menunggu rezeki datang, orang rajin menjemputnya sendiri.'},
+            {j:'ꦱꦼꦩꦔꦠ꧀ ꦆꦏꦸ ꦩꦺꦴꦢꦭ꧀ ꦱꦶꦁ ꦎꦫ ꦠꦻ ꦌꦤ꧀ꦠꦼꦏ꧀',l:'Semangat Iku Modal Sing Ora Tau Entek',a:'Semangat iku modal sing ora tau entek — semangat adalah modal yang tak pernah habis; harta bisa habis, tenaga bisa lelah, tapi semangat yang dijaga akan selalu menggerakkanmu.'},
+            {j:'ꦱꦿꦼꦒꦼꦥ꧀ ꦆꦏꦸ ꦱꦼꦢꦸꦭꦸꦫꦤꦺ ꦉꦗꦼꦏꦶ',l:'Sregep Iku Sedulurane Rejeki',a:'Sregep iku sedulurane rejeki — rajin adalah saudara rezeki; orang sregep tidak menunda pekerjaan, dan rezeki pun tidak menunda datang kepadanya.'},
+            {j:'ꦠꦤ꧀ꦝꦁ ꦒꦮꦺ ꦄꦗ ꦩꦸꦁ ꦔꦺꦴꦩꦺꦴꦁ',l:'Tandang Gawe Aja Mung Ngomong',a:'Tandang gawe aja mung ngomong — turun tangan bekerja, jangan cuma bicara; rencana yang bagus tanpa kerja nyata tidak lebih dari angan-angan.'},
+            {j:'ꦚꦩ꧀ꦧꦸꦠ꧀ ꦒꦮꦺ ꦏꦤ꧀ꦛꦶ ꦆꦏ꧀ꦭꦱ꧀ ꦉꦗꦼꦏꦶ ꦧꦏꦭ꧀ ꦧꦫꦺꦴꦏꦃ',l:'Nyambut Gawe Kanthi Ikhlas Rejeki Bakal Barokah',a:'Nyambut gawe kanthi ikhlas rejeki bakal barokah — bekerja dengan ikhlas, rezeki akan jadi berkah; gaji yang sedikit tapi halal lebih menenangkan daripada banyak tapi penuh was-was.'},
+            {j:'ꦗꦼꦫꦶꦃ ꦥꦪꦃ ꦎꦫ ꦧꦏꦭ꧀ ꦩꦸꦱ꧀ꦥꦿ',l:'Jerih Payah Ora Bakal Muspra',a:'Jerih Payah Ora Bakal Muspra — Keringat dan pengorbananmu tidak akan sia-sia. Hasilnya mungkin lambat, tapi pasti datang buat yang tekun.'},
+            {j:'ꦏꦼꦂꦗ ꦏꦼꦫꦱ꧀ ꦎꦫ ꦔꦥꦸꦱꦶ ꦄꦱꦶꦭ꧀',l:'Kerja Keras Ora Ngapusi Asil',a:'Kerja Keras Ora Ngapusi Asil — Kerja yang sungguh-sungguh tidak pernah bohong soal hasil. Makin keras usahamu, makin nyata buahnya.'},
+            {j:'ꦅꦏ꧀ꦠꦶꦪꦂ ꦲꦶꦏꦸ ꦢꦭꦤ꧀ ꦭꦤ꧀ ꦠꦮꦏ꧀ꦏꦭ꧀ ꦲꦶꦏꦸ ꦏꦸꦚ꧀ꦕꦶꦤꦺ',l:'Ikhtiar Iku Dalan Lan Tawakkal Iku Kuncine',a:'Ikhtiar Iku Dalan Lan Tawakkal Iku Kuncine — Berusahalah dulu semampumu, baru pasrahkan hasilnya. Usaha tanpa pasrah bikin gelisah, pasrah tanpa usaha itu malas.'},
+            {j:'ꦧꦸꦫꦸꦃ ꦲꦶꦏꦸ ꦩꦸꦭꦾ ꦄꦱꦭ꧀ ꦲꦭꦭ꧀',l:'Buruh Iku Mulya Asal Halal',a:'Buruh Iku Mulya Asal Halal — Kerja apa pun mulia kalau rejekinya halal. Jangan malu jadi buruh, yang malu itu yang makan dari menipu.'},
+            {j:'ꦠꦔꦤ꧀ ꦠꦿꦩ꧀ꦥꦶꦭ꧀ ꦄꦱꦶꦭ꧀ ꦧꦼꦕꦶꦏ꧀',l:'Tangan Trampil Asil Becik',a:'Tangan Trampil Asil Becik — Tangan yang terlatih menghasilkan kerja yang bagus. Keahlian itu modal, jangan berhenti mengasahnya.'},
+            {j:'ꦥꦼꦠꦤꦶ ꦲꦶꦏꦸ ꦠꦁꦒꦸꦃ ꦥꦤꦺꦤ꧀ ꦲꦶꦏꦸ ꦄꦤꦸꦒꦼꦫꦃ',l:'Petani Iku Tangguh Panen Iku Anugerah',a:'Petani Iku Tangguh Panen Iku Anugerah — Petani tahan panas dan hujan demi sesuap nasi buat banyak orang. Panen yang datang itu anugerah, bukan cuma hasil kerja.'},
+            {j:'ꦗꦸꦗꦸꦂ ꦲꦶꦏꦸ ꦩꦺꦴꦢꦭ꧀ ꦥꦭꦶꦁ ꦭꦫꦁ',l:'Jujur Iku Modal Paling Larang',a:'Jujur Iku Modal Paling Larang — Dagang boleh untung sedikit, asal jujur. Pembeli yang percaya itu modal yang tidak bisa dibeli.'},
+            {j:'ꦱꦼꦒꦫ ꦗꦼꦩ꧀ꦧꦂ ꦉꦗꦼꦏꦶ ꦗꦼꦩ꧀ꦧꦂ',l:'Segara Jembar Rejeki Jembar',a:'Segara Jembar Rejeki Jembar — Laut itu luas, rejekinya pun luas buat yang berani melaut. Jangan takut ombak, takutlah kalau tidak pernah mencoba.'},
+            {j:'ꦩꦸꦱꦾꦮꦫꦃ ꦲꦶꦏꦸ ꦢꦭꦤ꧀ ꦫꦸꦏꦸꦤ꧀',l:'Musyawarah Iku Dalan Rukun',a:'Musyawarah Iku Dalan Rukun — Kalau ada masalah, duduk bareng dan bicarakan. Keputusan yang lahir dari musyawarah bikin semua pihak tenang.'},
+            {j:'ꦩꦸꦥꦏꦠ꧀ ꦄꦒꦮꦺ ꦠꦼꦤ꧀ꦠꦿꦼꦩ꧀',l:'Mufakat Agawe Tentrem',a:'Mufakat Agawe Tentrem — Kesepakatan bersama bikin hati semua orang tentrem. Menang sendiri tapi bikin ribut itu bukan menang.'},
+            {j:'ꦏꦼꦧꦼꦂꦱꦩꦄꦤ꧀ ꦄꦒꦮꦺ ꦏꦸꦮꦠ꧀',l:'Kebersamaan Agawe Kuat',a:'Kebersamaan Agawe Kuat — Sendiri bisa jatuh, bareng-bareng bisa bangkit. Kebersamaan itu kekuatan yang tidak kelihatan tapi terasa.'},
+            {j:'ꦏꦺꦴꦩ꧀ꦥꦏ꧀ ꦲꦶꦏꦸ ꦏꦸꦮꦠ꧀',l:'Kompak Iku Kuat',a:'Kompak Iku Kuat — Gerak yang kompak bikin kerja berat jadi ringan. Satu tujuan, satu langkah, tidak ada yang jalan sendiri.'},
+            {j:'ꦄꦗ ꦒꦸꦩꦸꦤꦤ꧀ ꦄꦗ ꦒꦼꦠꦸꦤꦤ꧀',l:'Aja Gumunan Aja Getunan',a:'Aja Gumunan Aja Getunan — Aja gumunan, aja getunan; jangan gampang terheran-heran pada hal baru dan jangan menyesali yang sudah lewat, karena hati yang tenang lebih kuat menghadapi apa pun.'},
+            {j:'ꦄꦗ ꦌꦩꦺꦴꦃ ꦤꦸꦭꦸꦁ',l:'Aja Emoh Nulung',a:'Aja Emoh Nulung — Jangan ogah menolong orang lain. Hari ini kamu yang bisa bantu, besok bisa jadi kamu yang butuh dibantu.'},
+            {j:'ꦧꦫꦼꦁꦧꦫꦼꦁ ꦄꦒꦮꦺ ꦫꦶꦔꦤ꧀',l:'Bareng-Bareng Agawe Ringan',a:'Bareng-Bareng Agawe Ringan — Kerja yang berat jadi ringan kalau dikerjakan bareng. Jangan pikul sendiri kalau bisa gotong bareng.'},
+            {j:'ꦧꦼꦂꦏꦃ ꦲꦶꦏꦸ ꦕꦸꦏꦸꦥ꧀',l:'Berkah Iku Cukup',a:'Berkah Iku Cukup — Rejeki yang berkah itu yang bikin hati cukup, bukan yang paling banyak. Sedikit tapi cukup lebih tenang daripada banyak tapi gelisah.'},
+            {j:'ꦒꦸꦱ꧀ꦠꦶ ꦧꦺꦴꦠꦼꦤ꧀ ꦱꦫꦺ',l:'Gusti Mboten Sare',a:'Gusti Mboten Sare — Tuhan tidak pernah tidur dan tidak pernah lupa pada usahamu. Yang sabar dan jujur pasti diperhatikan, meski manusia tidak melihat.'},
+            {j:'ꦕꦼꦂꦩꦠ꧀ ꦲꦶꦏꦸ ꦱꦼꦭꦩꦼꦠ꧀',l:'Cermat Iku Selamet',a:'Cermat Iku Selamet — Hati-hati dan teliti itu yang bikin selamat. Satu kesalahan kecil bisa berakibat besar, jadi jangan asal-asalan.'},
+            {j:'ꦈꦫꦶꦥ꧀ ꦱꦼꦢꦼꦂꦲꦤ ꦄꦠꦶ ꦄꦪꦼꦩ꧀',l:'Urip Sederhana Ati Ayem',a:'Urip Sederhana Ati Ayem — Hidup apa adanya bikin hati ayem. Yang bikin susah itu gengsi, bukan kekurangan.'},
+            {j:'ꦕꦸꦏꦸꦥ꧀ ꦲꦶꦏꦸ ꦱꦸꦒꦶꦃ',l:'Cukup Iku Sugih',a:'Cukup Iku Sugih — Merasa cukup itu sudah kaya. Orang yang tidak pernah cukup akan miskin selamanya, meski hartanya banyak.'},
+            {j:'ꦩꦏ꧀ꦩꦸꦂ ꦲꦶꦏꦸ ꦱꦏ ꦱꦿꦼꦒꦼꦥ꧀ ꦧꦫꦼꦁ',l:'Makmur Iku Saka Sregep Bareng',a:'Makmur Iku Saka Sregep Bareng — Kemakmuran lahir dari kerja rajin yang dilakukan bersama. Desa makmur itu desa yang warganya tidak malas.'},
+            {j:'ꦱꦼꦗꦃꦠꦼꦫ ꦲꦶꦏꦸ ꦄꦪꦼꦩ꧀ ꦭꦲꦶꦂ ꦧꦠꦶꦤ꧀',l:'Sejahtera Iku Ayem Lahir Batin',a:'Sejahtera Iku Ayem Lahir Batin — Sejahtera itu bukan cuma cukup makan, tapi hati juga ayem. Lahir tenang, batin pun tenang.'},
+            {j:'ꦱꦥ ꦠꦤ꧀ꦝꦸꦂ ꦧꦼꦕꦶꦏ꧀ ꦧꦏꦭ꧀ ꦥꦤꦺꦤ꧀ ꦧꦼꦕꦶꦏ꧀',l:'Sapa Tandur Becik Bakal Panen Becik',a:'Sapa Tandur Becik Bakal Panen Becik — Apa yang kamu tanam, itu yang kamu tuai. Tanam kebaikan, panennya pun kebaikan.'},
+            {j:'ꦠꦤ꧀ꦝꦸꦂ ꦱꦲꦶꦏꦶ ꦥꦤꦺꦤ꧀ ꦩꦼꦁꦏꦺꦴ',l:'Tandur Saiki Panen Mengko',a:'Tandur Saiki Panen Mengko — Yang ditanam hari ini baru dipanen nanti. Jangan buru-buru minta hasil, semua ada waktunya.'},
+            {j:'ꦩꦕꦸꦭ꧀ ꦊꦩꦃ ꦔꦺꦴꦭꦃ ꦉꦗꦼꦏꦶ',l:'Macul Lemah Ngolah Rejeki',a:'Macul Lemah Ngolah Rejeki — Mencangkul tanah itu mengolah rejeki. Tanah yang diolah dengan sungguh-sungguh tidak pernah mengecewakan.'},
+            {j:'ꦤꦤ꧀ꦝꦸꦂ ꦧꦼꦕꦶꦏ꧀ ꦔꦸꦤ꧀ꦝꦸꦃ ꦧꦼꦕꦶꦏ꧀',l:'Nandur Becik Ngunduh Becik',a:'Nandur Becik Ngunduh Becik — Menanam yang baik, memetik yang baik. Perbuatanmu hari ini adalah panenmu besok.'},
+            {j:'ꦩꦸꦥꦸꦏ꧀ ꦠꦤ꧀ꦝꦸꦂꦫꦤ꧀ ꦩꦸꦥꦸꦏ꧀ ꦥꦔꦉꦥ꧀ꦄꦉꦥ꧀',l:'Mupuk Tanduran Mupuk Pangarep-Arep',a:'Mupuk Tanduran Mupuk Pangarep-Arep — Memupuk tanaman itu juga memupuk harapan. Rawat apa yang kamu mulai sampai berbuah.'},
+            {j:'ꦧꦏꦸꦭ꧀ ꦕꦶꦭꦶꦏ꧀ ꦉꦗꦼꦏꦶ ꦒꦼꦢꦺ',l:'Bakul Cilik Rejeki Gede',a:'Bakul Cilik Rejeki Gede — Jualan kecil-kecilan pun bisa jadi rejeki besar kalau tekun. Jangan remehkan dagangan kecil, dari situlah yang besar bermula.'},
+            {j:'ꦥꦱꦂ ꦲꦶꦏꦸ ꦈꦫꦶꦥ꧀ ꦢꦒꦁ ꦲꦶꦏꦸ ꦧꦼꦕꦶꦏ꧀',l:'Pasar Iku Urip Dagang Iku Becik',a:'Pasar Iku Urip Dagang Iku Becik — Pasar itu denyut hidup rakyat, dagang itu pekerjaan yang baik. Berdaganglah dengan jujur, pasar akan membalasmu.'},
+            {j:'ꦈꦤ꧀ꦠꦸꦁ ꦲꦶꦏꦸ ꦱꦏ ꦗꦸꦗꦸꦂ',l:'Untung Iku Saka Jujur',a:'Untung Iku Saka Jujur — Untung yang awet lahir dari dagang yang jujur. Untung dari tipu-tipu cepat habis dan bikin tidak tenang.'},
+            {j:'ꦫꦸꦒꦶ ꦲꦶꦏꦸ ꦒꦸꦫꦸ ꦥꦭꦶꦁ ꦗꦸꦗꦸꦂ',l:'Rugi Iku Guru Paling Jujur',a:'Rugi Iku Guru Paling Jujur — Kerugian itu guru yang paling jujur, dia mengajari tanpa basa-basi. Yang rugi lalu belajar, dia tidak akan rugi dua kali.'},
+            {j:'ꦩꦺꦴꦢꦭ꧀ ꦕꦶꦭꦶꦏ꧀ ꦤꦶꦪꦠ꧀ ꦒꦼꦢꦺ',l:'Modal Cilik Niat Gede',a:'Modal Cilik Niat Gede — Modal kecil bukan alasan untuk tidak mulai. Niat yang besar lebih penting daripada modal yang besar.'},
+            {j:'ꦧꦛꦶ ꦱꦶꦛꦶꦏ꧀ ꦱꦶꦁ ꦥꦼꦤ꧀ꦠꦶꦁ ꦧꦫꦺꦴꦏꦃ',l:'Bathi Sithik Sing Penting Barokah',a:'Bathi Sithik Sing Penting Barokah — Untung sedikit tidak apa-apa, yang penting barokah. Laba yang barokah bikin usaha langgeng.'},
+            {j:'ꦭꦫꦶꦱ꧀ ꦲꦶꦏꦸ ꦱꦏ ꦧꦼꦕꦶꦏ꧀ ꦄꦠꦶꦤꦺ',l:'Laris Iku Saka Becik Atine',a:'Laris Iku Saka Becik Atine — Dagangan laris karena penjualnya baik hati dan pelayanannya tulus. Orang beli bukan cuma barangnya, tapi juga ketulusanmu.'},
+            {j:'ꦄꦩꦤꦃ ꦲꦶꦏꦸ ꦉꦒꦤꦺ ꦢꦶꦫꦶ',l:'Amanah Iku Regane Diri',a:'Amanah Iku Regane Diri — Bisa dipercaya itu harga dirimu. Sekali amanah hilang, susah sekali mengembalikannya.'},
+            {j:'ꦱꦧꦂ ꦆꦏꦸ ꦭꦶꦫꦶꦃ',l:'Sabar Iku Lirih',a:'Sabar Iku Lirih — Sabar itu lirih dan menenangkan; orang sabar tidak perlu meninggikan suara, karena ketenangan hatinya lebih kuat daripada amarah yang berteriak.'},
+            {j:'ꦢꦶꦱꦶꦥ꧀ꦭꦶꦤ꧀ ꦲꦶꦏꦸ ꦢꦭꦤ꧀ ꦱꦼꦭꦩꦼꦠ꧀',l:'Disiplin Iku Dalan Selamet',a:'Disiplin Iku Dalan Selamet — Taat aturan dan tepat waktu itu jalan selamat. Kerja yang teratur jarang celaka.'},
+            {j:'ꦮꦤꦶ ꦠꦁꦒꦸꦁ ꦗꦮꦧ꧀ ꦮꦤꦶ ꦢꦢꦶ ꦮꦺꦴꦁ',l:'Wani Tanggung Jawab Wani Dadi Wong',a:'Wani Tanggung Jawab Wani Dadi Wong — Berani memikul akibat keputusanmu, itulah tanda jadi orang dewasa. Yang lari dari tanggung jawab tidak akan pernah dipercaya.'},
+            {j:'ꦩꦤ꧀ꦢꦶꦫꦶ ꦲꦶꦏꦸ ꦎꦫ ꦔꦿꦼꦥꦺꦴꦠꦶ ꦮꦺꦴꦁ ꦭꦶꦪ',l:'Mandiri Iku Ora Ngrepoti Wong Liya',a:'Mandiri Iku Ora Ngrepoti Wong Liya — Berdiri sendiri itu jangan merepotkan orang lain. Mandiri artinya bisa mengurus diri tanpa jadi beban.'},
+            {j:'ꦄꦏꦭ꧀ ꦲꦶꦏꦸ ꦩꦺꦴꦢꦭ꧀ ꦏꦿꦺꦄꦠꦶꦥ꧀ ꦲꦶꦏꦸ ꦢꦭꦤꦺ',l:'Akal Iku Modal Kreatif Iku Dalane',a:'Akal Iku Modal Kreatif Iku Dalane — Akal itu modalmu, kreativitas itu jalannya. Jangan cuma ikut-ikutan, carilah caramu sendiri.'},
+            {j:'ꦄꦗ ꦫꦸꦩꦁꦱ ꦧꦶꦱ ꦧꦶꦱꦄ ꦫꦸꦩꦁꦱ',l:'Aja Rumangsa Bisa Bisaa Rumangsa',a:'Aja Rumangsa Bisa Bisaa Rumangsa — Jangan merasa paling bisa, tapi bisalah merasa dan mawas diri. Orang yang tahu kekurangannya justru yang paling cepat maju.'},
+            {j:'ꦱꦶꦤꦲꦸ ꦎꦫ ꦄꦤ ꦮꦠꦼꦱ꧀ ꦈꦩꦸꦂ',l:'Sinau Ora Ana Wates Umur',a:'Sinau Ora Ana Wates Umur — Belajar tidak ada batas umur. Selama masih hidup, masih ada yang bisa dipelajari.'},
+            {j:'ꦔꦸꦢꦶ ꦅꦭ꧀ꦩꦸ ꦔꦸꦢꦶ ꦈꦫꦶꦥ꧀',l:'Ngudi Ilmu Ngudi Urip',a:'Ngudi Ilmu Ngudi Urip — Mencari ilmu itu sama dengan mencari hidup. Ilmu yang dicari dengan tekun akan menuntun hidupmu.'},
+            {j:'ꦠꦶꦫꦏꦠ꧀ ꦲꦶꦏꦸ ꦔ꧀ꦭꦠꦶꦃ ꦄꦠꦶ',l:'Tirakat Iku Nglatih Ati',a:'Tirakat Iku Nglatih Ati — Prihatin dan tirakat itu melatih hati supaya kuat dan tidak gampang goyah. Hati yang terlatih tahan menghadapi apa pun.'},
+            {j:'ꦱꦶꦗꦶ ꦄꦠꦶ ꦄꦒꦮꦺ ꦏꦸꦮꦠ꧀',l:'Siji Ati Agawe Kuat',a:'Siji Ati Agawe Kuat — Satu hati bikin kuat. Kalau hati sudah satu, tidak ada yang bisa memecah belah.'},
+            {j:'ꦱꦩ꧀ꦧꦠ꧀ ꦲꦶꦏꦸ ꦎꦫ ꦲꦶꦱꦶꦤ꧀',l:'Sambat Iku Ora Isin',a:'Sambat Iku Ora Isin — Minta tolong itu bukan hal yang memalukan. Orang yang berani sambat justru yang tahu batas dirinya.'},
+            {j:'ꦉꦮꦁ ꦲꦶꦏꦸ ꦱꦼꦢꦼꦏꦃ ꦠꦼꦤꦒ',l:'Rewang Iku Sedekah Tenaga',a:'Rewang Iku Sedekah Tenaga — Membantu tetangga yang punya hajat itu sedekah tenaga. Tenagamu yang diberikan ikhlas, pahalanya tidak kalah dari harta.'},
+            {j:'ꦱꦩ꧀ꦧꦠꦤ꧀ ꦄꦒꦮꦺ ꦱꦼꦢꦸꦭꦸꦂ ꦫꦏꦼꦠ꧀',l:'Sambatan Agawe Sedulur Raket',a:'Sambatan Agawe Sedulur Raket — Kerja bakti bareng tetangga bikin persaudaraan makin raket. Rumah boleh dibangun sendiri, tapi kebersamaan dibangun bareng.'},
+            {j:'ꦒꦸꦒꦸꦂ ꦒꦸꦤꦸꦁ ꦄꦒꦮꦺ ꦫꦠ',l:'Gugur Gunung Agawe Rata',a:'Gugur Gunung Agawe Rata — Gotong royong besar bisa meratakan gunung. Tidak ada pekerjaan yang terlalu berat kalau dikerjakan ramai-ramai.'},
+            {j:'ꦏꦼꦂꦗ ꦧꦏ꧀ꦠꦶ ꦢꦺꦱꦤꦺ ꦢꦢꦶ ꦉꦱꦶꦏ꧀',l:'Kerja Bakti Desane Dadi Resik',a:'Kerja Bakti Desane Dadi Resik — Kerja bakti bikin desa jadi bersih dan rapi. Desa yang warganya peduli, desanya pun terurus.'},
+            {j:'ꦚꦮꦃ ꦲꦶꦏꦸ ꦔꦸꦫꦶꦥꦶ ꦮꦺꦴꦁ ꦄꦏꦺꦃ',l:'Nyawah Iku Nguripi Wong Akeh',a:'Nyawah Iku Nguripi Wong Akeh — Bekerja di sawah itu menghidupi banyak orang. Setiap bulir padi yang kamu tanam, ada perut yang kenyang karenanya.'},
+            {j:'ꦔꦫꦶꦠ꧀ ꦌꦱꦸꦏ꧀ ꦠꦼꦂꦤꦏ꧀ ꦮꦫꦼꦒ꧀',l:'Ngarit Esuk Ternak Wareg',a:'Ngarit Esuk Ternak Wareg — Cari rumput dari pagi, ternak jadi kenyang. Rajin sedikit di pagi hari, hasilnya terasa seharian.'},
+            {j:'ꦱꦔꦸ ꦱꦶꦛꦶꦏ꧀ ꦤꦶꦪꦠ꧀ ꦱꦶꦁ ꦒꦼꦢꦺ',l:'Sangu Sithik Niat Sing Gede',a:'Sangu Sithik Niat Sing Gede — Bekal sedikit tidak apa-apa, asal niatnya besar. Yang berangkat dengan niat tulus lebih jauh jalannya daripada yang bekalnya banyak tapi ragu.'},
+            {j:'ꦒꦗꦶ ꦲꦶꦏꦸ ꦄꦩꦤꦃ ꦄꦗ ꦧꦺꦴꦫꦺꦴꦱ꧀',l:'Gaji Iku Amanah Aja Boros',a:'Gaji Iku Amanah Aja Boros — Gaji itu amanah buat keluarga, jangan dihabiskan boros. Uang yang dikelola baik, cukupnya lebih lama.'},
+            {j:'ꦄꦤ ꦢꦶꦤ ꦄꦤ ꦈꦥ',l:'Ana Dina Ana Upa',a:'Ana Dina Ana Upa — Ada hari, ada rejeki. Setiap hari yang dijalani dengan kerja, pasti ada upahnya, jangan putus asa.'},
+            {j:'ꦤꦧꦸꦁ ꦱꦶꦛꦶꦏ꧀ꦱꦶꦛꦶꦏ꧀ ꦱꦸꦮꦺꦱꦸꦮꦺ ꦢꦢꦶ ꦒꦼꦢꦺ',l:'Nabung Sithik-Sithik Suwe-Suwe Dadi Gede',a:'Nabung Sithik-Sithik Suwe-Suwe Dadi Gede — Menabung sedikit-sedikit, lama-lama jadi besar. Jangan tunggu punya banyak baru menabung, mulailah dari receh.'},
+            {j:'ꦕꦼꦊꦔꦤ꧀ ꦕꦶꦭꦶꦏ꧀ ꦲꦶꦩ꧀ꦥꦼꦤ꧀ ꦒꦼꦢꦺ',l:'Celengan Cilik Impen Gede',a:'Celengan Cilik Impen Gede — Celengan kecil menyimpan impian besar. Setiap koin yang masuk adalah langkah kecil menuju impianmu.'},
+            {j:'ꦭꦸꦩ꧀ꦧꦸꦁ ꦏꦼꦧꦏ꧀ ꦄꦠꦶ ꦄꦪꦼꦩ꧀',l:'Lumbung Kebak Ati Ayem',a:'Lumbung Kebak Ati Ayem — Lumbung penuh bikin hati ayem. Persediaan yang disiapkan baik-baik adalah ketenangan untuk masa depan.'},
+            {j:'ꦱꦮꦃ ꦲꦶꦏꦸ ꦭꦸꦩ꧀ꦧꦸꦁꦔꦺ ꦈꦫꦶꦥ꧀',l:'Sawah Iku Lumbunge Urip',a:'Sawah Iku Lumbunge Urip — Sawah itu lumbung kehidupan. Jaga sawahmu baik-baik, karena dari situlah hidupmu berasal.'},
+            {j:'ꦭꦢꦁ ꦱꦶꦁ ꦢꦶꦈꦭꦃ ꦉꦗꦼꦏꦶ ꦱꦶꦁ ꦠꦼꦏ',l:'Ladang Sing Diolah Rejeki Sing Teka',a:'Ladang Sing Diolah Rejeki Sing Teka — Ladang yang diolah dengan sungguh-sungguh, rejekinya pasti datang. Tanah tidak pernah ingkar pada yang rajin.'},
+            {j:'ꦏꦼꦧꦺꦴꦤ꧀ ꦱꦶꦁ ꦢꦶꦫꦮꦠ꧀ ꦮꦺꦴꦃ ꦱꦶꦁ ꦩꦤꦶꦱ꧀',l:'Kebon Sing Dirawat Woh Sing Manis',a:'Kebon Sing Dirawat Woh Sing Manis — Kebun yang dirawat, buahnya manis. Apa pun yang kamu rawat dengan sabar, hasilnya akan manis.'},
+            {j:'ꦠꦼꦒꦭ꧀ ꦱꦶꦁ ꦱꦿꦼꦒꦼꦥ꧀ ꦢꦶꦈꦭꦃ ꦥꦤꦺꦤ꧀ ꦎꦫ ꦧꦏꦭ꧀ ꦕꦶꦢꦿ',l:'Tegal Sing Sregep Diolah Panen Ora Bakal Cidra',a:'Tegal Sing Sregep Diolah Panen Ora Bakal Cidra — Tegal yang rajin diolah, panennya tidak akan mengingkari. Kerja keras di tanah yang baik tidak pernah berkhianat.'},
+            {j:'ꦎꦗꦺꦴ ꦢꦸꦩꦺꦃ',l:'Ojo Dumeh',a:'Ojo Dumeh — Jangan mentang-mentang punya jabatan atau kuasa lalu semena-mena. Kedudukan itu titipan, bisa diambil kapan saja.'},
+            {j:'ꦱꦧꦂ ꦭꦤ꧀ ꦤꦫꦶꦩ',l:'Sabar Lan Narima',a:'Sabar Lan Narima — Sabar lan narima adalah kunci ayem; siapa sabar menahan diri dan narima apa anane, hidupnya tentrem dan dijauhkan dari susah hati.'},
+            {j:'ꦱꦥ ꦠꦼꦩꦼꦤ꧀ ꦠꦶꦤꦼꦩꦸ',l:'Sapa Temen Tinemu',a:'Sapa Temen Tinemu — Siapa yang sungguh-sungguh dan tulus, pasti akan menemukan jalannya; ketulusan tidak pernah mengkhianati hasil.'},
+            {j:'ꦱꦶꦛꦶꦏ꧀ ꦱꦶꦛꦶꦏ꧀ ꦱꦸꦮꦺ ꦱꦸꦮꦺ ꦢꦢꦶ ꦧꦸꦏꦶꦠ꧀',l:'Sithik-Sithik Suwe-Suwe Dadi Bukit',a:'Sithik-Sithik Suwe-Suwe Dadi Bukit — Sedikit demi sedikit, lama-lama menjadi bukit; jangan meremehkan langkah kecil, karena hasil besar dibangun dari ketekunan yang terus-menerus.'},
+            {j:'ꦄꦗ ꦏꦼꦱꦼꦢ꧀',l:'Aja Kesed',a:'Aja Kesed — Jangan malas, karena kemalasan menutup jalan rezeki dan membuat hidup susah; yang rajin bekerja, jalan hidupnya akan lapang.'},
+            {j:'ꦗꦼꦂ ꦧꦱꦸꦏꦶ ꦩꦮ ꦧꦺꦪ',l:'Jer Basuki Mawa Bea',a:'Jer Basuki Mawa Bea — Setiap keberhasilan membutuhkan biaya dan pengorbanan, tidak ada hasil tanpa usaha.'},
+            {j:'ꦱꦁꦏꦤ꧀ ꦥꦫꦤꦶꦁ ꦢꦸꦩꦢꦶ',l:'Sangkan Paraning Dumadi',a:'Sangkan Paraning Dumadi — Ingatlah asal dan tujuan hidup, dari mana datang dan ke mana akan kembali.'},
+            {j:'ꦄꦗ ꦄꦢꦶꦒꦁ',l:'Aja Adigang',a:'Aja Adigang — Jangan mengandalkan kekuatan dan kekuasaan untuk menindas orang lain.'},
+            {j:'ꦠꦥ ꦧꦿꦠ',l:'Tapa Brata',a:'Tapa Brata — Lewat tapa dan brata, hati dibersihkan dan hidup didekatkan kepada Tuhan; siapa yang mau prihatin akan menemukan ketenteraman.'},
+            {j:'ꦱꦥ ꦔꦗꦺꦤꦶ ꦧꦏꦭ꧀ ꦢꦶꦄꦗꦺꦤꦶ',l:'Sapa Ngajeni Bakal Diajeni',a:'Sapa Ngajeni Bakal Diajeni — Siapa yang menghormati orang lain, akan dihormati pula; hormat itu berbalas, dan harga diri dijaga lewat cara kita memperlakukan orang lain.'},
+            {j:'ꦒꦸꦪꦸꦧ꧀ ꦫꦸꦏꦸꦤ꧀',l:'Guyub Rukun',a:'Guyub Rukun — Hidup bersama harus guyub dan rukun; ketenteraman dalam kebersamaan lebih berharga daripada harta dan pangkat.'},
+            {j:'ꦩꦤꦸꦁꦒꦭ꧀ ꦄꦒꦮꦺ ꦱꦤ꧀ꦠꦺꦴꦱ',l:'Manunggal Agawe Santosa',a:'Manunggal Agawe Santosa — Bersatu itu membuat sentosa; kalau sudah manunggal dalam satu tujuan, tidak ada yang berat dikerjakan bersama-sama.'},
+            {j:'ꦔꦶꦭ꧀ꦩꦸ ꦆꦏꦸ ꦏꦼꦭꦏꦺꦴꦤꦺ ꦏꦤ꧀ꦛꦶ ꦭꦏꦸ',l:'Ngilmu Iku Kelakone Kanthi Laku',a:'Ngilmu Iku Kelakone Kanthi Laku — Ilmu itu terwujud lewat laku; ilmu yang hanya dihafal tanpa diamalkan seperti pohon tanpa buah, tidak memberi manfaat bagi siapa pun.'},
+            {j:'ꦄꦗꦶ ꦢꦶꦫꦶ',l:'Aji Diri',a:'Aji Diri — Harga diri itu dari laku yang baik, bukan dari harta dan pangkat; siapa yang menjaga lakunya, martabatnya akan luhur.'},
+            {j:'ꦱꦥ ꦱꦭꦃ ꦱꦼꦭꦺꦃ',l:'Sapa Salah Seleh',a:'Sapa Salah Seleh — Siapa yang salah, akhirnya akan ketahuan juga; berjalanlah lurus dan jujur, karena kebaikan akan terlihat dan keburukan pun akan tampak.'},
+            {j:'ꦉꦱꦶꦏ꧀ ꦄꦠꦶ',l:'Resik Ati',a:'Resik Ati — Hati yang bersih dari dengki dan iri itu tenteram; bersihkan hatimu dulu sebelum menilai orang lain.'},
+            {j:'ꦥꦝꦁ ꦄꦠꦶ',l:'Padhang Ati',a:'Padhang Ati — Hati yang terang dan lapang mudah menerima kebenaran; siapa yang hatinya terang, hidupnya pun ikut terang.'},
+            {j:'ꦱꦥ ꦱꦼꦠꦾ ꦧꦏꦭ꧀ ꦢꦶꦥꦼꦂꦕꦪ',l:'Sapa Setya Bakal Dipercaya',a:'Sapa Setya Bakal Dipercaya — Siapa yang setia memegang janji, akan dipercaya orang; kepercayaan itu dibangun dari janji yang ditepati, bukan dari kata-kata manis.'},
+            {j:'ꦱꦧ꧀ꦢ ꦥꦤ꧀ꦝꦶꦠ ꦫꦠꦸ',l:'Sabda Pandhita Ratu',a:'Sabda Pandhita Ratu — Ucapan orang bijak dan pemimpin harus dapat dipegang dan ditepati.'},
+            {j:'ꦩꦤꦸꦁꦒꦭꦶꦁ ꦏꦮꦸꦭ ꦒꦸꦱ꧀ꦠꦶ',l:'Manunggaling Kawula Gusti',a:'Manunggaling Kawula Gusti — Elinga, uripmu mung kagungane Gusti; lakonana saben dina kanthi eling lan pasrah, supaya atimu tentrem lan lakumu ora adoh saka dalane Gusti.'},
+            {j:'ꦫꦩꦺ ꦆꦁ ꦒꦮꦺ ꦱꦼꦥꦶ ꦆꦁ ꦥꦩ꧀ꦫꦶꦃ',l:'Rame Ing Gawe Sepi Ing Pamrih',a:'Rame Ing Gawe Sepi Ing Pamrih — Giat bekerja tanpa banyak bicara dan tanpa mengharap pujian.'},
+            {j:'ꦱꦸꦫ ꦢꦶꦫ ꦗꦪꦤꦶꦁꦫꦠ꧀',l:'Sura Dira Jayaningrat',a:'Sura Dira Jayaningrat — Keberanian mengalahkan angkara murka dengan kebijaksanaan dan kesabaran.'},
+            {j:'ꦊꦧꦸꦂ ꦢꦼꦤꦶꦁ ꦥꦔꦱ꧀ꦠꦸꦠꦶ',l:'Lebur Dening Pangastuti',a:'Lebur Dening Pangastuti — Kejahatan dan angkara murka luluh oleh kelembutan dan kebaikan hati.'},
+            {j:'ꦩꦔꦤ꧀ ꦎꦫ ꦩꦔꦤ꧀ ꦏꦸꦩ꧀ꦥꦸꦭ꧀',l:'Mangan Ora Mangan Kumpul',a:'Mangan Ora Mangan Kumpul — Susah senang tetap berkumpul; kebersamaan keluarga lebih penting dari harta.'},
+            {j:'ꦠꦸꦤ ꦱꦠꦏ꧀ ꦧꦛꦶ ꦱꦤꦏ꧀',l:'Tuna Satak Bathi Sanak',a:'Tuna Satak Bathi Sanak — Lebih baik rugi sedikit harta daripada kehilangan saudara; persaudaraan jauh lebih berharga daripada untung yang diperebutkan.'},
+            {j:'ꦧꦸꦩꦶ ꦢꦶꦥꦶꦗꦏ꧀ ꦭꦔꦶꦠ꧀ ꦢꦶꦗꦸꦚ꧀ꦗꦸꦁ',l:'Bumi Dipijak, Langit Dijunjung',a:'Bumi Dipijak, Langit Dijunjung — Di mana bumi dipijak, di situ langit dijunjung; hormatilah tempat dan aturan di mana pun kamu hidup, jangan mentang-mentang merasa berkuasa.'},
+            {j:'ꦒꦸꦱ꧀ꦠꦶ ꦎꦫ ꦱꦫꦺ',l:'Gusti Ora Sare',a:'Gusti Ora Sare — Tuhan tidak pernah tidur; siapa yang berbuat curang dan zalim, cepat atau lambat akan mendapat balasannya, dan siapa yang sabar akan ditolong.'},
+            {j:'ꦱꦧꦼꦤ꧀ ꦌꦱꦸꦏ꧀ ꦱꦿꦼꦔꦺꦔꦺ ꦩꦶꦗꦶꦭ꧀',l:'Saben Esuk Srengenge Mijil',a:'Saben Esuk Srengenge Mijil — Setiap pagi matahari terbit lagi; sebesar apa pun gelap semalam, selalu ada harapan baru bagi yang mau bangun dan berusaha lagi.'},
+            {j:'ꦉꦩ꧀ꦧꦸꦭꦤ꧀ ꦥꦝꦁ ꦆꦁ ꦮꦼꦔꦶ',l:'Rembulan Padhang Ing Wengi',a:'Rembulan Padhang Ing Wengi — Seperti rembulan yang menerangi malam, jadilah cahaya bagi orang yang sedang dalam gelap; kebaikan kecil pun bisa menerangi hati yang susah.'},
+            {j:'ꦭꦶꦤ꧀ꦠꦁ ꦢꦢꦶ ꦥꦤꦸꦤ꧀ꦠꦸꦤ꧀ ꦆꦁ ꦥꦼꦠꦼꦁ',l:'Lintang Dadi Panuntun Ing Peteng',a:'Lintang Dadi Panuntun Ing Peteng — Seperti bintang yang jadi penunjuk arah di kegelapan, peganglah prinsip hidupmu; orang yang punya pegangan tidak akan tersesat saat semua gelap.'},
+            {j:'ꦱꦮꦶꦱꦺ ꦩꦼꦤ꧀ꦝꦸꦁ ꦱꦿꦼꦔꦺꦔꦺ ꦩꦶꦗꦶꦭ꧀',l:'Sawise Mendhung, Srengenge Mijil',a:'Sawise Mendhung, Srengenge Mijil — Setelah mendung, matahari akan terbit lagi; kesusahan itu tidak selamanya, yang sabar melewatinya akan melihat terang lagi.'},
+            {j:'ꦈꦢꦤ꧀ ꦔ꧀ꦒꦮ ꦧꦼꦂꦏꦃ ꦏꦁꦒꦺꦴ ꦧꦸꦩꦶ',l:'Udan Nggawa Berkah Kanggo Bumi',a:'Udan Nggawa Berkah Kanggo Bumi — Hujan membawa berkah bagi bumi; rezeki sering datang dari arah yang tidak disangka, sambutlah dengan syukur dan jangan mengeluh.'},
+            {j:'ꦄꦔꦶꦤ꧀ ꦎꦫ ꦏꦠꦺꦴꦤ꧀ ꦤꦔꦶꦁ ꦏꦿꦱ',l:'Angin Ora Katon Nanging Krasa',a:'Angin Ora Katon Nanging Krasa — Seperti angin yang tidak terlihat tapi terasa, kebaikan yang dilakukan diam-diam pun akan terasa manfaatnya bagi orang lain.'},
+            {j:'ꦈꦫꦶꦥ꧀ ꦏꦪ ꦧꦚꦸ ꦩꦶꦭꦶ',l:'Urip Kaya Banyu Mili',a:'Urip Kaya Banyu Mili — Hidup itu seperti air yang mengalir; jangan kaku melawan arus, belajarlah menyesuaikan diri tanpa kehilangan arah.'},
+            {j:'ꦒꦼꦤꦶ ꦪꦺꦤ꧀ ꦢꦶꦗꦒ ꦢꦢꦶ ꦏꦚ꧀ꦕ',l:'Geni Yen Dijaga Dadi Kanca',a:'Geni Yen Dijaga Dadi Kanca — Seperti api yang kalau dijaga jadi kawan untuk memasak dan menerangi, tapi kalau dibiarkan bisa membakar; amarah dan nafsu juga begitu, harus dijaga jangan sampai membakar dirimu sendiri.'},
+            {j:'ꦊꦩꦃ ꦆꦏꦸ ꦄꦤ꧀ꦝꦥ꧀ ꦤꦔꦶꦁ ꦩꦶꦒꦸꦤꦤꦶ',l:'Lemah Iku Andhap Nanging Migunani',a:'Lemah Iku Andhap Nanging Migunani — Tanah itu rendah tapi bermanfaat bagi semua; jadilah seperti tanah yang rendah hati, dipijak semua makhluk tapi tetap memberi kehidupan.'},
+            {j:'ꦮꦠꦸ ꦆꦏꦸ ꦠꦼꦒꦸꦃ ꦄꦗ ꦒꦩ꧀ꦥꦁ ꦒꦺꦴꦪꦃ',l:'Watu Iku Teguh, Aja Gampang Goyah',a:'Watu Iku Teguh, Aja Gampang Goyah — Seperti batu yang teguh, jangan mudah goyah oleh omongan orang; pendirian yang benar harus dipegang, walau banyak yang mencoba menggoyahkan.'},
+            {j:'ꦮꦶꦠ꧀ ꦒꦼꦝꦺ ꦄꦱꦭꦺ ꦱꦏ ꦮꦶꦗꦶ ꦕꦶꦭꦶꦏ꧀',l:'Wit Gedhe Asale Saka Wiji Cilik',a:'Wit Gedhe Asale Saka Wiji Cilik — Pohon besar berasal dari biji kecil; jangan meremehkan awal yang kecil, karena yang dirawat dengan sabar akan tumbuh besar dan menaungi banyak orang.'},
+            {j:'ꦏꦼꦩ꧀ꦧꦁ ꦩꦼꦏꦂ ꦆꦁ ꦩꦁꦱꦤꦺ',l:'Kembang Mekar Ing Mangsane',a:'Kembang Mekar Ing Mangsane — Bunga mekar pada musimnya; jangan iri melihat orang lain mekar lebih dulu, karena setiap orang punya waktunya sendiri untuk bersinar.'},
+            {j:'ꦮꦺꦴꦁ ꦱꦧꦂ ꦉꦗꦼꦏꦶꦤꦺ ꦗꦼꦩ꧀ꦧꦂ',l:'Wong Sabar Rejekine Jembar',a:'Wong Sabar Rejekine Jembar — Buah tidak datang seketika; siapa yang sabar merawat tanamannya, rezekinya akan lapang dan buahnya akan baik.'},
+            {j:'ꦤꦤ꧀ꦢꦸꦂ ꦆꦁ ꦉꦤ꧀ꦝꦼꦁ ꦥꦤꦺꦤ꧀ ꦆꦁ ꦏꦼꦠꦶꦒ',l:'Nandur Ing Rendheng, Panen Ing Ketiga',a:'Nandur Ing Rendheng, Panen Ing Ketiga — Menanam di musim hujan, memanen di musim kemarau; semua ada waktunya, siapa yang menanam di waktu yang tepat akan memanen hasilnya.'},
+            {j:'ꦏꦼꦠꦶꦒ ꦄꦗ ꦧꦺꦴꦫꦺꦴꦱ꧀ ꦧꦚꦸ',l:'Ketiga Aja Boros Banyu',a:'Ketiga Aja Boros Banyu — Di musim kemarau air jadi mahal; siapa yang bisa berhemat dan menyimpan, akan cukup, sedangkan yang boros akan susah saat paceklik.'},
+            {j:'ꦱꦥ ꦤꦸꦫꦸꦠ꧀ ꦩꦁꦱ ꦧꦏꦭ꧀ ꦥꦤꦺꦤ꧀',l:'Sapa Nurut Mangsa Bakal Panen',a:'Sapa Nurut Mangsa Bakal Panen — Leluhur sudah mengajari pranata mangsa supaya menanam dan memanen tepat waktunya; siapa yang menurut pada waktu, hasil pekerjaannya akan baik.'},
+            {j:'ꦈꦫꦶꦥ꧀ ꦩꦸꦁ ꦩꦩ꧀ꦥꦶꦂ ꦔꦺꦴꦩ꧀ꦧꦺ',l:'Urip Mung Mampir Ngombe',a:'Urip Mung Mampir Ngombe — Hidup itu hanya mampir minum, sebentar saja; maka jangan sombong dan jangan lupa kepada Tuhan, berbuat baiklah sebelum waktunya habis.'},
+            {j:'ꦫꦸꦮꦃ ꦆꦏꦸ ꦮꦸꦭꦤ꧀ ꦏꦁꦒꦺꦴ ꦔꦼꦭꦶꦔꦶ ꦊꦭꦸꦲꦸꦂ',l:'Ruwah Iku Wulan Kanggo Ngelingi Leluhur',a:'Ruwah Iku Wulan Kanggo Ngelingi Leluhur — Bulan Ruwah adalah bulan untuk mengingat leluhur; siapa yang ingat dan mendoakan orang tuanya, hidupnya akan diberkahi dan tidak kehilangan akar.'},
+            {j:'ꦒꦸꦤꦸꦁ ꦆꦏꦸ ꦝꦸꦮꦸꦂ ꦤꦔꦶꦁ ꦠꦼꦤꦁ',l:'Gunung Iku Dhuwur Nanging Tenang',a:'Gunung Iku Dhuwur Nanging Tenang — Gunung itu tinggi tapi tenang; jadilah seperti gunung, kedudukanmu boleh tinggi tapi hatimu tetap tenang dan tidak sombong.'},
+            {j:'ꦱꦼꦒꦫ ꦆꦏꦸ ꦗꦼꦩ꧀ꦧꦂ ꦄꦠꦶ ꦏꦸꦢꦸ ꦗꦼꦩ꧀ꦧꦂ',l:'Segara Iku Jembar, Ati Kudu Jembar',a:'Segara Iku Jembar, Ati Kudu Jembar — Laut itu luas, hati pun harus luas; siapa yang hatinya lapang seperti samudra, tidak mudah tersinggung dan gampang memaafkan.'},
+            {j:'ꦏꦭꦶ ꦩꦶꦭꦶ ꦠꦼꦫꦸꦱ꧀ ꦄꦗ ꦩꦤ꧀ꦝꦼꦒ꧀',l:'Kali Mili Terus, Aja Mandheg',a:'Kali Mili Terus, Aja Mandheg — Sungai mengalir terus, jangan berhenti; teruslah bergerak dan belajar, karena yang berhenti akan tertinggal dan menggenang.'},
+            {j:'ꦠꦼꦒꦭ꧀ ꦒꦫꦶꦁ ꦆꦱꦶꦃ ꦧꦶꦱ ꦤꦤ꧀ꦢꦸꦂ',l:'Tegal Garing Isih Bisa Nandur',a:'Tegal Garing Isih Bisa Nandur — Ladang kering pun masih bisa ditanami; jangan menyerah hanya karena keadaanmu sulit, ketekunan bisa menumbuhkan hasil di tanah yang paling keras sekalipun.'},
+            {j:'ꦧꦶꦱ ꦫꦸꦩꦁꦱ',l:'Bisa Rumangsa',a:'Bisa Rumangsa — Justru yang bisa harus tahu diri dan menyadari kekurangannya; siapa yang merasa bisa tapi tidak tahu diri, gampang keblinger.'},
+            {j:'ꦏꦸꦢꦸ ꦌꦭꦶꦁ ꦭꦤ꧀ ꦮꦱ꧀ꦥꦢ',l:'Kudu Eling Lan Waspada',a:'Kudu Eling Lan Waspada — Harus selalu ingat dan waspada dalam setiap langkah hidup.'},
+            {j:'ꦄꦠꦶ ꦮꦼꦤꦶꦁ ꦏꦪ ꦧꦚꦸ ꦧꦼꦤꦶꦁ',l:'Ati Wening Kaya Banyu Bening',a:'Ati Wening Kaya Banyu Bening — Hati yang bening seperti air yang jernih, tidak keruh oleh amarah dan dengki; kalau hatimu bening, semua terlihat jelas dan hidup jadi tenteram.'},
+            {j:'ꦱꦧꦂ ꦤꦫꦶꦩ',l:'Sabar Narima',a:'Sabar Narima — Sabar lan narima apa sing tumeka kanthi ati sing legawa; aja sambat marang sing wis kadadeyan, nanging tampanana kanthi ikhlas, awit ati sing narima iku sing paling tentrem lan paling kuwat.'},
+            {j:'ꦄꦗ ꦥꦩꦺꦂ',l:'Aja Pamer',a:'Aja Pamer — Jangan suka memamerkan harta dan kelebihan di hadapan orang lain.'},
+            {j:'ꦄꦗ ꦱꦺꦴꦩ꧀ꦧꦺꦴꦁ',l:'Aja Sombong',a:'Aja Sombong — Jangan sombong karena semua yang dimiliki hanyalah titipan.'},
+            {j:'ꦄꦗ ꦢꦿꦼꦁꦏꦶ',l:'Aja Drengki',a:'Aja Drengki — Jangan dengki melihat orang lain berhasil dan bahagia.'},
+            {j:'ꦄꦗ ꦆꦫꦶ',l:'Aja Iri',a:'Aja Iri — Jangan iri hati; rezeki tiap orang sudah ada takarannya.'},
+            {j:'ꦄꦗ ꦢꦼꦁꦏꦶ',l:'Aja Dengki',a:'Aja Dengki — Jangan menyimpan dengki karena ia merusak hati sendiri.'},
+            {j:'ꦄꦗ ꦔꦼꦂꦱꦸꦭ',l:'Aja Ngersula',a:'Aja Ngersula — Jangan suka mengeluh dan menyalahkan keadaan.'},
+            {j:'ꦠꦤ꧀ꦱꦃ ꦱꦾꦸꦏꦸꦂ',l:'Tansah Syukur',a:'Tansah Syukur — Senantiasa bersyukur atas apa pun yang diterima, besar maupun kecil.'},
+            {j:'ꦱꦥ ꦔꦭꦃ ꦭꦸꦲꦸꦂ ꦮꦼꦏꦱꦤꦺ',l:'Sapa Ngalah Luhur Wekasane',a:'Sapa Ngalah Luhur Wekasane — Siapa yang mau mengalah, akhirnya akan luhur; mengalah itu bukan kalah, tapi tanda hati yang besar dan tahu tempat.'},
+            {j:'ꦔꦺꦴꦤꦺꦴ ꦪ ꦔꦺꦴꦤꦺꦴ ꦤꦔꦶꦁ ꦄꦗ ꦔꦺꦴꦤꦺꦴ',l:'Ngono Ya Ngono Nanging Aja Ngono',a:'Ngono Ya Ngono Nanging Aja Ngono — Begitu ya begitu, tapi jangan begitu; memahami keadaan itu baik, tapi jangan ikut-ikutan melakukan yang tidak baik.'},
+            {j:'ꦕꦼꦧꦺꦴꦭ꧀ ꦔ꧀ꦒꦪꦸꦃ ꦭꦶꦤ꧀ꦠꦁ',l:'Cebol Nggayuh Lintang',a:'Cebol Nggayuh Lintang — Seperti orang cebol yang menggapai bintang, jangan menggampangkan cita-cita yang jauh dari kemampuan; bercita-cita itu baik, tapi harus mengukur diri dulu.'},
+            {j:'ꦏꦕꦁ ꦭꦭꦶ ꦏꦸꦭꦶꦠꦺ',l:'Kacang Lali Kulite',a:'Kacang Lali Kulite — Jangan seperti kacang lupa kulitnya, orang yang sudah naik lalu lupa asal dan orang yang pernah menolongnya; siapa yang ingat asalnya, hidupnya akan selamat.'}
+            ];
+            function fsJawaRender(){
+                var p = fsJawaWibParts();
+                var pIdx = fsJawaPasaranIdx(p.y, p.m, p.d);
+                var pas = FS_JAWA_PASARAN[pIdx];
+                var neptu = (FS_JAWA_NEPTU_HARI[p.wd] || 0) + (FS_JAWA_NEPTU_PASARAN[pas] || 0);
+                var g = document.getElementById('fsJawaGreg'); if (g) g.textContent = p.wd + ', ' + p.d + ' ' + FS_JAWA_BULAN[p.m-1] + ' ' + p.y + ' (WIB)';
+                var w = document.getElementById('fsJawaWeton'); if (w) w.textContent = p.wd + ' ' + pas;
+                var jd = document.getElementById('fsJawaDate'); if (jd) jd.textContent = fsJawaDate(p.y, p.m, p.d) + ' Jawa';
+                var n = document.getElementById('fsJawaNeptu'); if (n) n.textContent = 'Neptu ' + neptu + '  •  ' + p.wd + ' ' + (FS_JAWA_NEPTU_HARI[p.wd] || 0) + ' + ' + pas + ' ' + (FS_JAWA_NEPTU_PASARAN[pas] || 0);
+                var strip = document.getElementById('fsJawaStrip');
+                if (strip) {
+                    var html = '';
+                    for (var i = 0; i < 5; i++) {
+                        var dt = new Date(Date.UTC(p.y, p.m-1, p.d) + i * 86400000);
+                        var di = fsJawaPasaranIdx(dt.getUTCFullYear(), dt.getUTCMonth()+1, dt.getUTCDate());
+                        var hari = FS_JAWA_HARI[dt.getUTCDay()];
+                        html += '<span style="background:' + (i === 0 ? 'rgba(225,29,46,0.25)' : 'rgba(255,255,255,0.06)') + ';border:1px solid ' + (i === 0 ? 'rgba(225,29,46,0.6)' : 'rgba(168,162,154,0.3)') + ';border-radius:10px;padding:6px 9px;font-size:0.62rem;line-height:1.5;color:#fff;"><b>' + FS_JAWA_HARI_S[dt.getUTCDay()] + ' ' + dt.getUTCDate() + '</b><br><span style="color:#FF3347;font-weight:800;">' + FS_JAWA_PASARAN[di] + '</span></span>';
+                    }
+                    strip.innerHTML = html;
+                }
+                var epochDay = Math.floor(Date.UTC(p.y, p.m-1, p.d) / 86400000);
+                var idx = ((epochDay % FS_JAWA_WORDS.length) + FS_JAWA_WORDS.length) % FS_JAWA_WORDS.length;
+                var kata = FS_JAWA_WORDS[idx];
+                var a = document.getElementById('fsJawaAksara'); if (a) a.textContent = kata.j;
+                var l = document.getElementById('fsJawaLatin'); if (l) l.textContent = kata.l;
+                var ar = document.getElementById('fsJawaArti'); if (ar) ar.textContent = kata.a;
+            }
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fsJawaRender);
+            else fsJawaRender();
+            </script>
 </body>
 </html>
