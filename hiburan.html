@@ -5163,13 +5163,13 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
             <!-- Detail drama -->
             <div id="fsDDetail" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(10,8,9,0.98);overflow-y:auto;">
                 <div style="position:relative;height:240px;">
-                    <img id="fsDDetBg" src="" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+                    <img id="fsDDetBg" src="" alt="" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
                     <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,9,0.1) 0%,rgba(10,8,9,0.6) 60%,rgba(10,8,9,0.98) 100%);"></div>
                     <button onclick="fsDramaCloseDetail()" aria-label="Tutup detail drama" style="position:absolute;top:14px;right:14px;width:36px;height:36px;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.25);color:#fff;border-radius:50%;font-size:0.9rem;cursor:pointer;font-family:inherit;z-index:2;"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button>
                 </div>
                 <div style="padding:0 16px 28px;margin-top:-64px;position:relative;">
                     <div style="display:flex;gap:14px;">
-                        <img id="fsDDetPoster" onerror="this.style.display='none'" src="" alt="" style="width:110px;height:165px;border-radius:10px;object-fit:cover;flex-shrink:0;box-shadow:0 8px 24px rgba(0,0,0,0.6);background:#241C1E;">
+                        <img id="fsDDetPoster" onerror="this.style.display='none'" src="" alt="" style="width:110px;height:165px;border-radius:10px;object-fit:cover;flex-shrink:0;box-shadow:0 8px 24px rgba(0,0,0,0.6);background:#241C1E;" referrerpolicy="no-referrer">
                         <div style="flex:1;min-width:0;padding-top:56px;">
                             <div id="fsDDetTitle" style="font-size:1.05rem;font-weight:900;color:#fff;line-height:1.2;"></div>
                             <div id="fsDDetMeta" style="font-size:0.65rem;color:#D8CFCA;margin-top:5px;line-height:1.6;"></div>
@@ -5270,15 +5270,15 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
                 var out = [];
                 if (platform === 'shortmax') {
                     (d && d.data || []).forEach(function(a){
-                        out.push({ key: 'shortmax:' + a.id, platform: 'shortmax', id: a.id, title: a.name || '-', poster: a.cover || '', eps: a.episodes || 0, views: a.views || 0, summary: a.summary || '' });
+                        out.push({ key: 'shortmax:' + a.id, platform: 'shortmax', id: a.id, title: a.name || '-', poster: _fsDPosterUrl(a.cover || a.coverUrl || a.poster || a.image || ''), eps: a.episodes || 0, views: a.views || 0, summary: a.summary || '' });
                     });
                 } else if (platform === 'dramabox') {
                     (Array.isArray(d) ? d : []).forEach(function(a){
-                        out.push({ key: 'dramabox:' + a.bookId, platform: 'dramabox', id: a.bookId, title: a.bookName || '-', poster: a.coverWap || '', eps: a.chapterCount || 0, views: 0, summary: a.introduction || '' });
+                        out.push({ key: 'dramabox:' + a.bookId, platform: 'dramabox', id: a.bookId, title: a.bookName || '-', poster: _fsDPosterUrl(a.coverWap || a.cover || a.coverUrl || a.poster || ''), eps: a.chapterCount || 0, views: 0, summary: a.introduction || '' });
                     });
                 } else if (platform === 'reelshort') {
                     ((d && d.popular) || []).forEach(function(a){
-                        out.push({ key: 'reelshort:' + a.id, platform: 'reelshort', id: a.id, title: a.title || '-', poster: a.pic || '', eps: a.chapters || 0, views: 0, summary: '' });
+                        out.push({ key: 'reelshort:' + a.id, platform: 'reelshort', id: a.id, title: a.title || '-', poster: _fsDPosterUrl(a.pic || a.cover || a.poster || a.image || ''), eps: a.chapters || 0, views: 0, summary: '' });
                     });
                 }
                 return out;
@@ -5335,7 +5335,7 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
                 } else {
                     var d2 = await _fsDFetchJson(FS_DRAMA_API + '/reelshort/search?q=' + encodeURIComponent(q) + '&lang=en', 12000);
                     ((d2 && d2.results) || []).forEach(function(a){
-                        items.push({ key: 'reelshort:' + a.id, platform: 'reelshort', id: a.id, title: a.title || '-', poster: a.pic || '', eps: a.chapters || 0, views: 0, summary: '' });
+                        items.push({ key: 'reelshort:' + a.id, platform: 'reelshort', id: a.id, title: a.title || '-', poster: _fsDPosterUrl(a.pic || a.cover || a.poster || a.image || ''), eps: a.chapters || 0, views: 0, summary: '' });
                     });
                 }
                 if (!items.length) {
@@ -5344,7 +5344,71 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
                 }
                 _fsDRenderItems(items, '');
             }
-            function _fsDRenderItems(items, note){
+            /* v54.81: poster asli terbukti termuat untuk 6 kartu pertama.
+               Akar cacat v54.80: 129 kartu dirender sekaligus, semua poster
+               loading=lazy tanpa prioritas, padahal poster ShortMax asli
+               1600px/~1MB — 6 pertama kalah rebutan bandwidth dan lama
+               tampil placeholder. Sekarang: URL dinormalisasi (http->https),
+               referrerpolicy no-referrer, kandidat terdepan di-probe dulu
+               (retry varian tanpa query bila gagal), yang terbukti termuat
+               diurutkan ke depan, 6 pertama eager+fetchpriority=high,
+               sisanya lazy. Placeholder hanya bila retry benar-benar gagal. */
+            function _fsDPosterUrl(u){
+                u = String(u || '').trim();
+                if (!u) return '';
+                if (u.indexOf('//') === 0) u = 'https:' + u;
+                else if (u.indexOf('http://') === 0) u = 'https://' + u.slice(7);
+                return u;
+            }
+            function _fsDPosterAlt(u){ var i = String(u || '').indexOf('?'); return i > 0 ? u.slice(0, i) : ''; }
+            window._fsDImgRetry = function(img){
+                var alt = img.getAttribute('data-alt') || '';
+                if (alt && img.src !== alt) { img.removeAttribute('data-alt'); img.src = alt; return; }
+                img.remove();
+            };
+            function _fsDProbePoster(it){
+                return new Promise(function(resolve){
+                    if (!it.poster) { resolve(false); return; }
+                    var tries = [it.poster];
+                    var alt = _fsDPosterAlt(it.poster);
+                    if (alt && alt !== it.poster) tries.push(alt);
+                    var i = 0;
+                    (function attempt(){
+                        var im = new Image();
+                        im.referrerPolicy = 'no-referrer';
+                        im.onload = function(){ if (im.naturalWidth > 0) { it.poster = tries[i]; resolve(true); } else next(); };
+                        im.onerror = next;
+                        im.src = tries[i];
+                        function next(){ i++; if (i < tries.length) attempt(); else resolve(false); }
+                    })();
+                });
+            }
+            var _fsDRenderSeq = 0;
+            function _fsDOrderByPoster(items){
+                // Probe 18 kandidat terdepan; selesai dini begitu 6 terbukti,
+                // atau semua selesai, atau batas 9 detik (render tetap jalan).
+                var cand = items.slice(0, 18);
+                if (cand.length <= 6) return Promise.resolve(items);
+                return new Promise(function(resolve){
+                    var proven = {}, settled = 0, done = false;
+                    function finish(){
+                        if (done) return; done = true;
+                        var ok = [], rest = [];
+                        items.forEach(function(it, idx){ (proven[idx] ? ok : rest).push(it); });
+                        resolve(ok.concat(rest));
+                    }
+                    var timer = setTimeout(finish, 9000);
+                    cand.forEach(function(it, idx){
+                        _fsDProbePoster(it).then(function(good){
+                            if (good) proven[idx] = true;
+                            settled++;
+                            var nOk = Object.keys(proven).length;
+                            if (nOk >= 6 || settled >= cand.length) { clearTimeout(timer); finish(); }
+                        });
+                    });
+                });
+            }
+            async function _fsDRenderItems(items, note){
                 var st = document.getElementById('fsDStatus'), grid = document.getElementById('fsDGrid');
                 if (!st || !grid) return;
                 _fsDItems = items;
@@ -5353,9 +5417,15 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
                     st.innerHTML = '<i class="fs-ico fs-ico-alert" aria-hidden="true"></i> Tidak ada drama yang bisa ditampilkan saat ini. Periksa internet lalu <button type="button" onclick="fsDramaLoad(\'catalog\')" style="color:var(--primary);font-weight:800;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline;"><i class="fs-ico fs-ico-refresh" aria-hidden="true"></i> Coba lagi</a>';
                     return;
                 }
+                var _seq = ++_fsDRenderSeq;
+                st.style.display = 'block';
+                st.textContent = 'Memuat poster ' + FS_DRAMA_PLATFORMS[_fsDPlatform].label + '...';
+                items = await _fsDOrderByPoster(items);
+                if (_seq !== _fsDRenderSeq) return;
+                _fsDItems = items;
                 st.style.display = 'none';
                 grid.innerHTML = '';
-                items.forEach(function(it){
+                items.forEach(function(it, _idx){
                     var card = document.createElement('div');
                     card.style.cssText = 'cursor:pointer;border-radius:14px;overflow:hidden;border:1px solid rgba(225,29,46,0.15);background:rgba(20,16,17,0.8);transition:transform 0.2s;';
                     card.onmouseover = function(){ this.style.transform = 'scale(1.04)'; };
@@ -5364,8 +5434,10 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
                     var meta = (it.eps ? it.eps + ' eps' : '') + (it.views ? ' · 👁 ' + (it.views >= 1000000 ? (Math.round(it.views / 100000) / 10) + ' jt' : it.views >= 1000 ? Math.round(it.views / 1000) + ' rb' : it.views) : '');
                     /* v54.80: poster selalu punya placeholder berasio tetap;
                        gagal muat -> gambar pengganti, kartu tidak kosong */
+                    var _alt = _fsDPosterAlt(it.poster);
+                    var _prio = _idx < 6 ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"';
                     var _ph='<div style="position:relative;aspect-ratio:2/3;background:#241C1E;display:flex;align-items:center;justify-content:center;font-size:1.5rem;overflow:hidden"><i class="fs-ico fs-ico-clapper" aria-hidden="true"></i>'
-                        + (it.poster ? '<img src="' + esc(it.poster) + '" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">' : '')
+                        + (it.poster ? '<img src="' + esc(it.poster) + '"' + (_alt ? ' data-alt="' + esc(_alt) + '"' : '') + ' alt="" referrerpolicy="no-referrer"' + _prio + ' onerror="window._fsDImgRetry(this)" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">' : '')
                         + '</div>';
                     card.innerHTML = _ph + '<div style="padding:5px 6px;font-size:0.6rem;color:#D8CFCA;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(it.title) + '</div><div style="padding:0 6px 5px;font-size:0.58rem;color:#B3A9A6;">' + esc(meta) + '</div>';
                     grid.appendChild(card);
@@ -5383,7 +5455,7 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
                         _fsDFetchJson(FS_DRAMA_API + '/shortmax/api/v1/alleps/' + encodeURIComponent(it.id) + '?lang=id', 30000)
                     ]);
                     var det = r[0] && r[0].data, al = r[1] && r[1].data;
-                    if (det) { item.summary = det.summary || item.summary; item.eps = det.episodes || item.eps; item.poster = det.cover || item.poster; }
+                    if (det) { item.summary = det.summary || item.summary; item.eps = det.episodes || item.eps; item.poster = _fsDPosterUrl(det.cover || det.coverUrl || '') || item.poster; }
                     (al && al.episodes || []).forEach(function(e){
                         var v = e.video || {};
                         var qs = {};
@@ -5400,7 +5472,7 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
                         _fsDFetchJson(FS_DRAMA_API + '/dramabox/api/dramabox/allepisode?bookId=' + encodeURIComponent(it.id), 30000)
                     ]);
                     var det2 = r2[0], al2 = r2[1];
-                    if (det2) { item.summary = det2.introduction || item.summary; item.eps = det2.chapterCount || item.eps; item.poster = det2.coverWap || item.poster; }
+                    if (det2) { item.summary = det2.introduction || item.summary; item.eps = det2.chapterCount || item.eps; item.poster = _fsDPosterUrl(det2.coverWap || det2.cover || '') || item.poster; }
                     (Array.isArray(al2) ? al2 : []).forEach(function(e){
                         var url = e.videoUrl720 || e.videoUrl || e.videoUrl1080 || e.videoUrl540 || '';
                         if (!url) return;
@@ -5431,7 +5503,7 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
                             var other = null;
                             for (var ci2 = 0; ci2 < cands.length; ci2++) { if (String(cands[ci2].id) !== String(it.id)) { other = cands[ci2]; break; } }
                             if (other) {
-                                var fbItem = { key: 'shortmax:' + other.id, platform: 'shortmax', id: other.id, title: other.name || cleanTitle, poster: other.cover || it.poster, eps: other.episodes || 0, views: 0, summary: other.summary || '', _fbTried: true };
+                                var fbItem = { key: 'shortmax:' + other.id, platform: 'shortmax', id: other.id, title: other.name || cleanTitle, poster: _fsDPosterUrl(other.cover || '') || it.poster, eps: other.episodes || 0, views: 0, summary: other.summary || '', _fbTried: true };
                                 var fbRes = await _fsDFetchDetail(fbItem);
                                 if (fbRes && fbRes.eps && fbRes.eps.length) {
                                     eps = fbRes.eps;

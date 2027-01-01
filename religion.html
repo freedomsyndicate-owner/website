@@ -340,6 +340,7 @@ body{margin:0;background:#070607;color:#f5f1ea;font-family:system-ui,-apple-syst
 .rel-reader .items{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto;margin-top:10px;padding-right:2px}
 .rel-reader .items button{background:rgba(255,255,255,.07);color:#f7f3f1;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 11px;font-size:.78rem;cursor:pointer;font-family:inherit}
 .rel-reader .items button.on{background:#e11d2e;border-color:#e11d2e;color:#fff;font-weight:800}
+.rel-reader .items .grp{flex:0 0 100%;font-size:.72rem;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;color:#ff8b96;margin-top:6px}
 .rel-reader .chap{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .rel-reader .chap button{min-width:38px;background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 8px;cursor:pointer;font-family:inherit}
 .rel-reader .chap button.on{background:#fff;color:#111;font-weight:900}
@@ -368,8 +369,8 @@ var CATALOG={
  kristen:{title:'Baca Alkitab',src:'Sumber: King James Version (domain publik) via bible-api.com — teks Inggris, dimuat per bab dari sumber, tidak dikarang/diterjemahkan sendiri.',type:'bible',trans:'kjv'},
  katolik:{title:'Baca Alkitab + Deuterokanonika',src:'Sumber: World English Bible (domain publik) via bible-api.com untuk 66 kitab; kitab Deuterokanonika dari Douay-Rheims (Challoner, domain publik) via Wikisource — teks Inggris dari sumber, tidak dikarang.',type:'bible',trans:'web',
   extra:[['Tobit','TOB'],['Judith','JDT'],['Wisdom','WIS'],['Ecclesiasticus','SIR'],['Baruch','BAR'],['1 Machabees','1MA'],['2 Machabees','2MA']].map(function(n){return{name:n[0]+' (Deuterokanonika)',book:n[1],trans:'dra'}})},
- hindu:{title:'Baca Weda — Rigveda',src:'Sumber: The Hymns of the Rigveda, terjemahan Ralph T. H. Griffith (1896, domain publik) via Wikisource — 10 mandala, 1.028 himne, dimuat per himne dari sumber. Atharvaveda tersedia SEBAGIAN: Sukta 1 dari 20 kanda (teks Sanskerta Devanagari) via vedicscriptures.github.io, belum lengkap. Sama/Yajur Weda tersedia Sanskerta saja tanpa terjemahan; menyusul bila sumber sah ditemukan.',type:'list',
-  items:function(){var a=[];RIG.forEach(function(n,b){for(var i=1;i<=n;i++)a.push({name:'Mandala '+(b+1)+' Himne '+i,wiki:'The Hymns of the Rigveda/Book '+(b+1)+'/Hymn '+i})});for(var k=1;k<=20;k++)a.push({name:'Atharvaveda Kanda '+k+' Sukta 1',vedic:'atharvaveda/shaunaka/'+k+'/1'});return a}},
+ hindu:{title:'Baca Weda — Atharvaveda & Rigveda',src:'Sumber: The Hymns of the Rigveda, terjemahan Ralph T. H. Griffith (1896, domain publik) via Wikisource — 10 mandala, 1.028 himne, dimuat per himne dari sumber. Atharvaveda tersedia SEBAGIAN: Sukta 1 dari 20 kanda (teks Sanskerta Devanagari) via vedicscriptures.github.io, belum lengkap. Sama/Yajur Weda tersedia Sanskerta saja tanpa terjemahan; menyusul bila sumber sah ditemukan.',type:'list',
+  items:function(){var a=[];for(var k=1;k<=20;k++)a.push({name:'Atharvaveda Kanda '+k+' Sukta 1',label:'Kanda '+k,group:'Atharvaveda — Sukta 1 dari tiap Kanda',vedic:'atharvaveda/shaunaka/'+k+'/1'});RIG.forEach(function(n,b){for(var i=1;i<=n;i++)a.push({name:'Rigveda Mandala '+(b+1)+' Himne '+i,group:'Rigveda — 10 Mandala, 1.028 Himne',wiki:'The Hymns of the Rigveda/Book '+(b+1)+'/Hymn '+i})});return a}},
  buddha:{title:'Baca Tripitaka — Sutta Pitaka',src:'Sumber: SuttaCentral, terjemahan Bhikkhu Sujato (CC0) — Digha Nikaya 34 sutta, Majjhima Nikaya 152 sutta, Dhammapada, dimuat per sutta dari sumber. Vinaya & Abhidhamma belum tersedia dalam terjemahan bebas yang sama; menyusul bila sumber sah ditemukan.',type:'list',
   items:function(){var a=[];for(var i=1;i<=34;i++)a.push({name:'Digha Nikaya '+i,uid:'dn'+i});
    for(var j=1;j<=152;j++)a.push({name:'Majjhima Nikaya '+j,uid:'mn'+j});
@@ -432,13 +433,15 @@ Object.keys(CATALOG).forEach(function(key){
  }
  function render(filter){
    var f=(filter||'').toLowerCase();
-   var list=allItems.filter(function(it){return !f||it.name.toLowerCase().indexOf(f)>-1});
+   var list=allItems.filter(function(it){return !f||it.name.toLowerCase().indexOf(f)>-1||(it.label||'').toLowerCase().indexOf(f)>-1});
    itemsEl.innerHTML=list.length?'':'<span class="status">Tidak ketemu.</span>';
-   list.slice(0,400).forEach(function(it){
-     var b=document.createElement('button');b.type='button';b.textContent=it.name;
+   var lastGroup=null;
+   list.forEach(function(it){
+     if(it.group&&it.group!==lastGroup){lastGroup=it.group;var g=document.createElement('span');g.className='grp';g.textContent=it.group;itemsEl.appendChild(g)}
+     var b=document.createElement('button');b.type='button';b.textContent=it.label||it.name;b.title=it.name;
      b.onclick=function(){loadItem(it,b)};itemsEl.appendChild(b);
    });
-   if(list.length>400){var s=document.createElement('span');s.className='status';s.textContent='Menampilkan 400 pertama — persempit dengan pencarian.';itemsEl.appendChild(s)}
+   itemsEl.scrollTop=0;
  }
  search.addEventListener('input',function(){render(search.value)});
  if(cfg.type==='bible'){
