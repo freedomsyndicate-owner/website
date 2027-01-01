@@ -157,7 +157,7 @@
 (function(){
   var MENU=[['MENU',null],['Beranda','index.html','fs-ico-home'],['Trading','trading.html','fs-ico-trending-up'],
    ['Garapan','garapan.html','fs-ico-wallet'],['Hiburan','hiburan.html','fs-ico-clapper'],['Musik','hiburan.html#musik','fs-ico-music'],
-   ['JELAJAHI',null],['Ibadah','ibadah.html','fs-ico-book'],['Religion','religion.html','fs-ico-book'],['Agent Ai','ai.html','fs-ico-robot'],
+   ['IBADAH',null],['Religion','religion.html','fs-ico-book'],['Agent Ai','ai.html','fs-ico-robot'],
    ['Journal VIP','journal.html','fs-ico-trending-up'],['Tools','tools.html','fs-ico-tools'],['Game','game.html','fs-ico-gamepad']];
   function bangun(){
     var nav=document.createElement('nav');nav.className='sidebar';nav.id='sidebar';
@@ -184,7 +184,19 @@
   }
   function mulai(){
     var nav=document.querySelector('.sidebar')||bangun();
-    /* v54.75: entri Religion di sidebar halaman yang menu-nya hardcoded */
+    /* v54.80: menu IBADAH hanya satu entri Religion di semua halaman.
+       Hapus entri terpisah Al Qur'an/Jawa dan Religion ganda (hardcoded
+       maupun hasil injeksi lama), sisakan tepat satu Religion. */
+    (function(){
+      var menu0=nav.querySelector('.sidebar-menu'); if(!menu0)return;
+      var seenReligion=false;
+      menu0.querySelectorAll('li').forEach(function(li){
+        var t=(li.textContent||'').trim();
+        if(/^(Al Qur'an|ꦗ?\s*Jawa)$/.test(t)||/ibadah\.html#jawa/.test(li.innerHTML)){li.remove();return;}
+        if(t==='Religion'){if(seenReligion){li.remove();return;}seenReligion=true;
+          li.querySelector('button')&&li.querySelector('button').setAttribute('data-fs-religion','1');}
+      });
+    })();
     if(!nav.querySelector('[data-fs-religion]')){
       var menu=nav.querySelector('.sidebar-menu');
       if(menu){var li=document.createElement('li');
@@ -194,7 +206,7 @@
         rb.onclick=function(){location.href='religion.html'};
         li.appendChild(rb);
         var items=menu.querySelectorAll('li'),placed=false;
-        for(var i=0;i<items.length;i++){if(/ibadah\.html/.test(items[i].innerHTML)){menu.insertBefore(li,items[i].nextSibling);placed=true;break;}}
+        for(var i=0;i<items.length;i++){if(/ibadah\.html/.test(items[i].innerHTML)||/^IBADAH$/.test((items[i].textContent||'').trim())){menu.insertBefore(li,items[i].nextSibling);placed=true;break;}}
         if(!placed)menu.appendChild(li);}}
 
     window.overlay=document.getElementById('pageOverlay');

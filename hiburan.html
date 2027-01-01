@@ -2513,6 +2513,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         <div id="fsMpMeta" style="font-size:0.62rem;color:#B3A9A6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Pilih lagu di bawah</div>
     </div>
     <button id="fsMpPlayPause" onclick="event.stopPropagation();fsRadioTogglePlay()" aria-label="Putar atau jeda" style="width:44px;height:44px;flex-shrink:0;background:var(--primary);color:#000;border:none;border-radius:50%;font-size:1rem;font-weight:900;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-play" aria-hidden="true"></i></button>
+    <button aria-label="Tutup pemutar musik" onclick="event.stopPropagation();var m=document.getElementById('fsMiniPlayer');m.classList.remove('show');m.classList.add('fsm4-hide');var a=document.getElementById('fsRadioAudio');if(a)a.pause();" style="width:36px;height:36px;flex-shrink:0;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.25);color:#fff;border-radius:50%;font-size:0.85rem;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-x" aria-hidden="true"></i></button>
     <button onclick="event.stopPropagation();fsRadioStep(1)" aria-label="Lagu berikutnya" style="width:40px;height:40px;flex-shrink:0;background:rgba(225,29,46,0.12);border:1px solid rgba(225,29,46,0.4);color:#F7F3F1;border-radius:50%;font-size:0.9rem;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fs-ico fs-ico-next" aria-hidden="true"></i></button>
 </div>
 
@@ -5157,7 +5158,7 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
                 <div style="font-size:0.62rem;color:#B3A9A6;line-height:1.7;margin-top:8px;"><i class="fs-ico fs-ico-play" aria-hidden="true"></i> Ketuk poster untuk detail &amp; pilih episode — video diputar <b style="color:#fff;">di dalam halaman</b>, tanpa buka tab baru. ShortMax paling banyak judul berbahasa Indonesia (dubbing). Episode bertanda <i class="fs-ico fs-ico-lock" aria-hidden="true"></i> terkunci di aplikasi resmi; di sini tetap bisa dicoba. Link video kedaluwarsa ±8 jam — kalau video gagal, tutup lalu buka lagi detailnya.</div>
             </div>
             <div id="fsDStatus" style="font-size:0.65rem;color:#B3A9A6;text-align:center;padding:14px 0;"><i class="fs-ico fs-ico-loader" aria-hidden="true"></i> Memuat drama pendek...</div>
-            <div id="fsDGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 14px 24px;"></div>
+            <div id="fsDGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 14px 24px;min-height:320px;"></div>
 
             <!-- Detail drama -->
             <div id="fsDDetail" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(10,8,9,0.98);overflow-y:auto;">
@@ -5168,7 +5169,7 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
                 </div>
                 <div style="padding:0 16px 28px;margin-top:-64px;position:relative;">
                     <div style="display:flex;gap:14px;">
-                        <img id="fsDDetPoster" src="" alt="" style="width:110px;height:165px;border-radius:10px;object-fit:cover;flex-shrink:0;box-shadow:0 8px 24px rgba(0,0,0,0.6);background:#241C1E;">
+                        <img id="fsDDetPoster" onerror="this.style.display='none'" src="" alt="" style="width:110px;height:165px;border-radius:10px;object-fit:cover;flex-shrink:0;box-shadow:0 8px 24px rgba(0,0,0,0.6);background:#241C1E;">
                         <div style="flex:1;min-width:0;padding-top:56px;">
                             <div id="fsDDetTitle" style="font-size:1.05rem;font-weight:900;color:#fff;line-height:1.2;"></div>
                             <div id="fsDDetMeta" style="font-size:0.65rem;color:#D8CFCA;margin-top:5px;line-height:1.6;"></div>
@@ -5288,7 +5289,7 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
                 var sr = document.getElementById('fsDSearchRow'); if (sr && _fsDMode !== 'search') sr.style.display = 'none';
                 var st = document.getElementById('fsDStatus'), grid = document.getElementById('fsDGrid');
                 if (!st || !grid) return;
-                grid.innerHTML = '';
+                /* v54.80: grid lama dipertahankan sampai data baru siap */
                 st.style.display = 'block';
                 var label = FS_DRAMA_PLATFORMS[_fsDPlatform].label;
                 var cached = _fsDCache[_fsDPlatform];
@@ -5297,6 +5298,10 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
                     return;
                 }
                 st.textContent = '⏳ Memuat drama ' + label + '...';
+                /* v54.80: skeleton poster supaya tidak ada area kosong sesaat */
+                var _g0=document.getElementById('fsDGrid');
+                if(_g0&&!_g0.children.length){var _sk='';for(var _i=0;_i<12;_i++)_sk+='<div aria-hidden="true" style="border-radius:14px;overflow:hidden;border:1px solid rgba(225,29,46,0.15);background:rgba(20,16,17,0.8)"><div style="aspect-ratio:2/3;background:linear-gradient(110deg,#241C1E 40%,#33262A 50%,#241C1E 60%);background-size:200% 100%;animation:fsDSkel 1.2s infinite"></div><div style="padding:8px 6px"><div style="height:9px;border-radius:4px;background:#2A2023"></div></div></div>';_g0.innerHTML=_sk;}
+                if(!document.getElementById('fsDSkelStyle')){var _sty=document.createElement('style');_sty.id='fsDSkelStyle';_sty.textContent='@keyframes fsDSkel{to{background-position:-200% 0}}';document.head.appendChild(_sty);}
                 var d = await _fsDFetchJson(FS_DRAMA_API + '/' + FS_DRAMA_PLATFORMS[_fsDPlatform].catalog, 12000);
                 var items = _fsDNormCatalog(_fsDPlatform, d);
                 if (!items.length) {
@@ -5357,9 +5362,12 @@ box-shadow:0 8px 22px rgba(225,29,46,.35)}
                     card.onmouseout = function(){ this.style.transform = 'scale(1)'; };
                     card.onclick = function(){ fsDramaOpenDetail(it.key); };
                     var meta = (it.eps ? it.eps + ' eps' : '') + (it.views ? ' · 👁 ' + (it.views >= 1000000 ? (Math.round(it.views / 100000) / 10) + ' jt' : it.views >= 1000 ? Math.round(it.views / 1000) + ' rb' : it.views) : '');
-                    card.innerHTML = it.poster
-                        ? '<img src="' + esc(it.poster) + '" alt="" style="width:100%;display:block;" loading="lazy"><div style="padding:5px 6px;font-size:0.6rem;color:#D8CFCA;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(it.title) + '</div><div style="padding:0 6px 5px;font-size:0.58rem;color:#B3A9A6;">' + esc(meta) + '</div>'
-                        : '<div style="background:#241C1E;height:90px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;"><i class="fs-ico fs-ico-clapper" aria-hidden="true"></i></div><div style="padding:5px 6px;font-size:0.6rem;color:#D8CFCA;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(it.title) + '</div><div style="padding:0 6px 5px;font-size:0.58rem;color:#B3A9A6;">' + esc(meta) + '</div>';
+                    /* v54.80: poster selalu punya placeholder berasio tetap;
+                       gagal muat -> gambar pengganti, kartu tidak kosong */
+                    var _ph='<div style="position:relative;aspect-ratio:2/3;background:#241C1E;display:flex;align-items:center;justify-content:center;font-size:1.5rem;overflow:hidden"><i class="fs-ico fs-ico-clapper" aria-hidden="true"></i>'
+                        + (it.poster ? '<img src="' + esc(it.poster) + '" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">' : '')
+                        + '</div>';
+                    card.innerHTML = _ph + '<div style="padding:5px 6px;font-size:0.6rem;color:#D8CFCA;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(it.title) + '</div><div style="padding:0 6px 5px;font-size:0.58rem;color:#B3A9A6;">' + esc(meta) + '</div>';
                     grid.appendChild(card);
                 });
             }

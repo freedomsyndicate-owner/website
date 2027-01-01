@@ -330,8 +330,131 @@ body{margin:0;background:#070607;color:#f5f1ea;font-family:system-ui,-apple-syst
 </div>
 </section>
 
-<p class="rel-note"><b>Masih menyusul</b> dari sumber terverifikasi: isi kitab suci lengkap agama selain Islam, jadwal ibadah agama lain, dan kepercayaan lokal lain di luar Kejawen. Koreksi atau tambahan data resmi silakan sampaikan ke FS-INTI.</p>
+<p class="rel-note"><b>Masih menyusul</b> dari sumber terverifikasi: jadwal ibadah agama lain, Sama/Yajur Weda, Vinaya & Abhidhamma, serta sebagian Si Shu/Wu Jing dalam sumber sah terbaca mesin, dan kepercayaan lokal lain di luar Kejawen. Koreksi atau tambahan data resmi silakan sampaikan ke FS-INTI.</p>
 </main>
+<style>
+.rel-reader{margin-top:18px;border:1px solid rgba(225,29,46,.35);border-radius:16px;padding:14px;background:rgba(0,0,0,.25)}
+.rel-reader h3{margin:0 0 4px;font-size:1rem}
+.rel-reader .src{font-size:.72rem;color:#cfc4c0;line-height:1.6;margin:0 0 10px}
+.rel-reader input[type=search]{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font-size:.9rem}
+.rel-reader .items{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto;margin-top:10px;padding-right:2px}
+.rel-reader .items button{background:rgba(255,255,255,.07);color:#f7f3f1;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 11px;font-size:.78rem;cursor:pointer;font-family:inherit}
+.rel-reader .items button.on{background:#e11d2e;border-color:#e11d2e;color:#fff;font-weight:800}
+.rel-reader .chap{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.rel-reader .chap button{min-width:38px;background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 8px;cursor:pointer;font-family:inherit}
+.rel-reader .chap button.on{background:#fff;color:#111;font-weight:900}
+.rel-reader .text{margin-top:12px;line-height:1.85;font-size:.95rem;color:#f3ece9;max-height:60vh;overflow:auto;padding-right:4px}
+.rel-reader .text p{margin:0 0 12px}
+.rel-reader .text .vn{color:#ff8b96;font-weight:800;font-size:.75rem;margin-right:6px}
+.rel-reader .status{font-size:.8rem;color:#cfc4c0;margin-top:10px}
+</style>
+<script>
+(function(){
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function wikiText(title){
+ var u='https://en.wikisource.org/w/api.php?action=parse&prop=text&disableeditsection=1&format=json&origin=*&page='+encodeURIComponent(title);
+ return fetch(u).then(function(r){return r.json()}).then(function(d){
+  var html=d&&d.parse&&d.parse.text&&d.parse.text['*']; if(!html)throw new Error('kosong');
+  var doc=new DOMParser().parseFromString(html,'text/html');
+  doc.querySelectorAll('style,script,.wst-header,.mw-editsection,table.metadata,.noprint').forEach(function(e){e.remove()});
+  var ps=[].slice.call(doc.querySelectorAll('p,li,dd,dt')).map(function(e){return e.textContent.replace(/\s+/g,' ').trim()}).filter(function(t){return t.length>1});
+  if(!ps.length)throw new Error('kosong');
+  return ps;
+ });
+}
+var RIG=[191,43,62,58,87,75,104,103,114,191];
+var ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
+var CATALOG={
+ kristen:{title:'Baca Alkitab',src:'Sumber: King James Version (domain publik) via bible-api.com — teks Inggris, dimuat per bab dari sumber, tidak dikarang/diterjemahkan sendiri.',type:'bible',trans:'kjv'},
+ katolik:{title:'Baca Alkitab + Deuterokanonika',src:'Sumber: World English Bible (domain publik) via bible-api.com untuk 66 kitab; kitab Deuterokanonika dari Douay-Rheims (Challoner, domain publik) via Wikisource — teks Inggris dari sumber, tidak dikarang.',type:'bible',trans:'web',
+  extra:[['Tobit','TOB'],['Judith','JDT'],['Wisdom','WIS'],['Ecclesiasticus','SIR'],['Baruch','BAR'],['1 Machabees','1MA'],['2 Machabees','2MA']].map(function(n){return{name:n[0]+' (Deuterokanonika)',book:n[1],trans:'dra'}})},
+ hindu:{title:'Baca Weda — Rigveda',src:'Sumber: The Hymns of the Rigveda, terjemahan Ralph T. H. Griffith (1896, domain publik) via Wikisource — 10 mandala, 1.028 himne, dimuat per himne dari sumber. Atharvaveda tersedia SEBAGIAN: Sukta 1 dari 20 kanda (teks Sanskerta Devanagari) via vedicscriptures.github.io, belum lengkap. Sama/Yajur Weda tersedia Sanskerta saja tanpa terjemahan; menyusul bila sumber sah ditemukan.',type:'list',
+  items:function(){var a=[];RIG.forEach(function(n,b){for(var i=1;i<=n;i++)a.push({name:'Mandala '+(b+1)+' Himne '+i,wiki:'The Hymns of the Rigveda/Book '+(b+1)+'/Hymn '+i})});for(var k=1;k<=20;k++)a.push({name:'Atharvaveda Kanda '+k+' Sukta 1',vedic:'atharvaveda/shaunaka/'+k+'/1'});return a}},
+ buddha:{title:'Baca Tripitaka — Sutta Pitaka',src:'Sumber: SuttaCentral, terjemahan Bhikkhu Sujato (CC0) — Digha Nikaya 34 sutta, Majjhima Nikaya 152 sutta, Dhammapada, dimuat per sutta dari sumber. Vinaya & Abhidhamma belum tersedia dalam terjemahan bebas yang sama; menyusul bila sumber sah ditemukan.',type:'list',
+  items:function(){var a=[];for(var i=1;i<=34;i++)a.push({name:'Digha Nikaya '+i,uid:'dn'+i});
+   for(var j=1;j<=152;j++)a.push({name:'Majjhima Nikaya '+j,uid:'mn'+j});
+   a.push({name:'Dhammapada 1-20',uid:'dhp1-20'});return a}},
+ konghucu:{title:'Baca Si Shu & Wu Jing',src:'Sumber: terjemahan James Legge (domain publik) via Wikisource — Lunyu/Analects 20 bab (Si Shu), Shu Jing & Shi Jing (Wu Jing). Kitab lain (Da Xue, Zhong Yong, Mengzi, Yi Jing, Li Ji, Chun Qiu) belum terverifikasi judul halamannya; menyusul, tidak dikarang.',type:'list',
+  items:function(){var a=ROMAN.map(function(r,i){return{name:'Lunyu (Analects) Bab '+(i+1),wiki:'The Chinese Classics/Volume 1/Confucian Analects/'+r}});
+   a.push({name:'Shu Jing (Kitab Dokumen)',wiki:'Sacred Books of the East/Volume 3/The Shu'});
+   a.push({name:'Shi Jing (Kitab Syair)',wiki:'Sacred Books of the East/Volume 3/The Shih'});return a}}
+};
+Object.keys(CATALOG).forEach(function(key){
+ var sec=document.getElementById(key); if(!sec)return;
+ var cfg=CATALOG[key];
+ var box=document.createElement('div');box.className='rel-reader';box.setAttribute('data-reader',key);
+ box.innerHTML='<h3>'+esc(cfg.title)+'</h3><p class="src">'+esc(cfg.src)+'</p>'
+  +'<input type="search" placeholder="Cari kitab / bab..." aria-label="Cari kitab">'
+  +'<div class="items" role="list"></div><div class="chap"></div>'
+  +'<div class="status">Pilih kitab di atas untuk mulai membaca.</div><div class="text" hidden></div>';
+ var old=sec.querySelector('.rel-src'); if(old)old.replaceWith(box); else sec.querySelector('.rel-body').appendChild(box);
+ var itemsEl=box.querySelector('.items'),chapEl=box.querySelector('.chap'),status=box.querySelector('.status'),textEl=box.querySelector('.text'),search=box.querySelector('input');
+ var allItems=[];
+ function showText(title,paras){
+   status.textContent=title; textEl.hidden=false;
+   textEl.innerHTML=paras.map(function(p){return '<p>'+p+'</p>'}).join(''); textEl.scrollTop=0;
+ }
+ function fail(e){status.textContent='Teks belum bisa dimuat dari sumber ('+(e&&e.message||'jaringan')+'). Coba lagi nanti — tidak ada teks pengganti karangan.';textEl.hidden=true}
+ function loadItem(it,btn){
+   itemsEl.querySelectorAll('button').forEach(function(b){b.classList.remove('on')}); if(btn)btn.classList.add('on');
+   chapEl.innerHTML=''; status.textContent='Memuat '+it.name+' dari sumber...'; textEl.hidden=true;
+   if(it.wiki){wikiText(it.wiki).then(function(ps){showText(it.name,ps.map(esc))}).catch(fail);return}
+   if(it.vedic){
+     fetch('https://vedicscriptures.github.io/'+it.vedic+'/').then(function(r){return r.json()}).then(function(d){
+       var ps=[];var arr=Array.isArray(d)?d:(d.mantras||[d]);
+       arr.forEach(function(m){if(m.text)ps.push(m.text);if(m.translations&&m.translations.en)ps.push(m.translations.en)});
+       if(!ps.length)throw new Error('kosong');showText(it.name,ps.map(esc));
+     }).catch(fail);return}
+   if(it.uid){
+     fetch('https://suttacentral.net/api/bilarasuttas/'+it.uid+'/sujato').then(function(r){return r.json()}).then(function(d){
+       var t=d&&d.translation_text; if(!t)throw new Error('kosong');
+       var order=d.keys_order||Object.keys(t);
+       var ps=order.map(function(k){return (t[k]||'').trim()}).filter(Boolean);
+       if(!ps.length)throw new Error('kosong');
+       showText(it.name,ps.map(esc));
+     }).catch(fail);return}
+   if(it.book){ // bible book: chapter buttons
+     status.textContent=it.name+' — pilih bab:';
+     fetch('https://bible-api.com/data/'+(it.trans||cfg.trans)+'/'+it.book).then(function(r){return r.json()}).then(function(d){
+       var chs=(d&&d.chapters)||[];
+       chapEl.innerHTML=chs.map(function(c){return '<button type="button" data-ch="'+c.chapter+'">'+c.chapter+'</button>'}).join('');
+       chapEl.querySelectorAll('button').forEach(function(b){b.onclick=function(){
+         chapEl.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+         status.textContent='Memuat '+it.name+' '+b.dataset.ch+'...';textEl.hidden=true;
+         fetch('https://bible-api.com/'+encodeURIComponent(it.name)+' '+b.dataset.ch+'?translation='+(it.trans||cfg.trans))
+          .then(function(r){return r.json()}).then(function(v){
+            if(!v||!v.verses)throw new Error('kosong');
+            showText(it.name+' '+b.dataset.ch,v.verses.map(function(x){return '<span class="vn">'+x.verse+'</span>'+esc(x.text.trim())}));
+          }).catch(fail);
+       }});
+       var first=chapEl.querySelector('button'); if(first)first.click();
+     }).catch(fail);return}
+ }
+ function render(filter){
+   var f=(filter||'').toLowerCase();
+   var list=allItems.filter(function(it){return !f||it.name.toLowerCase().indexOf(f)>-1});
+   itemsEl.innerHTML=list.length?'':'<span class="status">Tidak ketemu.</span>';
+   list.slice(0,400).forEach(function(it){
+     var b=document.createElement('button');b.type='button';b.textContent=it.name;
+     b.onclick=function(){loadItem(it,b)};itemsEl.appendChild(b);
+   });
+   if(list.length>400){var s=document.createElement('span');s.className='status';s.textContent='Menampilkan 400 pertama — persempit dengan pencarian.';itemsEl.appendChild(s)}
+ }
+ search.addEventListener('input',function(){render(search.value)});
+ if(cfg.type==='bible'){
+   status.textContent='Memuat daftar kitab dari sumber...';
+   fetch('https://bible-api.com/data/'+cfg.trans).then(function(r){return r.json()}).then(function(d){
+     allItems=(d.books||[]).map(function(b){return{name:b.name,book:b.id}});
+     if(cfg.extra)allItems=allItems.concat(cfg.extra);
+     status.textContent=allItems.length+' kitab tersedia. Pilih kitab untuk mulai membaca.';render('');
+   }).catch(fail);
+ }else{
+   allItems=cfg.items();status.textContent=allItems.length+' bagian tersedia. Pilih untuk mulai membaca.';render('');
+ }
+});
+})();
+</script>
+
 <script>
 (function(){
 /* chip aktif mengikuti posisi scroll */
