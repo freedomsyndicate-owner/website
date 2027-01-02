@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
-<head>
+<head><base href="https://freedomsyndicate.my.id/">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FS"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=54.11"><link rel="icon" type="image/png" href="/icon-192.png?v=54.11">
     <meta name="theme-color" content="#070607">
@@ -402,7 +402,29 @@ a:hover .v2-tautan svg{transform:translateX(4px)}
 @media (prefers-reduced-motion:reduce){.fs-ticker-track{animation:none}}
 </style>
 <link rel="preconnect" href="https://freedomsyndicatecloud-default-rtdb.firebaseio.com" crossorigin>
-</head>
+<style id="preview-tata-letak-1830">
+/* PREVIEW SAJA — belum publish. Akar masalah: body flex + .fs-risk jadi saudara flex
+   .main-wrapper sehingga beranda tergeser kiri & panel risiko jadi kolom sempit kanan. */
+@media (max-width:820px){
+ body{display:block!important}
+ .main-wrapper{width:100%!important;max-width:100%!important;box-sizing:border-box;margin:0!important}
+ .fs-risk{width:auto!important;max-width:none!important;margin:16px 14px 110px!important;box-sizing:border-box;position:static!important}
+ section,[id]{scroll-margin-top:78px}
+ .v2-panel{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.16)!important}
+ #isi-hub h2{color:#F7F3F1!important;letter-spacing:.12em}
+ #isi-hub a{opacity:1!important;color:#F7F3F1!important}
+ .fs-global-search{display:none!important} /* Cari cukup di topbar + sidebar, tidak 3x bersamaan */
+ #sidebar{width:min(84vw,300px)!important;height:calc(100dvh - 28px)!important;overflow-y:auto!important;overscroll-behavior:contain}
+ [id*="install" i],[class*="install" i]{max-width:52px!important;max-height:52px!important}
+ /* Tombol lingkaran putih kanan-atas = .topbar-ai (Agent Ai, latar #fff fs-v6.css,
+    label .tb-lbl tersembunyi di HP). Samakan glass gelap tombol Cari, tetap bisa diketuk. */
+ .topbar{gap:7px!important;padding:0 8px!important;box-sizing:border-box}
+ .topbar-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.92rem!important}
+ .topbar-search,.topbar-ai{flex:0 0 44px;width:44px;height:44px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+ .topbar-ai{background:rgba(225,29,46,.16)!important;border:1px solid rgba(225,29,46,.55)!important;color:#fff!important;box-shadow:none!important}
+ .v2-grafik{border:1px solid rgba(255,80,80,.35)!important;background:rgba(255,255,255,.05)!important}
+}
+</style></head>
 <body>
 <!-- SPLASH LOGO PUZZLE 3D v54.16 — hanya kunjungan pertama v54.59 -->
 <script>try{if(localStorage.getItem('fsSplashSeen'))document.documentElement.classList.add('fs-splash-seen');}catch(e){}</script>
