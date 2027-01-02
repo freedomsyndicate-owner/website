@@ -208,7 +208,7 @@
     <!-- FS REDESIGN v2: topbar + bottomnav + header tab konsisten + glass lebih terasa -->
     <link rel="stylesheet" href="fs-bento.css?v=v54">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fs-v6.css?v=7">
+<link rel="stylesheet" href="fs-v6.css?v=8">
 <style>
 /* Beranda v2 (disetujui Asep 16 Des 2026) */
 @keyframes naik{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
@@ -405,6 +405,12 @@ a:hover .v2-tautan svg{transform:translateX(4px)}
 <style id="preview-tata-letak-1830">
 /* PREVIEW SAJA — belum publish. Akar masalah: body flex + .fs-risk jadi saudara flex
    .main-wrapper sehingga beranda tergeser kiri & panel risiko jadi kolom sempit kanan. */
+/* Desktop juga: CSS lama hanya <=820px sehingga panel risiko jadi kolom kanan
+   tertindih topbar tetap & Cari melayang tetap tampil di desktop. */
+body{display:block!important}
+.fs-risk{width:auto!important;max-width:none!important;position:static!important;box-sizing:border-box;margin:16px 16px 40px!important;scroll-margin-top:96px}
+.fs-global-search{display:none!important}
+.fs-footer{overflow:hidden;width:100%!important;max-width:100%!important;margin-left:0!important;transform:none!important;box-sizing:border-box}.fs-footer__wrap{max-width:100%!important;box-sizing:border-box}
 @media (max-width:820px){
  body{display:block!important}
  .main-wrapper{width:100%!important;max-width:100%!important;box-sizing:border-box;margin:0!important}
@@ -683,15 +689,7 @@ a:hover .v2-tautan svg{transform:translateX(4px)}
 </footer>
     </div>
 
-        <nav class="bottomnav" aria-label="Navigasi utama">
-        <div class="bottomnav-inner">
-            <button data-tab="home" class="active" onclick="navTab('home')"><span><i class="fs-ico fs-ico-home" aria-hidden="true"></i></span>Beranda</button>
-            <button onclick="location.href='hiburan.html'"><span><i class="fs-ico fs-ico-clapper" aria-hidden="true"></i></span>Hiburan</button>
-            <button onclick="location.href='tools.html'"><span><i class="fs-ico fs-ico-tools" aria-hidden="true"></i></span>Tools</button>
-            <button onclick="location.href='ibadah.html'"><span><i class="fs-ico fs-ico-book" aria-hidden="true"></i></span>Ibadah</button>
-            <button onclick="location.href='lainnya.html'"><span><i class="fs-ico fs-ico-more" aria-hidden="true"></i></span>Lainnya</button>
-        </div>
-    </nav>
+        
 
     <script>
         const sidebar = document.getElementById('sidebar');
@@ -1047,6 +1045,7 @@ async function fsNotifyOptIn(){var s=document.getElementById('fsNotifyStatus');i
  obs.observe(baru,{childList:true,characterData:true,subtree:true});
 })();
 </script>
+<nav class="bottomnav fs-bottomnav-seragam" aria-label="Navigasi utama"><div class="bottomnav-inner"><a href="index.html" class="active"><span><i class="fs-ico fs-ico-home" aria-hidden="true"></i></span>Beranda</a><a href="hiburan.html"><span><i class="fs-ico fs-ico-clapper" aria-hidden="true"></i></span>Hiburan</a><a href="tools.html"><span><i class="fs-ico fs-ico-tools" aria-hidden="true"></i></span>Tools</a><a href="ibadah.html"><span><i class="fs-ico fs-ico-book" aria-hidden="true"></i></span>Ibadah</a><a href="lainnya.html"><span><i class="fs-ico fs-ico-more" aria-hidden="true"></i></span>Lainnya</a></div></nav>
 </body>
 </html>
 <p class="fs-risk" style="font-size:.75rem;line-height:1.7;color:#d8cfca;border:1px solid rgba(225,29,46,.4);border-radius:12px;padding:10px 12px;margin:16px">Peringatan risiko: trading berisiko tinggi dan bisa menyebabkan kehilangan modal. Analisa di situs ini bukan nasihat keuangan dan bukan jaminan keuntungan; keputusan dan risiko sepenuhnya tanggung jawab kamu.</p>
